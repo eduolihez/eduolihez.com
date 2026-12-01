@@ -1,0 +1,50 @@
+<p>Se puede hacer una auditoría básica de permisos de Microsoft 365 en una tarde si se limita a lo que más riesgo concentra: administradores, invitados externos, cuentas sin MFA o sin uso, aplicaciones con consentimiento y reenvíos de correo. No sustituye a una auditoría completa, pero encuentra los fallos que usan los atacantes y que casi siempre se acumulan sin que nadie los mire.</p>
+<p>Necesitas un rol de lectura (Global Reader o Security Reader) y el módulo de PowerShell de Microsoft Graph. Todo lo que sigue es de solo lectura.</p>
+<h2>1. Administradores (30 minutos)</h2>
+<p>Lista quién tiene roles privilegiados y por qué. Más de cinco administradores globales ya es una señal de alerta, y cada uno debería poder justificarse. El detalle de qué roles usar en su lugar está en <a href="/blog/post/minimo-privilegio-en-microsoft-entra-id/">mínimo privilegio en Entra ID</a>.</p>
+<pre><code>Connect-MgGraph -Scopes "RoleManagement.Read.Directory","User.Read.All"
+Get-MgDirectoryRole -All | ForEach-Object {
+  $rol = $_.DisplayName
+  Get-MgDirectoryRoleMember -DirectoryRoleId $_.Id |
+    ForEach-Object { [pscustomobject]@{ Rol = $rol; Usuario = $_.AdditionalProperties.userPrincipalName } }
+}</code></pre>
+<h2>2. MFA (30 minutos)</h2>
+<p>El informe de registro de métodos de autenticación muestra quién no tiene MFA y quién usa métodos débiles.</p>
+<pre><code>Connect-MgGraph -Scopes "AuditLog.Read.All"
+Get-MgReportAuthenticationMethodUserRegistrationDetail -All |
+  Where-Object { -not $_.IsMfaRegistered } |
+  Select-Object UserPrincipalName, IsAdmin</code></pre>
+<p>Primero los administradores sin MFA, después finanzas y dirección. Para qué métodos exigir, mira <a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">MFA resistente a phishing</a>.</p>
+<h2>3. Cuentas sin uso e invitados (30 minutos)</h2>
+<pre><code>Connect-MgGraph -Scopes "User.Read.All","AuditLog.Read.All"
+Get-MgUser -All -Property DisplayName,UserPrincipalName,UserType,SignInActivity,AccountEnabled |
+  Where-Object { $_.AccountEnabled -and $_.SignInActivity.LastSignInDateTime -lt (Get-Date).AddDays(-90) } |
+  Select-Object UserPrincipalName, UserType, @{n='UltimoAcceso';e={$_.SignInActivity.LastSignInDateTime}}</code></pre>
+<p>Cuenta habilitada sin acceso en 90 días: pregunta a su responsable. Los invitados externos (<code>UserType = Guest</code>) merecen revisión aparte: ¿siguen colaborando? ¿a qué equipos tienen acceso? Este mismo problema, en versión de ciclo de vida, es el de <a href="/blog/post/joiner-mover-leaver-cuentas-huerfanas/">las cuentas huérfanas</a>. Ten en cuenta que <code>SignInActivity</code> requiere licencia Entra ID P1.</p>
+<h2>4. Aplicaciones con consentimiento (30 minutos)</h2>
+<p>Las aplicaciones OAuth con permisos como <code>Mail.Read</code> o <code>Files.Read.All</code> siguen teniendo acceso aunque cambies la contraseña.</p>
+<pre><code>Connect-MgGraph -Scopes "Directory.Read.All"
+Get-MgOauth2PermissionGrant -All |
+  Select-Object ClientId, ConsentType, Scope</code></pre>
+<p>Busca aplicaciones desconocidas con permisos amplios y consentimiento de usuario. Revoca lo que nadie reconozca y restringe quién puede dar consentimiento.</p>
+<h2>5. Reenvíos de correo (20 minutos)</h2>
+<pre><code>Connect-ExchangeOnline
+Get-Mailbox -ResultSize Unlimited |
+  Where-Object { $_.ForwardingSmtpAddress -or $_.ForwardingAddress } |
+  Select-Object UserPrincipalName, ForwardingSmtpAddress, ForwardingAddress</code></pre>
+<p>Un reenvío a una dirección externa que nadie recuerda crear es una de las señales de <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">BEC</a>. Revisa también las reglas de bandeja que reenvían o mueven correo.</p>
+<h2>6. Políticas de acceso (20 minutos)</h2>
+<p>Comprueba que existen las políticas base y que ninguna cuenta está excluida sin motivo. Lista y orden en <a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">acceso condicional: las políticas base</a>. Mira también la puntuación de seguridad (Secure Score) en el portal de Defender, que sirve como lista de tareas priorizada.</p>
+<h2>Qué hacer con lo que encuentres</h2>
+<ol>
+  <li>Anota cada hallazgo con responsable y fecha, en una hoja.</li>
+  <li>Arregla primero lo que sea de riesgo alto y esfuerzo bajo: MFA a administradores, bajas de cuentas, reenvíos desconocidos.</li>
+  <li>Repite cada trimestre. La utilidad de una auditoría está en la comparación entre fechas.</li>
+</ol>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Cada cuánto conviene revisar los permisos?</h3>
+<p>Como mínimo cada trimestre, y siempre tras cambios grandes (fusiones, salidas de personal clave, migraciones).</p>
+<h3>¿Necesito licencias especiales?</h3>
+<p>Para lo básico no. La actividad de inicio de sesión requiere Entra ID P1, y las revisiones de acceso automáticas, Entra ID Governance.</p>
+<h3>¿Es seguro ejecutar estos comandos?</h3>
+<p>Son de solo lectura y no modifican nada, pero pruébalos primero con una cuenta de lectura y revisa el alcance de los permisos que concedes a Graph.</p>

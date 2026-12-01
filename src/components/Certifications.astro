@@ -12,7 +12,6 @@
  */
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
-import { api } from '../config';
 import { getImage } from 'astro:assets';
 import { buildLogoMap, fetchCertificationSummaries } from '../lib/certifications';
 import StatusPanel from './StatusPanel.astro';
@@ -24,7 +23,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const apiUrl = api(`/api/certifications.php?lang=${lang}`);
+const apiUrl = '/data/certifications.json';
 
 // Primer pintado en build-time (ver src/lib/certifications.ts). Lista plana,
 // sin agrupar por emisor: initCerts() la sustituye por la vista agrupada en

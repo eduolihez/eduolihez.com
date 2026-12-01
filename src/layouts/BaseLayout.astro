@@ -169,7 +169,8 @@ const t = useTranslations(lang);
     <!-- Reveal on scroll (aparicion suave de secciones) -->
     <script src="../scripts/reveal.ts"></script>
 
-    <!-- Registro de visita (analitica propia via PHP/MySQL) -->
-    <script src="../scripts/analytics.ts"></script>
+    <!-- Analitica propia (PHP/MySQL) retirada al migrar fuera de CDMON: la medicion
+         la hace Cloudflare Web Analytics (sin cookies). src/scripts/analytics.ts se
+         conserva con sus tests por si algun dia vuelve un backend propio. -->
   </body>
 </html>

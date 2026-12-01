@@ -1,0 +1,36 @@
+<p>El primer que s'aprèn en un SOC és que la cua no es buida. Sempre hi ha més alertes que hores, i la feina no consisteix a mirar-les totes sinó a <strong>encertar l'ordre</strong>. Això és com ho enfoco jo.</p>
+
+<h2>La severitat no és la prioritat</h2>
+<p>Tota alerta arriba amb una severitat posada pel fabricant. És un punt de partida útil i un mal criteri únic, perquè aquesta etiqueta es calcula en el buit: descriu com de greu <em>seria</em> aquell esdeveniment en abstracte, sense saber res de la teva organització.</p>
+<p>La prioritat real surt de creuar aquesta severitat amb el context:</p>
+<ul>
+  <li><strong>Quin actiu és.</strong> El mateix esdeveniment no pesa igual en un portàtil de becari que en un controlador de domini.</li>
+  <li><strong>Quin usuari.</strong> Un compte amb privilegis d'administració canvia la conversa sencera.</li>
+  <li><strong>Quan.</strong> Activitat normal a les onze del matí; la mateixa a les quatre de la matinada d'un diumenge mereix una mirada.</li>
+  <li><strong>Què hi ha al voltant.</strong> Una alerta mitjana aïllada és soroll. Tres alertes mitjanes sobre el mateix host en deu minuts són una cadena.</li>
+</ul>
+<p>Aquest últim punt és on una plataforma XDR se separa d'un SIEM clàssic. Treballant amb <strong>Trend Micro Vision One</strong>, el que més m'ha canviat el triatge no és detectar més coses, sinó que els esdeveniments arribin ja <strong>correlacionats</strong>. Veure la cadena completa (correu, execució, connexió de sortida) evita l'error de tancar tres alertes per separat com a poc rellevants quan juntes expliquen una altra història.</p>
+
+<h2>Les tres preguntes</h2>
+<p>En obrir una alerta vaig sempre en el mateix ordre, i en aquest ordre concret:</p>
+<ol>
+  <li><strong>És real?</strong> Distingir detecció d'incident. La major part del volum mor aquí, i està bé que sigui així.</li>
+  <li><strong>És rellevant?</strong> Pot ser perfectament real i no importar. Un escaneig bloquejat al perímetre és real i no és un incident.</li>
+  <li><strong>Està contingut?</strong> Si ha passat alguna cosa, el que és urgent no és entendre-ho del tot: és que deixi d'estendre's. Entendre ve després.</li>
+</ol>
+<p>L'ordre importa perquè l'error car és saltar-se la tercera per continuar investigant la primera. La curiositat tècnica estira molt, i contenir és avorrit comparat amb reconstruir. Contenir primer.</p>
+
+<h2>Enriquir abans d'escalar</h2>
+<p>Una alerta escalada sense context trasllada la feina al nivell següent i no estalvia res. Abans de moure alguna cosa cap amunt intento portar respost:</p>
+<ul>
+  <li>Què fa normalment aquell host o aquell usuari, per tenir amb què comparar.</li>
+  <li>Si l'indicador apareix en fonts d'intel·ligència i des de quan.</li>
+  <li>Si això ja s'havia vist abans i com es va tancar llavors.</li>
+  <li>Què s'ha fet ja i què està pendent.</li>
+</ul>
+<p>El tercer es paga sol. La meitat de les alertes que arriben són variacions d'alguna cosa ja resolta, i sense registre de la decisió anterior l'anàlisi es repeteix sencera cada vegada.</p>
+
+<h2>Un fals positiu recurrent és un error de la regla</h2>
+<p>Aquesta és la part que més es descuida, perquè tancar ràpid sempre sembla més productiu que arreglar. Si una alerta es tanca com a fals positiu per sistema, el problema ja no és l'alerta: <strong>és la regla</strong>. Cada repetició costa atenció, i l'atenció és el recurs escàs d'un SOC.</p>
+<p>Pitjor encara: una cua plena de soroll conegut educa l'equip a tancar de pressa. I el dia que entri alguna cosa de debò, arribarà amb el mateix aspecte que les mil anteriors.</p>
+<p>Ajustar una regla no és abaixar la guàrdia. És decidir a consciència què mereix interrompre una persona, en lloc de deixar que ho decideixi un valor per defecte que va posar algú que no coneix la teva xarxa.</p>

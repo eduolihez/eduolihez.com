@@ -1,0 +1,83 @@
+<p>KQL (Kusto Query Language) is the language used to query telemetry in Microsoft Defender XDR and Microsoft Sentinel. This article gathers four read-only queries on sign-ins, processes and email, using the tables and columns as they appear in Microsoft Learn in November 2026. They are a starting point: thresholds and account names must be adapted to each environment, and it is best to try them first in a test tenant.</p>
+<p><strong>Short answer:</strong> to hunt in Defender, you only need to know which table answers each question. SigninLogs or EntraIdSignInEvents for identities, DeviceProcessEvents for processes, EmailEvents for email and CloudAppEvents for Microsoft 365 activity. Always limit the time range with <code>Timestamp &gt; ago(...)</code>, filter before joining tables and project only the columns you are going to read.</p>
+<h2>What KQL is and where it runs</h2>
+<p>In the Defender portal, you write the query under Hunting &gt; Advanced hunting. That tool lets you explore up to 30 days of raw data from Defender for Endpoint, Defender for Office 365, Defender for Cloud Apps and Defender for Identity. If a Microsoft Sentinel workspace is onboarded to the portal, you can also query its tables, with whatever retention that workspace has configured.</p>
+<p>Each table depends on the service that populates it being deployed. DeviceProcessEvents comes from Defender for Endpoint, EmailEvents from Defender for Office 365 and CloudAppEvents from Defender for Cloud Apps, which also needs the Microsoft 365 activities connector. If the service is not there, the query does not fail: it simply returns no rows.</p>
+<h2>Three rules before running anything</h2>
+<ol><li><strong>Filter by time first.</strong> A condition such as <code>Timestamp &gt; ago(1d)</code> at the start reduces the volume before any transformation.</li>
+<li><strong>Filter before joining.</strong> Reduce each table before the <code>join</code>, put the smaller one on the left and use <code>kind=inner</code>: the default type (innerunique) removes duplicate rows from the left side and can hide results.</li>
+<li><strong>Project only what is useful.</strong> A <code>project</code> with the columns you are going to read makes the results legible and, before a join, faster too.</li></ol>
+<p>One more detail from Microsoft's guidance: <code>has</code> performs better than <code>contains</code> when you are looking for a whole word.</p>
+<h2>Suspicious sign-ins</h2>
+<h3>Relevant table and columns</h3>
+<p>SigninLogs is the Microsoft Entra ID sign-in table in Log Analytics and Sentinel. The most commonly used columns when starting out are <code>TimeGenerated</code>, <code>UserPrincipalName</code>, <code>IPAddress</code>, <code>ResultType</code> (0 means success and any other value is a failure), <code>ResultDescription</code>, <code>Location</code>, <code>AppDisplayName</code> and <code>ClientAppUsed</code>.</p>
+<p>In the native Defender schema the equivalent table is EntraIdSignInEvents, with <code>Timestamp</code>, <code>AccountUpn</code>, <code>IPAddress</code>, <code>ErrorCode</code>, <code>Country</code> and <code>Application</code>. It requires a Microsoft Entra ID P2 license. The documentation announced that on 19 October 2026 it replaced AADSignInEventsBeta and that old queries would be migrated automatically. If you come across older material using AADSignInEventsBeta, change the table name and check the columns.</p>
+<h3>Query: repeated failures followed by a success</h3>
+<p>It looks for an IP that accumulates five or more failures for an account and then gets in within the hour after the last failure. The five and the hour are example values.</p>
+<pre><code>let ventana = 1h;
+let fallos = SigninLogs
+| where TimeGenerated &gt; ago(1d)
+| where ResultType in ("50126", "50053")
+| summarize Fallos = count(), UltimoFallo = max(TimeGenerated) by UserPrincipalName, IPAddress
+| where Fallos &gt;= 5;
+SigninLogs
+| where TimeGenerated &gt; ago(1d)
+| where ResultType == "0"
+| project UserPrincipalName, IPAddress, Exito = TimeGenerated
+| join kind=inner fallos on UserPrincipalName, IPAddress
+| where Exito &gt; UltimoFallo and Exito - UltimoFallo &lt; ventana
+| project UserPrincipalName, IPAddress, Fallos, UltimoFallo, Exito</code></pre>
+<p>Here a failure means a wrong password (<code>50126</code>) or a locked account (<code>50053</code>). If you count everything that is not <code>0</code>, pending-MFA prompts (<code>50074</code>, <code>50076</code>) get in too and the result fills up with noise. Also, <code>SigninLogs</code> only holds interactive sign-ins; non-interactive ones live in <code>AADNonInteractiveUserSignInLogs</code>.</p>
+<p>The result does not prove a compromise: someone who forgets their password produces the same pattern. To decide, look at the country (<code>Location</code>), the client (<code>ClientAppUsed</code>) and whether the IP shows up on other accounts. This query groups by user, so it will not see an attack that spreads a few attempts across many accounts.</p>
+<h2>Processes and command line (DeviceProcessEvents)</h2>
+<p>DeviceProcessEvents records process creation. The usual columns are <code>FileName</code>, <code>ProcessCommandLine</code>, <code>AccountName</code>, <code>DeviceName</code>, <code>InitiatingProcessFileName</code> and <code>InitiatingProcessCommandLine</code>. Microsoft recommends identifying the program by its file name and not by the full command line, and comparing case-insensitively (<code>in~</code>, <code>=~</code>), because the same command can be written in many ways.</p>
+<h3>Query: PowerShell with encoded arguments</h3>
+<p>The <code>-EncodedCommand</code> parameter of powershell.exe accepts a Base64 string with UTF-16LE encoding. It has legitimate uses, so this query is for review, not for blind alerting.</p>
+<pre><code>DeviceProcessEvents
+| where Timestamp &gt; ago(7d)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where ProcessCommandLine matches regex @"(?i)\s-(e|ec|en[a-z]*)\s"
+| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine,
+    InitiatingProcessFileName, InitiatingProcessCommandLine
+| order by Timestamp desc
+| limit 100</code></pre>
+<p>The regular expression covers the abbreviations PowerShell accepts for the parameter (<code>-e</code>, <code>-ec</code>, <code>-enc</code> and similar); try it in a test tenant first. To read the content, decode the Base64 as UTF-16LE outside the query. Look at the parent process too: an unexpected <code>InitiatingProcessFileName</code> often tells you more than the command itself.</p>
+<h2>Email and inbox rules (EmailEvents, CloudAppEvents)</h2>
+<p>EmailEvents stores the processing of each email. To review phishing that reached the mailbox, the relevant columns are <code>ThreatTypes</code>, <code>DeliveryLocation</code> and <code>LatestDeliveryLocation</code>, which reflects the most recent location of the message, for example if it was removed after delivery. <code>EmailDirection</code> takes the values Inbound, Outbound and Intra-org.</p>
+<pre><code>EmailEvents
+| where Timestamp &gt; ago(7d)
+| where EmailDirection == "Inbound"
+| where ThreatTypes has "Phish"
+| project Timestamp, NetworkMessageId, SenderFromAddress, RecipientEmailAddress,
+    Subject, DeliveryLocation, LatestDeliveryLocation, DetectionMethods
+| order by Timestamp desc</code></pre>
+<p>For inbox rules and forwarding, CloudAppEvents collects Exchange Online activity. The <code>ActionType</code> names in the query come from Microsoft's alert classification guides on forwarding and inbox manipulation.</p>
+<pre><code>CloudAppEvents
+| where Timestamp &gt; ago(7d)
+| where ActionType in ("New-InboxRule", "UpdateInboxRules", "Set-InboxRule", "Set-Mailbox")
+| project Timestamp, AccountDisplayName, AccountObjectId, ActionType,
+    IPAddress, CountryCode, Isp, UserAgent, RawEventData
+| order by Timestamp desc</code></pre>
+<p>The rule configuration is in <code>RawEventData</code>. Compare <code>IPAddress</code>, <code>Isp</code> and <code>CountryCode</code> with the user's usual history.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Row limit:</strong> each query returns at most 100,000 records, and results cannot exceed 64 MB.</li>
+<li><strong>Timeout:</strong> a query that runs past 10 minutes ends in an error. Narrow the time range or filter earlier.</li>
+<li><strong>CPU quota:</strong> if the tenant reaches 100%, queries are blocked until the next 15-minute cycle. The portal shows whether a query has Low, Medium or High usage.</li>
+<li><strong>Time zone:</strong> queries are written in UTC. The portal converts the results to the time zone you have configured, and that difference causes confusion when comparing with other sources.</li>
+<li><strong>Retention:</strong> 30 days for native Defender data. For more, you need Sentinel or to export the data.</li>
+<li><strong>No expected size:</strong> if you do not know how many rows a query will return, run <code>count</code> first or add <code>limit</code>.</li>
+</ul>
+<h2>How it connects with triage and BEC</h2>
+<p>These queries answer specific questions within a broader workflow. The order in which to look at alerts is in <a href="/blog/post/triaje-de-alertas-en-un-soc-en-que-orden-mirar/">alert triage in a SOC</a>. Inbox rules and sign-ins from unusual locations fit with the <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">business email compromise signals in Microsoft 365</a>.</p>
+<h2>Frequently asked questions</h2>
+<h3>Where do I run these queries?</h3>
+<p>The Defender ones (DeviceProcessEvents, EmailEvents, CloudAppEvents) in Hunting &gt; Advanced hunting in the Defender portal. SigninLogs in Log Analytics, or in the Defender portal if you have onboarded the Sentinel workspace.</p>
+<h3>How many days back can I query?</h3>
+<p>Up to 30 days of native Defender data. Sentinel tables depend on the retention configured in the workspace.</p>
+<h3>Should I use SigninLogs or EntraIdSignInEvents?</h3>
+<p>It depends on where your data is. SigninLogs is the Log Analytics and Sentinel table; EntraIdSignInEvents is in the Defender schema and requires an Entra ID P2 license. The column names differ, so they cannot be swapped without adapting the query.</p>
+<h3>Why does my query return nothing?</h3>
+<p>Most often the service that populates the table is not deployed, the CloudAppEvents connector does not have Microsoft 365 activities enabled, or a permission to access that data is missing. After that, check the time range and the exact values of the filters.</p>
+<h3>Can I turn them into detection rules?</h3>
+<p>Microsoft states that the same hunting queries can be used to create custom detection rules. Quotas apply separately to manual queries and to rules, so optimize before scheduling them.</p>

@@ -1,0 +1,64 @@
+<p>El error que más veces he visto, y que cometí yo también al principio, es ordenar una lista de CVEs por CVSS y llamar a eso priorización. El CVSS mide gravedad técnica en abstracto. No dice si alguien está explotando ese fallo ahora mismo. Son preguntas distintas, y tratarlas como si fueran la misma hace que se gasten semanas en un CVE de 9.8 que nadie usa mientras uno de 6.5 se explota activamente.</p>
+<p><strong>Respuesta corta:</strong> ordeno por este orden: primero lo que está en el catálogo KEV de CISA, después lo que tiene un EPSS alto, y dentro de cada grupo desempato por exposición y criticidad del activo. El CVSS lo uso para desempatar, no para abrir la lista.</p>
+<h2>Tres fuentes, tres preguntas distintas</h2>
+<p>Cada una de las siguientes responde algo que las otras dos no saben:</p>
+<ul>
+  <li><strong>NVD</strong> responde que es el fallo: CVSS, CWE, y la versión que lo corrige.</li>
+  <li><strong>CISA KEV</strong> responde si se está explotando de verdad, ahora mismo, confirmado.</li>
+  <li><strong>EPSS</strong> responde la probabilidad de que se explote en los próximos 30 días, aunque todavía no esté en KEV.</li>
+</ul>
+<p>Ninguna sustituye a las otras dos. NVD sin las otras da listas larguísimas sin orden real. KEV solo es binario: dentro o fuera. EPSS solo es un número sin contexto de que corrige.</p>
+<h2>El criterio que aplico</h2>
+<p>Con las tres cruzadas, el orden queda así, sin excepciones:</p>
+<ol>
+  <li>Si esta en <strong>KEV</strong>, va primero. Da igual el CVSS.</li>
+  <li>Si no está en KEV pero el <strong>EPSS es alto</strong>, va después. Es la señal de que empieza a explotarse.</li>
+  <li>CVSS alto con EPSS bajo y fuera de KEV puede esperar al ciclo normal de parcheo.</li>
+</ol>
+<p>La sorpresa la primera vez que aplico esto sobre un tenant real siempre es la misma: la lista final no se parece nada a la que sale de ordenar solo por CVSS.</p>
+<h2>El método completo, paso a paso</h2>
+<p>La regla de arriba se completa con dos datos que no salen de ninguna base pública: dónde está el activo y qué pasa si cae. Lo hago en cinco pasos:</p>
+<ol>
+  <li><strong>CVSS</strong> desde NVD: sirve para saber el impacto técnico si el fallo se explota. No decide el orden, pero ayuda a desempatar.</li>
+  <li><strong>KEV</strong>: ¿está el CVE en el catálogo de CISA? Si lo está, hay explotación confirmada y el plazo se acorta.</li>
+  <li><strong>EPSS</strong>: probabilidad entre 0 y 1 de explotación en 30 días. El umbral de &laquo;alto&raquo; no es oficial: lo fijo yo según el volumen de CVEs que puedo parchear de verdad, y lo reviso de vez en cuando.</li>
+  <li><strong>Exposición del activo</strong>: ¿está accesible desde internet, solo desde la red interna, o aislado? Un fallo explotable en remoto en un servicio publicado pesa mucho más que el mismo fallo en un equipo sin acceso desde fuera.</li>
+  <li><strong>Criticidad del activo</strong>: ¿es un controlador de dominio, un servidor de ficheros o un portátil de pruebas? Cuanto más daño haga perderlo, más arriba sube.</li>
+</ol>
+<p>Los pasos 2 y 3 fijan el grupo (urgente, siguiente, ciclo normal). Los pasos 4 y 5 ordenan dentro del grupo. El paso 1 desempata cuando todo lo demás es igual.</p>
+<h2>Cómo consulto EPSS y KEV</h2>
+<p>Las dos fuentes son públicas y gratuitas. FIRST publica una API de EPSS que acepta varios CVE separados por comas:</p>
+<pre><code>curl -s "https://api.first.org/data/v1/epss?cve=CVE-2021-44228,CVE-2023-4863"</code></pre>
+<p>Devuelve un JSON con dos campos por CVE: <code>epss</code> (la probabilidad, de 0 a 1) y <code>percentile</code> (en qué posición queda frente al resto de CVEs). Los dos vienen como texto y llevan la fecha del cálculo, que se actualiza a diario. Para quedarte solo con lo que te interesa, si tienes <code>jq</code>:</p>
+<pre><code>curl -s "https://api.first.org/data/v1/epss?cve=CVE-2021-44228" | jq -r '.data[] | [.cve, .epss, .percentile] | @tsv'</code></pre>
+<p>El catálogo KEV es un único JSON que CISA publica entero. Lo descargo una vez y consulto en local:</p>
+<pre><code>curl -s -o kev.json https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+jq -r '.vulnerabilities[] | select(.cveID=="CVE-2021-44228") | [.cveID, .dateAdded, .dueDate, .knownRansomwareCampaignUse] | @tsv' kev.json</code></pre>
+<p>Si el CVE no está, no sale ninguna línea. Cada entrada trae, entre otros campos, la fecha de alta (<code>dateAdded</code>), la fecha límite que CISA marca para las agencias federales (<code>dueDate</code>) y si se ha usado en campañas de ransomware (<code>knownRansomwareCampaignUse</code>). Y para el detalle del fallo, la API 2.0 de NVD:</p>
+<pre><code>curl -s "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228"</code></pre>
+<p>Sin clave de API, NVD limita las peticiones, así que para listas largas conviene pedir una clave y guardar las respuestas en caché.</p>
+<h2>Un ejemplo trabajado (ilustrativo)</h2>
+<p>Los datos de este ejemplo son inventados y solo sirven para ver cómo se aplica el orden. Imagina cuatro hallazgos en una red pequeña:</p>
+<ul>
+  <li><strong>A:</strong> CVSS 9.8, fuera de KEV, EPSS muy bajo, en un equipo interno sin acceso desde fuera.</li>
+  <li><strong>B:</strong> CVSS 6.5, dentro de KEV, en un VPN publicado en internet.</li>
+  <li><strong>C:</strong> CVSS 7.5, fuera de KEV, EPSS alto, en un servidor web publicado.</li>
+  <li><strong>D:</strong> CVSS 8.8, dentro de KEV, en un portátil de pruebas aislado.</li>
+</ul>
+<p>Orden de parcheo: B primero (KEV, expuesto, y el acceso remoto es un blanco habitual), D segundo (KEV, aunque el activo pesa poco), C tercero (EPSS alto y expuesto) y A al final, a pesar de tener el CVSS más alto. Ordenando solo por CVSS habría salido A, D, C, B: el fallo que ya se explota en internet quedaba el último.</p>
+<h2>Por qué lo automaticé</h2>
+<p>Cruzar tres fuentes a mano cada mes no escala, y es justo el tipo de tarea que se salta cuando hay prisa, que es precisamente cuando más falta hace. Lo integré en el generador de informes que uso para los clientes: cada CVE que aparece se enriquece automáticamente contra las tres fuentes antes de entrar en el documento, con cache en disco para no volver a preguntar por un CVE que ya se consultó. <a href="https://github.com/eduolihez/vision-one-crem-report-generator">El código está publicado</a> si a alguien le sirve de referencia.</p>
+<h2>Lo que ninguna de las tres sabe</h2>
+<p>Ni NVD, ni KEV, ni EPSS saben si el activo afectado es un portátil de pruebas o un controlador de dominio. Eso solo lo sabe quien conoce la red. La automatización ordena por señal técnica; el contexto de negocio lo sigue poniendo una persona, y ahí es donde de verdad se decide qué se parchea esta semana y qué espera al mes que viene.</p>
+<p><strong>Relacionado:</strong> <a href="/blog/post/vigilar-el-catalogo-kev-de-cisa-sin-servidor/">automaticé la vigilancia del propio catálogo KEV</a> para no depender de acordarme de consultarlo.</p>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Qué es EPSS y qué significa un valor de 0,10?</h3>
+<p>EPSS (Exploit Prediction Scoring System) es un modelo de FIRST que estima la probabilidad de que un CVE se explote en los próximos 30 días y publica una puntuación entre 0 y 1 cada día. Un 0,10 es una probabilidad estimada del 10 %. Como la mayoría de CVEs tienen valores cercanos a cero, un 0,10 ya queda por encima de la gran mayoría.</p>
+<h3>¿Si un CVE está en KEV, hay que parchearlo siempre primero?</h3>
+<p>Es mi regla por defecto, porque KEV solo incluye vulnerabilidades con explotación confirmada. La excepción razonable es un activo que no está afectado en la práctica, por ejemplo porque el componente vulnerable no está en uso o ya hay una mitigación aplicada. Aun así, lo dejo anotado y no lo descarto sin más.</p>
+<h3>¿Un EPSS bajo significa que puedo ignorar el CVE?</h3>
+<p>No. EPSS es una probabilidad, no una garantía, y no conoce tu entorno. Un CVSS alto con EPSS bajo y fuera de KEV puede esperar al ciclo normal de parcheo, pero sigue en la lista y se vuelve a evaluar cuando cambia alguna de las señales.</p>
+<h3>¿Con qué frecuencia se actualizan EPSS y KEV?</h3>
+<p>EPSS se recalcula a diario. KEV se actualiza cuando CISA añade entradas, sin calendario fijo. Por eso conviene consultarlos en cada informe y no reutilizar datos viejos.</p>
+<h3>¿Sirve este método si solo tengo un puñado de servidores?</h3>
+<p>Sí, y se hace a mano en un rato. Con pocos activos es incluso más fácil, porque conoces la exposición y la criticidad de cada uno de memoria. Lo que cambia con el tamaño es que a partir de cierto punto hay que automatizar la consulta.</p>

@@ -1,0 +1,35 @@
+<p>El Business Email Compromise (BEC) és un frau en què l'atacant es fa passar per algú de confiança, o directament fa servir la seva bústia compromesa, per aconseguir un pagament o dades. No sol dur adjunts maliciosos ni enllaços a malware, així que els filtres clàssics el deixen passar. Segons l'informe IC3 de l'FBI, el 2024 el BEC va causar pèrdues declarades de gairebé 2.800 milions de dòlars només als Estats Units, molt per sobre del ransomware.</p>
+<p>Quan el BEC surt d'un compte real compromès, deixa rastre als logs de Microsoft 365. Aquests són els senyals que convé buscar.</p>
+<h2>1. L'inici de sessió</h2>
+<p>Quasi sempre comença amb credencials robades per phishing, i cada cop més amb un proxy AiTM que també roba la cookie de sessió i salta l'MFA tradicional. Als logs d'inici de sessió d'Entra ID:</p>
+<ul>
+  <li>IP d'un proveïdor d'hostatge o VPN comercial, no d'un ISP residencial ni de l'oficina.</li>
+  <li>País o ciutat que no encaixa amb l'usuari, o «viatge impossible» respecte a l'inici de sessió anterior.</li>
+  <li>Un user agent diferent de l'habitual de l'usuari, de vegades de llibreries com <code>python-requests</code> o <code>axios</code>.</li>
+  <li>Un inici de sessió correcte just després que l'usuari fes clic en un enllaç d'un correu.</li>
+</ul>
+<h2>2. Les regles de la safata d'entrada</h2>
+<p>És el senyal més fiable i el que menys falsos positius dona, perquè el primer que fa l'atacant és amagar-se: una regla que mou a «RSS» o «Arxiu» i marca com a llegit qualsevol correu que contingui «factura», «pagament», «transferència» o el nom del proveïdor que vol suplantar. Així la víctima no veu les respostes.</p>
+<p>Al registre d'auditoria unificat, les operacions <code>New-InboxRule</code>, <code>Set-InboxRule</code> i <code>UpdateInboxRules</code>. Desconfia de regles amb noms d'un sol caràcter («.», «..», «a») o que mouen a carpetes que ningú fa servir.</p>
+<h2>3. Reenviaments externs</h2>
+<p>Un <code>Set-Mailbox</code> amb <code>ForwardingSmtpAddress</code> cap a una adreça externa, o una regla que reenvia còpia de tot. L'ideal és bloquejar el reenviament automàtic extern a la política antispam de sortida i crear excepcions només quan hi hagi un motiu.</p>
+<h2>4. Aplicacions OAuth amb permisos de correu</h2>
+<p>Una variant més persistent: l'atacant aconsegueix que l'usuari consenti una aplicació amb permisos com <code>Mail.Read</code> o <code>Mail.Send</code>. Encara que es canviï la contrasenya, l'app continua tenint accés. Revisa els consentiments recents a Entra ID i restringeix qui pot donar-los, com explico a l'article de <a href="/ca/blog/post/minim-privilegi-a-microsoft-entra-id/">mínim privilegi a Entra ID</a>.</p>
+<h2>5. El frau en si</h2>
+<p>El correu final: «hem canviat de banc, a partir d'ara els pagaments a aquest compte», amb un fil real de conversa al darrere i de vegades des d'un domini quasi idèntic al del proveïdor. Aquí la defensa ja no és tècnica: qualsevol canvi de dades bancàries es verifica per un canal diferent (una trucada al número que ja tenies, no al del correu).</p>
+<h2>Resposta en l'ordre correcte</h2>
+<ol>
+  <li>Revocar les sessions de l'usuari (<code>Revoke-MgUserSignInSession</code>), no només canviar la contrasenya: la cookie robada continua valent.</li>
+  <li>Restablir la contrasenya i revisar els mètodes d'MFA registrats, per si l'atacant hi ha afegit el seu.</li>
+  <li>Eliminar regles de safata i reenviaments maliciosos.</li>
+  <li>Revisar i revocar consentiments OAuth sospitosos.</li>
+  <li>Buscar al registre d'auditoria quins correus es van llegir i enviar durant l'accés, i avisar els destinataris.</li>
+</ol>
+<p>Perquè no es repeteixi, el que més redueix el risc és l'<a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">MFA resistent al phishing</a> en els usuaris de finances i direcció, juntament amb <a href="/ca/blog/post/spf-dkim-i-dmarc-de-p-none-a-p-reject/">DMARC en p=reject</a> perquè ningú pugui suplantar el teu domini des de fora.</p>
+<h2>Preguntes freqüents</h2>
+<h3>Què és el BEC?</h3>
+<p>Business Email Compromise: frau per correu en què l'atacant suplanta un directiu, un empleat o un proveïdor, o fa servir el seu compte compromès, per aconseguir transferències, canvis de compte bancari o informació sensible.</p>
+<h3>Canviar la contrasenya n'hi ha prou per fer fora l'atacant?</h3>
+<p>No. Cal revocar les sessions actives, revisar els mètodes d'MFA, les regles de safata i les aplicacions amb consentiment. Si no, l'atacant conserva l'accés.</p>
+<h3>Com distingeixo un BEC d'un phishing normal?</h3>
+<p>El phishing busca credencials o instal·lar malware de manera massiva. El BEC és dirigit, sol anar sense enllaços ni adjunts i busca diners directament, recolzant-se en una relació de confiança real.</p>

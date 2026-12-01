@@ -1,0 +1,39 @@
+<p><strong>Resposta curta:</strong> sí, es pot comprovar sense revelar-la. Es calcula el SHA-1 de la contrasenya en local, s'envien a Have I Been Pwned només els cinc primers caràcters del hash i la comparació final es fa al navegador. El servidor mai no veu ni la teva contrasenya ni el hash complet. Aquesta tècnica es diu k-anonimat.</p>
+<p>Quan vaig construir <strong>Password Sentinel</strong>, una extensió de navegador que avisa si una contrasenya apareix en filtracions conegudes, el problema no era tècnic sinó de confiança. Per saber si la teva contrasenya és en una bretxa cal comparar-la amb un corpus de centenars de milions. I aquest corpus no cap en una extensió.</p>
+<p>La solució òbvia és preguntar-ho a un servidor. La solució òbvia és també terrible: implicaria que la meva extensió envia les teves contrasenyes a un tercer. Ningú no hauria d'instal·lar això, i jo no volia escriure-ho.</p>
+
+<h2>El truc: preguntar sense dir què preguntes</h2>
+<p>Have I Been Pwned ho resol amb una tècnica anomenada <strong>k-anonimat</strong>. La idea és que, en comptes de preguntar per la teva contrasenya, preguntes per un grup prou gran de candidates perquè la teva s'hi perdi dins.</p>
+<p>El procediment té tres passos:</p>
+<ul>
+  <li>Es calcula el <code>SHA-1</code> de la contrasenya <strong>en local</strong>, dins del navegador.</li>
+  <li>S'envien al servidor únicament els <strong>cinc primers caràcters</strong> hexadecimals d'aquest hash. Res més.</li>
+  <li>El servidor retorna tots els hashes de la seva base que comencen per aquest prefix, i la comparació final es fa <strong>una altra vegada en local</strong>.</li>
+</ul>
+<pre><code>Contrasenya: correcthorsebatterystaple
+SHA-1:       BE4A8DE9AFCEE30B29C0A0AB29F9E7A9CF4E1B2C
+S'envia:     BE4A8
+Es rep:      ~800 sufixos que comencen per BE4A8
+Es compara:  al navegador, contra la llista rebuda</code></pre>
+
+<h2>Per què els números funcionen</h2>
+<p>Cinc caràcters hexadecimals donen <code>16^5</code>, una mica més d'un milió de prefixos possibles. Repartits sobre un corpus d'uns 850 milions de hashes, a cada prefix li toquen de l'ordre de <strong>800 candidats</strong>.</p>
+<p>Això vol dir que el servidor sap que has preguntat per una d'unes 800 contrasenyes, sense cap manera de distingir quina. I no pot afinar amb peticions successives, perquè cada consulta retorna el grup sencer: no hi ha un segon intent que estrenyi el cèrcol.</p>
+
+<h2>Tres detalls que convé no passar per alt</h2>
+<p><strong>SHA-1 aquí no és un defecte.</strong> És el primer que salta en llegir el protocol, i la resposta és que SHA-1 no s'està usant com a funció de seguretat: és l'índex del corpus. Que SHA-1 tingui col·lisions no ajuda ningú a esbrinar què has preguntat, perquè la part sensible mai no surt del navegador. Una altra cosa ben diferent seria usar SHA-1 per emmagatzemar contrasenyes, que sí que és un error greu.</p>
+<p><strong>TLS continua fent falta.</strong> El k-anonimat et protegeix del servidor. No et protegeix d'algú que observi la xarxa i vegi el prefix. Són dues capes diferents i les dues són necessàries.</p>
+<p><strong>Zero aparicions no vol dir contrasenya bona.</strong> Aquest és el malentès més comú. Que una contrasenya no sigui al corpus només vol dir que encara no s'ha filtrat. <code>Barcelona2026!</code> probablement doni zero resultats, i continua sent una contrasenya pèssima: cau en qualsevol atac de diccionari amb regles. La comprovació de filtracions descarta el que ja se sap trencat; no certifica el que queda.</p>
+
+<h2>El que em vaig endur d'escriure-ho</h2>
+<p>El k-anonimat m'interessa menys per la criptografia que pel plantejament. La pregunta de partida no va ser <em>com ho xifro</em>, sinó <strong>què és el mínim que ha de saber l'altra part per respondre'm</strong>. Gairebé sempre és molt menys del que s'acaba enviant per costum.</p>
+<p>És el mateix raonament que aplico a l'analítica d'aquest web: no deso adreces IP perquè per comptar visitants no me'n fan falta. Deso un hash amb sal i amb això n'hi ha prou. Recollir dades que no necessites no és neutre: és assumir un risc a canvi de res.</p>
+<p><strong>Relacionat:</strong> el mateix principi de minimitzar el que es confia a mans alienes apareix a <a href="/ca/blog/post/revocar-un-token-sense-enderrocar-la-sessio-sencera/">BinCat</a>, per revocar un token sense enderrocar tota la sessió.</p>
+
+<h2>Preguntes freqüents</h2>
+<h3>És segur comprovar la meva contrasenya a Have I Been Pwned?</h3>
+<p>Amb el mètode de rang, sí. La teva contrasenya i el seu hash complet no surten del navegador: només viatgen els cinc primers caràcters del hash, que corresponen a uns 800 candidats diferents. La connexió va per TLS, així que tampoc ho veu qui observi la xarxa.</p>
+<h3>Per què s'usa SHA-1 si està trencat?</h3>
+<p>Perquè aquí no protegeix res: només serveix d'índex per localitzar el grup de hashes. Les col·lisions de SHA-1 no ajuden a esbrinar quina contrasenya has buscat. Usar-lo per guardar contrasenyes sí que seria un error greu.</p>
+<h3>Si la meva contrasenya no apareix en filtracions, és bona?</h3>
+<p>No necessàriament. Només vol dir que encara no s'ha filtrat. Una contrasenya previsible com <code>Barcelona2026!</code> pot donar zero resultats i caure igualment en un atac de diccionari amb regles.</p>

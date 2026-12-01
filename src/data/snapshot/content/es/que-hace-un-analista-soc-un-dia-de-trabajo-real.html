@@ -1,0 +1,46 @@
+<p>Un analista SOC (Security Operations Center) vigila los sistemas de una organización para detectar, investigar y contener incidentes de seguridad. En la práctica, su día consiste en revisar alertas, decidir cuáles son reales, investigar las que lo son y escalar o contener lo que haga falta. No es un puesto de "hackear": es un puesto de analizar, comparar y decidir con rapidez y con poca información.</p>
+<h2>Cómo es un día normal</h2>
+<ol>
+  <li><strong>Traspaso.</strong> Se empieza leyendo qué dejó abierto el turno anterior: incidentes en curso, alertas pendientes de respuesta, cambios en la infraestructura.</li>
+  <li><strong>Cola de alertas.</strong> Se abre la consola (en mi caso Trend Micro Vision One) y se ordena lo que ha saltado. El orden importa más que la velocidad: lo explico en <a href="/blog/post/triaje-de-alertas-en-un-soc-en-que-orden-mirar/">triaje de alertas en un SOC</a>.</li>
+  <li><strong>Investigación.</strong> Para cada alerta real: qué activo y qué usuario, qué pasó antes y después, si el indicador aparece en fuentes de inteligencia, si esto ya se vio antes.</li>
+  <li><strong>Contención y escalado.</strong> Aislar un equipo, deshabilitar una cuenta, bloquear un dominio, o pasar el caso al nivel siguiente con todo el contexto ya reunido.</li>
+  <li><strong>Documentación.</strong> Cada decisión queda escrita en el ticket. Es la parte menos vistosa y la que más ahorra al día siguiente.</li>
+  <li><strong>Mejora.</strong> Afinar reglas que generan ruido, revisar falsos positivos recurrentes y <a href="/blog/post/automatizar-el-informe-semanal-del-soc-con-python/">automatizar informes</a> que se repiten.</li>
+</ol>
+<h2>Los niveles de un SOC</h2>
+<table>
+  <thead><tr><th>Nivel</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td>N1</td><td>Triaje: revisa alertas, descarta falsos positivos, escala lo relevante.</td></tr>
+    <tr><td>N2</td><td>Investigación y respuesta: analiza incidentes, contiene, coordina con otros equipos.</td></tr>
+    <tr><td>N3</td><td>Caza de amenazas, análisis forense y de malware, ingeniería de detección.</td></tr>
+  </tbody>
+</table>
+<p>Los nombres y los límites cambian de una empresa a otra, y en un SOC pequeño una misma persona hace de las tres cosas.</p>
+<h2>Con qué herramientas se trabaja</h2>
+<ul>
+  <li><strong>EDR / XDR</strong> para ver el endpoint, el correo y la identidad. Qué aporta cada uno está en <a href="/blog/post/xdr-vs-siem-vs-edr-diferencias-en-un-soc/">XDR, SIEM y EDR</a>.</li>
+  <li><strong>SIEM</strong> para centralizar logs y buscar en ellos.</li>
+  <li><strong>Gestor de tickets</strong> para registrar cada caso.</li>
+  <li><strong>Fuentes de inteligencia</strong> (VirusTotal, AbuseIPDB, el catálogo KEV de CISA) para saber si un indicador es conocido.</li>
+  <li><strong>Consola de correo y de identidad</strong> (Microsoft 365, Entra ID) para investigar <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">fraudes de correo</a> y cuentas comprometidas.</li>
+</ul>
+<h2>Qué hay que saber para empezar</h2>
+<ul>
+  <li>Redes básicas: TCP/IP, DNS, HTTP, qué es normal en un tráfico.</li>
+  <li>Windows y Active Directory: cómo se autentica un usuario y qué rastro deja.</li>
+  <li>Leer logs sin asustarse, y saber qué preguntar a una línea rara.</li>
+  <li>Algo de scripting (Python o PowerShell) para no repetir a mano lo que se puede automatizar.</li>
+  <li>Escribir claro: un buen resumen de incidente vale tanto como una buena detección.</li>
+</ul>
+<p>Mucha gente llega desde soporte técnico o administración de sistemas, y es una buena ruta: entender la infraestructura real pesa más que cualquier curso. Lo cuento en <a href="/blog/post/de-soporte-tecnico-a-soc-lo-que-cambio-no-fue-el-puesto/">de soporte técnico a SOC</a>, y qué certificaciones ayudan en <a href="/blog/post/certificaciones-para-empezar-como-analista-soc/">certificaciones para empezar como analista SOC</a>.</p>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Qué hace un analista SOC?</h3>
+<p>Monitoriza alertas de seguridad, decide cuáles son incidentes reales, los investiga y los contiene o escala. Además documenta cada caso y ayuda a afinar las reglas de detección para reducir el ruido.</p>
+<h3>¿Cuál es la diferencia entre un analista SOC y un pentester?</h3>
+<p>El analista SOC defiende: detecta y responde a ataques reales sobre los sistemas de la organización. El pentester ataca de forma autorizada para encontrar debilidades antes que los atacantes. Son perfiles complementarios.</p>
+<h3>¿Se puede entrar en un SOC sin experiencia previa?</h3>
+<p>Sí, en puestos de nivel 1, sobre todo con base en sistemas o redes, alguna certificación y práctica en laboratorios. Los SOC suelen valorar más la curiosidad y la capacidad de explicar un razonamiento que el título.</p>
+<h3>¿Hay que trabajar de noche?</h3>
+<p>Depende del SOC. Los que dan servicio 24x7 trabajan por turnos; otros cubren solo horario de oficina y dejan la noche a un servicio externo (MDR).</p>

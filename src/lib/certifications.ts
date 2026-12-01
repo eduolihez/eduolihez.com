@@ -5,9 +5,7 @@
  * la cuadricula completa (agrupada por emisor, con buscador y paginacion) al
  * cargar. Fallo en build = array vacio, nunca build roto.
  */
-import { SITE } from '../config';
 import type { Lang } from '../i18n/ui';
-import { fetchJsonSoft } from './buildFetch';
 
 export interface CertificationSummary {
   name?: string;
@@ -18,8 +16,14 @@ export interface CertificationSummary {
   issue_date?: string;
 }
 
-export async function fetchCertificationSummaries(lang: Lang): Promise<CertificationSummary[]> {
-  return fetchJsonSoft<CertificationSummary[]>(`${SITE.domain}/api/certifications.php?lang=${lang}`);
+const certFile = import.meta.glob<CertificationSummary[]>('../../public/data/certifications.json', {
+  eager: true,
+  import: 'default',
+});
+
+/** Mismas certificaciones en los tres idiomas: un solo JSON (/data/certifications.json). */
+export async function fetchCertificationSummaries(_lang: Lang): Promise<CertificationSummary[]> {
+  return certFile['../../public/data/certifications.json'] ?? [];
 }
 
 /** Convierte la URL remota de un logo en la de su version optimizada. */

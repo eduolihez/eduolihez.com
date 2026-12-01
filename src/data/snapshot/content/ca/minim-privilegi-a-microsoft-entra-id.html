@@ -1,0 +1,36 @@
+<p>El principi de mínim privilegi diu que cada compte té només els permisos que necessita, durant el temps que els necessita. A Microsoft Entra ID (l'antic Azure AD) això es tradueix en tres coses concretes: fer servir rols específics en lloc d'Administrador global, que els rols privilegiats siguin temporals amb PIM i tenir comptes d'emergència que funcionin quan tota la resta falla.</p>
+<p>És el mateix que <a href="/ca/blog/post/active-directory-els-deu-primers-canvis-en-qualsevol-domini-nou/">revisava a Active Directory amb Domain Admins</a>, però al núvol el radi d'impacte és més gran: un administrador global controla el correu, els fitxers de SharePoint i OneDrive, les identitats i, amb un clic, les subscripcions d'Azure.</p>
+<h2>Quants administradors globals són massa</h2>
+<p>Microsoft recomana <a href="https://learn.microsoft.com/es-es/entra/identity/role-based-access-control/best-practices">menys de cinc administradors globals</a> per inquilí. El normal és el contrari: el tècnic que va muntar l'inquilí, el proveïdor que va fer la migració, el director que ho va demanar «per si de cas» i algun compte de servei que ningú sap per a què és.</p>
+<p>Per treure'ls ràpid, des de PowerShell amb Microsoft Graph:</p>
+<pre><code>Connect-MgGraph -Scopes RoleManagement.Read.Directory
+$rol = Get-MgDirectoryRole -Filter "displayName eq 'Global Administrator'"
+Get-MgDirectoryRoleMember -DirectoryRoleId $rol.Id</code></pre>
+<h2>Rols específics en lloc d'Administrador global</h2>
+<p>Gairebé ningú necessita Administrador global per a la seva feina diària. Les tasques habituals tenen el seu rol:</p>
+<table>
+  <thead><tr><th>Tasca</th><th>Rol suficient</th></tr></thead>
+  <tbody>
+    <tr><td>Restablir contrasenyes</td><td>Helpdesk Administrator</td></tr>
+    <tr><td>Crear usuaris i grups</td><td>User Administrator</td></tr>
+    <tr><td>Gestionar bústies</td><td>Exchange Administrator</td></tr>
+    <tr><td>Revisar alertes</td><td>Security Reader / Operator</td></tr>
+    <tr><td>Llicències</td><td>License Administrator</td></tr>
+    <tr><td>Polítiques d'accés condicional</td><td>Conditional Access Administrator</td></tr>
+  </tbody>
+</table>
+<p>Un detall que es passa per alt: els permisos que té un usuari per <em>consentir aplicacions</em>. Si qualsevol pot donar permisos de lectura de correu a una app OAuth, el mínim privilegi en rols es queda curt. Convé restringir el consentiment a editors verificats o a un flux d'aprovació.</p>
+<h2>PIM: privilegi només quan cal</h2>
+<p>Privileged Identity Management converteix els rols en <em>elegibles</em> en lloc d'<em>actius</em>. La persona no és administradora fins que ho demana, justifica el motiu, passa MFA i, si es configura, algú ho aprova. Al cap d'unes hores el rol caduca sol.</p>
+<p>Per al SOC, l'avantatge és que un compte compromès sense rol actiu no pot fer quasi res, i cada activació queda registrada amb la seva justificació. Una activació d'Administrador global a les tres de la matinada és una alerta molt fàcil d'escriure.</p>
+<p>PIM requereix llicència Entra ID P2 (o Entra ID Governance). Si no n'hi ha, almenys separa el compte d'administració del compte diari amb què es llegeix el correu i es navega.</p>
+<h2>Comptes d'emergència (break-glass)</h2>
+<p>Dos comptes cloud-only, sense bústia, amb Administrador global permanent, exclosos de les polítiques d'accés condicional que et podrien deixar fora, i protegits amb clau FIDO2 física. Microsoft en recomana dos, amb credencials separades.</p>
+<p>El que quasi ningú fa: <strong>provar-los</strong> cada pocs mesos i tenir una alerta que salti cada cop que un d'ells inicia sessió. Si es fan servir i ningú se n'assabenta, són la porta del darrere perfecta.</p>
+<h2>Preguntes freqüents</h2>
+<h3>Què és el principi de mínim privilegi?</h3>
+<p>Concedir a cada usuari, aplicació o servei només els permisos imprescindibles per a la seva funció i durant el temps just. Redueix el que pot fer un atacant amb un compte robat.</p>
+<h3>PIM substitueix l'MFA?</h3>
+<p>No, el complementa. PIM pot exigir MFA a cada activació, i l'ideal és que sigui <a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">MFA resistent al phishing</a>.</p>
+<h3>Cada quant revisar els rols assignats?</h3>
+<p>Com a mínim trimestralment, i sempre que algú canviï de lloc o se'n vagi. És el mateix problema que el <a href="/ca/blog/post/joiner-mover-leaver-comptes-orfes/">cicle joiner-mover-leaver</a>, aplicat a privilegis.</p>

@@ -1,0 +1,27 @@
+<p>Una pime no necessita un pressupost de gran empresa per protegir-se del que de debò li passa: correus de phishing, comptes robats, ransomware i fraus de canvi de compte bancari. Aquestes deu mesures cobreixen la major part del risc habitual d'una petita empresa a Barcelona, Badalona o qualsevol altre lloc, quasi totes es fan amb eines que ja pagues (Microsoft 365 o Google Workspace) i es poden aplicar en un mes.</p>
+<h2>Les deu mesures, per ordre</h2>
+<ol>
+  <li><strong>MFA a tots els comptes de correu i d'administració.</strong> És la mesura que més risc treu per menys esforç. Millor si és <a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">resistent al phishing</a> almenys per a administradors i finances.</li>
+  <li><strong>Còpies de seguretat que no siguin a l'abast de l'atacant.</strong> Una còpia al mateix servidor o en una unitat de xarxa sempre connectada es xifra amb la resta. La regla 3-2-1: tres còpies, dos suports, una fora. I provar de restaurar de debò, almenys una vegada.</li>
+  <li><strong>Actualitzar sistemes i aplicacions.</strong> Activa les actualitzacions automàtiques i presta atenció especial a tot el que sigui exposat a internet (VPN, tallafocs, servidor de correu). Per decidir què urgeix, <a href="/ca/blog/post/prioritzar-cve-sense-refiar-se-nomes-del-cvss/">no miris només el CVSS</a>.</li>
+  <li><strong>Un usuari per a cada persona, i sense permisos d'administrador al dia a dia.</strong> Qui llegeix correu no hauria de ser administrador del domini. Detall a <a href="/ca/blog/post/minim-privilegi-a-microsoft-entra-id/">mínim privilegi</a>.</li>
+  <li><strong>Donar de baixa els comptes de qui se'n va, el mateix dia.</strong> És la fallada més repetida: <a href="/ca/blog/post/joiner-mover-leaver-comptes-orfes/">comptes òrfenes</a> que ningú revisa.</li>
+  <li><strong>Protegir el domini de correu amb SPF, DKIM i DMARC.</strong> Evita que algú enviï correus en nom de la teva empresa. Com arribar a <a href="/ca/blog/post/spf-dkim-i-dmarc-de-p-none-a-p-reject/">p=reject</a> sense perdre correu legítim.</li>
+  <li><strong>Un procediment per a canvis de compte bancari.</strong> Qualsevol canvi d'IBAN es confirma per telèfon, al número que ja tenies. És la defensa contra el <a href="/ca/blog/post/business-email-compromise-senyals-a-microsoft-365/">frau BEC</a>.</li>
+  <li><strong>Antivirus amb EDR a tots els equips</strong> i el tallafocs amb la configuració revisada, no la de fàbrica.</li>
+  <li><strong>Formació breu i repetida.</strong> Quinze minuts al trimestre amb exemples reals de phishing serveixen més que una xerrada anual. I una norma clara: dubtar i preguntar no és molestar.</li>
+  <li><strong>Saber a qui trucar si passa alguna cosa.</strong> Un contacte tècnic, una persona amb autoritat per prendre decisions i el telèfon d'ajuda d'INCIBE (017). Millor tenir-ho escrit abans de necessitar-ho.</li>
+</ol>
+<h2>Si només tens una tarda</h2>
+<p>MFA al correu, una còpia de seguretat desconnectada i la baixa dels comptes que ja no es fan servir. Amb aquestes tres, el risc cau molt.</p>
+<h2>Normativa: què t'afecta</h2>
+<p>Si tractes dades personals, el RGPD t'obliga a notificar a l'AEPD una bretxa en un termini màxim de 72 hores des que la coneixes, tret que sigui improbable que suposi risc per a les persones. Si ets proveïdor d'una empresa gran o d'un sector regulat, és probable que et arribin requisits per contracte; mira <a href="/ca/blog/post/nis2-a-espanya-estat-octubre-2026/">com està NIS2 a Espanya</a>.</p>
+<h2>Recursos públics</h2>
+<p>INCIBE ofereix informació i una línia d'ajuda gratuïta (017) per a empreses i ciutadans, i a Catalunya l'Agència de Ciberseguretat de Catalunya publica avisos i guies. Són un bon punt de partida abans de contractar res.</p>
+<h2>Preguntes freqüents</h2>
+<h3>Per on comença la ciberseguretat d'una pime?</h3>
+<p>Pel correu i els comptes: MFA, baixes d'usuaris i còpies de seguretat fora de l'abast de l'atacant. És on es produeixen la majoria d'incidents reals.</p>
+<h3>Una pime és objectiu d'atacs?</h3>
+<p>Sí. Els atacs massius (phishing, ransomware) no trien per mida, sinó per com de fàcil sigui entrar. Les pimes solen tenir menys defenses i per això surten rendibles.</p>
+<h3>Necessito un SOC propi?</h3>
+<p>Normalment no. Una pime pot contractar un servei gestionat (MDR) que vigili alertes 24x7. El que sí necessita és tenir les bases cobertes i saber qui respon quan salta una alerta.</p>

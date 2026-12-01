@@ -1,0 +1,36 @@
+<p>Si has fet clic en un enllaç de phishing, el que facis en els primers minuts importa més que el que passi després. L'essencial: no cal entrar en pànic, però sí actuar ja. Desconnecta l'equip de la xarxa si has descarregat o obert alguna cosa, canvia la contrasenya del compte afectat des d'un altre dispositiu, avisa qui gestioni la seguretat a la teva empresa i no esborris el correu, perquè serveix com a evidència.</p>
+<h2>Què fer segons el que va passar</h2>
+<h3>Vaig fer clic, però no vaig escriure res</h3>
+<p>Tanca la pestanya. Si el navegador va descarregar un fitxer, no l'obris i esborra'l. Passa una anàlisi amb l'antivirus. En molts casos no ha passat res, però avisa igualment: altres persones poden haver rebut el mateix correu.</p>
+<h3>Vaig escriure la meva contrasenya a la pàgina falsa</h3>
+<ol>
+  <li>Canvia la contrasenya ja, <strong>des d'un altre dispositiu</strong> si dubtes de l'equip.</li>
+  <li>Tanca totes les sessions obertes d'aquest compte (a Microsoft 365: «Tancar sessió a tot arreu», o que l'administrador revoqui les sessions). Canviar la contrasenya sense tancar sessions pot deixar l'atacant a dins si ja té una sessió activa.</li>
+  <li>Si fas servir aquesta contrasenya en altres serveis, canvia-la també allà.</li>
+  <li>Revisa els mètodes d'MFA registrats: l'atacant pot haver afegit el seu.</li>
+  <li>Revisa regles de safata d'entrada i reenviaments: són el primer que creen per amagar-se. Què buscar, a <a href="/ca/blog/post/business-email-compromise-senyals-a-microsoft-365/">senyals de BEC a Microsoft 365</a>.</li>
+</ol>
+<h3>Vaig descarregar i obrir un fitxer o vaig instal·lar alguna cosa</h3>
+<ol>
+  <li><strong>Desconnecta l'equip de la xarxa</strong> (cable i Wi-Fi). No l'apaguis si ho pots evitar: apagar-lo esborra informació útil per a la investigació.</li>
+  <li>Avisa el responsable de seguretat o el teu proveïdor informàtic, i no continuïs fent servir aquest equip.</li>
+  <li>Canvia les contrasenyes des d'un altre dispositiu, començant per correu i banca.</li>
+</ol>
+<h3>Vaig introduir dades d'una targeta o bancàries</h3>
+<p>Truca al teu banc ja, bloqueja la targeta i demana que revisin els moviments. Si hi ha un càrrec no reconegut, denuncia davant de la Policia o els Mossos d'Esquadra.</p>
+<h2>Què NO fer</h2>
+<ul>
+  <li>No esborris el correu ni el reenviïs a companys: es reenvia com a adjunt a l'equip de seguretat.</li>
+  <li>No et quedis callat per vergonya. Un avís ràpid evita que altres hi caiguin, i qualsevol SOC prefereix vint avisos falsos a un incident tardà.</li>
+  <li>No responguis a l'atacant.</li>
+</ul>
+<h2>Què mira l'equip de seguretat després</h2>
+<p>Revisa si l'enllaç es va obrir des de més usuaris, si hi va haver un inici de sessió sospitós després del clic, si es van crear regles de safata o consentiments OAuth, i si l'equip va executar alguna cosa estranya. Amb un EDR o XDR es veu la cadena completa; és el que explico a <a href="/ca/blog/post/xdr-siem-i-edr-diferencies-en-un-soc/">XDR, SIEM i EDR</a>.</p>
+<p>Perquè el pròxim clic sigui menys perillós: <a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">MFA resistent al phishing</a>, que no cau encara que l'usuari introdueixi tot a la web falsa.</p>
+<h2>Preguntes freqüents</h2>
+<h3>Què passa si faig clic en un enllaç de phishing?</h3>
+<p>Depèn del que faci la pàgina: pot demanar-te credencials, descarregar un fitxer maliciós o només registrar que el correu és real. Fer clic sense més rarament compromet l'equip, però convé avisar.</p>
+<h3>Em poden robar el compte encara que tingui MFA?</h3>
+<p>Sí, amb phishing en temps real que roba també la sessió. Per això convé tancar sessions i revisar els mètodes d'MFA, i fer servir mètodes resistents al phishing.</p>
+<h3>A qui aviso?</h3>
+<p>En una empresa, a l'equip de seguretat o d'informàtica. Si ets particular i hi ha frau econòmic, al teu banc i a la policia. INCIBE té una línia gratuïta d'ajuda: 017.</p>

@@ -13,14 +13,13 @@
  */
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
-import { api } from '../config';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const settingsUrl = api(`/api/settings.php?lang=${lang}`);
+const settingsUrl = `/data/settings.${lang}.json`;
 ---
 
 <div

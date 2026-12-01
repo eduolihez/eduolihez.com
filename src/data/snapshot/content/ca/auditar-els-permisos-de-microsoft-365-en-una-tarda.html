@@ -1,0 +1,50 @@
+<p>Es pot fer una auditoria bàsica de permisos de Microsoft 365 en una tarda si es limita al que concentra més risc: administradors, convidats externs, comptes sense MFA o sense ús, aplicacions amb consentiment i reenviaments de correu. No substitueix una auditoria completa, però troba les fallades que fan servir els atacants i que quasi sempre s'acumulen sense que ningú les miri.</p>
+<p>Necessites un rol de lectura (Global Reader o Security Reader) i el mòdul de PowerShell de Microsoft Graph. Tot el que segueix és de només lectura.</p>
+<h2>1. Administradors (30 minuts)</h2>
+<p>Llista qui té rols privilegiats i per què. Més de cinc administradors globals ja és un senyal d'alerta, i cadascun hauria de poder justificar-se. El detall de quins rols fer servir en el seu lloc és a <a href="/ca/blog/post/minim-privilegi-a-microsoft-entra-id/">mínim privilegi a Entra ID</a>.</p>
+<pre><code>Connect-MgGraph -Scopes "RoleManagement.Read.Directory","User.Read.All"
+Get-MgDirectoryRole -All | ForEach-Object {
+  $rol = $_.DisplayName
+  Get-MgDirectoryRoleMember -DirectoryRoleId $_.Id |
+    ForEach-Object { [pscustomobject]@{ Rol = $rol; Usuario = $_.AdditionalProperties.userPrincipalName } }
+}</code></pre>
+<h2>2. MFA (30 minuts)</h2>
+<p>L'informe de registre de mètodes d'autenticació mostra qui no té MFA i qui fa servir mètodes febles.</p>
+<pre><code>Connect-MgGraph -Scopes "AuditLog.Read.All"
+Get-MgReportAuthenticationMethodUserRegistrationDetail -All |
+  Where-Object { -not $_.IsMfaRegistered } |
+  Select-Object UserPrincipalName, IsAdmin</code></pre>
+<p>Primer els administradors sense MFA, després finances i direcció. Per quins mètodes exigir, mira <a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">MFA resistent al phishing</a>.</p>
+<h2>3. Comptes sense ús i convidats (30 minuts)</h2>
+<pre><code>Connect-MgGraph -Scopes "User.Read.All","AuditLog.Read.All"
+Get-MgUser -All -Property DisplayName,UserPrincipalName,UserType,SignInActivity,AccountEnabled |
+  Where-Object { $_.AccountEnabled -and $_.SignInActivity.LastSignInDateTime -lt (Get-Date).AddDays(-90) } |
+  Select-Object UserPrincipalName, UserType, @{n='UltimAcces';e={$_.SignInActivity.LastSignInDateTime}}</code></pre>
+<p>Compte habilitat sense accés en 90 dies: pregunta al seu responsable. Els convidats externs (<code>UserType = Guest</code>) mereixen revisió a part: continuen col·laborant? A quins equips tenen accés? Aquest mateix problema, en versió de cicle de vida, és el de <a href="/ca/blog/post/joiner-mover-leaver-comptes-orfes/">les comptes òrfenes</a>. Tingues en compte que <code>SignInActivity</code> requereix llicència Entra ID P1.</p>
+<h2>4. Aplicacions amb consentiment (30 minuts)</h2>
+<p>Les aplicacions OAuth amb permisos com <code>Mail.Read</code> o <code>Files.Read.All</code> continuen tenint accés encara que canviïs la contrasenya.</p>
+<pre><code>Connect-MgGraph -Scopes "Directory.Read.All"
+Get-MgOauth2PermissionGrant -All |
+  Select-Object ClientId, ConsentType, Scope</code></pre>
+<p>Busca aplicacions desconegudes amb permisos amplis i consentiment d'usuari. Revoca el que ningú reconegui i restringeix qui pot donar consentiment.</p>
+<h2>5. Reenviaments de correu (20 minuts)</h2>
+<pre><code>Connect-ExchangeOnline
+Get-Mailbox -ResultSize Unlimited |
+  Where-Object { $_.ForwardingSmtpAddress -or $_.ForwardingAddress } |
+  Select-Object UserPrincipalName, ForwardingSmtpAddress, ForwardingAddress</code></pre>
+<p>Un reenviament a una adreça externa que ningú recorda haver creat és un dels senyals de <a href="/ca/blog/post/business-email-compromise-senyals-a-microsoft-365/">BEC</a>. Revisa també les regles de safata que reenvien o mouen correu.</p>
+<h2>6. Polítiques d'accés (20 minuts)</h2>
+<p>Comprova que existeixen les polítiques base i que cap compte està exclòs sense motiu. Llista i ordre a <a href="/ca/blog/post/acces-condicional-microsoft-365-politiques-base/">accés condicional: les polítiques base</a>. Mira també la puntuació de seguretat (Secure Score) al portal de Defender, que serveix com a llista de tasques prioritzada.</p>
+<h2>Què fer amb el que trobis</h2>
+<ol>
+  <li>Anota cada troballa amb responsable i data, en un full.</li>
+  <li>Arregla primer el que sigui de risc alt i esforç baix: MFA a administradors, baixes de comptes, reenviaments desconeguts.</li>
+  <li>Repeteix cada trimestre. La utilitat d'una auditoria és en la comparació entre dates.</li>
+</ol>
+<h2>Preguntes freqüents</h2>
+<h3>Cada quant convé revisar els permisos?</h3>
+<p>Com a mínim cada trimestre, i sempre després de canvis grans (fusions, sortides de personal clau, migracions).</p>
+<h3>Necessito llicències especials?</h3>
+<p>Per al bàsic no. L'activitat d'inici de sessió requereix Entra ID P1, i les revisions d'accés automàtiques, Entra ID Governance.</p>
+<h3>És segur executar aquestes ordres?</h3>
+<p>Són de només lectura i no modifiquen res, però prova-les primer amb un compte de lectura i revisa l'abast dels permisos que concedeixes a Graph.</p>

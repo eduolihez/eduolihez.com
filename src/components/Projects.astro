@@ -8,7 +8,6 @@
  */
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
-import { api } from '../config';
 import { fetchProjectSummaries } from '../lib/projects';
 import { safeUrl } from '../scripts/shared';
 import StatusPanel from './StatusPanel.astro';
@@ -19,7 +18,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const apiUrl = api(`/api/projects.php?lang=${lang}`);
+const apiUrl = `/data/projects.${lang}.json`;
 
 // Primer pintado en build-time (ver src/lib/projects.ts): initProjects()
 // vacia y reconstruye #projects-grid en cuanto carga, esto solo evita que un

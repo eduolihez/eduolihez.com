@@ -1,0 +1,36 @@
+<p>El principio de mínimo privilegio dice que cada cuenta tiene solo los permisos que necesita, durante el tiempo que los necesita. En Microsoft Entra ID (el antiguo Azure AD) eso se traduce en tres cosas concretas: usar roles específicos en vez de Administrador global, que los roles privilegiados sean temporales con PIM y tener cuentas de emergencia que funcionen cuando todo lo demás falla.</p>
+<p>Es lo mismo que <a href="/blog/post/active-directory-los-primeros-diez-cambios-en-cualquier-dominio-nuevo/">revisaba en Active Directory con Domain Admins</a>, pero en la nube el radio de impacto es mayor: un administrador global controla el correo, los ficheros de SharePoint y OneDrive, las identidades y, con un clic, las suscripciones de Azure.</p>
+<h2>Cuántos administradores globales son demasiados</h2>
+<p>Microsoft recomienda <a href="https://learn.microsoft.com/es-es/entra/identity/role-based-access-control/best-practices">menos de cinco administradores globales</a> por inquilino. Lo habitual es lo contrario: el técnico que montó el inquilino, el proveedor que hizo la migración, el director que lo pidió "por si acaso" y alguna cuenta de servicio que nadie sabe para qué es.</p>
+<p>Para sacarlos rápido, desde PowerShell con Microsoft Graph:</p>
+<pre><code>Connect-MgGraph -Scopes RoleManagement.Read.Directory
+$rol = Get-MgDirectoryRole -Filter "displayName eq 'Global Administrator'"
+Get-MgDirectoryRoleMember -DirectoryRoleId $rol.Id</code></pre>
+<h2>Roles específicos en lugar de Administrador global</h2>
+<p>Casi nadie necesita Administrador global para su trabajo diario. Las tareas habituales tienen su rol:</p>
+<table>
+  <thead><tr><th>Tarea</th><th>Rol suficiente</th></tr></thead>
+  <tbody>
+    <tr><td>Resetear contraseñas</td><td>Helpdesk Administrator</td></tr>
+    <tr><td>Crear usuarios y grupos</td><td>User Administrator</td></tr>
+    <tr><td>Gestionar buzones</td><td>Exchange Administrator</td></tr>
+    <tr><td>Revisar alertas</td><td>Security Reader / Operator</td></tr>
+    <tr><td>Licencias</td><td>License Administrator</td></tr>
+    <tr><td>Políticas de acceso condicional</td><td>Conditional Access Administrator</td></tr>
+  </tbody>
+</table>
+<p>Un detalle que se pasa por alto: los permisos que tiene un usuario para <em>consentir aplicaciones</em>. Si cualquiera puede dar permisos de lectura de correo a una app OAuth, el mínimo privilegio en roles se queda corto. Conviene restringir el consentimiento a editores verificados o a un flujo de aprobación.</p>
+<h2>PIM: privilegio solo cuando hace falta</h2>
+<p>Privileged Identity Management convierte los roles en <em>elegibles</em> en vez de <em>activos</em>. La persona no es administradora hasta que lo pide, justifica el motivo, pasa MFA y, si se configura, alguien lo aprueba. Al cabo de unas horas el rol caduca solo.</p>
+<p>Para el SOC, la ventaja es que una cuenta comprometida sin rol activo no puede hacer casi nada, y cada activación queda registrada con su justificación. Una activación de Administrador global a las tres de la mañana es una alerta muy fácil de escribir.</p>
+<p>PIM requiere licencia Entra ID P2 (o Entra ID Governance). Si no la hay, al menos separa la cuenta de administración de la cuenta diaria con la que se lee el correo y se navega.</p>
+<h2>Cuentas de emergencia (break-glass)</h2>
+<p>Dos cuentas cloud-only, sin buzón, con Administrador global permanente, excluidas de las políticas de acceso condicional que podrían dejarte fuera, y protegidas con llave FIDO2 física. Microsoft recomienda dos, con credenciales separadas.</p>
+<p>Lo que casi nadie hace: <strong>probarlas</strong> cada pocos meses y tener una alerta que salte cada vez que una de ellas inicia sesión. Si se usan y nadie se entera, son la puerta trasera perfecta.</p>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Qué es el principio de mínimo privilegio?</h3>
+<p>Conceder a cada usuario, aplicación o servicio solo los permisos imprescindibles para su función y durante el tiempo justo. Reduce lo que puede hacer un atacante con una cuenta robada.</p>
+<h3>¿PIM sustituye al MFA?</h3>
+<p>No, lo complementa. PIM puede exigir MFA en cada activación, y lo ideal es que sea <a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">MFA resistente a phishing</a>.</p>
+<h3>¿Cada cuánto revisar los roles asignados?</h3>
+<p>Como mínimo trimestralmente, y siempre que alguien cambie de puesto o se vaya. Es el mismo problema que el <a href="/blog/post/joiner-mover-leaver-cuentas-huerfanas/">ciclo joiner-mover-leaver</a>, aplicado a privilegios.</p>

@@ -1,0 +1,36 @@
+<p>Si has hecho clic en un enlace de phishing, lo que hagas en los primeros minutos importa más que lo que ocurra después. Lo esencial: no hace falta entrar en pánico, pero sí actuar ya. Desconecta el equipo de la red si has descargado o abierto algo, cambia la contraseña de la cuenta afectada desde otro dispositivo, avisa a quien gestione la seguridad en tu empresa y no borres el correo, porque sirve como evidencia.</p>
+<h2>Qué hacer según lo que ocurrió</h2>
+<h3>Hice clic, pero no escribí nada</h3>
+<p>Cierra la pestaña. Si el navegador descargó un fichero, no lo abras y bórralo. Pasa un análisis con el antivirus. En muchos casos no ha pasado nada, pero avisa igualmente: otras personas pueden haber recibido el mismo correo.</p>
+<h3>Escribí mi contraseña en la página falsa</h3>
+<ol>
+  <li>Cambia la contraseña ya, <strong>desde otro dispositivo</strong> si dudas del equipo.</li>
+  <li>Cierra todas las sesiones abiertas de esa cuenta (en Microsoft 365: "Cerrar sesión en todas partes", o que el administrador revoque las sesiones). Cambiar la contraseña sin cerrar sesiones puede dejar al atacante dentro si ya tiene una sesión activa.</li>
+  <li>Si usas esa contraseña en otros servicios, cámbiala también allí.</li>
+  <li>Revisa los métodos de MFA registrados: el atacante puede haber añadido el suyo.</li>
+  <li>Revisa reglas de bandeja de entrada y reenvíos: son lo primero que crean para esconderse. Qué buscar, en <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">señales de BEC en Microsoft 365</a>.</li>
+</ol>
+<h3>Descargué y abrí un fichero o instalé algo</h3>
+<ol>
+  <li><strong>Desconecta el equipo de la red</strong> (cable y Wi-Fi). No lo apagues si puedes evitarlo: apagarlo borra información útil para la investigación.</li>
+  <li>Avisa al responsable de seguridad o a tu proveedor informático, y no sigas usando ese equipo.</li>
+  <li>Cambia las contraseñas desde otro dispositivo, empezando por correo y banca.</li>
+</ol>
+<h3>Introduje datos de una tarjeta o bancarios</h3>
+<p>Llama a tu banco ya, bloquea la tarjeta y pide que revisen los movimientos. Si hay un cargo no reconocido, denuncia ante la Policía o los Mossos d'Esquadra.</p>
+<h2>Qué NO hacer</h2>
+<ul>
+  <li>No borres el correo ni lo reenvíes a compañeros: se reenvía como adjunto al equipo de seguridad.</li>
+  <li>No te quedes callado por vergüenza. Un aviso rápido evita que otros caigan, y cualquier SOC prefiere veinte avisos falsos a un incidente tardío.</li>
+  <li>No respondas al atacante.</li>
+</ul>
+<h2>Qué mira el equipo de seguridad después</h2>
+<p>Revisa si el enlace se abrió desde más usuarios, si hubo un inicio de sesión sospechoso tras el clic, si se crearon reglas de bandeja o consentimientos OAuth, y si el equipo ejecutó algo raro. Con un EDR o XDR se ve la cadena completa; es lo que explico en <a href="/blog/post/xdr-vs-siem-vs-edr-diferencias-en-un-soc/">XDR, SIEM y EDR</a>.</p>
+<p>Para que el próximo clic sea menos peligroso: <a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">MFA resistente a phishing</a>, que no cae aunque el usuario introduzca todo en la web falsa.</p>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Qué pasa si hago clic en un enlace de phishing?</h3>
+<p>Depende de lo que haga la página: puede pedirte credenciales, descargar un fichero malicioso o solo registrar que el correo es real. Hacer clic sin más rara vez compromete el equipo, pero conviene avisar.</p>
+<h3>¿Me pueden robar la cuenta aunque tenga MFA?</h3>
+<p>Sí, con phishing en tiempo real que roba también la sesión. Por eso conviene cerrar sesiones y revisar los métodos de MFA, y usar métodos resistentes a phishing.</p>
+<h3>¿A quién aviso?</h3>
+<p>En una empresa, al equipo de seguridad o de informática. Si eres particular y hay fraude económico, a tu banco y a la policía. INCIBE tiene una línea gratuita de ayuda: 017.</p>

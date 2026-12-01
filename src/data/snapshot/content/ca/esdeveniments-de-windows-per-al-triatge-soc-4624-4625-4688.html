@@ -1,0 +1,86 @@
+<p>Quan salta una alerta en un equip Windows, el registre de seguretat sol tenir la resposta a les primeres preguntes: qui ha entrat, des d'on, amb quins privilegis i què ha executat. Aquest article és una referència per consultar, amb els esdeveniments que convé mirar abans que la resta i els camps que importen de cadascun.</p>
+
+<p><strong>Resposta curta:</strong> comença per 4624 i 4625 (inicis de sessió correctes i fallits), creua el Logon ID amb 4672 (privilegis especials) i amb 4688 (processos creats), i repassa 4720 i 4732 si hi ha sospita de comptes nous o canvis de grup. Cap d'ells existeix si l'auditoria corresponent no està activada, i 4688 no porta la línia d'ordres tret que s'habiliti una directiva a part.</p>
+
+<h2>Abans de començar: sense política d'auditoria no hi ha esdeveniment</h2>
+<p>Cada esdeveniment depèn d'una subcategoria d'auditoria. Segons la documentació de Microsoft, 4624 pertany a Audit Logon, 4625 a Audit Logon i Audit Account Lockout, 4688 a Audit Process Creation, 4672 a Audit Special Logon, 4720 a Audit User Account Management i 4732 a Audit Security Group Management. Si la subcategoria no està configurada, l'esdeveniment no es genera. Comprova-ho abans de concloure que "no ha passat res".</p>
+
+<h3>Auditoria de creació de processos i línia d'ordres</h3>
+<p>Per veure 4688 cal activar la directiva Audit Process Creation. El seu valor per defecte és "no configurada". La ruta és:</p>
+<pre><code>Computer Configuration > Policies > Windows Settings > Security Settings
+  > Advanced Audit Configuration > Detailed Tracking > Audit Process Creation</code></pre>
+<p>Amb això apareix l'esdeveniment, però el camp Process Command Line surt buit. Per omplir-lo cal una segona directiva, que només s'aplica si la primera està activa:</p>
+<pre><code>Computer Configuration > Policies > Administrative Templates > System
+  > Audit Process Creation > Include command line in process creation events</code></pre>
+<p>Microsoft adverteix que, amb aquesta opció, qualsevol que pugui llegir el registre de seguretat veurà els arguments de tots els processos, i aquests arguments poden contenir contrasenyes o dades d'usuari. Convé decidir qui té accés al registre abans d'activar-la.</p>
+
+<h2>Taula de referència</h2>
+<ul>
+<li><strong>4624</strong>: sessió iniciada correctament. Camps clau: Logon Type, New Logon (compte i Logon ID), Source Network Address, Authentication Package, Elevated Token.</li>
+<li><strong>4625</strong>: error d'inici de sessió. Camps clau: Logon Type, compte indicat, Status i Sub Status, Source Network Address.</li>
+<li><strong>4672</strong>: privilegis especials assignats a una sessió nova. Camps clau: compte, Logon ID, llista de privilegis.</li>
+<li><strong>4688</strong>: procés nou. Camps clau: New Process Name, Creator Process Name, Process Command Line, Token Elevation Type.</li>
+<li><strong>4720</strong>: compte d'usuari creat. Camps clau: qui l'ha creat (Subject), nom del compte nou, atributs i UAC.</li>
+<li><strong>4732</strong>: membre afegit a un grup local amb seguretat habilitada. Camps clau: qui ho ha fet, membre afegit, grup.</li>
+</ul>
+
+<h2>Inici de sessió: 4624 i 4625</h2>
+<p>4624 es genera a l'equip al qual s'accedeix, quan es crea la sessió. 4625 es genera a l'equip on es va fer l'intent, i existeix en controladors de domini, servidors membre i estacions de treball. Mira primer el compte, el tipus de logon i l'adreça d'origen. Segons la documentació, els camps de xarxa depenen del protocol: amb Kerberos probablement no hi ha nom d'estació, i amb NTLM no hi ha detalls TCP/IP.</p>
+<p></p>
+
+<h3>Tipus de logon i quins importen</h3>
+<p>El Logon Type apareix a 4624 i 4625. Els valors documentats:</p>
+<ul>
+<li><strong>2, Interactive</strong>: usuari a la mateixa màquina.</li>
+<li><strong>3, Network</strong>: accés des de la xarxa, per exemple a un recurs compartit.</li>
+<li><strong>5, Service</strong>: el Service Control Manager ha arrencat un servei.</li>
+<li><strong>8, NetworkCleartext</strong>: accés des de la xarxa amb la contrasenya sense hash cap al paquet d'autenticació.</li>
+<li><strong>10, RemoteInteractive</strong>: Escriptori remot o Terminal Services.</li>
+<li><strong>11, CachedInteractive</strong>: credencials emmagatzemades localment, sense contactar amb el controlador de domini.</li>
+</ul>
+<p>En el triatge, els tipus 3 i 10 solen ser els primers que es creuen amb la hipòtesi d'accés remot. Microsoft també recomana vigilar els desajustos entre tipus de logon i compte, per exemple un tipus 4 o 5 amb un compte d'administració de domini.</p>
+
+<h3>Codis d'estat i subestat de 4625</h3>
+<p>4625 porta Status i Sub Status. La documentació remet a la llista de valors NTSTATUS i destaca aquests per vigilar:</p>
+<ul>
+<li><strong>0xC0000064</strong>: usuari inexistent o mal escrit. Diversos seguits poden indicar enumeració d'usuaris.</li>
+<li><strong>0xC000006A</strong>: contrasenya incorrecta. Importa sobretot en comptes crítics o de servei, si es repeteix.</li>
+<li><strong>0xC000006F</strong>: inici de sessió fora de l'horari autoritzat.</li>
+<li><strong>0xC0000072</strong>: compte deshabilitat per un administrador.</li>
+<li><strong>0xC0000234</strong>: compte bloquejat, el valor que apareix a l'exemple oficial.</li>
+</ul>
+<p>Mira els dos camps, perquè Microsoft indica que el valor pot estar a Status o a Sub Status.</p>
+
+<h2>Privilegis i comptes: 4672, 4720, 4732</h2>
+<p>4672 es genera quan una sessió nova rep algun dels privilegis sensibles de la llista oficial, com SeDebugPrivilege, SeTcbPrivilege, SeBackupPrivilege o SeImpersonatePrivilege. Microsoft adverteix que en veuràs molts, perquè cada inici de sessió de SYSTEM el dispara. Filtra els comptes coneguts (sistema, servei local, servei de xarxa) i revisa la resta. El Logon ID permet enllaçar-lo amb el 4624 de la mateixa sessió.</p>
+<p>4720 registra la creació d'un compte d'usuari i es genera en controladors de domini, servidors membre i estacions. Compara qui l'ha creat amb qui hauria de fer-ho. 4732 registra cada membre afegit a un grup local amb seguretat habilitada, amb un esdeveniment per membre. Microsoft recomana vigilar els grups d'alt valor, com els administradors locals.</p>
+
+<h2>Processos: 4688 i la seva relació amb Sysmon</h2>
+<p>4688 es genera cada vegada que arrenca un procés. A la versió 2 (Windows 10) distingeix Creator Subject i Target Subject, i afegeix Mandatory Label i Creator Process Name.</p>
+<p>Sysmon genera el seu esdeveniment 1 (Process Create) al registre Applications and Services Logs/Microsoft/Windows/Sysmon/Operational. Aporta la línia d'ordres completa, el procés pare, hashes del fitxer i un ProcessGUID per correlacionar. Si Sysmon està desplegat, l'esdeveniment 1 és més complet que 4688. Si no ho està, 4688 amb línia d'ordres cobreix el bàsic.</p>
+
+<h2>D'esdeveniment a decisió: seqüència sintètica</h2>
+<p>L'exemple següent és inventat, amb noms ficticis, només per mostrar l'ordre de lectura:</p>
+<ol>
+<li>Diversos 4625 amb 0xC000006A per al compte <code>svc-demo</code>, des d'una mateixa IP interna de prova.</li>
+<li>Un 4624 de tipus 3 per a aquest compte des de la mateixa IP. La contrasenya ha acabat encertant-se.</li>
+<li>Un 4672 amb el mateix Logon ID: la sessió ha rebut privilegis especials.</li>
+<li>Un 4688 amb aquest Logon ID que llança un intèrpret d'ordres des d'una ruta inusual.</li>
+</ol>
+<p>Cada pas per separat pot tenir explicació; junts justifiquen escalar. Per consultar el registre des de PowerShell, Get-WinEvent admet filtres per hashtable amb les claus LogName, Id i StartTime:</p>
+<pre><code>$desde = (Get-Date).AddDays(-1)
+Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4625; StartTime=$desde }</code></pre>
+<p>Cal executar-ho com a administrador per llegir el registre de seguretat.</p>
+
+<h2>Enllaços</h2>
+<p>Per a l'ordre general de revisió d'una alerta, hi ha l'article sobre <a href="/blog/post/triaje-de-alertas-en-un-soc-en-que-orden-mirar/">triatge d'alertes en un SOC</a>. Si el que revises és un domini, <a href="/blog/post/active-directory-los-primeros-diez-cambios-en-cualquier-dominio-nuevo/">els primers canvis a Active Directory</a> ajuden a saber què auditar.</p>
+
+<h2>Preguntes freqüents</h2>
+<h3>Per què no veig l'esdeveniment 4688 al meu equip?</h3>
+<p>Perquè la subcategoria Audit Process Creation no està configurada. Per defecte no ho està, i sense ella no es genera cap 4688.</p>
+<h3>Per què el camp de línia d'ordres surt buit?</h3>
+<p>Cal activar, a més, la directiva "Include command line in process creation events". Per defecte està sense configurar i el camp queda buit.</p>
+<h3>És sospitós veure molts 4672?</h3>
+<p>No necessàriament. Cada logon del compte SYSTEM el genera. Interessa quan el compte no és un dels de sistema i no s'espera que tingui aquests privilegis.</p>
+<h3>Serveix 4688 si ja tinc Sysmon?</h3>
+<p>Sysmon (esdeveniment 1) aporta hashes, ProcessGUID i línia d'ordres completa. 4688 és el registre natiu de Windows i serveix quan no hi ha Sysmon desplegat.</p>

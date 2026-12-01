@@ -1,0 +1,74 @@
+<p>La configuración de fábrica de un FortiGate es un punto de partida razonable, no un estado final. He heredado más de un firewall ya en producción donde nadie había tocado nada de esta lista desde el día de la instalación. No es exhaustiva: es lo que reviso siempre, en este orden, antes de dar un despliegue por bueno. Los comandos y rutas de menú de esta lista los he comprobado en FortiOS 7.2, 7.4, 7.6 y 8.0; según la versión y la build, algunos menús cambian de sitio.</p>
+<p><strong>Respuesta corta:</strong> antes de dar por bueno un FortiGate compruebo cuatro cosas: que la gestión solo entre por HTTPS desde IPs concretas y con MFA, que ninguna política sea <code>ALL a ALL</code> sin caducidad, que todas las políticas registren tráfico y que la inspección SSL esté activada al menos en modo certificado. Lo que no tiene una razón documentada, se quita.</p>
+<h2>Administración</h2>
+<ul>
+  <li>Solo <strong>HTTPS</strong> en la interfaz de gestión, nunca HTTP, y nunca expuesta a la WAN.</li>
+  <li>Acceso restringido por <em>trusted host</em>: IPs concretas, no cualquiera con la contraseña.</li>
+  <li>Cuentas nominales por administrador. Compartir el usuario admin por defecto hace imposible saber después quién cambió qué.</li>
+  <li>MFA en todas las cuentas de administración, sin excepción.</li>
+</ul>
+<p>Así se ve en la CLI. Primero, qué servicios de gestión escuchan en cada interfaz. En la interfaz WAN no dejo ninguno:</p>
+<pre><code>config system interface
+  edit "wan1"
+    unset allowaccess
+  next
+  edit "lan"
+    set allowaccess https ssh
+  next
+end</code></pre>
+<p>Ojo con <code>allowaccess</code>: la lista que escribes sustituye a la anterior, así que hay que poner todos los protocolos que quieras mantener. Y el ping responde desde cualquier IP aunque haya trusted hosts, algo que conviene saber si dejas <code>ping</code> activo. También conviene activar la redirección de HTTP a HTTPS y el bloqueo tras intentos fallidos (por defecto son 3 intentos y 60 segundos):</p>
+<pre><code>config system global
+  set admin-https-redirect enable
+  set admin-lockout-threshold 3
+  set admin-lockout-duration 300
+end</code></pre>
+<p>Después, una cuenta por persona, limitada a su IP y con segundo factor:</p>
+<pre><code>config system admin
+  edit "nombre.apellido"
+    set accprofile "super_admin"
+    set trusthost1 192.0.2.10 255.255.255.255
+    set two-factor fortitoken
+    set fortitoken "FTKxxxxxxxxxxxxx"
+  next
+end</code></pre>
+<p>Por defecto <code>trusthost1</code> vale <code>0.0.0.0 0.0.0.0</code>, es decir, cualquier IPv4. Se pueden poner hasta diez y FortiOS aplica la primera que coincida, así que las direcciones más concretas van arriba. El segundo factor también admite <code>fortitoken-cloud</code>, <code>email</code> y <code>sms</code>. Cambia <code>accprofile</code> por un perfil con menos permisos si la persona no necesita ser super_admin.</p>
+<h2>Políticas</h2>
+<p>Lo más común que encuentro en una auditoría no es un fallo técnico sofisticado: es una política <code>ALL a ALL</code> que quedó ahí "temporalmente" hace meses. Reviso siempre:</p>
+<ul>
+  <li>Que no exista ninguna regla así de amplia sin fecha de caducidad.</li>
+  <li>Que todas las políticas tengan <strong>logging activado</strong>. Sin logs, el resto del stack (SIEM, XDR) no tiene nada que correlacionar.</li>
+  <li>Que los servicios que no se usan estén deshabilitados, no solo sin política que los permita.</li>
+</ul>
+<p>El registro se controla por política con <code>logtraffic</code>. Con <code>all</code> se registran todas las sesiones que la política acepta o deniega; con <code>utm</code> solo el tráfico que pasa por un perfil de seguridad; con <code>disable</code>, nada:</p>
+<pre><code>config firewall policy
+  edit 12
+    set logtraffic all
+  next
+end</code></pre>
+<h2>La inspección SSL, que casi siempre se pospone</h2>
+<p>Es el punto que más se retrasa porque "puede romper algo", y sin él el firewall es efectivamente ciego a casi todo el tráfico moderno, que va cifrado. Lo que hago para que no rompa nada al activarlo:</p>
+<ul>
+  <li>Empezar en modo de inspección de certificado si la inspección completa no es viable de inmediato: ver al menos el SNI y el certificado ya aporta algo.</li>
+  <li>Desplegar el certificado de la CA del FortiGate por GPO en los equipos del dominio, para no generar avisos de certificado no confiable en cada sesión.</li>
+  <li>Excepciones explícitas y documentadas para lo que de verdad no se debe inspeccionar, nunca una excepción porque sí.</li>
+</ul>
+<p>FortiOS trae perfiles predefinidos: <code>certificate-inspection</code> solo mira el handshake y el certificado, <code>deep-inspection</code> descifra el contenido y <code>no-inspection</code> no inspecciona nada. Para empezar basta con asignar el primero a la política:</p>
+<pre><code>config firewall policy
+  edit 12
+    set ssl-ssh-profile "certificate-inspection"
+  next
+end</code></pre>
+<p>Cuando pase a inspección completa, las excepciones viven dentro del perfil, en <code>config ssl-exempt</code>, y pueden ser por categoría de FortiGuard, por dirección o por <em>wildcard FQDN</em>. Por defecto el perfil re-firma con la CA <code>Fortinet_CA_SSL</code>, que es la que hay que distribuir por GPO.</p>
+<h2>La regla que más aplico</h2>
+<p>Si una política, una excepción o una cuenta de administración no tiene una razón documentada de por qué existe, no debería existir. La mayoría de las exposiciones que encuentro en auditorías no son fallos técnicos complejos: son configuraciones "temporales" que nadie volvió a mirar.</p>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Hay que renombrar la cuenta admin por defecto?</h3>
+<p>Fortinet lo recomienda en su guía de hardening porque dificulta el acceso a un atacante. Se hace creando antes otro administrador con perfil super_admin, entrando con él y editando después el nombre de la cuenta admin original.</p>
+<h3>¿Los trusted hosts bastan para proteger la gestión?</h3>
+<p>No del todo. Limitan desde qué IPs se puede iniciar sesión, pero el ping sigue respondiendo desde cualquier origen si está activo. Por eso los combino con <code>allowaccess</code> mínimo por interfaz y con segundo factor.</p>
+<h3>¿Cuántos intentos fallidos conviene permitir?</h3>
+<p>El valor por defecto es 3 intentos con 60 segundos de bloqueo, y el rango va de 1 a 10. Fortinet avisa de que un umbral más alto aumenta el riesgo de que alguien consiga entrar.</p>
+<h3>¿Certificate inspection o deep inspection?</h3>
+<p>La primera solo ve el handshake TLS y el certificado, no el contenido. Sirve de punto de partida si no puedes hacer inspección completa de inmediato. La segunda descifra el tráfico y exige que los equipos confíen en la CA del FortiGate; se despliega por GPO y con excepciones documentadas.</p>
+<h3>¿Qué nivel de logging pongo en las políticas?</h3>
+<p>Si hay SIEM o XDR detrás, <code>all</code> en las políticas de salida y de entrada que importan, porque <code>utm</code> solo registra el tráfico que pasa por un perfil de seguridad. Si el volumen es un problema, se ajusta política a política y se deja anotado el motivo.</p>

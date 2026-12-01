@@ -8,7 +8,7 @@
  */
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
-import { SITE, api } from '../config';
+import { SITE } from '../config';
 import Icon from './Icon.astro';
 interface Props {
   lang: Lang;
@@ -16,8 +16,8 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const apiUrl = api('/api/contact.php');
-const settingsUrl = api(`/api/settings.php?lang=${lang}`);
+const apiUrl = '/api/contact';
+const settingsUrl = `/data/settings.${lang}.json`;
 const turnstileKey = SITE.turnstileSiteKey;
 const messages = {
   sending: t('contact.sending'),

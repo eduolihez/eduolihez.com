@@ -1,0 +1,43 @@
+<p>Ante un ransomware, las primeras 24 horas deciden cuánto daño se produce. El orden de actuación: aislar los equipos afectados para frenar la propagación, activar el plan de respuesta y avisar a las personas que toman decisiones, preservar evidencias, evaluar el alcance, y solo después pensar en recuperar. Y casi nunca pagar: no garantiza recuperar los datos y las autoridades lo desaconsejan.</p>
+<h2>Primera hora: contener</h2>
+<ol>
+  <li><strong>Aísla, no apagues.</strong> Desconecta de la red (cable, Wi-Fi, VPN) los equipos con síntomas: ficheros con extensiones raras, notas de rescate, equipos lentos. Apagarlos puede destruir información en memoria útil para la investigación; si el aislamiento no es posible, entonces sí, apagar es mejor que dejar que siga cifrando.</li>
+  <li><strong>Corta el acceso del atacante.</strong> Deshabilita las cuentas comprometidas (empezando por las privilegiadas), revoca sesiones y bloquea accesos remotos (RDP, VPN) sospechosos. Si el atacante tiene credenciales de administrador de dominio, asume que toda la red está comprometida.</li>
+  <li><strong>Protege las copias de seguridad.</strong> Desconecta las copias del resto de la red antes de que el ransomware las cifre o las borre. Los atacantes las buscan expresamente.</li>
+  <li><strong>Reúne al equipo de crisis.</strong> Técnicos, dirección, quien lleve comunicación y asesoría legal. Una persona decide, otra documenta cada acción con hora.</li>
+</ol>
+<h2>Primeras horas: entender</h2>
+<ul>
+  <li><strong>Preserva evidencias.</strong> Notas de rescate, listas de ficheros afectados, logs del firewall y del controlador de dominio, muestras del ejecutable. No reinstales equipos todavía.</li>
+  <li><strong>Averigua el vector de entrada</strong> antes de restaurar: un acceso remoto expuesto, una cuenta robada por phishing, una vulnerabilidad sin parchear. Si no se cierra, el atacante vuelve.</li>
+  <li><strong>Evalúa qué datos se han exfiltrado.</strong> Hoy lo habitual es la doble extorsión: cifran y además roban datos para amenazar con publicarlos.</li>
+</ul>
+<h2>Avisos y obligaciones</h2>
+<ul>
+  <li>Si hay datos personales afectados, el RGPD obliga a notificar la brecha a la AEPD en un máximo de 72 horas desde que la conoces, salvo que sea improbable que suponga un riesgo para las personas.</li>
+  <li>Si tu empresa entra en el ámbito de NIS2 o de la normativa sectorial, hay plazos de notificación específicos (consulta <a href="/blog/post/nis2-en-espana-estado-octubre-2026/">dónde está NIS2 en España</a>).</li>
+  <li>Denuncia a la Policía Nacional, la Guardia Civil o los Mossos d'Esquadra, e informa a INCIBE-CERT. También avisa a tu aseguradora si tienes ciberseguro: algunas pólizas exigen avisar en plazo.</li>
+</ul>
+<h2>Recuperación</h2>
+<ol>
+  <li>Restaura desde copias <strong>limpias</strong>, comprobando que la copia es anterior a la intrusión.</li>
+  <li>Reconstruye los sistemas críticos desde imagen limpia en lugar de limpiar a mano el que estaba comprometido.</li>
+  <li>Cambia todas las credenciales, especialmente las de cuentas de servicio y administración, y revisa <a href="/blog/post/joiner-mover-leaver-cuentas-huerfanas/">cuentas huérfanas</a> y accesos que no deberían existir.</li>
+  <li>Reconecta por fases, con monitorización reforzada.</li>
+</ol>
+<h2>¿Pagar el rescate?</h2>
+<p>Las autoridades lo desaconsejan: no hay garantía de recibir una clave que funcione, financia a los atacantes y te marca como pagador. Es una decisión de la dirección con asesoramiento legal y, si se contempla, con una empresa especializada. Tener copias fuera de línea es lo que evita llegar a plantearse la pregunta.</p>
+<h2>Lo que evita llegar aquí</h2>
+<ul>
+  <li><a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">MFA</a> en todos los accesos remotos y cuentas de administración.</li>
+  <li>Copias de seguridad desconectadas y probadas.</li>
+  <li><a href="/blog/post/errores-de-configuracion-cloud-mas-comunes/">Sin puertos de administración expuestos a internet</a> y con parches al día.</li>
+  <li>Un EDR o <a href="/blog/post/xdr-vs-siem-vs-edr-diferencias-en-un-soc/">XDR</a> vigilado, con alguien que responda a la alerta.</li>
+</ul>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Qué es el ransomware?</h3>
+<p>Un malware que cifra los ficheros de una organización y exige un pago a cambio de la clave para recuperarlos. Cada vez más, también roba los datos antes de cifrar para presionar con su publicación.</p>
+<h3>¿Se pueden recuperar los ficheros sin pagar?</h3>
+<p>A veces. Con copias limpias, sí. En algunos casos existen descifradores gratuitos para ciertas familias; el proyecto No More Ransom reúne los disponibles.</p>
+<h3>¿Hay que apagar el ordenador infectado?</h3>
+<p>Lo preferible es aislarlo de la red sin apagarlo, para conservar evidencias. Si no puedes aislarlo y sigue cifrando, apágalo.</p>

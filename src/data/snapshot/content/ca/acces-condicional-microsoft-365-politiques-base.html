@@ -1,0 +1,31 @@
+<p>L'accés condicional de Microsoft Entra ID és un motor de regles del tipus «si es compleix això, exigeix allò»: si l'usuari és administrador, exigeix MFA resistent al phishing; si l'autenticació fa servir un protocol heretat, bloqueja-la; si el risc de l'inici de sessió és alt, demana MFA. Requereix llicència Entra ID P1, inclosa a Microsoft 365 Business Premium i E3. Sense ella, l'alternativa són els <em>security defaults</em>, que activen un MFA bàsic per a tothom però sense cap ajust.</p>
+<p>Amb sis polítiques es cobreix la major part dels atacs d'identitat habituals. No ho cobreixen tot, però són el punt de partida raonable en qualsevol inquilí.</p>
+<h2>Abans de crear-ne cap</h2>
+<ul>
+  <li><strong>Exclou els comptes d'emergència</strong> de totes les polítiques. Si una política mal configurada et deixa fora, són la manera de tornar a entrar. Ho explico a <a href="/ca/blog/post/minim-privilegi-a-microsoft-entra-id/">mínim privilegi a Entra ID</a>.</li>
+  <li><strong>Crea cada política en mode «només informe»</strong> (report-only). Durant una o dues setmanes registra què hauria bloquejat sense bloquejar res. Revises l'impacte i després l'actives.</li>
+</ul>
+<h2>Les sis polítiques base</h2>
+<h3>1. Bloquejar l'autenticació heretada</h3>
+<p>Protocols com POP, IMAP, SMTP AUTH o ActiveSync amb autenticació bàsica no admeten MFA, així que són la via preferida del password spraying. Microsoft va desactivar l'autenticació bàsica a Exchange Online el 2022, però bloquejar-la a l'accés condicional tanca els buits que quedin.</p>
+<h3>2. MFA resistent al phishing per a administradors</h3>
+<p>Per a tots els rols privilegiats, amb l'<em>authentication strength</em> «Phishing-resistant MFA». Per què no val qualsevol MFA ho explico a <a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">MFA resistent al phishing</a>.</p>
+<h3>3. MFA per a tots els usuaris</h3>
+<p>En totes les aplicacions al núvol. Les excepcions, les mínimes, documentades i revisades.</p>
+<h3>4. MFA per al registre de mètodes de seguretat</h3>
+<p>Si un atacant entra amb la contrasenya d'un usuari que encara no tenia MFA, el primer que provarà és registrar el seu propi telèfon. Aquesta política exigeix estar en una ubicació de confiança o tenir ja un MFA per registrar mètodes nous.</p>
+<h3>5. Bloquejar països on no operes</h3>
+<p>No atura per si sola un atacant (una VPN se la salta), però elimina molt soroll d'intents automatitzats. Convé combinar-la amb un grup d'excepció per a viatges, amb data de caducitat.</p>
+<h3>6. Polítiques basades en risc</h3>
+<p>Amb Entra ID P2, Identity Protection calcula el risc de l'inici de sessió (IP anònima, credencials filtrades, viatge impossible) i de l'usuari. Exigeix MFA amb risc d'inici de sessió mitjà o alt, i canvi de contrasenya segur amb risc d'usuari alt.</p>
+<h2>El pas següent: el dispositiu</h2>
+<p>Amb les sis anteriors en marxa, la millora més gran és exigir dispositiu gestionat (compliant a Intune o unit a Entra) per accedir a dades sensibles. Així, encara que algú robi una sessió, no la pot fer servir des d'un equip que no controles. És el pas que més protegeix contra el robatori de tokens que acompanya quasi tot <a href="/ca/blog/post/business-email-compromise-senyals-a-microsoft-365/">BEC</a> actual.</p>
+<h2>Com detectar si algú se les salta</h2>
+<p>Als logs d'inici de sessió, cada esdeveniment indica quines polítiques s'han aplicat i amb quin resultat. Busca inicis de sessió correctes amb resultat «notApplied» en usuaris que haurien d'estar coberts: sol ser una exclusió oblidada. I alerta de qualsevol canvi a les polítiques mateixes; modificar una política d'accés condicional és una de les primeres coses que fa un atacant amb privilegis.</p>
+<h2>Preguntes freqüents</h2>
+<h3>Què és l'accés condicional?</h3>
+<p>La funció de Microsoft Entra ID que decideix si permet, bloqueja o exigeix requisits addicionals (MFA, dispositiu gestionat) a cada inici de sessió segons l'usuari, l'aplicació, la ubicació, el dispositiu i el risc.</p>
+<h3>Security defaults o accés condicional?</h3>
+<p>Security defaults si no tens llicència P1: és gratis i molt millor que res. Accés condicional tan bon punt tinguis P1, perquè permet excepcions controlades i mètodes d'MFA forts. No es poden fer servir les dues alhora.</p>
+<h3>Quant de temps deixar una política en mode només informe?</h3>
+<p>El suficient perquè hi passin els patrons normals d'ús: com a mínim una setmana completa, millor dues si hi ha usuaris que viatgen o treballen per torns.</p>

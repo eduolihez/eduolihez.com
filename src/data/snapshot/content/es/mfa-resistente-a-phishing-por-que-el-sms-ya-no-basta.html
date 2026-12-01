@@ -1,0 +1,42 @@
+<p>Un segundo factor por SMS es mejor que no tener ninguno, pero ya no frena a un atacante con un mínimo de preparación. El MFA resistente a phishing es el que no se puede reenviar a una web falsa: la credencial está ligada criptográficamente al dominio legítimo, así que aunque el usuario pique, lo que entrega no sirve en otro sitio. Hoy eso significa llaves FIDO2, passkeys y Windows Hello for Business, o certificados con smart card.</p>
+<h2>Cómo se salta un MFA "normal"</h2>
+<p>Hay tres técnicas habituales, y ninguna necesita romper criptografía:</p>
+<ul>
+  <li>Phishing en tiempo real (AiTM): un proxy inverso se coloca entre la víctima y el login real. El usuario escribe usuario, contraseña y código, el proxy los reenvía al servicio de verdad y se queda con la cookie de sesión. Kits como Evilginx o EvilProxy lo dejan al alcance de cualquiera.</li>
+  <li>Fatiga de MFA: el atacante ya tiene la contraseña y lanza notificaciones push una tras otra hasta que alguien pulsa "Aprobar" para que paren. En el incidente de Uber de 2022 el atacante combinó eso con un mensaje por WhatsApp haciéndose pasar por el soporte interno.</li>
+  <li>SIM swapping: con el número de teléfono portado a otra SIM, los códigos por SMS llegan directamente al atacante.</li>
+</ul>
+<p>Los tres funcionan porque el factor (un código de seis dígitos, un botón de aprobar) no sabe en qué web se está usando.</p>
+<h2>Qué métodos son resistentes a phishing</h2>
+<p>CISA publicó en 2022 una guía específica sobre esto, <a href="https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf">Implementing Phishing-Resistant MFA</a>, y su clasificación sigue siendo una buena referencia:</p>
+<table>
+  <thead><tr><th>Método</th><th>¿Resistente a phishing?</th></tr></thead>
+  <tbody>
+    <tr><td>Código por SMS o llamada</td><td>No</td></tr>
+    <tr><td>Código TOTP (app autenticadora)</td><td>No</td></tr>
+    <tr><td>Push sin number matching</td><td>No</td></tr>
+    <tr><td>Push con number matching</td><td>Mejor, pero no</td></tr>
+    <tr><td>Llave FIDO2 / passkey</td><td>Sí</td></tr>
+    <tr><td>Windows Hello for Business</td><td>Sí</td></tr>
+    <tr><td>Certificado (PKI / smart card)</td><td>Sí</td></tr>
+  </tbody>
+</table>
+<p>El number matching (el usuario teclea en el móvil el número que ve en pantalla) acaba casi del todo con la fatiga de MFA, y Microsoft lo activó para todos los inquilinos de Authenticator en 2023. Pero un proxy AiTM puede mostrar ese número igual que muestra la página de login, así que no protege contra el phishing en tiempo real.</p>
+<h2>Por qué FIDO2 y las passkeys sí aguantan</h2>
+<p>Una passkey es un par de claves. La privada nunca sale del dispositivo, y al registrarla queda asociada al dominio exacto del servicio. Cuando el navegador recibe una petición de autenticación de <code>login.micr0soft-secure.com</code>, la passkey de <code>login.microsoftonline.com</code> simplemente no responde. No hay código que copiar ni botón que pulsar por cansancio: el usuario no tiene forma de entregar algo que valga en el dominio falso.</p>
+<h2>Cómo migrar sin bloquear a nadie</h2>
+<p>El error típico es querer activarlo para todo el mundo el mismo día. El orden que funciona:</p>
+<ol>
+  <li><strong>Cuentas privilegiadas primero.</strong> Administradores globales, de Exchange, de seguridad. Son pocas, el riesgo es máximo y la gente que las usa entiende por qué se cambia.</li>
+  <li><strong>Cuentas de emergencia (break-glass) con llave FIDO2 física</strong>, guardada fuera del flujo diario.</li>
+  <li><strong>Usuarios con más exposición</strong>: finanzas, recursos humanos, dirección. Son los objetivos habituales de <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">fraude BEC</a>.</li>
+  <li><strong>El resto, por fases</strong>, dejando un método de respaldo temporal y quitándolo cuando el registro de passkeys pase de un umbral que tengas medido.</li>
+</ol>
+<p>En Microsoft Entra ID esto se controla con las <em>authentication strengths</em> dentro de <a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">acceso condicional</a>: puedes exigir "MFA resistente a phishing" solo para ciertos roles o aplicaciones sin tocar al resto.</p>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Una app autenticadora con código es segura?</h3>
+<p>Es más segura que el SMS porque no depende del número de teléfono, pero el código se puede introducir en una web falsa igual que una contraseña. No es resistente a phishing.</p>
+<h3>¿Las passkeys sincronizadas en la nube cuentan?</h3>
+<p>Sí resisten el phishing, porque siguen ligadas al dominio. La diferencia con una llave física es dónde vive la clave privada: en una passkey sincronizada depende de la seguridad de la cuenta de Apple, Google o del gestor de contraseñas. Para cuentas de administración prefiero llave física.</p>
+<h3>¿El MFA resistente a phishing evita el robo de cookies de sesión?</h3>
+<p>Evita el AiTM, que es la forma más común de robarlas. Si un infostealer ya está en el equipo y se lleva la cookie después del login, el MFA no interviene; para eso hacen falta controles de dispositivo y protección de tokens.</p>

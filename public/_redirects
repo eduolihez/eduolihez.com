@@ -1,0 +1,36 @@
+# Redirecciones (sustituyen a las RewriteRule del .htaccess de CDMON).
+# Workers Assets: la primera regla que coincide gana. No admite 410 ni
+# coincidencia por query: los 410 de badaveu/mesbadalona los resuelve worker/index.ts.
+
+# Webs de proyecto con URL antigua en la raiz
+/passwdcentinel /apps/password-centinel/ 301
+/passwdcentinel/* /apps/password-centinel/:splat 301
+/promptmaster /apps/prompt-master/ 301
+/promptmaster/* /apps/prompt-master/:splat 301
+/fluence /projects/fluence/ 301
+/fluence/* /projects/fluence/:splat 301
+/followguard /projects/followguard/ 301
+/followguard/* /projects/followguard/:splat 301
+/zeora /projects/zeora/ 301
+/zeora/* /projects/zeora/:splat 301
+
+/projects/passwdcentinel /apps/password-centinel/ 301
+/projects/passwdcentinel/* /apps/password-centinel/:splat 301
+/projects/promptmaster /apps/prompt-master/ 301
+/projects/promptmaster/* /apps/prompt-master/:splat 301
+/en/projects/passwdcentinel /en/apps/password-centinel/ 301
+/en/projects/passwdcentinel/* /en/apps/password-centinel/:splat 301
+/en/projects/promptmaster /en/apps/prompt-master/ 301
+/en/projects/promptmaster/* /en/apps/prompt-master/:splat 301
+
+# Rutas de codigo fuente que nunca debieron ser publicas
+/src/certs/* /certificaciones/:splat 301
+/src/Edu_Olivares_CV.pdf / 301
+/src /  301
+/src/* / 301
+
+# El indice del blog en ingles se redirige a la home del idioma (solo 5 articulos).
+# El catalan SI tiene indice propio (32 articulos): el .htaccess antiguo lo redirigia
+# por error y la home catalana enlaza a /ca/blog/.
+/en/blog /en/ 301
+/en/blog/ /en/ 301

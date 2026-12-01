@@ -1,0 +1,43 @@
+<p>Davant d'un ransomware, les primeres 24 hores decideixen quant de dany es produeix. L'ordre d'actuació: aïllar els equips afectats per frenar la propagació, activar el pla de resposta i avisar les persones que prenen decisions, preservar evidències, avaluar l'abast, i només després pensar a recuperar. I quasi mai pagar: no garanteix recuperar les dades i les autoritats ho desaconsellen.</p>
+<h2>Primera hora: contenir</h2>
+<ol>
+  <li><strong>Aïlla, no apaguis.</strong> Desconnecta de la xarxa (cable, Wi-Fi, VPN) els equips amb símptomes: fitxers amb extensions estranyes, notes de rescat, equips lents. Apagar-los pot destruir informació en memòria útil per a la investigació; si l'aïllament no és possible, llavors sí, apagar és millor que deixar que continuï xifrant.</li>
+  <li><strong>Talla l'accés de l'atacant.</strong> Deshabilita els comptes compromesos (començant pels privilegiats), revoca sessions i bloqueja accessos remots (RDP, VPN) sospitosos. Si l'atacant té credencials d'administrador de domini, assumeix que tota la xarxa està compromesa.</li>
+  <li><strong>Protegeix les còpies de seguretat.</strong> Desconnecta les còpies de la resta de la xarxa abans que el ransomware les xifri o les esborri. Els atacants les busquen expressament.</li>
+  <li><strong>Reuneix l'equip de crisi.</strong> Tècnics, direcció, qui porti comunicació i assessoria legal. Una persona decideix, una altra documenta cada acció amb hora.</li>
+</ol>
+<h2>Primeres hores: entendre</h2>
+<ul>
+  <li><strong>Preserva evidències.</strong> Notes de rescat, llistes de fitxers afectats, logs del tallafocs i del controlador de domini, mostres de l'executable. No reinstal·lis equips encara.</li>
+  <li><strong>Esbrina el vector d'entrada</strong> abans de restaurar: un accés remot exposat, un compte robat per phishing, una vulnerabilitat sense pedaç. Si no es tanca, l'atacant torna.</li>
+  <li><strong>Avalua quines dades s'han exfiltrat.</strong> Avui el més habitual és la doble extorsió: xifren i a més roben dades per amenaçar amb publicar-les.</li>
+</ul>
+<h2>Avisos i obligacions</h2>
+<ul>
+  <li>Si hi ha dades personals afectades, el RGPD obliga a notificar la bretxa a l'AEPD en un màxim de 72 hores des que la coneixes, tret que sigui improbable que suposi un risc per a les persones.</li>
+  <li>Si la teva empresa entra a l'àmbit de NIS2 o de la normativa sectorial, hi ha terminis de notificació específics (consulta <a href="/ca/blog/post/nis2-a-espanya-estat-octubre-2026/">on és NIS2 a Espanya</a>).</li>
+  <li>Denuncia a la Policia Nacional, la Guàrdia Civil o els Mossos d'Esquadra, i informa INCIBE-CERT. També avisa la teva asseguradora si tens ciberassegurança: algunes pòlisses exigeixen avisar en termini.</li>
+</ul>
+<h2>Recuperació</h2>
+<ol>
+  <li>Restaura des de còpies <strong>netes</strong>, comprovant que la còpia és anterior a la intrusió.</li>
+  <li>Reconstrueix els sistemes crítics des d'imatge neta en lloc de netejar a mà el que estava compromès.</li>
+  <li>Canvia totes les credencials, especialment les de comptes de servei i administració, i revisa <a href="/ca/blog/post/joiner-mover-leaver-comptes-orfes/">comptes òrfenes</a> i accessos que no haurien d'existir.</li>
+  <li>Reconnecta per fases, amb monitorització reforçada.</li>
+</ol>
+<h2>Pagar el rescat?</h2>
+<p>Les autoritats ho desaconsellen: no hi ha garantia de rebre una clau que funcioni, finança els atacants i et marca com a pagador. És una decisió de la direcció amb assessorament legal i, si es contempla, amb una empresa especialitzada. Tenir còpies fora de línia és el que evita arribar a plantejar-se la pregunta.</p>
+<h2>El que evita arribar aquí</h2>
+<ul>
+  <li><a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">MFA</a> a tots els accessos remots i comptes d'administració.</li>
+  <li>Còpies de seguretat desconnectades i provades.</li>
+  <li><a href="/ca/blog/post/errors-de-configuracio-al-cloud-mes-repetits/">Sense ports d'administració exposats a internet</a> i amb pedaços al dia.</li>
+  <li>Un EDR o <a href="/ca/blog/post/xdr-siem-i-edr-diferencies-en-un-soc/">XDR</a> vigilat, amb algú que respongui a l'alerta.</li>
+</ul>
+<h2>Preguntes freqüents</h2>
+<h3>Què és el ransomware?</h3>
+<p>Un malware que xifra els fitxers d'una organització i exigeix un pagament a canvi de la clau per recuperar-los. Cada cop més, també roba les dades abans de xifrar per pressionar amb la seva publicació.</p>
+<h3>Es poden recuperar els fitxers sense pagar?</h3>
+<p>A vegades. Amb còpies netes, sí. En alguns casos hi ha desxifradors gratuïts per a certes famílies; el projecte No More Ransom reuneix els disponibles.</p>
+<h3>Cal apagar l'ordinador infectat?</h3>
+<p>El preferible és aïllar-lo de la xarxa sense apagar-lo, per conservar evidències. Si no pots aïllar-lo i continua xifrant, apaga'l.</p>

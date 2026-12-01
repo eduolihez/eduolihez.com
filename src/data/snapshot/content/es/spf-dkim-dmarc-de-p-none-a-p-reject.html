@@ -1,0 +1,31 @@
+<p>SPF dice qué servidores pueden enviar correo en nombre de tu dominio, DKIM firma cada mensaje para demostrar que no se ha modificado, y DMARC le dice al receptor qué hacer cuando un correo falla esas comprobaciones y a quién mandar el informe. Por separado ninguno impide que alguien suplante tu dominio en el campo <code>From</code> que ve el usuario. DMARC con <code>p=reject</code> sí.</p>
+<p>Y aun así, muchísimos dominios llevan años con DMARC publicado en <code>p=none</code>. Es el equivalente a tener una alarma que solo apunta en una libreta quién ha entrado.</p>
+<h2>Qué comprueba cada registro</h2>
+<h3>SPF</h3>
+<p>Un registro TXT en el dominio con la lista de IPs y servicios autorizados:</p>
+<pre><code>v=spf1 include:spf.protection.outlook.com include:_spf.google.com -all</code></pre>
+<p>Dos detalles que rompen más SPF de los que deberían: el límite de <strong>10 consultas DNS</strong> (cada <code>include</code> cuenta, y los anidados también) y que SPF valida el remitente del sobre (<code>Return-Path</code>), no el <code>From</code> visible.</p>
+<h3>DKIM</h3>
+<p>El servidor emisor firma cabeceras y cuerpo con una clave privada, y publica la pública en DNS bajo un selector (<code>selector1._domainkey.tudominio.com</code>). Sobrevive a reenvíos mejor que SPF, que es justo por lo que DMARC acepta cualquiera de los dos.</p>
+<h3>DMARC</h3>
+<p>DMARC exige <em>alineación</em>: que el dominio que pasa SPF o DKIM coincida con el del <code>From</code>. Ahí está la protección real contra la suplantación.</p>
+<pre><code>v=DMARC1; p=none; rua=mailto:dmarc@tudominio.com; fo=1</code></pre>
+<h2>Por qué ya no es opcional</h2>
+<p>Desde febrero de 2024, Google y Yahoo exigen SPF, DKIM y DMARC a quien envíe más de 5.000 correos al día a sus usuarios, y Microsoft anunció requisitos equivalentes para Outlook.com en 2025. Para un dominio corporativo pequeño el volumen no llega a esos umbrales, pero la dirección es clara: el correo sin autenticar cada vez llega peor.</p>
+<h2>El proceso por fases hasta p=reject</h2>
+<ol>
+  <li><strong>Inventario.</strong> Publica <code>p=none</code> con <code>rua</code> y deja que lleguen informes agregados al menos dos o tres semanas. Te van a aparecer remitentes que nadie recordaba: el CRM, la herramienta de facturas, el formulario de la web, el escáner de la oficina.</li>
+  <li><strong>Arreglar cada remitente legítimo.</strong> Para cada uno, configurar DKIM con tu dominio (mejor que añadirlo a SPF, que tiene el límite de 10 consultas).</li>
+  <li><strong><code>p=quarantine</code> con <code>pct</code> bajo.</strong> Empieza con <code>pct=10</code> o <code>25</code>, revisa informes, sube.</li>
+  <li><strong><code>p=reject</code></strong> cuando los informes lleven un tiempo limpios. Aquí también conviene <code>sp=reject</code> para los subdominios, que es por donde entra la suplantación cuando el dominio principal ya está protegido.</li>
+</ol>
+<p>Los informes agregados son XML y leerlos a mano es una tortura. Para revisar un mensaje concreto, el <a href="/blog/post/blue-team-hub-por-que-quite-el-cristal-esmerilado/">analizador de cabeceras de Blue Team Hub</a> muestra el resultado de SPF, DKIM y DMARC y los saltos del correo sin enviar nada a ningún servidor.</p>
+<h2>Lo que DMARC no hace</h2>
+<p>DMARC protege tu dominio exacto. No impide que alguien registre <code>tudominio-pagos.com</code> o use un nombre visible engañoso con una cuenta de Gmail. Contra eso hacen falta filtros del lado receptor y formación. Tampoco sirve si el atacante entra en un buzón real de tu organización, que es el escenario del <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">BEC con cuenta comprometida</a>.</p>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Puedo poner p=reject directamente?</h3>
+<p>Puedes, pero si hay un servicio legítimo que envía en tu nombre y no está alineado, sus correos se rechazarán sin aviso. Las semanas en <code>p=none</code> sirven precisamente para descubrirlos.</p>
+<h3>¿Qué diferencia hay entre ~all y -all en SPF?</h3>
+<p><code>~all</code> (softfail) marca como sospechoso lo que no está en la lista; <code>-all</code> (fail) lo marca como no autorizado. Con DMARC en <code>reject</code>, la política que manda es la de DMARC, así que la diferencia importa menos de lo que parece.</p>
+<h3>¿Hace falta DMARC en un dominio que no envía correo?</h3>
+<p>Sí, y es el caso más fácil: <code>v=spf1 -all</code> y <code>v=DMARC1; p=reject</code>. Los dominios aparcados sin protección son los favoritos para campañas de suplantación.</p>

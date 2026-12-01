@@ -1,0 +1,31 @@
+<p>SPF diu quins servidors poden enviar correu en nom del teu domini, DKIM signa cada missatge per demostrar que no s'ha modificat, i DMARC li diu al receptor què fer quan un correu falla aquestes comprovacions i a qui enviar l'informe. Per separat cap d'ells impedeix que algú suplanti el teu domini al camp <code>From</code> que veu l'usuari. DMARC amb <code>p=reject</code> sí.</p>
+<p>I tot i així, moltíssims dominis porten anys amb DMARC publicat en <code>p=none</code>. És l'equivalent de tenir una alarma que només apunta en una llibreta qui ha entrat.</p>
+<h2>Què comprova cada registre</h2>
+<h3>SPF</h3>
+<p>Un registre TXT al domini amb la llista d'IP i serveis autoritzats:</p>
+<pre><code>v=spf1 include:spf.protection.outlook.com include:_spf.google.com -all</code></pre>
+<p>Dos detalls que trenquen més SPF dels que haurien: el límit de <strong>10 consultes DNS</strong> (cada <code>include</code> compta, i els aniuats també) i que SPF valida el remitent del sobre (<code>Return-Path</code>), no el <code>From</code> visible.</p>
+<h3>DKIM</h3>
+<p>El servidor emissor signa capçaleres i cos amb una clau privada, i publica la pública a DNS sota un selector (<code>selector1._domainkey.tudominio.com</code>). Sobreviu als reenviaments millor que SPF, que és just el motiu pel qual DMARC accepta qualsevol dels dos.</p>
+<h3>DMARC</h3>
+<p>DMARC exigeix <em>alineació</em>: que el domini que passa SPF o DKIM coincideixi amb el del <code>From</code>. Aquí hi ha la protecció real contra la suplantació.</p>
+<pre><code>v=DMARC1; p=none; rua=mailto:dmarc@tudominio.com; fo=1</code></pre>
+<h2>Per què ja no és opcional</h2>
+<p>Des del febrer de 2024, Google i Yahoo exigeixen SPF, DKIM i DMARC a qui enviï més de 5.000 correus al dia als seus usuaris, i Microsoft va anunciar requisits equivalents per a Outlook.com el 2025. Per a un domini corporatiu petit el volum no arriba a aquests llindars, però la direcció és clara: el correu sense autenticar arriba cada cop pitjor.</p>
+<h2>El procés per fases fins a p=reject</h2>
+<ol>
+  <li><strong>Inventari.</strong> Publica <code>p=none</code> amb <code>rua</code> i deixa que arribin informes agregats almenys dues o tres setmanes. Et sortiran remitents que ningú recordava: el CRM, l'eina de factures, el formulari del web, l'escàner de l'oficina.</li>
+  <li><strong>Arreglar cada remitent legítim.</strong> Per a cadascun, configurar DKIM amb el teu domini (millor que afegir-lo a SPF, que té el límit de 10 consultes).</li>
+  <li><strong><code>p=quarantine</code> amb <code>pct</code> baix.</strong> Comença amb <code>pct=10</code> o <code>25</code>, revisa informes, puja.</li>
+  <li><strong><code>p=reject</code></strong> quan els informes portin un temps nets. Aquí també convé <code>sp=reject</code> per als subdominis, que és per on entra la suplantació quan el domini principal ja està protegit.</li>
+</ol>
+<p>Els informes agregats són XML i llegir-los a mà és una tortura. Per revisar un missatge concret, l'<a href="/ca/blog/post/blue-team-hub-per-que-vaig-treure-el-vidre-esmerilat/">analitzador de capçaleres de Blue Team Hub</a> mostra el resultat de SPF, DKIM i DMARC i els salts del correu sense enviar res a cap servidor.</p>
+<h2>El que DMARC no fa</h2>
+<p>DMARC protegeix el teu domini exacte. No impedeix que algú registri <code>tudominio-pagos.com</code> o faci servir un nom visible enganyós amb un compte de Gmail. Contra això calen filtres del costat receptor i formació. Tampoc serveix si l'atacant entra en una bústia real de la teva organització, que és l'escenari del <a href="/ca/blog/post/business-email-compromise-senyals-a-microsoft-365/">BEC amb compte compromès</a>.</p>
+<h2>Preguntes freqüents</h2>
+<h3>Puc posar p=reject directament?</h3>
+<p>Pots, però si hi ha un servei legítim que envia en nom teu i no està alineat, els seus correus es rebutjaran sense avís. Les setmanes en <code>p=none</code> serveixen precisament per descobrir-los.</p>
+<h3>Quina diferència hi ha entre ~all i -all a SPF?</h3>
+<p><code>~all</code> (softfail) marca com a sospitós el que no és a la llista; <code>-all</code> (fail) ho marca com a no autoritzat. Amb DMARC en <code>reject</code>, la política que mana és la de DMARC, així que la diferència importa menys del que sembla.</p>
+<h3>Cal DMARC en un domini que no envia correu?</h3>
+<p>Sí, i és el cas més fàcil: <code>v=spf1 -all</code> i <code>v=DMARC1; p=reject</code>. Els dominis aparcats sense protecció són els preferits per a campanyes de suplantació.</p>

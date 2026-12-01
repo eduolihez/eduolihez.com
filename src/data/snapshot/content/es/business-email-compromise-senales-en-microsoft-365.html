@@ -1,0 +1,35 @@
+<p>El Business Email Compromise (BEC) es un fraude en el que el atacante se hace pasar por alguien de confianza, o directamente usa su buzón comprometido, para conseguir un pago o datos. No suele llevar adjuntos maliciosos ni enlaces a malware, así que los filtros clásicos lo dejan pasar. Según el informe IC3 del FBI, en 2024 el BEC causó pérdidas declaradas de casi 2.800 millones de dólares solo en Estados Unidos, muy por encima del ransomware.</p>
+<p>Cuando el BEC sale de una cuenta real comprometida, deja rastro en los logs de Microsoft 365. Estas son las señales que conviene buscar.</p>
+<h2>1. El inicio de sesión</h2>
+<p>Casi siempre empieza con credenciales robadas por phishing, y cada vez más con un proxy AiTM que también roba la cookie de sesión y salta el MFA tradicional. En los logs de inicio de sesión de Entra ID:</p>
+<ul>
+  <li>IP de un proveedor de hosting o VPN comercial, no de un ISP residencial ni de la oficina.</li>
+  <li>País o ciudad que no encaja con el usuario, o "viaje imposible" respecto al inicio de sesión anterior.</li>
+  <li>Un user agent distinto al habitual del usuario, a veces de librerías como <code>python-requests</code> o <code>axios</code>.</li>
+  <li>Un inicio de sesión correcto justo después de que el usuario hiciera clic en un enlace de un correo.</li>
+</ul>
+<h2>2. Las reglas de bandeja de entrada</h2>
+<p>Es la señal más fiable y la que menos falsos positivos da, porque lo primero que hace el atacante es esconderse: una regla que mueve a "RSS" o "Archivo" y marca como leído cualquier correo que contenga "factura", "pago", "transferencia" o el nombre del proveedor que quiere suplantar. Así la víctima no ve las respuestas.</p>
+<p>En el registro de auditoría unificado, las operaciones <code>New-InboxRule</code>, <code>Set-InboxRule</code> y <code>UpdateInboxRules</code>. Desconfía de reglas con nombres de un solo carácter (".", "..", "a") o que mueven a carpetas que nadie usa.</p>
+<h2>3. Reenvíos externos</h2>
+<p>Un <code>Set-Mailbox</code> con <code>ForwardingSmtpAddress</code> a una dirección externa, o una regla que reenvía copia de todo. Lo ideal es bloquear el reenvío automático externo en la política antispam saliente y crear excepciones solo cuando haya un motivo.</p>
+<h2>4. Aplicaciones OAuth con permisos de correo</h2>
+<p>Una variante más persistente: el atacante consigue que el usuario consienta una aplicación con permisos como <code>Mail.Read</code> o <code>Mail.Send</code>. Aunque se cambie la contraseña, la app sigue teniendo acceso. Revisa los consentimientos recientes en Entra ID y restringe quién puede darlos, como cuento en el artículo de <a href="/blog/post/minimo-privilegio-en-microsoft-entra-id/">mínimo privilegio en Entra ID</a>.</p>
+<h2>5. El propio fraude</h2>
+<p>El correo final: "hemos cambiado de banco, a partir de ahora los pagos a esta cuenta", con un hilo real de conversación detrás y a veces desde un dominio casi idéntico al del proveedor. Aquí la defensa ya no es técnica: cualquier cambio de datos bancarios se verifica por un canal distinto (una llamada al número que ya tenías, no al del correo).</p>
+<h2>Respuesta en el orden correcto</h2>
+<ol>
+  <li>Revocar sesiones del usuario (<code>Revoke-MgUserSignInSession</code>), no solo cambiar la contraseña: la cookie robada sigue valiendo.</li>
+  <li>Restablecer contraseña y revisar los métodos de MFA registrados, por si el atacante añadió el suyo.</li>
+  <li>Eliminar reglas de bandeja y reenvíos maliciosos.</li>
+  <li>Revisar y revocar consentimientos OAuth sospechosos.</li>
+  <li>Buscar en el registro de auditoría qué correos se leyeron y enviaron durante el acceso, y avisar a los destinatarios.</li>
+</ol>
+<p>Para que no se repita, lo que más reduce el riesgo es el <a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">MFA resistente a phishing</a> en los usuarios de finanzas y dirección, junto a <a href="/blog/post/spf-dkim-dmarc-de-p-none-a-p-reject/">DMARC en p=reject</a> para que nadie pueda suplantar tu dominio desde fuera.</p>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Qué es el BEC?</h3>
+<p>Business Email Compromise: fraude por correo en el que el atacante suplanta a un directivo, un empleado o un proveedor, o usa su cuenta comprometida, para conseguir transferencias, cambios de cuenta bancaria o información sensible.</p>
+<h3>¿Cambiar la contraseña basta para echar al atacante?</h3>
+<p>No. Hay que revocar las sesiones activas, revisar los métodos de MFA, las reglas de bandeja y las aplicaciones con consentimiento. Si no, el atacante conserva el acceso.</p>
+<h3>¿Cómo distingo un BEC de un phishing normal?</h3>
+<p>El phishing busca credenciales o instalar malware de forma masiva. El BEC es dirigido, suele ir sin enlaces ni adjuntos y busca dinero directamente, apoyándose en una relación de confianza real.</p>

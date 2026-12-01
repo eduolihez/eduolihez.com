@@ -1,0 +1,83 @@
+<p>KQL (Kusto Query Language) es el lenguaje con el que se consulta la telemetría de Microsoft Defender XDR y de Microsoft Sentinel. Este artículo reúne cuatro consultas de solo lectura sobre inicios de sesión, procesos y correo, con las tablas y columnas tal como figuran en Microsoft Learn en noviembre de 2026. Son un punto de partida: los umbrales y los nombres de cuenta hay que adaptarlos a cada entorno, y conviene probarlas primero en un tenant de pruebas.</p>
+<p><strong>Respuesta corta:</strong> para cazar en Defender basta con saber qué tabla responde a cada pregunta. SigninLogs o EntraIdSignInEvents para identidades, DeviceProcessEvents para procesos, EmailEvents para correo y CloudAppEvents para la actividad en Microsoft 365. Acota siempre el tiempo con <code>Timestamp &gt; ago(...)</code>, filtra antes de unir tablas y proyecta solo las columnas que vayas a leer.</p>
+<h2>Qué es KQL y dónde se ejecuta</h2>
+<p>En el portal de Defender, la consulta se escribe en Hunting &gt; Advanced hunting. Esa herramienta permite explorar hasta 30 días de datos crudos de Defender para Endpoint, Defender para Office 365, Defender for Cloud Apps y Defender for Identity. Si hay un workspace de Microsoft Sentinel incorporado al portal, también se pueden consultar sus tablas, con la retención que tenga configurada ese workspace.</p>
+<p>Cada tabla depende de que el servicio que la rellena esté desplegado. DeviceProcessEvents viene de Defender para Endpoint, EmailEvents de Defender para Office 365 y CloudAppEvents de Defender for Cloud Apps, que además necesita el conector de actividades de Microsoft 365. Si el servicio no está, la consulta no falla: simplemente no devuelve filas.</p>
+<h2>Tres reglas antes de lanzar nada</h2>
+<ol><li><strong>Filtra por tiempo primero.</strong> Una condición como <code>Timestamp &gt; ago(1d)</code> al principio reduce el volumen antes de cualquier transformación.</li>
+<li><strong>Filtra antes de unir.</strong> Reduce cada tabla antes del <code>join</code>, pon a la izquierda la más pequeña y usa <code>kind=inner</code>: el tipo por defecto (innerunique) elimina filas repetidas de la izquierda y puede ocultar resultados.</li>
+<li><strong>Proyecta solo lo útil.</strong> Un <code>project</code> con las columnas que vas a leer hace los resultados legibles y, antes de un join, también más rápidos.</li></ol>
+<p>Un detalle más de la guía de Microsoft: <code>has</code> rinde mejor que <code>contains</code> cuando buscas una palabra completa.</p>
+<h2>Inicios de sesión sospechosos</h2>
+<h3>Tabla y columnas relevantes</h3>
+<p>SigninLogs es la tabla de inicios de sesión de Microsoft Entra ID en Log Analytics y Sentinel. Las columnas que más se usan al empezar son <code>TimeGenerated</code>, <code>UserPrincipalName</code>, <code>IPAddress</code>, <code>ResultType</code> (0 indica éxito y cualquier otro valor es un fallo), <code>ResultDescription</code>, <code>Location</code>, <code>AppDisplayName</code> y <code>ClientAppUsed</code>.</p>
+<p>En el esquema nativo de Defender la tabla equivalente es EntraIdSignInEvents, con <code>Timestamp</code>, <code>AccountUpn</code>, <code>IPAddress</code>, <code>ErrorCode</code>, <code>Country</code> y <code>Application</code>. Requiere licencia Microsoft Entra ID P2. La documentación anunciaba que el 19 de octubre de 2026 sustituía a AADSignInEventsBeta y que las consultas antiguas se migrarían automáticamente. Si encuentras material anterior con AADSignInEventsBeta, cambia el nombre de la tabla y revisa las columnas.</p>
+<h3>Consulta: fallos repetidos seguidos de éxito</h3>
+<p>Busca una IP que acumula cinco o más fallos para una cuenta y después consigue entrar en la hora siguiente al último fallo. El cinco y la hora son valores de ejemplo.</p>
+<pre><code>let ventana = 1h;
+let fallos = SigninLogs
+| where TimeGenerated &gt; ago(1d)
+| where ResultType in ("50126", "50053")
+| summarize Fallos = count(), UltimoFallo = max(TimeGenerated) by UserPrincipalName, IPAddress
+| where Fallos &gt;= 5;
+SigninLogs
+| where TimeGenerated &gt; ago(1d)
+| where ResultType == "0"
+| project UserPrincipalName, IPAddress, Exito = TimeGenerated
+| join kind=inner fallos on UserPrincipalName, IPAddress
+| where Exito &gt; UltimoFallo and Exito - UltimoFallo &lt; ventana
+| project UserPrincipalName, IPAddress, Fallos, UltimoFallo, Exito</code></pre>
+<p>Aquí un fallo es una contraseña incorrecta (<code>50126</code>) o una cuenta bloqueada (<code>50053</code>). Si cuentas todo lo que no sea <code>0</code>, entran también los avisos de MFA pendiente (<code>50074</code>, <code>50076</code>) y el resultado se llena de ruido. Además, <code>SigninLogs</code> solo contiene inicios interactivos; los no interactivos están en <code>AADNonInteractiveUserSignInLogs</code>.</p>
+<p>El resultado no prueba un compromiso: alguien que olvida la contraseña genera el mismo patrón. Para decidir, mira el país (<code>Location</code>), el cliente (<code>ClientAppUsed</code>) y si la IP aparece en otras cuentas. Esta consulta agrupa por usuario, así que un ataque que reparte pocos intentos entre muchas cuentas no lo verá.</p>
+<h2>Procesos y línea de comandos (DeviceProcessEvents)</h2>
+<p>DeviceProcessEvents registra la creación de procesos. Las columnas habituales son <code>FileName</code>, <code>ProcessCommandLine</code>, <code>AccountName</code>, <code>DeviceName</code>, <code>InitiatingProcessFileName</code> e <code>InitiatingProcessCommandLine</code>. Microsoft recomienda identificar el programa por el nombre de fichero y no por la línea de comandos completa, y comparar sin distinguir mayúsculas (<code>in~</code>, <code>=~</code>), porque una misma orden se puede escribir de muchas maneras.</p>
+<h3>Consulta: PowerShell con argumentos codificados</h3>
+<p>El parámetro <code>-EncodedCommand</code> de powershell.exe acepta una cadena en Base64 con codificación UTF-16LE. Tiene usos legítimos, así que esta consulta sirve para revisar, no para alertar a ciegas.</p>
+<pre><code>DeviceProcessEvents
+| where Timestamp &gt; ago(7d)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where ProcessCommandLine matches regex @"(?i)\s-(e|ec|en[a-z]*)\s"
+| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine,
+    InitiatingProcessFileName, InitiatingProcessCommandLine
+| order by Timestamp desc
+| limit 100</code></pre>
+<p>La expresión regular cubre las abreviaturas que PowerShell acepta para el parámetro (<code>-e</code>, <code>-ec</code>, <code>-enc</code> y similares); pruébala primero en un tenant de pruebas. Para leer el contenido, decodifica el Base64 como UTF-16LE fuera de la consulta. Mira también el proceso padre: un <code>InitiatingProcessFileName</code> que no es el esperado suele aportar más que el comando en sí.</p>
+<h2>Correo y reglas de bandeja (EmailEvents, CloudAppEvents)</h2>
+<p>EmailEvents guarda el procesamiento de cada correo. Para revisar phishing que llegó al buzón interesa <code>ThreatTypes</code>, <code>DeliveryLocation</code> y <code>LatestDeliveryLocation</code>, que refleja la ubicación más reciente del mensaje, por ejemplo si se retiró después de entregarse. <code>EmailDirection</code> toma los valores Inbound, Outbound e Intra-org.</p>
+<pre><code>EmailEvents
+| where Timestamp &gt; ago(7d)
+| where EmailDirection == "Inbound"
+| where ThreatTypes has "Phish"
+| project Timestamp, NetworkMessageId, SenderFromAddress, RecipientEmailAddress,
+    Subject, DeliveryLocation, LatestDeliveryLocation, DetectionMethods
+| order by Timestamp desc</code></pre>
+<p>Para reglas de bandeja y reenvíos, CloudAppEvents recoge la actividad de Exchange Online. Los nombres de <code>ActionType</code> de la consulta salen de las guías de clasificación de alertas de Microsoft sobre reenvío y manipulación de bandeja.</p>
+<pre><code>CloudAppEvents
+| where Timestamp &gt; ago(7d)
+| where ActionType in ("New-InboxRule", "UpdateInboxRules", "Set-InboxRule", "Set-Mailbox")
+| project Timestamp, AccountDisplayName, AccountObjectId, ActionType,
+    IPAddress, CountryCode, Isp, UserAgent, RawEventData
+| order by Timestamp desc</code></pre>
+<p>La configuración de la regla viene en <code>RawEventData</code>. Compara <code>IPAddress</code>, <code>Isp</code> y <code>CountryCode</code> con el historial habitual del usuario.</p>
+<h2>Errores comunes</h2>
+<ul>
+<li><strong>Límite de filas:</strong> cada consulta devuelve como máximo 100.000 registros, y los resultados no pueden superar 64 MB.</li>
+<li><strong>Timeout:</strong> una consulta que pasa de 10 minutos termina en error. Reduce el rango de tiempo o filtra antes.</li>
+<li><strong>Cuota de CPU:</strong> si el tenant llega al 100 %, las consultas se bloquean hasta el siguiente ciclo de 15 minutos. El portal muestra si una consulta tiene uso Bajo, Medio o Alto.</li>
+<li><strong>Zona horaria:</strong> las consultas se escriben en UTC. El portal convierte los resultados a la zona horaria que tengas configurada, y esa diferencia confunde al comparar con otras fuentes.</li>
+<li><strong>Retención:</strong> 30 días para los datos nativos de Defender. Para más, hace falta Sentinel o exportar los datos.</li>
+<li><strong>Sin tamaño previsto:</strong> si no sabes cuántas filas devolverá una consulta, ejecuta primero <code>count</code> o añade <code>limit</code>.</li>
+</ul>
+<h2>Cómo enlaza con triaje y BEC</h2>
+<p>Estas consultas responden preguntas concretas dentro de un flujo más amplio. El orden en que mirar las alertas está en <a href="/blog/post/triaje-de-alertas-en-un-soc-en-que-orden-mirar/">triaje de alertas en un SOC</a>. Las reglas de bandeja y los inicios de sesión desde ubicaciones raras encajan con las <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">señales de business email compromise en Microsoft 365</a>.</p>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Dónde ejecuto estas consultas?</h3>
+<p>Las de Defender (DeviceProcessEvents, EmailEvents, CloudAppEvents) en Hunting &gt; Advanced hunting del portal de Defender. SigninLogs, en Log Analytics o en el portal de Defender si has incorporado el workspace de Sentinel.</p>
+<h3>¿Cuántos días hacia atrás puedo consultar?</h3>
+<p>Hasta 30 días de datos nativos de Defender. Las tablas de Sentinel dependen de la retención configurada en el workspace.</p>
+<h3>¿Uso SigninLogs o EntraIdSignInEvents?</h3>
+<p>Depende de dónde tengas los datos. SigninLogs es la tabla de Log Analytics y Sentinel; EntraIdSignInEvents está en el esquema de Defender y exige licencia Entra ID P2. Los nombres de columna cambian, así que no se pueden intercambiar sin adaptar la consulta.</p>
+<h3>¿Por qué mi consulta no devuelve nada?</h3>
+<p>Lo más habitual es que el servicio que rellena la tabla no esté desplegado, que el conector de CloudAppEvents no tenga activada la actividad de Microsoft 365 o que falte un permiso de acceso a esos datos. Después, revisa el rango de tiempo y los valores exactos de los filtros.</p>
+<h3>¿Puedo convertirlas en reglas de detección?</h3>
+<p>Microsoft indica que las mismas consultas de hunting sirven para crear reglas de detección personalizadas. Las cuotas se aplican por separado a las consultas manuales y a las reglas, así que optimiza antes de programarlas.</p>

@@ -345,12 +345,7 @@ export function initBlogPost(): void {
   const wrapper = document.getElementById('post-detail-wrapper');
   if (!wrapper) return;
 
-  const apiUrl = wrapper.dataset.api || '';
   const lang = wrapper.dataset.lang || 'es';
-  const siteName = wrapper.dataset.site || '';
-  const authorName = wrapper.dataset.author || '';
-  const notFoundMsg = wrapper.dataset.notfound || '';
-  const errorMsg = wrapper.dataset.error || '';
   const missingSlugMsg = wrapper.dataset.missingslug || '';
 
   const slug = new URLSearchParams(window.location.search).get('slug') || '';
@@ -359,21 +354,11 @@ export function initBlogPost(): void {
     return showError(missingSlugMsg);
   }
 
-  fetch(`${apiUrl}?slug=${encodeURIComponent(slug)}`)
-    .then((res) => {
-      if (res.status === 404) throw new Error(notFoundMsg);
-      if (!res.ok) throw new Error(errorMsg);
-      return res.json();
-    })
-    .then((post: Post) => {
-      render(post, lang);
-      applySeo(post, { lang, siteName, authorName });
-    })
-    .catch((err: Error) => {
-      // Un slug que no existe no debe quedarse indexado como articulo real.
-      noindex();
-      showError(err.message || errorMsg);
-    });
+  // Los articulos ya son paginas estaticas (/blog/post/<slug>/), sin API. Las URLs
+  // antiguas con ?slug= (enlaces externos, favoritos) saltan a la pagina real; el
+  // .htaccess de CDMON hacia lo mismo con un rewrite que _redirects no puede expresar.
+  const prefix = lang === 'es' ? '' : `/${lang}`;
+  window.location.replace(`${prefix}/blog/post/${encodeURIComponent(slug)}/`);
 }
 
 /** Vuelca el articulo en la pagina. */

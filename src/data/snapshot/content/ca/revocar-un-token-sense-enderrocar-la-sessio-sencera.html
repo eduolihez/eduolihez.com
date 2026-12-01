@@ -1,0 +1,64 @@
+<p>Una petició que he vist repetir-se: revocar l'accés d'un token concret sense forçar tothom a tornar-se a autenticar. Moltes implementacions casolanes de tokens no deixen marge per a això: o el JWT és vàlid fins que caduca per si sol, o cal invalidar la sessió sencera. BinCat va néixer de resoldre just això: emetre, validar i revocar tokens de manera individual, amb registre de cada operació.</p>
+<p><strong>Resposta curta:</strong> un JWT signat no es pot "des-emetre", perquè qui el valida només comprova la signatura i la caducitat. Per revocar-ne un de sol cal afegir estat al servidor (una llista de <code>jti</code> revocats o una versió de token per usuari) i consultar-lo a cada validació, o bé fer servir tokens de vida curta amb refresh tokens que sí es puguin revocar.</p>
+<h2>Per què un token no es pot "des-emetre"</h2>
+<p>Un JWT és autosuficient: porta a dins els seus claims i una signatura. L'RFC 7519 defineix <code>exp</code> com el moment a partir del qual el token no s'ha d'acceptar, i aquesta és tota la caducitat que el format coneix. Res al token diu "revocat", i qui el valida no necessita preguntar a ningú: si la signatura és correcta i <code>exp</code> no ha passat, el dona per bo.</p>
+<p>L'RFC 7009, que defineix la revocació a OAuth 2.0, ho reconeix: amb tokens autosuficients, revocar a l'instant exigeix una interacció amb el backend que avui no està estandarditzada. I OWASP avisa del cost: tan bon punt guardes una llista de tokens revocats, les sessions deixen de ser completament sense estat. És un intercanvi, no un error de disseny.</p>
+<h2>Dos tipus de token, cadascun per al seu cas</h2>
+<p>Fernet, de la llibreria <code>cryptography</code>, per a xifratge simètric quan el mateix sistema emet i valida. JWT signats criptogràficament amb claims amb estat, per a quan el token viatja entre serveis diferents. Els intervals d'expiració es configuren des de l'API o des del panell, i qualsevol token individual es pot revocar a l'instant sense tocar els altres, que és la diferència davant de dependre només de l'expiració natural.</p>
+<h2>Patrons per revocar un token concret</h2>
+<h3>1. Llista de revocació per jti</h3>
+<p>Cada token porta un identificador únic a <code>jti</code>. En revocar, guardes aquest identificador; en validar, comproves que no sigui a la llista. L'RFC 7519 va pensar <code>jti</code> justament per identificar el token de manera única, i OWASP recomana construir la llista sobre <code>jti</code> i no sobre el token en brut ni el seu hash SHA-256, perquè la mal·leabilitat del JWT permet saltar-se aquesta clau. Només cal conservar cada entrada fins que el token caduqui.</p>
+<pre><code>import jwt
+
+revocados = {}  # jti -> exp (en producció, una taula o una memòria cau amb TTL)
+
+def validar(token, clave):
+    datos = jwt.decode(token, clave, algorithms=["HS256"])
+    if datos["jti"] in revocados:
+        raise PermissionError("token revocat")
+    return datos
+
+def revocar(datos):
+    revocados[datos["jti"]] = datos["exp"]</code></pre>
+<h3>2. Versió de token per usuari</h3>
+<p>Guardes un número de versió a l'usuari i el copies al token com a claim propi. Si no coincideixen, el token no val. Amb un sol increment revoques tots els tokens d'aquella persona, però no serveix per a un de sol.</p>
+<pre><code>usuari = db.obtenir_usuari(datos["sub"])
+if datos["ver"] != usuari.token_version:
+    raise PermissionError("token d'una versió anterior")
+
+# Revocar tots els tokens de l'usuari d'un cop:
+usuari.token_version += 1</code></pre>
+<h3>3. Tokens de vida curta més refresh</h3>
+<p>L'access token dura minuts i el refresh token viu al servidor, on sí que es pot revocar. Si revoques el refresh, quan caduqui l'access token l'usuari ja no renova. Segons l'RFC 7009, en revocar un refresh token el servidor hauria d'invalidar també els access tokens de la mateixa autorització, tot i que només si suporta revocar access tokens. Si no, hi ha una finestra de pocs minuts en què el token continua sent vàlid.</p>
+<pre><code>import time, uuid
+
+ahora = int(time.time())
+payload = {
+    "sub": usuari_id,
+    "jti": uuid.uuid4().hex,
+    "iat": ahora,
+    "exp": ahora + 600,  # 10 minuts
+}</code></pre>
+<h3>4. Revocació per usuari o per dispositiu</h3>
+<p>Registres una sessió per dispositiu i hi lligues els tokens. Tancar la sessió del mòbil perdut no afecta el portàtil. És la combinació natural dels patrons anteriors: un <code>jti</code> o un refresh per dispositiu i una versió per usuari per al botó de "tancar totes les sessions".</p>
+<h2>Què porta el paquet</h2>
+<ul>
+  <li>Un SDK de Python que s'integra directament en una aplicació existent.</li>
+  <li>Un panell d'una sola pàgina, tema fosc, amb recompte de tokens totals, actius, revocats i expirats, i una consola de logs que traça l'activitat a mesura que passa.</li>
+  <li>Una API REST amb sis endpoints: generar, validar, revocar, purgar i consultar el log de les últimes cinquanta operacions.</li>
+  <li>Registre a SQLite de cada emissió, validació i revocació, per poder respondre després qui tenia accés i quan va deixar de tenir-ne.</li>
+</ul>
+<h2>La clau de xifratge no es toca a mà</h2>
+<p>Si BinCat no troba cap clau a <code>.env</code> en arrencar, en genera una de criptogràficament segura pel seu compte. És la mateixa lògica que aplico a <a href="/ca/blog/post/comprovar-si-una-contrasenya-esta-filtrada-sense-enviar-la-a-ningu/">Password Sentinel</a>: com menys depèn la seguretat que algú recordi configurar alguna cosa bé, menys maneres hi ha que es quedi mal configurada. Si una clau es filtra, el procediment és simple: esborrar <code>.env</code>, deixar que se'n generi una de nova, i reemetre els tokens que estaven xifrats amb l'anterior. No hi ha rotació màgica que salvi aquest pas: cal reemetre.</p>
+<p>Els tests corren contra una base de dades SQLite aïllada, així que mai toquen la de desenvolupament ni arrosseguen estat entre execucions.</p>
+<h2>Preguntes freqüents</h2>
+<h3>Es pot revocar un JWT sense guardar res al servidor?</h3>
+<p>No amb el format per si sol. Sense estat al servidor, l'únic que talla un token és la seva caducitat. Per això la solució és una llista de revocats, una versió per usuari o tokens molt curts.</p>
+<h3>Quina durada hauria de tenir un access token?</h3>
+<p>No hi ha una xifra oficial. OWASP indica que una expiració curta redueix la reutilització d'un token robat. Com més curta, menys dura la finestra, a canvi de més renovacions. Deu minuts, com a l'exemple, és una elecció meva d'exemple, no una norma.</p>
+<h3>Quina diferència hi ha entre revocar i deixar caducar?</h3>
+<p>Deixar caducar és esperar que <code>exp</code> passi, i fins llavors el token val. Revocar és invalidar-lo abans d'hora, i per això exigeix consultar un estat.</p>
+<h3>Cal guardar el token sencer a la llista de revocats?</h3>
+<p>No. N'hi ha prou amb el <code>jti</code>, que a més és el que recomana OWASP davant del token en brut o el seu hash.</p>
+<h3>Quant de temps cal conservar una entrada revocada?</h3>
+<p>Fins que el token hauria caducat. Passada la data <code>exp</code> ja es rebutja per si sol, així que pots purgar l'entrada.</p>

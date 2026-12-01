@@ -1,0 +1,36 @@
+<p>Un EDR vigila lo que pasa dentro de cada equipo y puede aislarlo. Un SIEM recoge logs de cualquier fuente, los guarda y permite correlacionarlos y buscar en ellos. Un XDR junta la telemetría de varias capas (endpoint, correo, identidad, red, cloud) normalmente de un mismo fabricante, y la correlaciona por ti en un único incidente. No son sustitutos exactos: se solapan, y la mayoría de SOCs acaban usando dos de los tres.</p>
+<p>Trabajo a diario con Trend Micro Vision One, que es un XDR, así que lo que sigue sale de esa perspectiva.</p>
+<h2>EDR: el detalle del endpoint</h2>
+<p>El EDR registra procesos, conexiones de red, cambios en el registro y ficheros, y detecta comportamiento sospechoso en el propio equipo. Su fuerza es la profundidad: puedes ver el árbol de procesos completo de un <code>winword.exe</code> que lanzó <code>powershell.exe</code> con un comando codificado, y aislar el equipo de la red con un botón.</p>
+<p>Su límite es que solo ve endpoints. Un inicio de sesión desde una IP rara en Microsoft 365 o una regla de reenvío creada en un buzón no pasan por ahí.</p>
+<h2>SIEM: todo en un sitio, a tu manera</h2>
+<p>Un SIEM (Splunk, Microsoft Sentinel, QRadar, Elastic, Wazuh) ingesta logs de lo que quieras: firewalls, controladores de dominio, proxies, aplicaciones propias, cloud. Lo que aporta:</p>
+<ul>
+  <li>Retención larga y búsqueda sobre todo ese histórico.</li>
+  <li>Reglas de correlación propias, escritas para tu entorno.</li>
+  <li>Cumplimiento normativo: muchas auditorías piden logs centralizados durante un tiempo concreto.</li>
+</ul>
+<p>A cambio, da trabajo: normalizar fuentes, escribir y afinar reglas, pagar por volumen ingestado. Un SIEM recién instalado y sin afinar genera ruido, no detección.</p>
+<h2>XDR: correlación ya hecha</h2>
+<p>El XDR parte de que el fabricante controla los sensores de varias capas y por tanto puede correlacionarlos de serie. En la práctica, en vez de tres alertas sueltas (correo sospechoso entregado, macro ejecutada, conexión a un dominio nuevo) recibes un único incidente con la secuencia completa y el usuario afectado.</p>
+<p>Para el <a href="/blog/post/triaje-de-alertas-en-un-soc-en-que-orden-mirar/">triaje de alertas</a> eso cambia mucho el tiempo por incidente. La contrapartida es que la visibilidad es mejor dentro del ecosistema del fabricante y más pobre fuera de él.</p>
+<h2>Tabla comparativa</h2>
+<table>
+  <thead><tr><th></th><th>EDR</th><th>SIEM</th><th>XDR</th></tr></thead>
+  <tbody>
+    <tr><td>Fuentes</td><td>Endpoints</td><td>Cualquiera</td><td>Varias capas, mismo fabricante</td></tr>
+    <tr><td>Correlación</td><td>En el equipo</td><td>Reglas propias</td><td>De serie</td></tr>
+    <tr><td>Respuesta</td><td>Aislar, matar proceso</td><td>Vía SOAR</td><td>Integrada</td></tr>
+    <tr><td>Retención</td><td>Corta</td><td>Larga</td><td>Media</td></tr>
+    <tr><td>Esfuerzo de ajuste</td><td>Bajo</td><td>Alto</td><td>Medio</td></tr>
+  </tbody>
+</table>
+<h2>Cuál necesita una empresa mediana</h2>
+<p>Si hay que elegir uno, para una organización sin equipo para mantener reglas de correlación, un XDR (o un EDR con servicio gestionado) da más detección por hora de trabajo. El SIEM llega cuando hace falta retención por normativa, cuando hay fuentes que el XDR no cubre (OT, aplicaciones propias) o cuando el equipo quiere escribir su propia detección. Lo habitual es acabar con XDR y SIEM a la vez, con el XDR enviando sus incidentes al SIEM.</p>
+<h2>Preguntas frecuentes</h2>
+<h3>¿El XDR sustituye al SIEM?</h3>
+<p>En algunas organizaciones pequeñas, sí. En cuanto hay requisitos de retención de logs o fuentes de terceros, no: se complementan.</p>
+<h3>¿Qué es un SOAR?</h3>
+<p>Una plataforma de orquestación y respuesta automatizada que ejecuta playbooks sobre alertas: enriquecer un IOC, abrir un ticket, bloquear un usuario. Muchos SIEM y XDR ya incluyen parte de esa función.</p>
+<h3>¿Y MDR?</h3>
+<p>Managed Detection and Response no es un producto sino un servicio: un equipo externo vigila y responde usando EDR o XDR. Es la opción cuando no hay SOC propio 24x7.</p>

@@ -20,9 +20,7 @@
  * (src/lib/posts.ts), esto es una mejora de la primera pintura, no la fuente
  * de verdad de una pagina que no existiria sin ella.
  */
-import { SITE } from '../config';
 import type { Lang } from '../i18n/ui';
-import { fetchJsonSoft } from './buildFetch';
 
 export interface ProjectSummary {
   title?: string;
@@ -33,6 +31,12 @@ export interface ProjectSummary {
   stack?: string[];
 }
 
+const files = import.meta.glob<ProjectSummary[]>('../../public/data/projects.*.json', {
+  eager: true,
+  import: 'default',
+});
+
+/** Primer pintado: lee el mismo JSON estatico que el cliente pide luego (/data/projects.<lang>.json). */
 export async function fetchProjectSummaries(lang: Lang): Promise<ProjectSummary[]> {
-  return fetchJsonSoft<ProjectSummary[]>(`${SITE.domain}/api/projects.php?lang=${lang}`);
+  return files[`../../public/data/projects.${lang}.json`] ?? [];
 }

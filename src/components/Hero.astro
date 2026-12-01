@@ -12,7 +12,7 @@
  */
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
-import { SITE, api } from '../config';
+import { SITE } from '../config';
 import Icon from './Icon.astro';
 import EvidenceCard from './EvidenceCard.astro';
 
@@ -23,7 +23,7 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 // Misma URL (con lang) que Announcement y Contact: getSettings() comparte una
 // sola peticion por URL, y con URLs distintas volverian a ser dos.
-const settingsUrl = api(`/api/settings.php?lang=${lang}`);
+const settingsUrl = `/data/settings.${lang}.json`;
 ---
 
 <section id="perfil" class="hero-band" data-settings={settingsUrl}>

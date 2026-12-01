@@ -1,0 +1,46 @@
+<p>Un analista SOC (Security Operations Center) vigila els sistemes d'una organització per detectar, investigar i contenir incidents de seguretat. A la pràctica, el seu dia consisteix a revisar alertes, decidir quines són reals, investigar les que ho són i escalar o contenir el que calgui. No és un lloc de «hackejar»: és un lloc d'analitzar, comparar i decidir amb rapidesa i amb poca informació.</p>
+<h2>Com és un dia normal</h2>
+<ol>
+  <li><strong>Traspàs.</strong> Es comença llegint què va deixar obert el torn anterior: incidents en curs, alertes pendents de resposta, canvis a la infraestructura.</li>
+  <li><strong>Cua d'alertes.</strong> S'obre la consola (en el meu cas Trend Micro Vision One) i s'ordena el que ha saltat. L'ordre importa més que la velocitat: ho explico a <a href="/ca/blog/post/triatge-alertes-en-un-soc-en-quin-ordre-mirar/">triatge d'alertes en un SOC</a>.</li>
+  <li><strong>Investigació.</strong> Per a cada alerta real: quin actiu i quin usuari, què va passar abans i després, si l'indicador apareix en fonts d'intel·ligència, si això ja s'havia vist abans.</li>
+  <li><strong>Contenció i escalat.</strong> Aïllar un equip, deshabilitar un compte, bloquejar un domini, o passar el cas al nivell següent amb tot el context ja reunit.</li>
+  <li><strong>Documentació.</strong> Cada decisió queda escrita al tiquet. És la part menys vistosa i la que més estalvia l'endemà.</li>
+  <li><strong>Millora.</strong> Afinar regles que generen soroll, revisar falsos positius recurrents i <a href="/ca/blog/post/automatitzar-informe-setmanal-del-soc-amb-python/">automatitzar informes</a> que es repeteixen.</li>
+</ol>
+<h2>Els nivells d'un SOC</h2>
+<table>
+  <thead><tr><th>Nivell</th><th>Què fa</th></tr></thead>
+  <tbody>
+    <tr><td>N1</td><td>Triatge: revisa alertes, descarta falsos positius, escala el rellevant.</td></tr>
+    <tr><td>N2</td><td>Investigació i resposta: analitza incidents, conté, coordina amb altres equips.</td></tr>
+    <tr><td>N3</td><td>Caça d'amenaces, anàlisi forense i de malware, enginyeria de detecció.</td></tr>
+  </tbody>
+</table>
+<p>Els noms i els límits canvien d'una empresa a l'altra, i en un SOC petit una mateixa persona fa les tres coses.</p>
+<h2>Amb quines eines es treballa</h2>
+<ul>
+  <li><strong>EDR / XDR</strong> per veure l'endpoint, el correu i la identitat. Què aporta cadascun és a <a href="/ca/blog/post/xdr-siem-i-edr-diferencies-en-un-soc/">XDR, SIEM i EDR</a>.</li>
+  <li><strong>SIEM</strong> per centralitzar logs i cercar-hi.</li>
+  <li><strong>Gestor de tiquets</strong> per registrar cada cas.</li>
+  <li><strong>Fonts d'intel·ligència</strong> (VirusTotal, AbuseIPDB, el catàleg KEV de CISA) per saber si un indicador és conegut.</li>
+  <li><strong>Consola de correu i d'identitat</strong> (Microsoft 365, Entra ID) per investigar <a href="/ca/blog/post/business-email-compromise-senyals-a-microsoft-365/">fraus de correu</a> i comptes compromesos.</li>
+</ul>
+<h2>Què cal saber per començar</h2>
+<ul>
+  <li>Xarxes bàsiques: TCP/IP, DNS, HTTP, què és normal en un trànsit.</li>
+  <li>Windows i Active Directory: com s'autentica un usuari i quin rastre deixa.</li>
+  <li>Llegir logs sense espantar-se, i saber què preguntar a una línia estranya.</li>
+  <li>Una mica d'scripting (Python o PowerShell) per no repetir a mà el que es pot automatitzar.</li>
+  <li>Escriure clar: un bon resum d'incident val tant com una bona detecció.</li>
+</ul>
+<p>Molta gent arriba des de suport tècnic o administració de sistemes, i és una bona ruta: entendre la infraestructura real pesa més que qualsevol curs. Ho explico a <a href="/ca/blog/post/de-suport-tecnic-a-soc-el-que-va-canviar-no-va-ser-el-lloc/">de suport tècnic a SOC</a>, i quines certificacions ajuden a <a href="/ca/blog/post/certificacions-per-comencar-com-a-analista-soc-quines-valen-la-pena/">certificacions per començar com a analista SOC</a>.</p>
+<h2>Preguntes freqüents</h2>
+<h3>Què fa un analista SOC?</h3>
+<p>Monitoritza alertes de seguretat, decideix quines són incidents reals, les investiga i les conté o escala. A més documenta cada cas i ajuda a afinar les regles de detecció per reduir el soroll.</p>
+<h3>Quina diferència hi ha entre un analista SOC i un pentester?</h3>
+<p>L'analista SOC defensa: detecta i respon a atacs reals sobre els sistemes de l'organització. El pentester ataca de manera autoritzada per trobar debilitats abans que els atacants. Són perfils complementaris.</p>
+<h3>Es pot entrar a un SOC sense experiència prèvia?</h3>
+<p>Sí, en llocs de nivell 1, sobretot amb base en sistemes o xarxes, alguna certificació i pràctica en laboratoris. Els SOC solen valorar més la curiositat i la capacitat d'explicar un raonament que el títol.</p>
+<h3>Cal treballar de nit?</h3>
+<p>Depèn del SOC. Els que donen servei 24x7 treballen per torns; d'altres cobreixen només horari d'oficina i deixen la nit a un servei extern (MDR).</p>

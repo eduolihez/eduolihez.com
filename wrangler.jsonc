@@ -1,0 +1,30 @@
+{
+  // Worker de eduolihez.com: assets estaticos (dist/) + POST /api/contact.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "eduolihez-web",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Solo /api/* y los 410 pasan por el codigo del Worker; el resto lo sirven los assets
+    // directamente (gratis e ilimitado en el plan Free).
+    "run_worker_first": ["/api/*", "/badaveu", "/badaveu/*", "/mesbadalona", "/mesbadalona/*", "/projects/badaveu", "/projects/badaveu/*", "/projects/mesbadalona", "/projects/mesbadalona/*"]
+  },
+  // Aviso por email del formulario. Requiere Email Routing activo en la zona y
+  // la direccion de destino verificada (Email Routing > Destination addresses).
+  "send_email": [{ "name": "EMAIL" }],
+  "vars": {
+    "CONTACT_FROM": "web@eduolihez.com",
+    "CONTACT_SUBJECT_PREFIX": "[Portfolio] ",
+    "CONTACT_ENABLED": "1"
+  },
+  // Limite por IP del formulario (5 por minuto; el periodo solo admite 10 o 60 s).
+  "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+  "observability": { "enabled": true }
+  // Se configuran en el panel (Settings > Variables and secrets), no en el repo:
+  //   TURNSTILE_SECRET  (secreto)   clave secreta de Turnstile
+  //   CONTACT_TO        (variable)  buzon que recibe los avisos; debe estar verificado en Email Routing
+}

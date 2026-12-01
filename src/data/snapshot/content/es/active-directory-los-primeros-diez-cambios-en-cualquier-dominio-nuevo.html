@@ -1,0 +1,43 @@
+<p>Cuando heredo un dominio de Active Directory que no monté yo, hay una lista rápida que reviso antes que nada, antes de meterme en GPOs complejas. Son los fallos más comunes, los más baratos de arreglar y los que más daño hacen si alguien los explota.</p>
+<p><strong>Respuesta corta:</strong> los diez cambios son revisar quién tiene privilegios (Domain Admins, cuentas de servicio, contraseñas que no caducan), cerrar configuraciones heredadas (delegación sin restricciones, política de contraseñas, LAPS, SMBv1) y asegurarte de que puedes ver y recuperar el dominio (auditoría avanzada, grupos anidados, copia de AD probada). Ninguno necesita presupuesto.</p>
+
+<h2>Cuentas y privilegios</h2>
+<ol>
+  <li><strong>Contraseñas de cuentas privilegiadas que no caducan.</strong> Sorprendentemente común, incluso en administradores de dominio. Se revisa en un minuto:
+<pre><code>Get-ADUser -Filter 'PasswordNeverExpires -eq $true -and Enabled -eq $true' -Properties PasswordNeverExpires | Select-Object SamAccountName</code></pre>
+  Las cuentas de servicio salen casi siempre en esa lista. Las de personas con privilegios no deberían salir.</li>
+  <li><strong>Demasiada gente en Domain Admins.</strong> El grupo debería tener el mínimo posible, y ninguna de esas cuentas debería usarse para el día a día. Para ver quién hay, incluidos los miembros de grupos anidados:
+<pre><code>Get-ADGroupMember -Identity "Domain Admins" -Recursive | Select-Object SamAccountName</code></pre></li>
+  <li><strong>Cuentas de servicio con privilegios de más.</strong> Se crean "temporalmente" con permisos de administrador de dominio para instalar algo, y ahí se quedan. Pregunta qué servicio la usa y qué permisos necesita de verdad; casi nunca es Domain Admin.</li>
+</ol>
+
+<h2>Configuración que se hereda mal</h2>
+<ol start="4">
+  <li><strong>Delegación de Kerberos sin restricciones.</strong> Es una de las rutas de escalada de privilegios más explotadas en AD real. Cualquier equipo o cuenta con ese permiso puede suplantar a quien se autentique contra él. Para listarlos:
+<pre><code>Get-ADComputer -Filter 'TrustedForDelegation -eq $true' -Properties TrustedForDelegation | Select-Object Name
+Get-ADUser -Filter 'TrustedForDelegation -eq $true' | Select-Object SamAccountName</code></pre>
+  Los controladores de dominio aparecen en la primera lista y es normal. Cualquier otro equipo o usuario merece migrar a delegación restringida.</li>
+  <li><strong>Política de contraseñas por defecto.</strong> La Default Domain Policy exige solo 7 caracteres. Se comprueba con <code>Get-ADDefaultDomainPasswordPolicy</code>. Subir a 14 caracteres o más y no obligar a cambios periódicos sin motivo.</li>
+  <li><strong>LAPS sin desplegar.</strong> Si el administrador local comparte contraseña en todos los equipos, un solo equipo comprometido da acceso lateral a todos los demás. LAPS genera una contraseña distinta por equipo y la guarda en AD. Windows LAPS viene integrado en Windows desde las actualizaciones de abril de 2023, es gratuito y se prepara con <code>Update-LapsADSchema</code>. Después hay que dar permisos en la unidad organizativa: <code>Set-LapsADComputerSelfPermission</code> para que cada equipo pueda guardar su contraseña y <code>Set-LapsADReadPasswordPermission</code> para decidir quién puede leerla.</li>
+  <li><strong>SMBv1 todavía activo</strong> "por si acaso". Años después de que dejara de ser defendible, sigue apareciendo. Antes de apagarlo, activa su auditoría para ver si algo lo usa de verdad:
+<pre><code>Set-SmbServerConfiguration -EnableSMB1Auditing $true
+# Solo cuando el registro de auditoría confirme que nada lo usa
+Set-SmbServerConfiguration -EnableSMB1Protocol $false</code></pre></li>
+</ol>
+
+<h2>Visibilidad y recuperación</h2>
+<ol start="8">
+  <li><strong>Auditoría avanzada sin activar.</strong> Sin registro de cambios de grupo y autenticaciones fallidas, cualquier investigación empieza a ciegas. Se ve con <code>auditpol /get /category:*</code>. Los eventos que más uso: 4728, 4732 y 4756 (alta en grupos), 4625 (inicio de sesión fallido) y 4740 (bloqueo de cuenta).</li>
+  <li><strong>Grupos anidados sin documentar.</strong> Varios niveles de anidamiento acaban dando accesos que nadie recuerda haber concedido. El <code>-Recursive</code> de arriba los saca a la luz; apunta el resultado la primera vez para poder compararlo después.</li>
+  <li><strong>Sin plan de recuperación del propio AD probado de verdad.</strong> Si el dominio cae, todo lo demás cae con él. Como mínimo: copia del estado del sistema de al menos un controlador, la contraseña DSRM guardada donde se pueda encontrar, y una restauración probada en un entorno aislado. Es la pieza que menos se puede permitir fallar en silencio.</li>
+</ol>
+
+<p>Ninguno de estos diez puntos necesita presupuesto ni herramientas de terceros: es configuración nativa de Windows Server. Es exactamente el tipo de deuda que se acumula porque "funciona así desde siempre", hasta que aparece en una auditoría o, peor, en un incidente real.</p>
+
+<h2>Preguntas frecuentes</h2>
+<h3>¿Qué es lo primero que hay que revisar en un Active Directory heredado?</h3>
+<p>Los privilegios. Quién está en Domain Admins, qué cuentas de servicio tienen permisos de más y qué cuentas privilegiadas tienen la contraseña configurada para no caducar nunca. Son tres consultas de PowerShell de solo lectura y dan una imagen bastante fiel del estado del dominio.</p>
+<h3>¿Hace falta comprar algo para endurecer Active Directory?</h3>
+<p>No para estos diez puntos. Todo es configuración nativa de Windows Server, incluido LAPS, que viene integrado en Windows desde las actualizaciones de abril de 2023.</p>
+<h3>¿Es seguro desactivar SMBv1?</h3>
+<p>En la gran mayoría de entornos sí, pero conviene activar antes la auditoría de SMBv1 y esperar unos días para ver si algún equipo antiguo o impresora lo sigue usando. Si no aparece nada, se desactiva sin sorpresas.</p>

@@ -1,0 +1,26 @@
+<p>La mayoría de brechas en cloud no explotan un fallo de AWS, Azure o Google Cloud. Explotan algo que el cliente configuró mal. Es lo que dice el <strong>modelo de responsabilidad compartida</strong>: el proveedor responde de la seguridad <em>de</em> la nube (centros de datos, hipervisor, red física) y tú de la seguridad <em>en</em> la nube (identidades, datos, configuración de cada servicio). Gartner llegó a predecir que hasta 2025 el 99 % de los fallos de seguridad en cloud serían responsabilidad del cliente.</p>
+<p>Esta es la lista corta que miraría primero en una cuenta cloud desconocida, ordenada por el daño que hace cada fallo.</p>
+<h2>1. Almacenamiento expuesto a internet</h2>
+<p>Buckets de S3, contenedores de Azure Blob o buckets de GCS con acceso público. Es el clásico de las filtraciones de datos. AWS activa <em>Block Public Access</em> por defecto en los buckets nuevos desde abril de 2023, pero los antiguos siguen como estaban y cualquiera con permisos puede desactivarlo.</p>
+<p>Qué mirar: Block Public Access a nivel de <strong>cuenta</strong>, no solo de bucket, y una alerta si alguien lo cambia.</p>
+<h2>2. Claves de acceso de larga duración</h2>
+<p>Access keys de IAM creadas hace años, asignadas a un usuario que ya no existe en la empresa, con permisos de administrador y pegadas en algún script. Es la credencial ideal para un atacante: no caduca y no tiene MFA.</p>
+<p>Qué mirar: claves con más de 90 días, claves sin uso reciente, y si se pueden sustituir por roles con credenciales temporales. Cuando una de esas claves acaba en un repositorio, el problema es el que cuento en <a href="/blog/post/secretos-en-repositorios-como-se-filtran-y-como-evitarlo/">cómo se filtran los secretos en Git</a>.</p>
+<h2>3. Roles con permisos de más</h2>
+<p>Políticas con <code>"Action": "*"</code> o <code>"Resource": "*"</code> porque "así funcionaba". La brecha de Capital One de 2019 combinó un SSRF en una aplicación web con el servicio de metadatos de la instancia (IMDSv1) y un rol con acceso a demasiados buckets. Sin ese rol sobredimensionado, el SSRF se habría quedado en poca cosa.</p>
+<p>Qué mirar: exigir IMDSv2 en las instancias, y usar las herramientas del propio proveedor (IAM Access Analyzer en AWS, por ejemplo) para ver qué permisos no se usan nunca.</p>
+<h2>4. Puertos de administración abiertos a 0.0.0.0/0</h2>
+<p>SSH (22) y RDP (3389) abiertos a todo internet en un security group o un NSG. Los escáneres los encuentran en minutos. La alternativa es un bastión, acceso a través del propio proveedor (Session Manager, Azure Bastion, IAP) o al menos restringir por IP de origen.</p>
+<h2>5. Logs apagados o sin retención</h2>
+<p>CloudTrail desactivado en alguna región, Azure Activity Log sin exportar, logs de acceso de almacenamiento sin habilitar. No impide el ataque, pero cuando llega el incidente no hay forma de saber qué pasó. Sin logs, la investigación se queda en suposiciones.</p>
+<h2>6. Identidad débil en la consola</h2>
+<p>La cuenta raíz de AWS sin MFA, o con access keys propias. Usuarios de consola sin MFA. Es la versión cloud del mismo problema de siempre, y se arregla con <a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">MFA resistente a phishing</a> y <a href="/blog/post/minimo-privilegio-en-microsoft-entra-id/">mínimo privilegio</a>.</p>
+<h2>Revisarlo una vez no sirve: CSPM</h2>
+<p>Todo lo anterior se puede revisar a mano, pero la configuración cambia cada día. Las herramientas de CSPM (Cloud Security Posture Management) comprueban la configuración de forma continua contra marcos como los CIS Benchmarks y avisan cuando algo se desvía. Los proveedores tienen la suya (AWS Security Hub, Microsoft Defender for Cloud) y plataformas como Trend Micro Vision One también lo cubren. Para empezar sin coste, <a href="https://github.com/prowler-cloud/prowler">Prowler</a> es de código abierto y muy completo.</p>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Qué es el modelo de responsabilidad compartida?</h3>
+<p>El reparto de quién protege qué en la nube. El proveedor protege la infraestructura; el cliente, todo lo que configura encima. Cuanto más gestionado es el servicio (SaaS frente a IaaS), más parte asume el proveedor, pero las identidades y los datos siempre son tuyos.</p>
+<h3>¿Qué es CSPM?</h3>
+<p>Una categoría de herramientas que evalúan de forma continua la configuración de tus cuentas cloud contra buenas prácticas y normativas, y detectan desviaciones como un bucket que se ha vuelto público.</p>
+<h3>¿Por dónde empiezo si solo tengo una tarde?</h3>
+<p>MFA en la cuenta raíz y en todos los administradores, Block Public Access a nivel de cuenta y CloudTrail (o el equivalente) activo en todas las regiones.</p>

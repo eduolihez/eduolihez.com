@@ -1,26 +1,17 @@
 /**
- * posts.ts - Trae los articulos del blog desde /api/*.php EN BUILD TIME.
+ * posts.ts - Articulos del blog desde un SNAPSHOT versionado en el repo.
  * ---------------------------------------------------------------------------
- * Antes, el detalle de un articulo (/blog/post/?slug=X) era un solo molde de
- * HTML que src/scripts/blog.ts rellenaba en el navegador tras un fetch. Para
- * un rastreador que no ejecuta JS -- o al que un WAF le bloquea el fetch, o
- * que respeta el robots.txt de /api/ -- los 8 articulos eran indistinguibles:
- * mismo <title>, misma descripcion, y sobre todo el mismo <link
- * rel="canonical"> sin slug. Google trataba las 8 URLs del sitemap como
- * duplicados de una pagina vacia.
+ * Hasta la migracion fuera de CDMON los articulos vivian en MySQL y el build
+ * los pedia a /api/posts.php. Ahora la fuente de verdad es el repositorio:
+ *   - src/data/snapshot/posts.<lang>.json         metadatos (lista)
+ *   - src/data/snapshot/content/<lang>/<slug>.html cuerpo HTML del articulo
+ *   - src/data/snapshot/updated_at.json           fecha de modificacion
+ * Para publicar o editar un articulo se toca el repo (ver docs/CONTENIDO.md);
+ * ya no hay panel de administracion ni base de datos.
  *
- * Este modulo corre SOLO durante `astro build` (dentro de getStaticPaths()),
- * nunca en el navegador: genera una pagina estatica real por cada slug, con
- * su titulo, su canonical y su BlogPosting propios ya en el HTML servido.
- *
- * Falla la build a proposito si la API no responde. Servir un blog vacio o
- * con contenido viejo en silencio es peor que un CI en rojo que avisa a
- * alguien. La contrapartida: `npm run build` ahora depende de que
- * eduolihez.com/api/*.php este vivo en el momento de compilar (antes no
- * dependia de nada externo). Si el build falla por esto, es la API la que
- * hay que mirar primero, no el codigo.
+ * Las funciones mantienen la firma async de la version con API para no tocar
+ * los llamadores (paginas, RSS, portadas generadas).
  */
-import { SITE } from '../config';
 import type { Lang } from '../i18n/ui';
 
 export interface PostSummary {
@@ -43,25 +34,23 @@ export interface PostDetail extends PostSummary {
   read_minutes: number;
 }
 
-/**
- * La API en produccion ha devuelto 500 de forma intermitente en peticiones
- * hechas con fetch() de Node (no con curl, no con el navegador) -- muy
- * probablemente el mismo Cloudflare Bot Management que la auditoria GEO
- * encontro sobreescribiendo el robots.txt propio del sitio: parece puntuar
- * distinto a un cliente HTTP sin huella de navegador. Tres reintentos con
- * backoff absorben ese ruido sin ocultar un fallo real y persistente.
- */
-async function fetchJson<T>(url: string, attempt = 1): Promise<T> {
-  const res = await fetch(url, { headers: { 'User-Agent': 'eduolihez.com-build/1.0' } });
-  if (!res.ok) {
-    if (attempt < 3) {
-      await new Promise((r) => setTimeout(r, attempt * 1000));
-      return fetchJson<T>(url, attempt + 1);
-    }
-    throw new Error(`[src/lib/posts.ts] GET ${url} -> HTTP ${res.status} (tras ${attempt} intentos). ` +
-      'El build de Astro necesita la API en produccion respondiendo para generar el blog. Reintenta el build.');
-  }
-  return res.json() as Promise<T>;
+const lists = import.meta.glob<PostSummary[]>('../data/snapshot/posts.*.json', {
+  eager: true,
+  import: 'default',
+});
+const bodies = import.meta.glob<string>('../data/snapshot/content/*/*.html', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+});
+const updatedAt = (
+  import.meta.glob<Record<string, string>>('../data/snapshot/updated_at.json', { eager: true, import: 'default' })[
+    '../data/snapshot/updated_at.json'
+  ]
+) ?? {};
+
+function listFor(lang: Lang): PostSummary[] {
+  return lists[`../data/snapshot/posts.${lang}.json`] ?? [];
 }
 
 /**
@@ -70,15 +59,18 @@ async function fetchJson<T>(url: string, attempt = 1): Promise<T> {
  * tienen ninguno a fecha de escribir esto, y eso es un estado valido.
  */
 export async function fetchAllPostDetails(lang: Lang): Promise<PostDetail[]> {
-  const list = await fetchJson<PostSummary[]>(`${SITE.domain}/api/posts.php?lang=${lang}`);
-  // Secuencial, no Promise.all: el hosting compartido es el mismo que sirve
-  // /admin y las visitas reales, y son pocos articulos -- no hay necesidad
-  // de lanzarle N peticiones simultaneas solo porque el build pueda.
-  const details: PostDetail[] = [];
-  for (const item of list) {
-    details.push(await fetchJson<PostDetail>(`${SITE.domain}/api/post.php?slug=${encodeURIComponent(item.slug)}`));
-  }
-  return details;
+  return listFor(lang).map((item) => {
+    const content = bodies[`../data/snapshot/content/${lang}/${item.slug}.html`];
+    if (content === undefined) {
+      throw new Error(`[src/lib/posts.ts] Falta el cuerpo del articulo: src/data/snapshot/content/${lang}/${item.slug}.html`);
+    }
+    return {
+      ...item,
+      content,
+      updated_at: updatedAt[`${lang}/${item.slug}`] ?? item.published_at,
+      read_minutes: item.read_minutes ?? 1,
+    };
+  });
 }
 
 /**
@@ -107,17 +99,42 @@ export async function fetchLatestPostSummaries(lang: Lang, limit: number): Promi
  * menos grave que impedir publicar el resto del sitio.
  */
 export async function fetchAllPostSummaries(lang: Lang): Promise<PostSummary[]> {
-  try {
-    const list = await fetchJson<PostSummary[]>(`${SITE.domain}/api/posts.php?lang=${lang}`);
-    return [...list].sort((a, b) => (a.published_at < b.published_at ? 1 : -1));
-  } catch {
-    return [];
-  }
+  return [...listFor(lang)].sort((a, b) => (a.published_at < b.published_at ? 1 : -1));
 }
 
-/** Fecha en ISO 8601 para datePublished/dateModified. */
+/** Zona horaria en la que se escribieron las fechas del snapshot ("YYYY-MM-DD HH:MM:SS"). */
+const SNAPSHOT_TZ = 'Europe/Madrid';
+
+/** Desfase (ms) de SNAPSHOT_TZ respecto a UTC en el instante dado. */
+function tzOffsetMs(at: number): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: SNAPSHOT_TZ,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(new Date(at));
+  const v = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return Date.UTC(v('year'), v('month') - 1, v('day'), v('hour'), v('minute'), v('second')) - Math.floor(at / 1000) * 1000;
+}
+
+/**
+ * Fecha en ISO 8601 para datePublished/dateModified. La fecha cruda es hora de
+ * pared de Europe/Madrid; se interpreta asi siempre, sin depender de la zona
+ * horaria de la maquina que compila (el builder de Cloudflare va en UTC).
+ */
 export function isoDate(raw: string): string {
   if (!raw) return '';
-  const d = new Date(raw.replace(' ', 'T'));
-  return Number.isNaN(d.getTime()) ? '' : d.toISOString();
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(raw.trim());
+  if (!m) {
+    const d = new Date(raw.replace(' ', 'T'));
+    return Number.isNaN(d.getTime()) ? '' : d.toISOString();
+  }
+  const wall = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] ?? 0));
+  let utc = wall - tzOffsetMs(wall);
+  utc = wall - tzOffsetMs(utc);
+  return new Date(utc).toISOString();
 }

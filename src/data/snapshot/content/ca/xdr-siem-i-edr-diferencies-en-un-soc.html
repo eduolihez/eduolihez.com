@@ -1,0 +1,36 @@
+<p>Un EDR vigila el que passa dins de cada equip i el pot aïllar. Un SIEM recull logs de qualsevol font, els guarda i permet correlacionar-los i cercar-hi. Un XDR ajunta la telemetria de diverses capes (endpoint, correu, identitat, xarxa, cloud) normalment d'un mateix fabricant, i la correlaciona per tu en un únic incident. No són substituts exactes: es solapen, i la majoria de SOC acaben fent servir dos dels tres.</p>
+<p>Treballo a diari amb Trend Micro Vision One, que és un XDR, així que el que segueix surt d'aquesta perspectiva.</p>
+<h2>EDR: el detall de l'endpoint</h2>
+<p>L'EDR registra processos, connexions de xarxa, canvis al registre i fitxers, i detecta comportament sospitós al mateix equip. La seva força és la profunditat: pots veure l'arbre de processos complet d'un <code>winword.exe</code> que va llançar <code>powershell.exe</code> amb una ordre codificada, i aïllar l'equip de la xarxa amb un botó.</p>
+<p>El seu límit és que només veu endpoints. Un inici de sessió des d'una IP estranya a Microsoft 365 o una regla de reenviament creada en una bústia no hi passen.</p>
+<h2>SIEM: tot en un lloc, a la teva manera</h2>
+<p>Un SIEM (Splunk, Microsoft Sentinel, QRadar, Elastic, Wazuh) ingesta logs del que vulguis: tallafocs, controladors de domini, proxies, aplicacions pròpies, cloud. El que aporta:</p>
+<ul>
+  <li>Retenció llarga i cerca sobre tot aquest historial.</li>
+  <li>Regles de correlació pròpies, escrites per al teu entorn.</li>
+  <li>Compliment normatiu: moltes auditories demanen logs centralitzats durant un temps concret.</li>
+</ul>
+<p>A canvi, dona feina: normalitzar fonts, escriure i afinar regles, pagar per volum ingestat. Un SIEM acabat d'instal·lar i sense afinar genera soroll, no detecció.</p>
+<h2>XDR: correlació ja feta</h2>
+<p>L'XDR parteix de què el fabricant controla els sensors de diverses capes i per tant els pot correlacionar de sèrie. A la pràctica, en lloc de tres alertes soltes (correu sospitós lliurat, macro executada, connexió a un domini nou) reps un únic incident amb la seqüència completa i l'usuari afectat.</p>
+<p>Per al <a href="/ca/blog/post/triatge-alertes-en-un-soc-en-quin-ordre-mirar/">triatge d'alertes</a> això canvia molt el temps per incident. La contrapartida és que la visibilitat és millor dins de l'ecosistema del fabricant i més pobra fora.</p>
+<h2>Taula comparativa</h2>
+<table>
+  <thead><tr><th></th><th>EDR</th><th>SIEM</th><th>XDR</th></tr></thead>
+  <tbody>
+    <tr><td>Fonts</td><td>Endpoints</td><td>Qualsevol</td><td>Diverses capes, mateix fabricant</td></tr>
+    <tr><td>Correlació</td><td>A l'equip</td><td>Regles pròpies</td><td>De sèrie</td></tr>
+    <tr><td>Resposta</td><td>Aïllar, matar procés</td><td>Via SOAR</td><td>Integrada</td></tr>
+    <tr><td>Retenció</td><td>Curta</td><td>Llarga</td><td>Mitjana</td></tr>
+    <tr><td>Esforç d'ajust</td><td>Baix</td><td>Alt</td><td>Mitjà</td></tr>
+  </tbody>
+</table>
+<h2>Quin necessita una empresa mitjana</h2>
+<p>Si cal triar-ne un, per a una organització sense equip per mantenir regles de correlació, un XDR (o un EDR amb servei gestionat) dona més detecció per hora de feina. El SIEM arriba quan cal retenció per normativa, quan hi ha fonts que l'XDR no cobreix (OT, aplicacions pròpies) o quan l'equip vol escriure la seva pròpia detecció. El normal és acabar amb XDR i SIEM alhora, amb l'XDR enviant els seus incidents al SIEM.</p>
+<h2>Preguntes freqüents</h2>
+<h3>L'XDR substitueix el SIEM?</h3>
+<p>En algunes organitzacions petites, sí. Tan bon punt hi ha requisits de retenció de logs o fonts de tercers, no: es complementen.</p>
+<h3>Què és un SOAR?</h3>
+<p>Una plataforma d'orquestració i resposta automatitzada que executa playbooks sobre alertes: enriquir un IOC, obrir un tiquet, bloquejar un usuari. Molts SIEM i XDR ja inclouen part d'aquesta funció.</p>
+<h3>I l'MDR?</h3>
+<p>Managed Detection and Response no és un producte sinó un servei: un equip extern vigila i respon fent servir EDR o XDR. És l'opció quan no hi ha SOC propi 24x7.</p>

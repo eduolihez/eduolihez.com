@@ -1,0 +1,39 @@
+<p><strong>Respuesta corta:</strong> sí, se puede comprobar sin revelarla. Se calcula el SHA-1 de la contraseña en local, se envían a Have I Been Pwned solo los cinco primeros caracteres del hash y la comparación final se hace en el navegador. El servidor nunca ve ni tu contraseña ni el hash completo. Esa técnica se llama k-anonimato.</p>
+<p>Cuando construí <strong>Password Sentinel</strong>, una extensión de navegador que avisa si una contraseña aparece en filtraciones conocidas, el problema no era técnico sino de confianza. Para saber si tu contraseña está en una brecha hay que compararla contra un corpus de cientos de millones. Y ese corpus no cabe en una extensión.</p>
+<p>La solución obvia es preguntarle a un servidor. La solución obvia es también terrible: implicaría que mi extensión envía tus contraseñas a un tercero. Nadie debería instalar eso, y yo no quería escribirlo.</p>
+
+<h2>El truco: preguntar sin decir qué preguntas</h2>
+<p>Have I Been Pwned resuelve esto con una técnica llamada <strong>k-anonimato</strong>. La idea es que en vez de preguntar por tu contraseña, preguntas por un grupo lo bastante grande de candidatas como para que la tuya se pierda dentro.</p>
+<p>El procedimiento tiene tres pasos:</p>
+<ul>
+  <li>Se calcula el <code>SHA-1</code> de la contraseña <strong>en local</strong>, dentro del navegador.</li>
+  <li>Se envían al servidor únicamente los <strong>cinco primeros caracteres</strong> hexadecimales de ese hash. Nada más.</li>
+  <li>El servidor devuelve todos los hashes de su base que empiezan por ese prefijo, y la comparación final se hace <strong>otra vez en local</strong>.</li>
+</ul>
+<pre><code>Contraseña:  correcthorsebatterystaple
+SHA-1:       BE4A8DE9AFCEE30B29C0A0AB29F9E7A9CF4E1B2C
+Se envía:    BE4A8
+Se recibe:   ~800 sufijos que empiezan por BE4A8
+Se compara:  en el navegador, contra la lista recibida</code></pre>
+
+<h2>Por qué los números funcionan</h2>
+<p>Cinco caracteres hexadecimales dan <code>16^5</code>, algo más de un millón de prefijos posibles. Repartidos sobre un corpus de unos 850 millones de hashes, a cada prefijo le tocan del orden de <strong>800 candidatos</strong>.</p>
+<p>Eso significa que el servidor sabe que has preguntado por una de unas 800 contraseñas, sin ninguna forma de distinguir cuál. Y no puede afinar con peticiones sucesivas, porque cada consulta devuelve el grupo entero: no hay un segundo intento que estreche el cerco.</p>
+
+<h2>Tres detalles que conviene no pasar por alto</h2>
+<p><strong>SHA-1 aquí no es un fallo.</strong> Es lo primero que salta al leer el protocolo, y la respuesta es que SHA-1 no se está usando como función de seguridad: es el índice del corpus. Que SHA-1 tenga colisiones no ayuda a nadie a averiguar qué preguntaste, porque la parte sensible nunca sale del navegador. Otra cosa muy distinta sería usar SHA-1 para almacenar contraseñas, que sí es un error grave.</p>
+<p><strong>TLS sigue haciendo falta.</strong> El k-anonimato protege frente al servidor. No protege frente a alguien que observe la red y vea el prefijo. Son dos capas distintas y las dos son necesarias.</p>
+<p><strong>Cero apariciones no significa contraseña buena.</strong> Este es el malentendido más común. Que una contraseña no esté en el corpus solo quiere decir que aún no se ha filtrado. <code>Barcelona2026!</code> probablemente dé cero resultados, y sigue siendo una contraseña pésima: entra en cualquier ataque de diccionario con reglas. La comprobación de filtraciones descarta lo que ya se sabe roto; no certifica lo que queda.</p>
+
+<h2>Lo que me llevé de escribirlo</h2>
+<p>El k-anonimato me interesa menos por la criptografía que por el planteamiento. La pregunta de partida no fue <em>cómo cifro esto</em>, sino <strong>qué es lo mínimo que necesita saber la otra parte para responderme</strong>. Casi siempre es mucho menos de lo que se acaba enviando por costumbre.</p>
+<p>Es el mismo razonamiento que aplico a la analítica de esta web: no guardo direcciones IP porque para contar visitantes no me hacen falta. Guardo un hash con sal y con eso basta. Recoger datos que no necesitas no es neutral: es asumir un riesgo a cambio de nada.</p>
+<p><strong>Relacionado:</strong> el mismo principio de minimizar lo que se confía en manos ajenas aparece en <a href="/blog/post/revocar-un-token-sin-derribar-la-sesion-entera/">BinCat</a>, para revocar un token sin derribar toda la sesión.</p>
+
+<h2>Preguntas frecuentes</h2>
+<h3>¿Es seguro comprobar mi contraseña en Have I Been Pwned?</h3>
+<p>Con el método de rango, sí. Tu contraseña y su hash completo no salen del navegador: solo viajan los cinco primeros caracteres del hash, que corresponden a unos 800 candidatos distintos. La conexión va por TLS, así que tampoco lo ve quien observe la red.</p>
+<h3>¿Por qué se usa SHA-1 si está roto?</h3>
+<p>Porque aquí no protege nada: solo sirve de índice para localizar el grupo de hashes. Las colisiones de SHA-1 no ayudan a averiguar qué contraseña buscaste. Usarlo para guardar contraseñas sí sería un error grave.</p>
+<h3>Si mi contraseña no aparece en filtraciones, ¿es buena?</h3>
+<p>No necesariamente. Solo significa que todavía no se ha filtrado. Una contraseña predecible como <code>Barcelona2026!</code> puede dar cero resultados y caer igualmente en un ataque de diccionario con reglas.</p>

@@ -8,7 +8,6 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "admin:palette": "node scripts/build-admin-palette.mjs",
     "preview": "astro preview",
     "cf:dev": "wrangler dev",
     "cf:deploy": "astro build && wrangler deploy",

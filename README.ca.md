@@ -1,3 +1,5 @@
+> **Aviso:** desde diciembre de 2026 la web ya no usa PHP, MySQL ni hosting compartido. Es un sitio estático de Astro servido por un Worker de Cloudflare; ver [DEPLOY.md](DEPLOY.md). Las secciones de este README sobre `server/`, el panel de administración y CDMON describen la versión anterior.
+
 <div align="center">
 
 # eduolihez.com

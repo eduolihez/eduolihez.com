@@ -12,7 +12,7 @@ import AboutTech from '../components/AboutTech.astro';
 const lang = 'es';
 const title = 'Cómo está construida esta web | Eduardo Olivares';
 const description =
-  'Arquitectura, controles de seguridad y decisiones técnicas del portfolio: CSP con hashes, panel PHP endurecido, analítica propia con cookie solo opcional y SEO.';
+  'Arquitectura, controles de seguridad y decisiones técnicas del portfolio: CSP con hashes, formulario de contacto en un Worker de Cloudflare, analítica sin cookies y SEO.';
 
 /** Esta misma página en los otros dos idiomas (para los hreflang). */
 const alternates = {
@@ -27,7 +27,7 @@ const labels = {
     'Cada punto de esta página corresponde a código que puedes abrir en el repositorio. Si encuentras algo que no cuadra, el canal para avisarme está en /.well-known/security.txt',
   metricsTitle: 'Métricas de rendimiento (PageSpeed Insights)',
   metricsNote:
-    '* Vista Móvil, medida el 23/08/2026 con Lighthouse contra la producción (CDMON, HTTPS y TLS activos). Es una foto de un momento concreto, no una garantía permanente: compruébalo tú mismo si te interesa.',
+    '* Vista Móvil, medida el 23/08/2026 con Lighthouse contra la producción cuando aún estaba en el alojamiento anterior (CDMON). Es una foto de un momento concreto, no una garantía permanente: compruébalo tú mismo si te interesa.',
   metrics: ['Rendimiento', 'Accesibilidad', 'Buenas prácticas', 'SEO'],
   ctaCode: 'Ver el código en GitHub',
   ctaContact: 'Hablar de esto',

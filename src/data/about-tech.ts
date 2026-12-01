@@ -73,7 +73,7 @@ export const techSections: TechSection[] = [
           en: 'includeSubDomains is on. It is deliberately kept out of the preload list: getting in is easy and getting out takes months, and for a portfolio that trade-off is not worth it.',
           ca: "includeSubDomains actiu. Es deixa fora de la llista de precàrrega expressament: entrar-hi és fàcil i sortir-ne triga mesos, i per a un portfolio aquest compromís no compensa.",
         },
-        source: 'server/.htaccess',
+        source: 'public/_headers',
       },
       {
         term: {
@@ -86,7 +86,7 @@ export const techSections: TechSection[] = [
           en: 'X-Frame-Options DENY against clickjacking, Cross-Origin-Opener-Policy and Cross-Origin-Resource-Policy set to same-origin, and a Permissions-Policy that switches off geolocation, microphone and camera even though nothing requests them.',
           ca: "X-Frame-Options DENY contra el clickjacking, Cross-Origin-Opener-Policy i Cross-Origin-Resource-Policy en same-origin, i Permissions-Policy que apaga geolocalització, micròfon i càmera encara que res no les demani.",
         },
-        source: 'server/.htaccess',
+        source: 'public/_headers',
       },
       {
         term: {
@@ -122,106 +122,67 @@ export const techSections: TechSection[] = [
     icon: 'lock',
     tone: 'cyan',
     title: {
-      es: 'Panel de administración',
-      en: 'Admin panel',
-      ca: "Consola d'administració",
+      es: 'El formulario de contacto',
+      en: 'The contact form',
+      ca: 'El formulari de contacte',
     },
     intro: {
-      es: 'La parte con acceso a la base de datos y a las subidas. Aquí es donde de verdad importa el detalle.',
-      en: 'The part with access to the database and to uploads. This is where the details actually matter.',
-      ca: "La part amb accés a la base de dades i a les pujades. Aquí és on el detall importa de debò.",
+      es: 'Es lo único dinámico de la web: un Worker de Cloudflare con un solo endpoint, POST /api/contact. Sin base de datos, sin sesiones y sin panel: el mensaje se valida, se verifica y sale por correo.',
+      en: 'It is the only dynamic part of the site: a Cloudflare Worker with a single endpoint, POST /api/contact. No database, no sessions and no panel: the message is validated, verified and sent out by email.',
+      ca: "És l'únic dinàmic del web: un Worker de Cloudflare amb un sol endpoint, POST /api/contact. Sense base de dades, sense sessions i sense panell: el missatge es valida, es verifica i surt per correu.",
     },
     items: [
       {
         term: {
-          es: 'Consultas preparadas reales, no emuladas',
-          en: 'Real prepared statements, not emulated',
-          ca: 'Consultes preparades reals, no emulades',
+          es: 'Turnstile se verifica en el servidor, no solo en el navegador',
+          en: 'Turnstile is verified on the server, not just in the browser',
+          ca: 'Turnstile es verifica al servidor, no només al navegador',
         },
         detail: {
-          es: 'PDO con ATTR_EMULATE_PREPARES a false. Con la emulacion activada el driver interpola los valores en el cliente antes de enviarlos, y esa interpolación es justo donde han vivido históricamente los saltos de entrecomillado en ciertos juegos de caracteres.',
-          en: 'PDO with ATTR_EMULATE_PREPARES set to false. With emulation on, the driver interpolates values client-side before sending them, and that interpolation is exactly where quote-escaping breakouts have historically lived in certain character sets.',
-          ca: "PDO amb ATTR_EMULATE_PREPARES a false. Amb l'emulació activada el driver interpola els valors al client abans d'enviar-los, i aquesta interpolació és justament on han viscut històricament els salts d'entrecometat en certs jocs de caràcters.",
+          es: 'El token que genera el widget se valida contra siteverify con la clave secreta antes de tocar el mensaje. Un bot que se salte el widget y llame al endpoint directamente recibe un 403. Sin la clave configurada, el Worker se niega a enviar nada en vez de dejar el formulario abierto.',
+          en: 'The token the widget produces is validated against siteverify with the secret key before the message is touched. A bot that skips the widget and calls the endpoint directly gets a 403. If the key is not configured, the Worker refuses to send anything instead of leaving the form open.',
+          ca: "El token que genera el widget es valida contra siteverify amb la clau secreta abans de tocar el missatge. Un bot que se salti el widget i cridi l'endpoint directament rep un 403. Sense la clau configurada, el Worker es nega a enviar res en lloc de deixar el formulari obert.",
         },
-        source: 'server/db.php',
+        source: 'worker/contact.ts',
       },
       {
         term: {
-          es: 'Login que no revela si el usuario existe',
-          en: 'Login that does not reveal whether a user exists',
-          ca: 'Login que no revela si l’usuari existeix',
+          es: 'Solo acepta peticiones desde el propio sitio',
+          en: 'Only accepts requests from the site itself',
+          ca: 'Només accepta peticions des del propi lloc',
         },
         detail: {
-          es: 'Contra un usuario inexistente se verifica igualmente un hash ficticio. Sin ese paso, la respuesta vuelve antes cuando el usuario no existe y el tiempo permite enumerar cuentas validas. Las contraseñas van con bcrypt y se rehashean solas si sube el coste.',
-          en: 'For a non-existent user, a dummy hash is verified anyway. Without that step the response comes back sooner when the user does not exist, and the timing lets you enumerate valid accounts. Passwords use bcrypt and are transparently rehashed if the cost goes up.',
-          ca: "Contra un usuari inexistent es verifica igualment un hash fictici. Sense aquest pas, la resposta torna abans quan l'usuari no existeix i el temps permet enumerar comptes vàlids. Les contrasenyes van amb bcrypt i es rehashegen soles si puja el cost.",
+          es: 'Comprueba la cabecera Origin contra una lista (eduolihez.com y www). Una página ajena que intente usar el formulario como relay desde el navegador de un tercero se queda en un 403.',
+          en: 'It checks the Origin header against an allowlist (eduolihez.com and www). A foreign page trying to use the form as a relay from a third party’s browser ends up with a 403.',
+          ca: "Comprova la capçalera Origin contra una llista (eduolihez.com i www). Una pàgina aliena que intenti fer servir el formulari com a relay des del navegador d'un tercer es queda en un 403.",
         },
-        source: 'server/admin/auth.php',
+        source: 'worker/contact.ts',
       },
       {
         term: {
-          es: 'CSRF en tiempo constante, con el caso vacío cubierto',
-          en: 'Constant-time CSRF, with the empty case covered',
-          ca: 'CSRF en temps constant, amb el cas buit cobert',
+          es: 'Límite de cinco mensajes por minuto y por IP',
+          en: 'Five messages per minute per IP',
+          ca: 'Límit de cinc missatges per minut i per IP',
         },
         detail: {
-          es: 'El token se compara con hash_equals. Además se exige que el de la sesión exista y no esté vacío: sin esa condición, una petición sin cookie creaba una sesión nueva con el token a cadena vacía y la comparación de dos cadenas vacías devolvía cierto, dejando pasar la petición.',
-          en: 'The token is compared with hash_equals. It also requires the session token to exist and be non-empty: without that condition, a request with no cookie created a fresh session with an empty token, and comparing two empty strings returned true, letting the request through.',
-          ca: "El token es compara amb hash_equals. A més s'exigeix que el de la sessió existeixi i no estigui buit: sense aquesta condició, una petició sense galeta creava una sessió nova amb el token a cadena buida i la comparació de dues cadenes buides retornava cert, deixant passar la petició.",
+          es: 'Lo aplica el rate limiter de Cloudflare antes de enviar el correo. Si el limitador fallara, el formulario sigue funcionando: un fallo del control no debe bloquear a quien escribe de verdad.',
+          en: 'Cloudflare’s rate limiter enforces it before the email goes out. If the limiter itself failed, the form keeps working: a broken control must not lock out someone writing for real.',
+          ca: "Ho aplica el rate limiter de Cloudflare abans d'enviar el correu. Si el limitador fallés, el formulari continua funcionant: una fallada del control no ha de bloquejar qui escriu de debò.",
         },
-        source: 'server/admin/auth.php',
+        source: 'wrangler.jsonc',
       },
       {
         term: {
-          es: 'Sesiones endurecidas y con caducidad doble',
-          en: 'Hardened sessions with a double expiry',
-          ca: 'Sessions endurides i amb caducitat doble',
+          es: 'Los secretos y el destino no están en el repositorio',
+          en: 'Secrets and the destination are not in the repository',
+          ca: 'Els secrets i el destí no són al repositori',
         },
         detail: {
-          es: 'Regeneración del identificador tras el login (fijación de sesión), cookies HttpOnly, Secure y SameSite=Lax, use_strict_mode para que nadie imponga un identificador propio, y cierre tanto por inactividad como por duración máxima absoluta.',
-          en: 'Session ID regenerated after login (session fixation), HttpOnly, Secure and SameSite=Lax cookies, use_strict_mode so nobody can impose their own ID, and expiry both on idle time and on absolute maximum duration.',
-          ca: "Regeneració de l'identificador després del login (fixació de sessió), galetes HttpOnly, Secure i SameSite=Lax, use_strict_mode perquè ningú no imposi un identificador propi, i tancament tant per inactivitat com per durada màxima absoluta.",
+          es: 'El repositorio es público. La clave de Turnstile y el buzón de destino viven como secretos del Worker, y el origen del correo es una dirección del propio dominio. Quien lea el código ve cómo funciona, pero no a dónde llega ni con qué clave.',
+          en: 'The repository is public. The Turnstile key and the destination mailbox live as Worker secrets, and the sender is an address on the domain itself. Anyone reading the code sees how it works, but not where it lands or with which key.',
+          ca: "El repositori és públic. La clau de Turnstile i la bústia de destí viuen com a secrets del Worker, i l'origen del correu és una adreça del propi domini. Qui llegeix el codi veu com funciona, però no on arriba ni amb quina clau.",
         },
-        source: 'server/admin/auth.php',
-      },
-      {
-        term: {
-          es: 'Bloqueo de fuerza bruta por IP',
-          en: 'Per-IP brute-force lockout',
-          ca: 'Bloqueig de força bruta per IP',
-        },
-        detail: {
-          es: 'Los intentos fallidos se cuentan en una ventana temporal y bloquean la IP al superar el umbral. La IP se toma de REMOTE_ADDR salvo que se declare explicitamente un proxy de confianza: fiarse de X-Forwarded-For sin proxy delante permite falsear la IP y saltarse el límite entero.',
-          en: 'Failed attempts are counted within a time window and lock the IP once the threshold is passed. The IP comes from REMOTE_ADDR unless a trusted proxy is explicitly declared: trusting X-Forwarded-For with no proxy in front lets anyone spoof their IP and skip the limit entirely.',
-          ca: "Els intents fallits es compten en una finestra temporal i bloquegen la IP en superar el llindar. La IP es pren de REMOTE_ADDR llevat que es declari explícitament un proxy de confiança: fiar-se de X-Forwarded-For sense proxy al davant permet falsejar la IP i saltar-se el límit sencer.",
-        },
-        source: 'server/lib/http.php',
-      },
-      {
-        term: {
-          es: 'Markdown seguro en el banner superior',
-          en: 'Secure Markdown in the announcement banner',
-          ca: 'Markdown segur al bàner superior',
-        },
-        detail: {
-          es: 'El texto del banner superior se edita en Markdown y se parsea en el navegador. Antes de la conversión a HTML (enlaces, negritas, código), la cadena se escapa completamente contra XSS, impidiendo que una potencial inyección en base de datos ejecute código script.',
-          en: 'The top banner text is edited in Markdown and parsed in the browser. Before converting to HTML (links, bold, code), the string is fully escaped against XSS, preventing any potential database injection from executing script code.',
-          ca: 'El text del bàner superior s’edita en Markdown i es parseja al navegador. Abans de la conversió a HTML (enllaços, negretes, codi), la cadena s’escapa completament contra XSS, impedint que una potencial injecció en base de dades executi codi script.',
-        },
-        source: 'src/components/Announcement.astro',
-      },
-      {
-        term: {
-          es: 'Controlador preventivo de migraciones de base de datos',
-          en: 'Preventative database migration handler',
-          ca: 'Controlador preventiu de migracions de base de dades',
-        },
-        detail: {
-          es: 'El script de inicialización verifica las tablas y columnas necesarias al cargar el panel de administración. Si falta alguna columna (por ejemplo, tras desplegar cambios del esquema), muestra una pantalla de mantenimiento con instrucciones de migración seguras en vez de un fallo fatal de SQL.',
-          en: 'The bootstrap script verifies all required tables and columns when loading the admin panel. If any column is missing (e.g. after deploying schema updates), it displays a maintenance notice with safe migration instructions instead of a fatal SQL failure.',
-          ca: 'El script d’inicialització verifica les taules i columnes necessàries en carregar la consola d’administració. Si falta alguna columna (per exemple, després de desplegar canvis de l’esquema), mostra una pantalla de manteniment amb instruccions de migració segures en comptes d’una fallada fatal de SQL.',
-        },
-        source: 'server/lib/bootstrap.php',
+        source: 'wrangler.jsonc',
       },
     ],
   },
@@ -229,70 +190,83 @@ export const techSections: TechSection[] = [
   // -------------------------------------------------------------------------
   {
     num: '03',
-    icon: 'database',
+    icon: 'inbox',
     tone: 'violet',
     title: {
       es: 'Contenido que no me pertenece',
-      en: 'Content I do not control',
-      ca: 'Contingut que no em pertany',
+      en: 'Content that is not mine',
+      ca: 'Contingut que no és meu',
     },
     intro: {
-      es: 'Imágenes subidas al panel y mensajes escritos por desconocidos: todo lo que entra desde fuera se trata como hostil hasta que se demuestre lo contrario.',
-      en: 'Images uploaded through the panel and messages written by strangers: anything arriving from outside is treated as hostile until proven otherwise.',
-      ca: "Imatges pujades a la consola i missatges escrits per desconeguts: tot el que entra de fora es tracta com a hostil fins que es demostri el contrari.",
+      es: 'Los mensajes los escriben desconocidos: todo lo que entra desde fuera se trata como hostil hasta que se demuestre lo contrario.',
+      en: 'Messages are written by strangers: everything that comes in from outside is treated as hostile until proven otherwise.',
+      ca: "Els missatges els escriuen desconeguts: tot el que entra des de fora es tracta com a hostil fins que es demostri el contrari.",
     },
     items: [
       {
         term: {
-          es: 'Las imágenes se validan por contenido, no por extension',
-          en: 'Images are validated by content, not by extension',
-          ca: 'Les imatges es validen per contingut, no per extensió',
-        },
-        detail: {
-          es: 'Primero el tipo MIME real con finfo, y después getimagesize(), que solo reconoce imágenes de verdad. Un polyglot con cabecera GIF falsificada pasa el primer filtro pero no el segundo. Hay además un tope de dimensiones para que nadie tumbe el servidor con una imagen de 30000 px de lado.',
-          en: 'First the real MIME type via finfo, then getimagesize(), which only recognises genuine images. A polyglot with a forged GIF header passes the first check but not the second. There is also a dimension cap so nobody can take the server down with a 30000 px image.',
-          ca: "Primer el tipus MIME real amb finfo, i després getimagesize(), que només reconeix imatges de debò. Un polyglot amb capçalera GIF falsificada passa el primer filtre però no el segon. Hi ha a mes un topall de dimensions perquè ningú no tombi el servidor amb una imatge de 30000 px de costat.",
-        },
-        source: 'server/lib/upload.php',
-      },
-      {
-        term: {
-          es: 'La carpeta de subidas no ejecuta código',
-          en: 'The uploads folder does not execute code',
-          ca: 'La carpeta de pujades no executa codi',
-        },
-        detail: {
-          es: 'Defensa en profundidad: aunque la validación fallara y se colara un .php, el .htaccess de esa carpeta retira los handlers y apaga el motor, así que se serviría como texto plano. Los archivos se guardan con nombre aleatorio, nunca con el que envia el cliente.',
-          en: 'Defence in depth: even if validation failed and a .php slipped through, that folder’s .htaccess strips the handlers and switches the engine off, so it would be served as plain text. Files are stored under a random name, never the one the client sent.',
-          ca: "Defensa en profunditat: encara que la validació fallés i s'hi colés un .php, el .htaccess d'aquella carpeta retira els handlers i apaga el motor, de manera que es serviria com a text pla. Els fitxers es desen amb nom aleatori, mai amb el que envia el client.",
-        },
-        source: 'server/uploads/.htaccess',
-      },
-      {
-        term: {
           es: 'El formulario no puede convertirse en un relay de spam',
-          en: 'The contact form cannot become a spam relay',
+          en: 'The form cannot turn into a spam relay',
           ca: 'El formulari no pot convertir-se en un relay de spam',
         },
         detail: {
-          es: 'Se eliminan saltos de línea y caracteres de control antes de que ningún valor toque una cabecera de correo. Sin ese saneado, un nombre con CRLF permite inyectar cabeceras (un Bcc:, por ejemplo) y usar el formulario para enviar correo a terceros.',
-          en: 'Line breaks and control characters are stripped before any value touches an email header. Without that, a name containing CRLF lets you inject headers (a Bcc:, for instance) and use the form to send mail to third parties.',
-          ca: "S'eliminen salts de línia i caràcters de control abans que cap valor toqui una capçalera de correu. Sense aquest sanejament, un nom amb CRLF permet injectar capçaleres (un Bcc:, per exemple) i fer servir el formulari per enviar correu a tercers.",
+          es: 'Se eliminan saltos de línea y caracteres de control antes de que ningún valor toque una cabecera de correo. Sin ese saneado, un nombre con CRLF permitiría añadir destinatarios o cabeceras propias. El destinatario y el remitente los fija el Worker, nunca el formulario, y los textos con tildes se codifican según RFC 2047.',
+          en: 'Line breaks and control characters are stripped before any value touches an email header. Without that step, a name containing CRLF would let someone add recipients or headers of their own. The recipient and sender are set by the Worker, never by the form, and accented text is encoded per RFC 2047.',
+          ca: "S'eliminen salts de línia i caràcters de control abans que cap valor toqui una capçalera de correu. Sense aquest sanejat, un nom amb CRLF permetria afegir destinataris o capçaleres pròpies. El destinatari i el remitent els fixa el Worker, mai el formulari, i els textos amb accents es codifiquen segons RFC 2047.",
         },
-        source: 'server/api/contact.php',
+        source: 'worker/contact.ts',
       },
       {
         term: {
-          es: 'Exportaciones CSV sin inyección de fórmulas',
-          en: 'CSV exports without formula injection',
-          ca: 'Exportacions CSV sense injecció de formules',
+          es: 'El aviso sale en texto plano',
+          en: 'The notification goes out as plain text',
+          ca: "L'avís surt en text pla",
         },
         detail: {
-          es: 'Excel y LibreOffice ejecutan como fórmula cualquier celda que empiece por =, +, - o @. Como el buzón exporta texto escrito por desconocidos, esas celdas se prefijan para que se traten como texto y no como código al abrir el archivo.',
-          en: 'Excel and LibreOffice execute any cell starting with =, +, - or @ as a formula. Since the inbox exports text written by strangers, those cells are prefixed so they are treated as text rather than code when the file is opened.',
-          ca: "Excel i LibreOffice executen com a formula qualsevol cel·la que comenci per =, +, - o @. Com que la safata exporta text escrit per desconeguts, aquestes cel·les es prefixen perquè es tractin com a text i no com a codi en obrir el fitxer.",
+          es: 'El correo es text/plain en UTF-8 y codificado en base64, sin HTML. Lo que escriba alguien no se interpreta como marcado en mi cliente de correo, y el Reply-To apunta al remitente para poder contestar sin copiar direcciones.',
+          en: 'The email is text/plain in UTF-8, base64-encoded, with no HTML. Whatever someone types is not interpreted as markup in my mail client, and Reply-To points at the sender so I can answer without copying addresses.',
+          ca: "El correu és text/plain en UTF-8 i codificat en base64, sense HTML. El que escrigui algú no s'interpreta com a marcatge al meu client de correu, i el Reply-To apunta al remitent per poder contestar sense copiar adreces.",
         },
-        source: 'server/admin/partials/layout.php',
+        source: 'worker/contact.ts',
+      },
+      {
+        term: {
+          es: 'Honeypot que simula éxito',
+          en: 'A honeypot that pretends to succeed',
+          ca: 'Honeypot que simula èxit',
+        },
+        detail: {
+          es: 'Hay un campo oculto que ninguna persona rellena. Si llega con contenido, el Worker responde que todo fue bien sin enviar nada: el bot no recibe una señal de error que le sirva para ajustarse.',
+          en: 'There is a hidden field no person ever fills in. If it arrives with content, the Worker answers that everything went fine without sending anything: the bot gets no error signal it could use to adapt.',
+          ca: "Hi ha un camp ocult que cap persona omple. Si arriba amb contingut, el Worker respon que tot ha anat bé sense enviar res: el bot no rep cap senyal d'error que li serveixi per ajustar-se.",
+        },
+        source: 'worker/contact.ts',
+      },
+      {
+        term: {
+          es: 'Tamaño y forma validados antes de procesar nada',
+          en: 'Size and shape validated before anything is processed',
+          ca: 'Mida i forma validades abans de processar res',
+        },
+        detail: {
+          es: 'El cuerpo se limita a 16 KB y debe ser un objeto JSON; nombre, email y mensaje son obligatorios, el email se comprueba con un patrón estricto y cada campo tiene un máximo de longitud. Lo que no encaja se rechaza con un 422 antes de llegar a Turnstile o al correo.',
+          en: 'The body is capped at 16 KB and must be a JSON object; name, email and message are required, the email is checked with a strict pattern and every field has a maximum length. Anything that does not fit is rejected with a 422 before it reaches Turnstile or email.',
+          ca: "El cos es limita a 16 KB i ha de ser un objecte JSON; nom, email i missatge són obligatoris, l'email es comprova amb un patró estricte i cada camp té una longitud màxima. El que no encaixa es rebutja amb un 422 abans d'arribar a Turnstile o al correu.",
+        },
+        source: 'worker/contact.ts',
+      },
+      {
+        term: {
+          es: 'Nada se guarda en el servidor',
+          en: 'Nothing is stored on the server',
+          ca: 'Res no es guarda al servidor',
+        },
+        detail: {
+          es: 'No hay base de datos: el único almacén es mi buzón. Si un mensaje no se puede enviar, el cliente lo reenvía por un servicio de formularios de respaldo para no perderlo, pero el Worker no conserva copias.',
+          en: 'There is no database: the only store is my mailbox. If a message cannot be sent, the client falls back to a backup form service so it is not lost, but the Worker keeps no copies.',
+          ca: "No hi ha base de dades: l'únic magatzem és la meva bústia. Si un missatge no es pot enviar, el client el reenvia per un servei de formularis de reserva per no perdre'l, però el Worker no en conserva còpies.",
+        },
+        source: 'worker/contact.ts',
       },
     ],
   },
@@ -303,92 +277,66 @@ export const techSections: TechSection[] = [
     icon: 'award',
     tone: 'accent',
     title: {
-      es: 'Analítica propia y privacidad',
-      en: 'First-party analytics and privacy',
-      ca: 'Analítica pròpia i privacitat',
+      es: 'Analítica y privacidad',
+      en: 'Analytics and privacy',
+      ca: 'Analítica i privacitat',
     },
     intro: {
-      es: 'Saber cuanta gente entra no exige montar un perfil de nadie. La analítica es propia y guarda lo mínimo.',
-      en: 'Knowing how many people visit does not require profiling anyone. Analytics are first-party and store the bare minimum.',
-      ca: "Saber quanta gent hi entra no exigeix muntar el perfil de ningú. L'analítica és pròpia i desa el mínim.",
+      es: 'Saber cuánta gente entra no exige montar un perfil de nadie. La web no guarda nada tuyo salvo lo que tú le pides.',
+      en: 'Knowing how many people visit does not require building anyone’s profile. The site stores nothing about you except what you ask it to.',
+      ca: 'Saber quanta gent hi entra no exigeix muntar el perfil de ningú. El web no guarda res teu llevat del que tu li demanes.',
     },
     items: [
       {
         term: {
-          es: 'La dirección IP no se almacena',
-          en: 'The IP address is never stored',
-          ca: "L'adreça IP no s'emmagatzema",
+          es: 'Sin analítica propia y sin cookies',
+          en: 'No first-party analytics and no cookies',
+          ca: 'Sense analítica pròpia i sense galetes',
         },
         detail: {
-          es: 'Se guarda un SHA-256 de la IP con una sal del servidor. Sirve para contar visitantes únicos aproximados y para frenar floods, pero no permite reconstruir la dirección ni cruzarla con otra base de datos.',
-          en: 'A SHA-256 of the IP with a server-side salt is stored instead. It is enough to count approximate unique visitors and to throttle floods, but it cannot be reversed to the address or cross-referenced against another database.',
-          ca: "Es desa un SHA-256 de la IP amb una sal del servidor. Serveix per comptar visitants únics aproximats i per frenar floods, però no permet reconstruir l'adreça ni creuar-la amb cap altra base de dades.",
-        },
-        source: 'server/api/visit.php',
-      },
-      {
-        term: {
-          es: 'Cookie de analítica solo si la aceptas, y Do Not Track respetado',
-          en: 'An analytics cookie only if you accept it, and Do Not Track honoured',
-          ca: 'Galeta d\'analítica només si l\'acceptes, i Do Not Track respectat',
-        },
-        detail: {
-          es: 'Por defecto no hay cookies. El aviso te ofrece una opcional: si la aceptas, tu navegador guarda eo_vid, un número aleatorio de 16 caracteres, durante 180 días. Solo sirve para distinguir a quien vuelve de quien llega por primera vez. No lleva datos personales y solo la lee esta web: no te sigue a otras. Como la crea el propio navegador, no puede ser HttpOnly; tampoco da acceso a nada. Puedes retirarla cuando quieras desde «Cookies» en el pie de página y se borra al momento. Tu elección se recuerda 6 meses. Con Do Not Track o Global Privacy Control activados no sale el aviso ni se crea la cookie, y con Do Not Track la visita ni se registra.',
-          en: 'By default there are no cookies. The notice offers one optional cookie: if you accept, your browser keeps eo_vid, a random 16-character number, for 180 days. It only tells returning visitors apart from first-timers. It holds no personal data and only this site reads it, so it does not follow you elsewhere. Because your browser creates it, it cannot be HttpOnly; it unlocks nothing anyway. You can withdraw it any time from "Cookies" in the footer and it is deleted on the spot. Your choice is remembered for 6 months. With Do Not Track or Global Privacy Control on, the notice never shows and no cookie is set; with Do Not Track, the visit is not recorded at all.',
-          ca: "Per defecte no hi ha galetes. L'avís t'ofereix una galeta opcional: si l'acceptes, el navegador desa eo_vid, un número aleatori de 16 caràcters, durant 180 dies. Només serveix per distingir qui torna de qui arriba per primera vegada. No porta dades personals i només la llegeix aquesta web: no et segueix per altres. Com que la crea el mateix navegador, no pot ser HttpOnly; tampoc dona accés a res. La pots retirar quan vulguis des de «Galetes» al peu de pàgina i s'esborra a l'instant. La teva elecció es recorda 6 mesos. Amb Do Not Track o Global Privacy Control activats no surt l'avís ni es crea la galeta, i amb Do Not Track la visita ni es registra.",
+          es: 'Antes la web llevaba su propia analítica con base de datos; se retiró al migrar. La medición la hace Cloudflare Web Analytics, que da un recuento agregado de visitas sin cookies ni identificadores individuales. Por eso ya no hay aviso de cookies: no hay nada que consentir.',
+          en: 'The site used to carry its own analytics with a database; it was removed in the migration. Measurement is done by Cloudflare Web Analytics, which gives an aggregate visit count with no cookies and no individual identifiers. That is why there is no cookie notice any more: there is nothing to consent to.',
+          ca: "Abans el web portava la seva pròpia analítica amb base de dades; es va retirar en migrar. El mesurament el fa Cloudflare Web Analytics, que dona un recompte agregat de visites sense galetes ni identificadors individuals. Per això ja no hi ha avís de galetes: no hi ha res a consentir.",
         },
       },
       {
         term: {
-          es: 'La sesión vive y muere con la pestaña',
-          en: 'The session lives and dies with the tab',
-          ca: 'La sessió viu i mor amb la pestanya',
+          es: 'Lo único que se guarda en el navegador es el tema',
+          en: 'The only thing stored in the browser is the theme',
+          ca: 'Lo únic que es guarda al navegador és el tema',
         },
         detail: {
-          es: 'Para saber si dos páginas vistas son la misma visita, el navegador guarda un identificador aleatorio en sessionStorage (no localStorage, no una cookie). Técnicamente sigue siendo "almacenamiento en el equipo" bajo la ePrivacy, pero al morir al cerrar la pestaña y no combinarse nunca con otra visita, encaja en la excepción de medición de audiencia que reconocen la mayoría de autoridades de protección de datos de la UE: por eso no necesita consentimiento, a diferencia de la cookie opcional de arriba.',
-          en: 'To know whether two pageviews belong to the same visit, the browser keeps a random id in sessionStorage (not localStorage, not a cookie). That is technically still "storage on the device" under ePrivacy, but since it dies when the tab closes and is never combined with another visit, it fits the audience-measurement exemption most EU data protection authorities recognise — which is why it needs no consent, unlike the optional cookie above.',
-          ca: 'Per saber si dues pàgines vistes són la mateixa visita, el navegador desa un identificador aleatori a sessionStorage (no localStorage, no una galeta). Tècnicament segueix sent "emmagatzematge a l\'equip" sota l\'ePrivacy, però en morir en tancar la pestanya i no combinar-se mai amb una altra visita, encaixa en l\'excepció de mesura d\'audiència que reconeixen la majoria d\'autoritats de protecció de dades de la UE: per això no necessita consentiment, a diferència de la galeta opcional d\'aquí dalt.',
+          es: 'Tu preferencia de tema claro u oscuro va en localStorage y se borra si eliges «sistema». Un script mínimo y con hash en la CSP la aplica antes de pintar, para que no haya parpadeo.',
+          en: 'Your light or dark theme preference goes in localStorage and is removed if you pick “system”. A tiny script, hashed in the CSP, applies it before first paint so there is no flash.',
+          ca: "La teva preferència de tema clar o fosc va a localStorage i s'esborra si tries «sistema». Un script mínim i amb hash a la CSP l'aplica abans de pintar, perquè no hi hagi parpadeig.",
         },
-        source: 'src/scripts/analytics.ts',
+        source: 'public/theme-init.js',
       },
       {
         term: {
-          es: 'Qué clics se cuentan, y qué nunca se guarda',
-          en: 'Which clicks are counted, and what is never stored',
-          ca: 'Quins clics es compten, i què no es desa mai',
+          es: 'Qué viaja con un mensaje, y qué no',
+          en: 'What travels with a message, and what does not',
+          ca: 'Què viatja amb un missatge, i què no',
         },
         detail: {
-          es: 'Además de las visitas se cuentan seis cosas: abrir el CV, un clic en un enlace externo (solo el dominio de destino), el cambio de idioma, el cambio de tema, cada intento de envío del formulario de contacto y las páginas 404. Del formulario solo se anota que intentaste enviarlo, aunque luego falle, nunca lo que escribiste. De los enlaces no se guarda el texto ni la URL completa. Estos eventos no usan cookies. Con Do Not Track o Global Privacy Control activados no se envía ninguno.',
-          en: 'Besides pageviews, six things are counted: opening the CV, a click on an external link (destination domain only), a language switch, a theme switch, each attempt to send the contact form and 404 pages. For the form, only the attempt is recorded, even if sending then fails, never what you wrote. For links, neither the link text nor the full URL is stored. These events use no cookies. With Do Not Track or Global Privacy Control on, none is sent.',
-          ca: "A més de les visites es compten sis coses: obrir el CV, un clic en un enllaç extern (només el domini de destí), el canvi d'idioma, el canvi de tema, cada intent d'enviament del formulari de contacte i les pàgines 404. Del formulari només s'anota que has intentat enviar-lo, encara que després falli, mai el que has escrit. Dels enllaços no es desa ni el text ni l'URL completa. Aquests esdeveniments no fan servir galetes. Amb Do Not Track o Global Privacy Control activats no se n'envia cap.",
+          es: 'Si escribes por el formulario, el aviso que me llega incluye tu IP y tu navegador, solo para poder frenar abusos. Esa IP no se guarda en ningún otro sitio ni se cruza con nada, y los datos que sí van en el mensaje son los que tú escribes.',
+          en: 'If you write through the form, the notification that reaches me includes your IP and browser, only so abuse can be stopped. That IP is not kept anywhere else or cross-referenced with anything, and the data in the message is what you typed.',
+          ca: "Si escrius pel formulari, l'avís que m'arriba inclou la teva IP i el teu navegador, només per poder frenar abusos. Aquesta IP no es guarda enlloc més ni es creua amb res, i les dades del missatge són les que tu escrius.",
         },
-        source: 'src/scripts/events.ts',
+        source: 'worker/contact.ts',
       },
       {
         term: {
-          es: 'Del referrer se descarta la query',
-          en: 'Query strings are dropped from the referrer',
-          ca: 'Del referrer es descarta la query',
+          es: 'Una política de privacidad escrita desde el código',
+          en: 'A privacy policy written from the code',
+          ca: 'Una política de privacitat escrita des del codi',
         },
         detail: {
-          es: 'Solo se conserva esquema, host y ruta. Los parámetros de una URL ajena suelen llevar identificadores de sesión o de campaña, y no hay ninguna razón para que acaben en mi base de datos.',
-          en: 'Only scheme, host and path are kept. Query parameters from someone else’s URL often carry session or campaign identifiers, and there is no reason for those to end up in my database.',
-          ca: "Només es conserva esquema, host i ruta. Els paràmetres d'una URL aliena solen portar identificadors de sessió o de campanya, i no hi ha cap raó perquè acabin a la meva base de dades.",
+          es: 'Cada afirmación de la política sale de lo que el Worker y las páginas hacen de verdad, y lleva fecha de revisión. Cuando se retiró la analítica propia se reescribió entera: un texto legal que describe algo que ya no existe es peor que no tenerlo.',
+          en: 'Every statement in the policy comes from what the Worker and pages actually do, and it carries a review date. When the first-party analytics was removed it was rewritten from scratch: a legal text describing something that no longer exists is worse than having none.',
+          ca: "Cada afirmació de la política surt del que el Worker i les pàgines fan de debò, i porta data de revisió. Quan es va retirar l'analítica pròpia es va reescriure sencera: un text legal que descriu una cosa que ja no existeix és pitjor que no tenir-ne.",
         },
-        source: 'server/api/visit.php',
-      },
-      {
-        term: {
-          es: 'Retención acotada y purga automática',
-          en: 'Bounded retention with automatic purging',
-          ca: 'Retenció acotada i purga automàtica',
-        },
-        detail: {
-          es: 'Las visitas se borran a los 400 días, los intentos de login a los 90 y el registro de auditoría al año. La purga va incorporada en el propio flujo, sin depender de un cron que nadie recuerda revisar.',
-          en: 'Visits are deleted after 400 days, login attempts after 90, and the audit log after a year. Purging is built into the request flow itself, with no cron job that nobody remembers to check.',
-          ca: "Les visites s'esborren als 400 dies, els intents de login als 90 i el registre d'auditoria a l'any. La purga va incorporada al mateix flux, sense dependre d'un cron que ningú no recorda revisar.",
-        },
-        source: 'server/api/visit.php',
+        source: 'src/data/privacy.ts',
       },
       {
         term: {
@@ -397,14 +345,15 @@ export const techSections: TechSection[] = [
           ca: 'Cloudflare davant del lloc',
         },
         detail: {
-          es: 'El sitio pasa por Cloudflare, que añade su propia analítica web: un recuento agregado de visitas, sin cookies. No está en el código de esta web; la inyecta Cloudflare al servir las páginas.',
-          en: 'The site goes through Cloudflare, which adds its own web analytics: an aggregate visit count, no cookies. It is not in this site\'s code; Cloudflare injects it when serving the pages.',
-          ca: 'El lloc passa per Cloudflare, que hi afegeix la seva pròpia analítica web: un recompte agregat de visites, sense galetes. No és al codi d\'aquesta web; la injecta Cloudflare en servir les pàgines.',
+          es: 'El sitio se sirve desde Cloudflare Workers, que ve tu IP al responder. Es el único tercero técnico: DNS, CDN, Turnstile y reenvío del correo del dominio pasan por él, y la política de privacidad lo dice.',
+          en: 'The site is served from Cloudflare Workers, which sees your IP when answering. It is the only technical third party: DNS, CDN, Turnstile and domain email forwarding all go through it, and the privacy policy says so.',
+          ca: 'El lloc es serveix des de Cloudflare Workers, que veu la teva IP en respondre. És l\'únic tercer tècnic: DNS, CDN, Turnstile i reenviament del correu del domini passen per ell, i la política de privacitat ho diu.',
         },
       },
     ],
   },
 
+  // -------------------------------------------------------------------------
   // -------------------------------------------------------------------------
   {
     num: '05',
@@ -445,7 +394,7 @@ export const techSections: TechSection[] = [
           en: 'Two projects were withdrawn with their URLs already indexed. A 404 tells the crawler the page might come back, so it keeps retrying for weeks; a 410 says the removal is deliberate and permanent, and gets it out of the index far sooner.',
           ca: "Dos projectes es van retirar del lloc amb les URL ja indexades. Un 404 diu al cercador que la pàgina podria tornar, i la reintenta durant setmanes; un 410 li diu que la retirada és deliberada i definitiva, i la treu de l'índex força abans.",
         },
-        source: 'server/.htaccess',
+        source: 'worker/index.ts',
       },
       {
         term: {
@@ -512,9 +461,9 @@ export const techSections: TechSection[] = [
           ca: 'Política explicita per a rastrejadors d’IA',
         },
         detail: {
-          es: 'GPTBot, ClaudeBot, PerplexityBot, Google-Extended y Applebot tienen permiso escrito. Los rastreadores de SEO comercial, que solo consumen ancho de banda del hosting compartido, están bloqueados. Es una decisión tomada, no el resultado de no haber tocado el archivo.',
-          en: 'GPTBot, ClaudeBot, PerplexityBot, Google-Extended and Applebot are explicitly allowed. Commercial SEO crawlers, which only burn shared-hosting bandwidth, are blocked. It is a decision taken, not the result of never touching the file.',
-          ca: "GPTBot, ClaudeBot, PerplexityBot, Google-Extended i Applebot tenen permís escrit. Els rastrejadors de SEO comercial, que només consumeixen amplada de banda de l'allotjament compartit, estan bloquejats. És una decisió presa, no el resultat de no haver tocat el fitxer.",
+          es: 'GPTBot, ClaudeBot, PerplexityBot, Google-Extended y Applebot tienen permiso escrito. Los rastreadores de SEO comercial, que solo consumen ancho de banda, están bloqueados. Es una decisión tomada, no el resultado de no haber tocado el archivo.',
+          en: 'GPTBot, ClaudeBot, PerplexityBot, Google-Extended and Applebot are explicitly allowed. Commercial SEO crawlers, which only burn bandwidth, are blocked. It is a decision taken, not the result of never touching the file.',
+          ca: "GPTBot, ClaudeBot, PerplexityBot, Google-Extended i Applebot tenen permís escrit. Els rastrejadors de SEO comercial, que només consumeixen amplada de banda, estan bloquejats. És una decisió presa, no el resultat de no haver tocat el fitxer.",
         },
         source: 'public/robots.txt',
       },
@@ -538,9 +487,9 @@ export const techSections: TechSection[] = [
           ca: 'Anàlisi estàtica a cada push',
         },
         detail: {
-          es: 'CodeQL cubre el frontend en TypeScript y JavaScript. Como CodeQL no analiza PHP, el backend lo revisa Semgrep con reglas de inyección, XSS y secretos, y ambos resultados llegan en formato SARIF a la misma pestaña. Dependabot vigila las dependencias cada semana.',
-          en: 'CodeQL covers the TypeScript and JavaScript frontend. Since CodeQL has no PHP analyser, the backend is reviewed by Semgrep with injection, XSS and secret-detection rules, and both sets of findings land in the same tab as SARIF. Dependabot watches dependencies weekly.',
-          ca: "CodeQL cobreix el frontend en TypeScript i JavaScript. Com que CodeQL no analitza PHP, el backend el revisa Semgrep amb regles d'injecció, XSS i secrets, i tots dos resultats arriben en format SARIF a la mateixa pestanya. Dependabot vigila les dependencies cada setmana.",
+          es: 'CodeQL analiza el código TypeScript y JavaScript (la web y el Worker) en cada push y los hallazgos llegan a la pestaña Security del repositorio. Dependabot vigila las dependencias cada semana.',
+          en: 'CodeQL analyses the TypeScript and JavaScript code (the site and the Worker) on every push, and findings land in the repository’s Security tab. Dependabot watches dependencies weekly.',
+          ca: "CodeQL analitza el codi TypeScript i JavaScript (el web i el Worker) a cada push i els resultats arriben a la pestanya Security del repositori. Dependabot vigila les dependències cada setmana.",
         },
         source: '.github/workflows/codeql.yml',
       },
@@ -613,11 +562,11 @@ export const stackRows: { label: Localized; value: string }[] = [
   },
   {
     label: { es: 'Backend', en: 'Backend', ca: 'Backend' },
-    value: 'PHP 8 (PDO) · MySQL / MariaDB · sin framework',
+    value: 'Cloudflare Worker (TypeScript) · Email Routing · Turnstile',
   },
   {
     label: { es: 'Infraestructura', en: 'Infrastructure', ca: 'Infraestructura' },
-    value: 'CDMON · Apache · Cloudflare · TLS',
+    value: 'Cloudflare Workers · DNS · CDN · TLS',
   },
   {
     label: { es: 'Idiomas', en: 'Languages', ca: 'Idiomes' },

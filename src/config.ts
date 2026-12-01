@@ -195,13 +195,11 @@ export const SITE = {
 
   // Cloudflare Turnstile (captcha invisible del formulario). OPCIONAL.
   // Deja '' para desactivarlo. Si lo activas, pon aqui la CLAVE PUBLICA y la
-  // secreta en server/config.php. Ademas anade challenges.cloudflare.com a la
-  // CSP del .htaccess. Ver CLOUDFLARE.md.
+  // secreta (TURNSTILE_SECRET) como Secret del Worker. challenges.cloudflare.com
+  // ya esta permitido en la CSP de public/_headers.
   turnstileSiteKey: '0x4AAAAAAFm2qQAg_JPRQW2A',
 
-  // Cloudflare Web Analytics (capa ADICIONAL a la analitica propia de
-  // src/scripts/analytics.ts, no la sustituye). Cookieless, sin banner de
-  // consentimiento. Deja el placeholder para desactivarlo -- BaseLayout.astro
+  // Cloudflare Web Analytics. Cookieless, sin banner de consentimiento. Deja el placeholder para desactivarlo -- BaseLayout.astro
   // solo inyecta el <script> del beacon si esto NO es el placeholder.
   // Sustituyelo por el token real de Cloudflare Dashboard > Analytics & Logs
   // > Web Analytics > Add a site. Ver CLOUDFLARE.md.

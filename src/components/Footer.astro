@@ -145,7 +145,7 @@ const iconLinkClass =
         <a href={privacyPaths[lang]} class="inline-flex min-h-11 items-center transition hover:text-accent">{privacyMeta.footerLabel[lang]}</a>
         <span aria-hidden="true">·</span>
         {/* Reabre el aviso de cookies (consent.ts); sin JS lleva a la politica de privacidad. */}
-        <a href={`${privacyPaths[lang]}#cookies`} data-consent-open aria-controls="consent-banner" class="inline-flex min-h-11 items-center transition hover:text-accent">{t('footer.cookies')}</a>
+        <a href={`${privacyPaths[lang]}#cookies`} class="inline-flex min-h-11 items-center transition hover:text-accent">{t('footer.cookies')}</a>
       </p>
       <div class="flex items-center gap-5">
         <button

@@ -41,8 +41,8 @@ describe('privacy data', () => {
     expect(privacySections.some((s) => s.id === 'cookies')).toBe(true);
   });
 
-  it('el plazo de conservacion declarado coincide con el purgado del servidor (400 dias)', () => {
-    const cons = privacySections.find((s) => s.id === 'conservacion')!;
-    for (const l of LANGS) expect(cons.list![0][l]).toContain('400');
+  it('no declara analitica propia, cookies de seguimiento ni hosting antiguo', () => {
+    const all = JSON.stringify(privacySections) + JSON.stringify(privacyMeta);
+    for (const w of ['eo_vid', 'eo_consent', 'CDmon', 'visit.php']) expect(all).not.toContain(w);
   });
 });

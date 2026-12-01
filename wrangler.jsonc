@@ -11,7 +11,7 @@
     "not_found_handling": "404-page",
     // Solo /api/* y los 410 pasan por el codigo del Worker; el resto lo sirven los assets
     // directamente (gratis e ilimitado en el plan Free).
-    "run_worker_first": ["/api/*", "/badaveu", "/badaveu/*", "/mesbadalona", "/mesbadalona/*", "/projects/badaveu", "/projects/badaveu/*", "/projects/mesbadalona", "/projects/mesbadalona/*"]
+    "run_worker_first": ["/api/*", "/badaveu", "/badaveu/*", "/mesbadalona", "/mesbadalona/*", "/projects/badaveu", "/projects/badaveu/*", "/projects/mesbadalona", "/projects/mesbadalona/*", "/blog/post", "/blog/post/", "/en/blog/post", "/en/blog/post/", "/ca/blog/post", "/ca/blog/post/"]
   },
   // Aviso por email del formulario. Requiere Email Routing activo en la zona y
   // la direccion de destino verificada (Email Routing > Destination addresses).
@@ -26,5 +26,6 @@
   "observability": { "enabled": true }
   // Se configuran en el panel (Settings > Variables and secrets), no en el repo:
   //   TURNSTILE_SECRET  (secreto)   clave secreta de Turnstile
-  //   CONTACT_TO        (variable)  buzon que recibe los avisos; debe estar verificado en Email Routing
+  //   CONTACT_TO        (secreto)   buzon que recibe los avisos; debe estar verificado en Email Routing.
+  //                                 Va como secreto porque cada `wrangler deploy` borra las variables del panel.
 }

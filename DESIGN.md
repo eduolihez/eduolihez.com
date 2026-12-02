@@ -1,391 +1,296 @@
 ---
 name: eduolihez.com
-description: Expediente — informe de incidente con evidencias numeradas. Gris frío de papel técnico (claro) o tinta azul noche (oscuro), acento de texto azul tinta, amarillo marcador solo como relleno. Web pública en modo Read, /admin en modo Operate, mismos tokens.
+description: Tabla periódica de pruebas. Cada afirmación verificable es una celda con número E-nn, símbolo y año, de color por familia; blanco frío o tinta casi negra, bordes de 1 px, esquinas rectas, sin sombras ni degradados.
 colors:
-  bg: "#f3f5f8"
-  bg-soft: "#e9edf2"
-  bg-card: "#ffffff"
-  bg-border: "#d5dbe4"
-  bg-border-hover: "#b9c2cf"
-  text: "#101828"
-  text-title: "#0a1020"
-  text-muted: "#475467"
-  text-faint: "#5d6b7e"
-  accent: "#2443b0"
-  accent-hover: "#1a3390"
-  accent-soft: "#e3e9fb"
+  bg: "#ffffff"
+  bg-soft: "#f1f3f6"
+  border: "#cdd2da"
+  border-hover: "#aab1bd"
+  control-border: "#6b7584"
+  ink-text: "#12161c"
+  text-muted: "#454d5a"
+  text-faint: "#5b6472"
+  accent: "#1f3faf"
+  accent-hover: "#17308a"
+  accent-soft: "#e6ebfa"
   on-accent: "#ffffff"
-  mark: "#f6c61b"
-  mark-hover: "#e8b70c"
-  mark-soft: "#fdf0c2"
-  on-mark: "#101828"
-  ink: "#0b1220"
-  on-ink: "#f3f5f8"
-  cyan: "#0e7490"
-  violet: "#6d44d8"
+  fam-experience: "#1f3faf"
+  fam-certification: "#0b6b63"
+  fam-project: "#9a4b0a"
+  fam-tool: "#3a4150"
+  on-fam: "#ffffff"
   danger: "#b3261e"
   warn: "#8f5608"
-  oss: "#0d7a54"
-  wip: "#8f5608"
+  oss: "#0b7050"
   closed: "#1b5cc0"
-  dark-bg: "#0b1220"
-  dark-bg-soft: "#0f1729"
-  dark-bg-card: "#111a2c"
-  dark-bg-border: "#1e2a40"
-  dark-bg-border-hover: "#2c3a55"
-  dark-text: "#e6ebf3"
-  dark-text-title: "#f3f6fa"
-  dark-text-muted: "#9aa8bd"
-  dark-text-faint: "#8a98ae"
-  dark-accent: "#8fb0ff"
-  dark-accent-hover: "#b3c9ff"
-  dark-accent-soft: "#16254a"
-  dark-on-accent: "#0b1220"
-  dark-mark-hover: "#ffd84d"
-  dark-mark-soft: "#3a3112"
-  dark-cyan: "#22d3ee"
-  dark-violet: "#a78bfa"
-  dark-danger: "#f87171"
-  dark-warn: "#f59e0b"
-  dark-oss: "#10b981"
-  dark-wip: "#f59e0b"
-  dark-closed: "#60a5fa"
+  cyan: "#0e7490"
+  violet: "#6d44d8"
+  bg-dark: "#0c0f14"
+  bg-soft-dark: "#121720"
+  border-dark: "#262e3b"
+  border-hover-dark: "#3a4456"
+  control-border-dark: "#6b778a"
+  ink-text-dark: "#eef1f5"
+  text-muted-dark: "#a6b0be"
+  text-faint-dark: "#8a95a5"
+  accent-dark: "#9db4ff"
+  accent-hover-dark: "#c0cfff"
+  accent-soft-dark: "#18234a"
+  on-accent-dark: "#0c0f14"
+  fam-experience-dark: "#2f52d6"
+  fam-certification-dark: "#0e7a70"
+  fam-project-dark: "#a8530a"
+  fam-tool-dark: "#4a5366"
+  danger-dark: "#f87171"
+  warn-dark: "#f59e0b"
+  oss-dark: "#10b981"
+  closed-dark: "#60a5fa"
+  cyan-dark: "#22d3ee"
+  violet-dark: "#a78bfa"
+  ink-band: "#12161c"
 typography:
   display:
-    fontFamily: "Inter, Inter Fallback, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "clamp(1.875rem, 5vw, 3rem)"
-    fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: "-0.025em"
+    fontFamily: "Inter, Inter Fallback, system-ui, sans-serif"
+    fontSize: "3.75rem"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "-0.035em"
   headline:
-    fontFamily: "Inter, Inter Fallback, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "1.5rem"
+    fontFamily: "Inter, Inter Fallback, system-ui, sans-serif"
+    fontSize: "1.875rem"
+    fontWeight: 800
+    lineHeight: 1.1
+    letterSpacing: "-0.035em"
+  title:
+    fontFamily: "Inter, Inter Fallback, system-ui, sans-serif"
+    fontSize: "1.1875rem"
     fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-0.025em"
+    lineHeight: 1.25
+    letterSpacing: "-0.015em"
   body:
-    fontFamily: "Inter, Inter Fallback, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "0.875rem"
+    fontFamily: "Inter, Inter Fallback, system-ui, sans-serif"
+    fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.625
-    letterSpacing: "normal"
-  prose:
-    fontFamily: "Inter, Inter Fallback, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "1.0625rem"
+    lineHeight: 1.55
+  body-small:
+    fontFamily: "Inter, Inter Fallback, system-ui, sans-serif"
+    fontSize: "0.9375rem"
     fontWeight: 400
-    lineHeight: 1.7
-    letterSpacing: "normal"
-  meta:
-    fontFamily: "JetBrains Mono, JetBrains Mono Fallback, ui-monospace, SFMono-Regular, Menlo, monospace"
+    lineHeight: 1.6
+  symbol:
+    fontFamily: "Inter, Inter Fallback, system-ui, sans-serif"
+    fontSize: "2.875rem"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "-0.04em"
+  label-mono:
+    fontFamily: "JetBrains Mono, JetBrains Mono Fallback, ui-monospace, monospace"
     fontSize: "0.75rem"
-    fontWeight: 400
-    lineHeight: 1.5
-    letterSpacing: "normal"
+    fontWeight: 500
+    lineHeight: 1
 rounded:
-  sm: "4px"
-  md: "6px"
-  lg: "8px"
+  none: "0px"
+  sharp: "2px"
 spacing:
-  container: "64rem"
-  gutter: "20px"
-  gutter-lg: "32px"
-  touch-target: "44px"
+  cell-gap: "6px"
+  xs: "8px"
+  sm: "12px"
+  md: "20px"
+  lg: "32px"
 components:
+  cell:
+    backgroundColor: "{colors.fam-experience}"
+    textColor: "{colors.on-fam}"
+    rounded: "{rounded.none}"
+    padding: "10px 12px 11px"
+    height: "136px"
+  legend-key:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink-text}"
+    rounded: "{rounded.none}"
+    padding: "0 14px"
+    height: "44px"
   button-primary:
-    backgroundColor: "{colors.mark}"
-    textColor: "{colors.on-mark}"
-    rounded: "{rounded.md}"
-    padding: "10px 16px"
-    typography: "{typography.body}"
-  button-primary-hover:
-    backgroundColor: "{colors.mark-hover}"
-    textColor: "{colors.on-mark}"
+    backgroundColor: "{colors.ink-text}"
+    textColor: "{colors.bg}"
+    rounded: "{rounded.none}"
+    padding: "0 20px"
+    height: "48px"
   button-ghost:
-    backgroundColor: "transparent"
-    textColor: "{colors.text}"
-    rounded: "{rounded.md}"
-    padding: "10px 16px"
-    typography: "{typography.body}"
-  card:
-    backgroundColor: "{colors.bg-card}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.lg}"
-  chip:
-    backgroundColor: "transparent"
-    textColor: "{colors.text-muted}"
-    rounded: "{rounded.sm}"
-    padding: "2px 8px"
-    typography: "{typography.meta}"
-  hero-band:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.on-ink}"
-  hero-status:
-    backgroundColor: "{colors.mark}"
-    textColor: "{colors.on-mark}"
-    rounded: "{rounded.sm}"
-  evidence-card:
-    backgroundColor: "{colors.bg-card}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.lg}"
-    padding: "24px"
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink-text}"
+    rounded: "{rounded.none}"
+    padding: "0 20px"
+    height: "48px"
+  button-ghost-hover:
+    backgroundColor: "{colors.bg-soft}"
+  bar-button:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink-text}"
+    rounded: "{rounded.none}"
+    height: "44px"
+    width: "44px"
+  brand-cell:
+    backgroundColor: "{colors.ink-text}"
+    textColor: "{colors.bg}"
+    rounded: "{rounded.none}"
+    size: "40px"
 ---
 
 # Design System: eduolihez.com
 
 ## Overview
 
-**Mundo visual: "Expediente".** La web es el expediente de un analista: un informe de
-incidente con evidencias numeradas. Sustituye a las dos identidades anteriores ("La
-Consola de Guardia", verde sobre negro; y el rediseño v2 de papel, mono y serif cursivo).
-Se evitó a propósito la estética de consola hacker: la investigación del rediseño
-(`.claude/flujo/ESTADO.md`) la desaconseja para el público que decide en menos de un minuto.
+**Creative North Star: "La tabla periódica de pruebas"**
 
-Dos modos con los mismos tokens:
+La portada es una tabla de referencia. Cada afirmación verificable de Edu (puesto, certificación, proyecto, herramienta) es una celda rígida con número E-nn arriba a la izquierda, año arriba a la derecha, símbolo de dos letras grande en el centro y nombre abajo. El color de la celda es la familia. El sitio entero sale de esa idea: una rejilla seria, de fondo blanco frío o tinta casi negra, donde lo que importa es que cada cosa tiene número y fuente. Reconocible sin contenido: una cuadrícula de rectángulos de color con un número y dos letras enormes.
 
-- **Read** (web pública): una columna centrada a 64rem, escaneable arriba y profundizable
-  abajo.
-- **Operate** (`/admin`): uso repetitivo de un solo operador; sidebar, "Hoy", tablas que se
-  vuelven tarjetas en móvil.
+Densidad media-alta y tono de referencia, no de escaparate. La tipografía es una sola grotesca (Inter variable) con peso alto y tracking negativo para titulares y símbolos, y JetBrains Mono solo para el metadato (E-nn, años, rutas, cifras). La profundidad es un borde de 1 px o una regla; no hay sombras, degradados ni blur. Las esquinas son rectas. El mundo anterior («Expediente», gris papel con amarillo marcador) queda sustituido por completo y solo sirve de anti-referencia.
 
-Principio rector heredado de `PRODUCT.md`: nada simula ser algo que el sitio no es. Sin
-terminal falsa, sin datos en vivo inventados, sin testimonios ni métricas.
+La web pública es modo Read en el blog y modo Experience en la portada; los mismos tokens sirven a ambos.
 
-## Tema
-
-- Sin elección guardada, el sitio sigue a `prefers-color-scheme`.
-- El botón y la paleta guardan `light`/`dark` en `localStorage['theme']`; "Tema del
-  sistema" lo borra. `public/theme-init.js` lo aplica antes del primer pintado (script
-  externo, compatible con la CSP). Lógica y tests en `src/scripts/theme.ts`.
-- Resolución: `<html data-theme>` explícito; si no, la media query. `tokens.css` tiene dos
-  bloques oscuros (selector de atributo y media query) que `src/test/tokens.test.ts`
-  obliga a ser idénticos.
-- **Una fuente de verdad:** los valores viven en `src/styles/tokens.css` y se copian
-  literalmente a `server/admin/assets/admin.css` (PHP estático, no importa la hoja de la
-  web). El test de tokens comprueba la igualdad y el contraste. Si cambia un valor, cambia
-  en los dos sitios.
-- `global.css` publica los tokens como utilidades de Tailwind con `@theme inline`
-  (`bg-bg-card`, `text-accent`, `bg-mark`…). **No se renombran clases ni tokens**: varios
-  `src/scripts/*.ts` construyen clases Tailwind en cadenas y tienen tests. Una clase nueva
-  se añade; no sustituye.
+**Key Characteristics:**
+- Cuatro familias de color saturado, solo como relleno de celda y marca de titular, siempre con texto blanco.
+- Tinta (`--text`) como color de acción: botón primario, foco, leyenda activa, enlace de verificar.
+- Azul de acento solo para texto enlazado (con subrayado) y para la familia Experiencia.
+- Bordes de 1 px, radio 0 (2 px en insignias de certificación y paleta).
+- Una sola animación de entrada; el resto es cambio de estado instantáneo.
+- Claro y oscuro con los mismos nombres de token; manda el sistema hasta que el usuario pulsa el interruptor.
 
 ## Colors
 
-La paleta tiene tres planos de fondo, cuatro de texto, un acento de texto, un amarillo de
-relleno y una tinta fija. Valores de `tokens.css` (claro / oscuro):
+Paleta de tinta y cuatro familias: neutros fríos azulados, un azul de texto y cuatro colores de celda medidos para llevar texto blanco a 4.5:1 o más. Los valores y su equivalente oscuro están en el frontmatter (sufijo `-dark`).
 
-| Token | Claro | Oscuro |
-|---|---|---|
-| `bg` / `bg-soft` / `bg-card` | `#f3f5f8` / `#e9edf2` / `#ffffff` | `#0b1220` / `#0f1729` / `#111a2c` |
-| `bg-border` / `bg-border-hover` | `#d5dbe4` / `#b9c2cf` | `#1e2a40` / `#2c3a55` |
-| `text` / `text-title` | `#101828` / `#0a1020` | `#e6ebf3` / `#f3f6fa` |
-| `text-muted` / `text-faint` | `#475467` / `#5d6b7e` | `#9aa8bd` / `#8a98ae` |
-| `accent` / `accent-hover` / `accent-soft` / `on-accent` | `#2443b0` / `#1a3390` / `#e3e9fb` / `#ffffff` | `#8fb0ff` / `#b3c9ff` / `#16254a` / `#0b1220` |
-| `mark` / `mark-hover` / `mark-soft` / `on-mark` | `#f6c61b` / `#e8b70c` / `#fdf0c2` / `#101828` | `#f6c61b` / `#ffd84d` / `#3a3112` / `#101828` |
-| `ink` / `on-ink` | `#0b1220` / `#f3f5f8` | `#0b1220` / `#f3f5f8` |
-| `cyan` · `violet` | `#0e7490` · `#6d44d8` | `#22d3ee` · `#a78bfa` |
-| `danger` · `warn` | `#b3261e` · `#8f5608` | `#f87171` · `#f59e0b` |
-| `oss` · `wip` · `closed` | `#0d7a54` · `#8f5608` · `#1b5cc0` | `#10b981` · `#f59e0b` · `#60a5fa` |
-| `scrim` | `rgb(16 24 40 / 0.55)` | `rgb(3 6 12 / 0.72)` |
-| `selection` | `rgb(246 198 27 / 0.45)` | `rgb(246 198 27 / 0.3)` |
+### Primary
+- **Azul tinta** (`accent`, `accent-dark`): enlaces de texto corrido, referencias E-nn de las secciones, enlace permanente de la ficha, cursor de carga. Claro #1f3faf sobre blanco 8.79:1; oscuro #9db4ff sobre #0c0f14 9.51:1. Hover más profundo en claro y más claro en oscuro. Nunca como relleno de botón.
 
-También hay `grid-line`, `glow` y `shadow-card` por tema (ver `tokens.css`). El front
-matter lista claro y oscuro; los tokens sin prefijo `dark-` son los del tema claro.
+### Familias de celda (relleno con `on-fam` #ffffff)
+- **Azul experiencia** (`fam-experience`): puesto actual y experiencia. Texto blanco 8.79:1 en claro, 6.37:1 en oscuro (#2f52d6).
+- **Verde azulado certificación** (`fam-certification`): certificaciones. 6.37:1 claro, 5.20:1 oscuro (#0e7a70).
+- **Ámbar quemado proyecto** (`fam-project`): proyectos y premios. 6.20:1 claro, 5.38:1 oscuro (#a8530a).
+- **Pizarra herramienta** (`fam-tool`): herramientas y tecnologías. 10.23:1 claro, 7.72:1 oscuro (#4a5366).
 
-### Reglas de color
+### Neutral
+- **Blanco frío** (`bg`) y **tinta noche** (`bg-dark`): fondo de página y de tarjetas. **Pizarra suave** (`bg-soft`, `bg-soft-dark`): hover de filas, fondo de perfil de paleta, botón ghost al pasar.
+- **Tinta** (`ink-text` #12161c claro, #eef1f5 oscuro): texto, titulares, borde y relleno del botón primario, anillo de foco. 18.15:1 y 16.94:1 sobre el fondo.
+- **Texto apagado** (`text-muted`): metadatos, subtítulos, párrafos secundarios. 8.53:1 claro, 8.75:1 oscuro.
+- **Texto tenue** (`text-faint`): barra final del pie, iconos secundarios. 5.98:1 claro, 6.33:1 oscuro.
+- **Borde** (`border`) y **borde hover**: reglas y bordes de 1 px. Decorativos (1.52:1 y 1.40:1 sobre el fondo); no sirven para delimitar controles.
+- **Borde de control** (`control-border`): campos de formulario y paleta, el único borde que delimita un control. 4.66:1 claro, 4.23:1 oscuro (WCAG 1.4.11 pide 3:1).
+- **Banda de tinta** (`ink-band` #12161c, fija en ambos temas): franja de aviso; en oscuro lleva borde de 1 px arriba y abajo porque casi no se separa del fondo.
 
-**`--mark` es solo relleno.** El amarillo marcador va siempre como fondo con `--on-mark`
-encima (≥ 7:1): botón primario, insignia de disponibilidad, barrido de la evidencia,
-contadores del admin, selección de texto. Nunca texto amarillo sobre fondo claro.
+### Estado y apoyo
+- **Peligro** (`danger`): errores. 6.54:1 claro, 6.94:1 oscuro. Los fallos usan siempre este token, nunca el acento.
+- **Aviso / en desarrollo** (`warn`), **open source** (`oss`), **cerrado** (`closed`): etiquetas de estado de proyecto, todas sobre 6:1 en claro y 7:1 en oscuro.
+- **Cian** y **violeta**: se publican como utilidades pero la portada no los usa como protagonistas; no ampliar su uso.
+- **Tinta invertida** (`--mark`): par texto/fondo igual que el botón primario (relleno #12161c claro, #eef1f5 oscuro, texto de vuelta). Sustituye al antiguo amarillo en las insignias de proyecto.
 
-**`--accent` es el color de texto y enlace.** Es un azul tinta (`#2443b0` en claro,
-`#8fb0ff` en oscuro) porque se usa como texto y tiene que cumplir ≥ 4.5:1 sobre `bg` y
-`bg-card`. Enlaces (`.link-accent`, `.ev-verify`), estado activo del admin, cursor de
-escritura.
+### Named Rules
+**The Family Fill Rule.** El color de familia solo rellena celdas, la muestra de la leyenda y la marca cuadrada (14 px, 16 px en título de página) antes del título de sección. Nunca sobre texto, enlaces ni botones.
 
-**`--ink` es la banda de portada.** `#0b1220` fijo en los dos temas: el hero es oscuro
-también en claro (color comprometido, no solo un acento). La columna izquierda del hero
-(`.hero-ink`) redefine los tokens de texto con los valores del tema oscuro para que el
-texto, `btn-ghost` y el foco sean legibles sobre la tinta. La ficha de evidencias queda
-fuera de ese ámbito y usa los tokens del tema activo.
+**The Ink Action Rule.** La acción es tinta: botón primario `--text` con texto `--bg`, foco con contorno `--text`. El azul se reserva a enlaces.
 
-**Un solo rojo, y no es el acento.** Un fallo usa `--danger`, un aviso `--warn`. El
-amarillo no significa aviso ni fallo.
-
-**`--cyan` y `--violet`** son decorativos y acotados: bloques de "Sobre esta web" y sellos
-de emisor de certificaciones sin logotipo. No van a titulares, botones ni enlaces.
-
-**Estado de proyecto:** `oss`, `wip`, `closed` como texto sólido sobre fondo al 10 % y
-borde al 20 % (`text-oss`, `bg-wip/10`, `border-closed/20`).
-
-**Contraste:** lo comprueba `src/test/tokens.test.ts`: texto y acento ≥ 4.5:1 sobre `bg`
-y `bg-card`; `--on-mark` sobre `--mark` ≥ 7:1. El halo del foco en `--mark` sobre claro
-queda en 1,48:1; el 3:1 lo aporta el anillo `--text` (ver Foco).
+**The Measured Pair Rule.** Cualquier color nuevo de celda se mide antes: texto blanco a 4.5:1 o más en claro y en oscuro. Lo comprueba `src/test/tokens.test.ts`.
 
 ## Typography
 
-Dos familias web, autoalojadas, solo subconjuntos `latin` y `latin-ext`, ejes variables,
-`font-display: swap`. Sin petición a CDN de fuentes (decisión de seguridad ligada a la CSP).
+**Display / Body Font:** Inter variable (100 a 900, subconjuntos latin y latin-ext autoalojados) con fallback ajustado en métricas (Inter Fallback sobre Arial).
+**Label/Mono Font:** JetBrains Mono variable con fallback ajustado (sobre Courier New).
 
-- **Inter** (100–900): cuerpo y titulares. `h1`, `h2`, `h3` y `.section-title` en peso
-  **700 con `letter-spacing: -0.025em`** (`h3` −0.015em), `text-wrap: balance`. Display
-  `clamp(1.875rem, 5vw, 3rem)` una vez por página; títulos de sección `text-2xl`/`text-3xl`.
-- **JetBrains Mono** (100–800): **solo metadato**: IDs de evidencia (E-nn), años, fechas,
-  chips de tecnología, contadores, código y el editor del admin. Nunca prosa.
-- **Prosa del blog** (`.prose`): Inter 1.0625rem / 1.7, `max-width: 37rem`. Medida medida
-  en el rediseño: 71–72 caracteres por línea en ES/EN/CA.
+**Character:** una grotesca neutra empujada a 800 con tracking apretado para que el símbolo y el titular pesen como un elemento de la tabla; el mono pone el dato (E-nn, año, fecha). Se descartó Schibsted Grotesk por presupuesto de peso de fuentes.
 
-Se descartó Schibsted Grotesk para titulares: con ella los woff2 `latin` del home sumaban
-~132 KB frente a un presupuesto de 120 KB (`ESTADO.md`, `registro.md`). El carácter
-editorial sale del peso y del tracking, no de una tercera familia. `--font-serif` se
-conserva como variable (el marcado aún la referencia) pero apunta a la pila de Inter.
+### Hierarchy
+- **Display** (800, `clamp(2.25rem, 5vw, 3.75rem)`, 1, -0.035em): nombre en el titular de portada.
+- **Subtítulo de rol** (700, `clamp(1.25rem, 2.4vw, 1.75rem)`, 1, -0.02em, `text-muted`): rol bajo el nombre.
+- **Símbolo de celda** (800, 2.125rem en móvil, 2.875rem desde 640 px; en celda ancha 2.75rem y 3.625rem; -0.04em): dos letras centradas. En la ficha, 5.5rem.
+- **Headline** (800, 1.5rem en sección, 1.875rem a 2.75rem en título de artículo `clamp(1.875rem, 4.5vw, 2.75rem)`, 1.1): títulos de sección (`text-2xl`, `sm:text-3xl`), de página y de artículo. Nombre de la ficha 1.625rem.
+- **Title** (700, 1.1875rem = 19px, -0.015em): título de entrada en el índice del blog. El mismo 19px (800, -0.04em) se usa en el monograma «Eo» de cabecera y pie.
+- **Body** (400, 1rem a 1.0625rem, 1.55 a 1.7): subtítulo de portada, prose de artículo y documentos a 1.0625rem con 1.7.
+- **Body-small / botón** (15px = 0.9375rem): botones (700), subtítulo de sección, resumen de FAQ (500), rol de experiencia (600), notas y pasos de apps. Se usa de verdad en seis sitios; es la talla de control, no un paso arbitrario.
+- **Label** (JetBrains Mono 500, 0.75rem, 1, tabular): E-nn, año de celda, recuento de leyenda, metadatos de entrada, etiquetas de tabla. Línea de portada y cabecera de ficha a 0.8125rem.
+- **Nombre de celda** (600, 0.6875rem = 11px en móvil, 0.8125rem desde 640 px, 1.25): nombre bajo el símbolo. Las etiquetas de proyecto de `projects.ts` usan también 11px. Ver Don'ts: es una concesión de la rejilla de 3 columnas, no un tamaño para texto nuevo.
 
-### Excepción deliberada: fuentes "Inter Fallback" y "JetBrains Mono Fallback"
+### Named Rules
+**The Mono For Data Rule.** El mono solo escribe datos: E-nn, años, fechas, rutas, cifras (con `tabular-nums`). Nunca titulares, botones ni prosa.
 
-`global.css` declara dos `@font-face` locales que no son familias de marca:
+**The Weight Carries Rule.** La jerarquía se hace con peso (800, 700, 600) y tracking negativo, no con cambios de familia.
 
-| Familia | `src` | `size-adjust` | `ascent` / `descent` / `line-gap` |
-|---|---|---|---|
-| `Inter Fallback` | `local('Arial')` | 107.12 % | 90.44 % / 22.52 % / 0 % |
-| `JetBrains Mono Fallback` | `local('Courier New')` | 100.33 % | 101.66 % / 29.9 % / 0 % |
-
-Existen para que el texto pintado con la fuente del sistema ocupe lo mismo que con el
-woff2 y el cambio no provoque CLS. Van en la pila entre la fuente real y `system-ui`.
-Cuentan como ajustes de métrica, no como tercera familia: el límite sigue siendo dos
-familias web. **El hook de impeccable las marca como fuentes no declaradas; es un falso
-positivo conocido y no se añade un ignore.**
+**The Reading Column Rule.** Prose y documentos de lectura: columna de 38rem (unos 65 a 70 caracteres); notas sueltas a 65ch.
 
 ## Layout
 
-Una columna centrada: `.container-page` a `max-width: 64rem` (`max-w-5xl`), gutters de 20 px
-en móvil, 24 px desde `sm` y 32 px desde `lg`. Secciones separadas por `border-b` de
-`bg-border` y relleno de 3.5–4 rem. `scroll-padding-top: 5rem` por la cabecera fija.
-`--container-content: 72rem` está declarado en `@theme` pero ningún componente lo usa.
+Contenedor centrado `container-page`: `max-w-5xl` (64rem) con relleno lateral de 1.25rem, 1.5rem desde sm y 2rem desde lg. Cabecera fija de 4rem; el titular empieza a 6rem (7.5rem en escritorio) y los saltos de ancla compensan `4rem + 16px`.
 
-**Orden de la home** (`PortfolioSections.astro`): Hero, StackStrip, Experience, Projects,
-Certifications, Skills, BlogPreview, Faq, Contact. StackStrip queda tras el Hero
-(desviación aceptada respecto al plan inicial).
+Primer viewport: titular a la izquierda y tres acciones a la derecha (en fila desde 640 px, apiladas a ancho completo en móvil; salen de 900 px en línea con el titular), y debajo la tabla. La tabla es una rejilla de 3 columnas en móvil, 5 desde 640 px y 7 desde 900 px, con hueco de 5 px (6 px desde 640). El puesto actual ocupa dos columnas. Alto mínimo de celda 6.5rem en móvil y 8.5rem desde 640 px. La leyenda va debajo, con el permalink de muestra a la derecha en escritorio.
 
-Hay modo impresión (`@media print`): oculta cabecera, pie y formulario, fondo blanco, y
-`.no-print` para lo que sobra; la home sale como CV.
+Las secciones de la portada alternan cabecera de título con marca de familia y filas separadas por reglas de 1 px, no tarjetas. Los proyectos van en dos columnas desde 768 px con hueco de 2rem. Espaciado en pasos de 0.25rem (0.5, 0.75, 1, 1.25, 1.5, 2, 2.5rem). Cabecera de sección con 2rem de margen inferior.
 
-## Firma: la cadena de evidencias (E-nn)
+Objetivos táctiles de 44 px como mínimo (botones de barra, leyenda, enlaces de pie); botones de acción de 48 px. Ficha: panel lateral de `min(27rem, 100vw)` desde 768 px, hoja inferior de 85vh en móvil.
 
-Cada afirmación verificable del hero lleva una etiqueta **E-01, E-02…** en JetBrains Mono,
-enlazada a su fuente real (credencial en Credly, PDF en `/certificaciones/`, archivo de
-`about-tech.ts`).
+## Elevation & Depth
 
-- **Datos:** campo estático `evidence` en `src/config.ts`. Si una afirmación no tiene
-  fuente, no lleva etiqueta. `src/test/evidence.test.ts` falla si una ruta local no existe
-  en `public/`. Paridad de E-nn en ES/EN/CA.
-- **Ficha** (`.ev-card`, `EvidenceCard.astro`): hoja del expediente sobre la banda de
-  tinta. Fila = `E-nn` (mono, `.ev-id`), texto con año en mono en línea propia, y enlace
-  "Verificar" (`.ev-verify`, `--accent`, subrayado).
-- **Barrido de marcador:** al pasar el ratón, enfocar (`:focus-within`) o llegar por
-  ancla (`:target`) a una fila, la etiqueta (`.ev-label`) se rellena de `--mark` y el texto
-  pasa a `--on-mark`. Es un relleno sólido animado por `background-size` (0.45 s), no un
-  degradado decorativo; con `prefers-reduced-motion` no hay transición.
-- **Cada E-nn es un permalink** (`ev-row` con `scroll-margin-top`).
+Plano. No hay sombras (`--shadow-card: none`, `--glow: transparent`), degradados ni blur de fondo. La profundidad es un borde de 1 px, una regla de tinta o el cambio de relleno. Las capas superpuestas (ficha, paleta, modales) se separan con un borde de tinta de 1 px en su lado y un velo plano `--scrim`.
 
-## Patrones por sección (modo Read)
+Excepción de estado: el hover de celda dibuja un contorno de tinta de 2 px y un anillo interior de 4 px del color del fondo (`inset 0 0 0 4px`, sin desenfoque). Es un marco, no una sombra.
 
-- **Hero con banda tinta** (`.hero-band`, `.hero-layout`): nombre, rol, una frase y tres
-  CTA (contacto con `btn-primary`, CV y LinkedIn con `btn-ghost`), cada uno ≥ 44 px. En
-  móvil: principal, ficha, metadato. Desde 1024 px: dos columnas, la ficha ocupa las dos
-  filas de la derecha (24rem). Insignia de disponibilidad (`.hero-status`, relleno
-  `--mark`) en un hueco de altura fija: ocultarla no desplaza nada. Es dinámica (ajuste
-  `open_to_work` del panel) y se oculta si el ajuste está a 0; no se fija en el código.
-- **StackStrip:** una línea estática de tecnologías reales (`src/data/skills.ts`),
-  recortada por elemento si no cabe. Sin carrusel ni JS.
-- **Experiencia:** compacta, datos de `src/data/experience.ts`; chips y metadato en mono.
-- **Evidencia (Projects, Certifications):** tarjetas `.card` (8 px, borde 1 px, sin
-  sombra). Filtros con objetivo ≥ 44 px. El estado "cargando / vacío / error" vive en
-  `StatusPanel.astro` (`data-state`); el error nombra el problema y ofrece reintento.
-- **Habilidades:** lista de definición agrupada por categoría con icono; las habilidades
-  fluyen en una línea (`.dot-list`). Sin marquee, sin ventana, sin muro de píldoras.
-- **FAQ:** `<details>` nativos. Las preguntas siguen todas en el DOM (alimentan `FAQPage` y
-  `llms.txt`); se pliegan visualmente en un bloque "ver más".
-- **Blog en modo Read:** índice en filas (`.blog-entry`) y artículo con `.prose` a medida
-  de lectura, tabla de contenidos (`.post-toc`) y código legible. Contraste ≥ 6,5:1
-  medido en el rediseño.
-- **Páginas de error** (`ErrorPage.astro`, 400/403/404/410/500): una columna estrecha,
-  qué pasó y qué hacer; la primera acción es la principal; el código HTTP va como metadato
-  en mono al pie. Un error usa `--danger`, nunca el acento. Siguen en inglés (servidas
-  por Apache, sin selector de idioma).
-- **Páginas auxiliares:** "Sobre esta web" como lista de definición de dos columnas con
-  el archivo de cada control; `/projects` en filas.
+### Named Rules
+**The Flat Rule.** Sin `box-shadow` con desenfoque ni `backdrop-filter`. Si algo necesita separarse, lleva un borde de 1 px.
 
-## Admin: modo Operate
+**The Ring Is Outline Rule.** El foco es siempre `outline` (no sombra) para sobrevivir al modo de alto contraste de Windows.
 
-Mismos tokens, sin serif ni portada. Inter 700 para títulos (`-0.015em`), mono solo para
-IDs, fechas y metadato. El CSS es **`server/admin/assets/admin.css`**, un fichero externo
-enlazado desde `server/admin/partials/layout.php` (antes se describía como embebido).
-Las fuentes se autoalojan en `server/admin/assets/fonts/` (latin).
+## Shapes
 
-- **Navegación:** sidebar fija en escritorio; barra inferior de cinco ítems bajo 1024 px
-  (`.bottom-nav`, ítems de 56 px de alto, insignia en `--mark`), con "Más" que abre el
-  cajón lateral.
-- **Hoy** (`index.php`): primera vista; lista de lo que pide acción (contadores
-  `.today-count`, relleno `--mark` si hay pendientes) y métricas. Solo con datos que la
-  página ya tiene.
-- **Tablas a tarjetas:** `table.stack` con `data-label` por celda; bajo 768 px cada fila es
-  una tarjeta y la etiqueta sale de CSS; la cabecera se oculta solo de forma visual.
-- **Formularios:** validación inline accesible (`aria-invalid`, `.field-error` asociado
-  con `aria-describedby`), barra de acciones fija (`.form-actions`, queda sobre la barra
-  inferior en móvil), editor con medida de 80 ch.
-- **Paleta de comandos** (Ctrl/Cmd+K): mismo módulo que la web, empaquetado en
-  `server/admin/assets/palette.js` (`npm run admin:palette`, también en `npm run build`).
-- **Foco:** anillo `--accent` de 2 px con offset 2 px.
-- **Objetivos táctiles de 44 px** en menú, botones (táctil o < 768 px), campos y casillas.
-- El token `--faint-ui` es propio del admin (`#8592a6` / `#6b7a92`) para bordes de
-  componente, no para texto.
+Esquinas rectas: radio 0 en botones, celdas, leyenda, campos, filas, paneles de estado, modales y etiquetas. Excepción medida de 2 px en insignias de certificación y en opciones y avatar de la paleta. Bordes de 1 px con `border`; reglas de tinta (`--text`) de 1 px para cerrar bloques de lectura (cabecera de tabla, autor, relacionados, ficha). Las marcas de familia son cuadrados de 14 px (16 px en título de página). Los listados usan viñeta cuadrada (`list-style: square`).
 
-## Elevación y forma
+## Components
 
-Superficies planas: capa tonal más borde de 1 px. Sombra solo donde separa de verdad:
-la ficha del hero (`.ev-card`), la paleta y los modales (con `scrim` y desenfoque de
-fondo), y `--shadow-card` en el admin. Radios: **4 px** chips e insignias, **6 px**
-botones y campos, **8 px** tarjetas, **12 px** paneles grandes y paleta del admin.
+### Celda (cell)
+Rectángulo del color de su familia, cuadrícula interna de tres filas: E-nn mono arriba a la izquierda, año mono arriba a la derecha, símbolo de dos letras centrado, nombre abajo. Es un enlace a su fuente y su `<li>` lleva el permalink `#e-nn`. Hover: contorno de tinta de 2 px con marco interior. Foco o celda activa: contorno de tinta de 3 px con separación de 3 px. Con la ficha abierta, las demás bajan a opacidad 0.28 y saturación 0.6.
 
-## Foco y movimiento
+### Leyenda
+Fila de claves de 44 px con borde de 1 px, muestra cuadrada de 14 px del color de familia, nombre en 0.875rem 600 y cifra en mono. Sin JS es una lista; con JS son botones de filtro con `aria-pressed`. Pulsada: relleno de tinta y texto de fondo. Hover: borde de tinta.
 
-- **Foco global** (`:focus-visible`): hueco de 2 px del color de fondo, anillo `--text` de
-  2 px (≥ 3:1 en ambos temas) y halo `--mark` de 7 px. Lleva un `outline` transparente de
-  2 px para el modo de alto contraste de Windows, que anula los `box-shadow`.
-- **Movimiento:** transiciones de color cortas y el barrido de la evidencia. Con
-  `prefers-reduced-motion: reduce`, animaciones y transiciones quedan a ~0 ms. El reveal
-  al scroll solo oculta contenido tras el gate `.js-reveal`: sin JS todo es visible.
+### Ficha
+Panel lateral (hoja inferior en móvil) con borde de tinta de 1 px, cabecera mono con botón de cerrar de 44 px y `Esc`, bloque grande de color de familia con el símbolo a 5.5rem, nombre a 1.625rem, lista de definición con filas de 1 px (término a 7.5rem, `text-muted`; valor 600) y enlace de verificar: bloque de tinta de 48 px con texto de fondo, subrayado al pasar.
 
-## Reglas duras
+### Botones
+- **Primario:** 48 px, radio 0, borde y relleno `--text`, texto `--bg`, 15px 700, relleno lateral de 1.25rem. Hover: subrayado (offset 4px). 
+- **Ghost:** igual medida, relleno transparente, borde y texto de tinta; hover: fondo `bg-soft` y subrayado.
+- **Botón de barra:** cuadro de 44 por 44 px, borde de 1 px `border`, hover con borde de tinta y fondo suave; transición de 0.15 s en color y borde.
+- Foco global: contorno de tinta de 3 px con separación de 2 px.
 
-- **Sin cursiva ni serif.** Ninguna `italic` ni familia serif en la interfaz. Los
-  `<em>` del anuncio llevan `not-italic font-semibold`.
-- **Sin tarjetas anidadas.** Una tarjeta no contiene otra tarjeta con borde y fondo.
-- **Sin kickers.** No hay etiquetas pequeñas en versalitas sobre los títulos de sección.
-  `.section-kicker` sigue definida en `global.css` pero ninguna sección la usa; no se
-  reintroduce.
-- **Objetivos táctiles ≥ 44 px** en móvil (24 px es el mínimo WCAG; 44 es la meta del
-  proyecto). Los CTA del hero, los filtros y todo el admin táctil cumplen 44.
-- **Sin terminal falsa** ni efectos que aparenten datos en vivo.
-- **Máximo dos familias web.** Las `Fallback` son ajustes de métrica (ver Typography).
-- **CSP intacta.** Sin `unsafe-inline` en `script-src`, sin CDN de scripts, fuentes ni
-  estilos, sin `<script>` inyectado en runtime. En el admin, sin `<script>` ni `<style>`
-  dinámicos nuevos. `e2e/csp.spec.cjs` lo comprueba.
-- **Los tokens son idénticos** en `tokens.css` y `admin.css`; los comprueba
-  `src/test/tokens.test.ts`.
-- **El amarillo es relleno; el azul es texto; el rojo es fallo.**
-- **Tres longitudes de texto.** Todo se diseña para ES, EN y CA; sin scroll horizontal a
-  360, 390, 768, 1024 ni 1440 px.
-- **Tests de `src/pages/`** van en `src/test/pages/`, no junto a la ruta.
+### Cabecera
+Fija, 4rem, fondo `bg`, borde inferior de 1 px. Izquierda: celda de marca «Eo» (40 px, tinta con texto de fondo, 19px 800) más nombre corto. Centro: enlaces de 14px 500 en `text-muted` (hover tinta y subrayado), visibles desde 1024 px. Derecha: selector de idioma (segmentos ES/EN/CA mono de 44 px, el activo en tinta invertida), paleta, tema y menú móvil, todos botones de barra. Menú móvil: filas de 48 px con regla de 1 px.
 
-## Cosas por verificar
+### Pie
+Borde superior de tinta de 1 px sobre `bg`. Dos columnas: marca con rol, localización y correo en mono 0.75rem y botones cuadrados de 44 px (LinkedIn, GitHub, CV); y lista de proyectos con título de regla de 1 px y enlaces de 44 px. Barra final con regla de 1 px, mono 0.75rem en `text-faint`, separada por «·».
 
-Estado conocido tras el rediseño, sin presentar como resuelto:
+### Filas de sección
+Experiencia, proyectos y certificaciones son filas separadas por reglas de 1 px, sin tarjetas: título de sección con marca de familia, subtítulo `text-muted`, filas con fecha mono a la izquierda y contenido a la derecha. Referencia E-nn: enlace mono 0.75rem en azul, subrayado, con zona táctil ampliada a 44 px sin mover la maqueta. Etiqueta (`badge`): borde de 1 px, mono 0.75rem, `text-muted`, radio 0.
 
-- Lighthouse (LCP/CLS/INP) y axe sin repetir en el cierre (tarea T8).
-- Lector de pantalla real en el admin sin probar; solape del `.form-actions` fijo a 1440
-  px sin captura.
-- Contraste de `--text-faint` en texto de 0,8–0,875 rem (`.spec-term--meta`, `.about-note`)
-  sin calcular en píxeles.
-- Objetivos de 40 px en 1440 de algún elemento del shell (`min-h-10`).
-- El título del admin sigue como "Resumen global" en la vista multi-sitio, y "Resumen" en
-  el menú, frente a "Hoy" en la vista principal (los e2e exigen la etiqueta).
+### Prose
+Columna de 38rem. Cada `h2` abre con regla de 1 px y 1.25rem de aire (1.5rem, 800, -0.025em); `h3` a 700. Citas con borde izquierdo de tinta, tablas con regla de tinta arriba y hover de fila `bg-soft`. Cabecera de artículo con regla inferior; etiquetas mono con borde de 1 px; bloques de relacionados y autor cerrados por regla de tinta.
+
+### Motion
+Una sola entrada: cada celda sube 8 px (`translateY(8px)` a 0, 0.7 s, `cubic-bezier(0.16, 1, 0.3, 1)`), parte de visible (sin opacidad) con retardo escalonado de 28 ms por celda hasta 532 ms. Con `prefers-reduced-motion: reduce` se anula la animación de celdas y cualquier animación o transición del sitio baja a 0.001 ms y el desplazamiento suave se desactiva. El resto son cambios de estado inmediatos o transiciones de 0.15 s.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** dar a cada afirmación nueva un E-nn, un símbolo de dos letras y una fuente enlazada antes de ponerla como celda.
+- **Do** rellenar la celda con el color de su familia y texto `--on-fam`; medir cualquier color nuevo a 4.5:1.
+- **Do** usar tinta (`--text`) para acciones, foco y estado activo, y el azul solo para enlaces de texto subrayados.
+- **Do** separar con una regla de 1 px; cerrar bloques de lectura con una regla de tinta.
+- **Do** poner el dato en mono con `tabular-nums` y todo lo demás en Inter con peso por jerarquía.
+- **Do** mantener 44 px de objetivo táctil (48 px en botones de acción) y foco de contorno de 3 px.
+- **Do** probar cada cambio en claro y en oscuro con los mismos nombres de token.
+
+### Don't:
+- **Don't** usar sombras con desenfoque, degradados, blur ni halo de color.
+- **Don't** redondear esquinas (radio 0; 2 px solo donde ya existe).
+- **Don't** usar el color de familia en texto, botones o enlaces, ni inventar una quinta familia sin medir.
+- **Don't** usar mono para titulares, botones o prosa.
+- **Don't** usar texto de celda de 11px fuera de la rejilla móvil de 3 columnas ni para texto nuevo; el mínimo de texto corrido es 0.75rem.
+- **Don't** volver a «Expediente»: gris papel, amarillo marcador, tarjetas con radio. Es la anti-referencia.
+- **Don't** usar el borde decorativo (`border`) para delimitar un control: ahí va `control-border`.
+- **Don't** añadir antetítulos o cintillos sobre los títulos, iconos de glifo de texto ni tipografía de sistema para titulares.

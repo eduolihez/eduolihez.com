@@ -30,33 +30,28 @@ const updated = new Date(`${PRIVACY_UPDATED}T00:00:00Z`).toLocaleDateString(
   alternates={privacyPaths}
   breadcrumbName={privacyMeta.breadcrumb[lang]}
 >
-  <section class="border-b border-bg-border py-20 sm:py-28">
-    <div class="container-page max-w-3xl">
-      <a
-        href={localeBase(lang)}
-        class="group mb-8 inline-flex min-h-11 items-center gap-2 font-mono text-xs text-text-muted transition hover:text-accent"
-      >
-        <span class="transition-transform group-hover:-translate-x-1">&larr;</span> {privacyMeta.back[lang]}
-      </a>
+  <section class="border-b border-bg-border py-14 sm:py-20">
+    <div class="container-page">
+      <a href={localeBase(lang)} class="back-link no-print">{privacyMeta.back[lang]}</a>
 
-      <div class="reveal mb-12">
+      <div class="doc-head">
         <h1 class="page-title">{privacyMeta.h1[lang]}</h1>
         <p class="page-lede">{privacyMeta.lede[lang]}</p>
-        <p class="mt-4 font-mono text-xs text-text-faint">
+        <p class="doc-meta">
           {privacyMeta.updatedLabel[lang]}: <time datetime={PRIVACY_UPDATED}>{updated}</time>
         </p>
       </div>
 
-      <div class="space-y-10">
+      <div>
         {
           privacySections.map((s) => (
-            <section id={s.id} aria-labelledby={`${s.id}-h`} class="scroll-mt-24">
-              <h2 id={`${s.id}-h`} class="font-display text-xl font-semibold text-text-title">
+            <section id={s.id} aria-labelledby={`${s.id}-h`} class="doc-section">
+              <h2 id={`${s.id}-h`} class="doc-h2">
                 {s.title[lang]}
               </h2>
-              {s.body?.map((p) => <p class="mt-3 leading-relaxed text-text-muted">{p[lang]}</p>)}
+              {s.body?.map((p) => <p>{p[lang]}</p>)}
               {s.list && (
-                <ul class="mt-3 list-disc space-y-3 pl-5 leading-relaxed text-text-muted marker:text-accent">
+                <ul>
                   {s.list.map((li) => (
                     <li>{li[lang]}</li>
                   ))}

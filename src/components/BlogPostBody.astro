@@ -56,61 +56,29 @@ const bodyHtml = (post.content || '').replace(/<h2>(.*?)<\/h2>/gs, (_m, inner: s
 const showToc = toc.length >= 3;
 ---
 
-<article class="border-b border-bg-border bg-bg-soft py-20 sm:py-28">
+<article class="post-page border-b border-bg-border py-14 sm:py-20">
   <div class="container-page">
-    <a
-      href={backHref}
-      class="group mb-8 inline-flex min-h-11 items-center gap-2 font-mono text-xs text-text-muted transition hover:text-accent"
-    >
-      <span class="transition-transform group-hover:-translate-x-1">&larr;</span> {backLabel}
-    </a>
+    <a href={backHref} class="back-link">{backLabel}</a>
 
-    <header class="mb-8">
-      <div class="post-head-meta mb-3">
-        <time
-          class="font-mono text-xs text-text-muted"
-          datetime={post.published_at.replace(' ', 'T').slice(0, 10)}
-        >
+    <header class="post-head">
+      <h1 class="post-title">{post.title}</h1>
+      <p class="post-lead">{post.summary}</p>
+      <div class="post-head-meta">
+        <time datetime={post.published_at.replace(' ', 'T').slice(0, 10)}>
           {formatDate(post.published_at, lang, true)}
         </time>
-        {
-          post.read_minutes ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{post.read_minutes} min</span>
-            </>
-          ) : null
-        }
-        {
-          post.category ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{post.category}</span>
-            </>
-          ) : null
-        }
-        <span
-          class="rounded-sm border border-bg-border px-1.5 py-0.5 font-mono text-xs uppercase text-text-muted"
-        >
-          {lang}
-        </span>
+        {post.read_minutes ? <span>{post.read_minutes} min</span> : null}
+        {post.category ? <span>{post.category}</span> : null}
+        <span class="uppercase">{lang}</span>
       </div>
-      <h1 class="mb-4 text-3xl font-bold leading-tight text-text-title sm:text-4xl">
-        {post.title}
-      </h1>
-      <p class="post-lead">
-        {post.summary}
-      </p>
-      <p class="mt-4 text-sm text-text-muted">
-        {byline.before}<a href={socHref} class="text-accent underline underline-offset-4 hover:decoration-2">{byline.link}</a>{byline.after}
+      <p class="post-byline">
+        {byline.before}<a href={socHref}>{byline.link}</a>{byline.after}
       </p>
       {
         post.tags?.length > 0 && (
-          <ul class="mt-4 flex flex-wrap gap-1.5">
+          <ul class="post-tags">
             {post.tags.map((tag) => (
-              <li class="rounded-sm border border-bg-border px-1.5 py-0.5 font-mono text-xs text-text-muted">
-                {tag}
-              </li>
+              <li>{tag}</li>
             ))}
           </ul>
         )
@@ -119,13 +87,13 @@ const showToc = toc.length >= 3;
 
     {
       cover && (
-        <div class="mb-10">
+        <div class="post-cover">
           <img
             src={cover}
             alt={post.title}
             width="1200"
             height="630"
-            class="aspect-[1200/630] max-h-[400px] w-full rounded-xl border border-bg-border object-cover"
+            class="aspect-[1200/630] max-h-[400px] w-full object-cover"
             loading="eager"
             fetchpriority="high"
             decoding="async"
@@ -137,7 +105,7 @@ const showToc = toc.length >= 3;
     {
       showToc && (
         <nav class="post-toc" aria-label={tocTitle}>
-          <p class="mb-1 font-bold text-text-title">{tocTitle}</p>
+          <p class="post-toc-title">{tocTitle}</p>
           <ol>
             {toc.map((item) => (
               <li>
@@ -153,9 +121,9 @@ const showToc = toc.length >= 3;
 
     {
       related.length > 0 && (
-        <aside class="post-related mt-12 border-t border-bg-border pt-8">
-          <h2 class="mb-4 text-xl font-bold text-text-title">{moreTitle}</h2>
-          <ul class="list-disc space-y-1 pl-5">
+        <aside class="post-related" aria-labelledby="post-related-title">
+          <h2 id="post-related-title" class="post-aside-title">{moreTitle}</h2>
+          <ul>
             {related.map((r) => (
               <li>
                 <a href={blogPostPath(L, r.slug)}>{r.title}</a>
@@ -166,10 +134,10 @@ const showToc = toc.length >= 3;
       )
     }
 
-    <aside class="post-author mt-12 border-t border-bg-border pt-8" aria-labelledby="post-author-title">
-      <h2 id="post-author-title" class="mb-2 text-xl font-bold text-text-title">{t('post.author.title')}</h2>
-      <p class="max-w-[44rem] text-text-muted">{t('post.author.body')}</p>
-      <ul class="post-author-links mt-3">
+    <aside class="post-author" aria-labelledby="post-author-title">
+      <h2 id="post-author-title" class="post-aside-title">{t('post.author.title')}</h2>
+      <p class="post-author-body">{t('post.author.body')}</p>
+      <ul class="post-author-links">
         <li><a href={socHref}>{t('post.author.profile')}</a></li>
         <li><button type="button" data-cv-open aria-haspopup="dialog" aria-controls="cv-modal">{t('hero.cta.cv')}</button></li>
         <li><a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>

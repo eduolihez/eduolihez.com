@@ -1,5 +1,6 @@
 /**
  * components.ts - Piezas de HTML del panel. Todo texto dinamico pasa por esc().
+ * Sin style= ni colores en atributos: el aspecto vive en styles.ts.
  */
 import type { Flash } from './flash';
 
@@ -14,12 +15,44 @@ export const fmtBytes = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` 
 /** Aviso de la cookie flash; con clave, el bloque para copiarla (se ve una sola vez). */
 export function flashBlock(flash: Flash | null): string {
   if (!flash) return '';
-  const msg = `<div class="${flash.kind === 'ok' ? 'ok' : 'warn'}" role="${flash.kind === 'ok' ? 'status' : 'alert'}">${esc(flash.msg)}</div>`;
+  const msg = `<div class="${flash.kind}" role="${flash.kind === 'ok' ? 'status' : 'alert'}">${esc(flash.msg)}</div>`;
   if (!flash.key) return msg;
-  return `${msg}<div class="key"><b>Clave de API (se muestra una sola vez, cópiala ahora)</b><br><input readonly value="${esc(flash.key)}" aria-label="Clave de API"><p class="muted">Envía los eventos con <code>POST /api/events</code> y la cabecera <code>X-API-Key</code>.</p></div>`;
+  return `${msg}<div class="key"><label>Clave de API (se muestra una sola vez, cópiala ahora)<input readonly value="${esc(flash.key)}"></label><p class="muted">Envía los eventos con <code>POST /api/events</code> y la cabecera <code>X-API-Key</code>.</p></div>`;
 }
 
-/** Barras SVG: values[i] con etiqueta labels[i] (se muestra primera y ultima). */
+/** Aviso fijo (HTML ya escapado por quien llama). */
+export function notice(kind: 'ok' | 'warn' | 'error', html: string): string {
+  return `<div class="${kind}" role="${kind === 'ok' ? 'status' : 'alert'}">${html}</div>`;
+}
+
+/** Cifra con su etiqueta, para la rejilla .stats. */
+export function stat(value: string, label: string): string {
+  return `<div class="stat"><b>${esc(value)}</b><span>${esc(label)}</span></div>`;
+}
+
+export interface Col {
+  label: string;
+  /** Columna numerica: alineada a la derecha, mono y tabular. */
+  num?: boolean;
+}
+/** Tabla con cabecera mono. Las celdas llegan ya escapadas; `empty` si no hay filas. */
+export function table(cols: Col[], rows: string[][], empty = 'Sin datos.'): string {
+  const head = cols.map((c) => `<th scope="col"${c.num ? ' class="num"' : ''}>${esc(c.label)}</th>`).join('');
+  const body = rows.length
+    ? rows.map((r) => `<tr>${r.map((cell, i) => `<td${cols[i]?.num ? ' class="num"' : ''}>${cell}</td>`).join('')}</tr>`).join('')
+    : `<tr><td colspan="${cols.length}" class="muted">${esc(empty)}</td></tr>`;
+  return `<div class="table"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+/** Seccion con titulo h2 (texto) y ancla opcional. */
+export function section(title: string, body: string, id = ''): string {
+  return `<section${id ? ` id="${esc(id)}"` : ''}><h2>${esc(title)}</h2>${body}</section>`;
+}
+
+/**
+ * Barras SVG: values[i] con etiqueta labels[i]. La primera y la ultima etiqueta
+ * van en un pie HTML (legible a cualquier ancho); el color sale del CSS (--chart).
+ */
 export function bars(values: number[], labels: string[], height = 80): string {
   if (!values.length) return '<p class="muted">Sin datos.</p>';
   const max = Math.max(1, ...values);
@@ -28,8 +61,8 @@ export function bars(values: number[], labels: string[], height = 80): string {
   const rects = values
     .map((v, i) => {
       const h = Math.max(v > 0 ? 2 : 0, Math.round((v / max) * (height - 4)));
-      return `<rect x="${(i * bw + 1).toFixed(1)}" y="${height - h}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${h}" rx="2" fill="#b4566c"><title>${esc(labels[i])}: ${fmt(v)}</title></rect>`;
+      return `<rect x="${(i * bw + 1).toFixed(1)}" y="${height - h}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${h}"><title>${esc(labels[i])}: ${fmt(v)}</title></rect>`;
     })
     .join('');
-  return `<svg viewBox="0 0 ${w} ${height + 16}" role="img" aria-label="Grafico de barras">${rects}<text x="0" y="${height + 13}" fill="#8b8f9c" font-size="11">${esc(labels[0])}</text><text x="${w}" y="${height + 13}" fill="#8b8f9c" font-size="11" text-anchor="end">${esc(labels[labels.length - 1])} · max ${fmt(max)}</text></svg>`;
+  return `<figure class="chart"><svg viewBox="0 0 ${w} ${height}" preserveAspectRatio="none" role="img" aria-label="Gráfico de barras, máximo ${fmt(max)}">${rects}</svg><figcaption><span>${esc(labels[0])}</span><span>${esc(labels[labels.length - 1])} · máx. ${fmt(max)}</span></figcaption></figure>`;
 }

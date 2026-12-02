@@ -7,6 +7,7 @@
  *   POST /admin/app/:slug/key        rotar clave (303 al detalle; clave UNA vez)
  *   POST /admin/app/:slug/origins    origenes permitidos
  *   POST /admin/app/:slug/delete     borrar proyecto y sus eventos
+ *   GET  /admin/_/admin.css          hoja de estilos del panel (?v=hash)
  * Cada peticion pasa antes por verifyAccess (Cloudflare Access). Los POST exigen
  * Origin de este mismo sitio (anti CSRF). Todo texto dinamico va escapado.
  * Los POST responden 303 con cookie flash (./flash.ts); el GET siguiente la
@@ -19,6 +20,7 @@ import { createApp, removeApp, rotateKey, saveOrigins } from './actions';
 import { esc } from './components';
 import { clearFlashCookie, readFlash } from './flash';
 import type { Flash } from './flash';
+import { CSS_PATH, cssResponse } from './styles';
 import { detail, errorPage, overview } from './pages';
 
 export interface AdminEnv extends AccessEnv, WebStatsEnv {
@@ -38,10 +40,12 @@ export async function handleAdmin(request: Request, env: AdminEnv, deps: AdminDe
 async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<Response> {
   const auth = await verifyAccess(request, env, deps.fetchFn, deps.now);
   if (!auth.ok) return errorPage(auth.status, 'Acceso denegado', esc(auth.reason));
+  const url = new URL(request.url);
+  // El CSS va tras Access como el resto, pero no necesita D1 ni consume el flash.
+  if (url.pathname === CSS_PATH && (request.method === 'GET' || request.method === 'HEAD')) return cssResponse();
   const db = env.DB;
   if (!db) return errorPage(503, 'Sin base de datos', 'Falta el binding D1 (DB).');
 
-  const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/admin';
   const method = request.method;
 
@@ -50,11 +54,11 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
     const origin = request.headers.get('Origin');
     const sameOrigin = origin === url.origin || (origin === 'null' && request.headers.get('Sec-Fetch-Site') === 'same-origin');
     if (!sameOrigin) {
-      return errorPage(403, 'Prohibido', `Origen no valido (${esc(String(origin))} / esperado ${esc(url.origin)}).`);
+      return errorPage(403, 'Prohibido', `Origen no válido (${esc(String(origin))} / esperado ${esc(url.origin)}).`);
     }
     return post(request, db, url, path, deps);
   }
-  if (method !== 'GET' && method !== 'HEAD') return errorPage(405, 'Metodo no permitido');
+  if (method !== 'GET' && method !== 'HEAD') return errorPage(405, 'Método no permitido');
 
   // Solo un GET consume el flash; HEAD lo deja para el GET de verdad.
   const fl = method === 'GET' ? readFlash(request, url) : { present: false, flash: null };
@@ -66,7 +70,7 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
 function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, path: string, email: string, flash: Flash | null): Promise<Response> | Response {
   if (path === '/admin') return overview(db, env, deps, email, flash);
   const m = path.match(/^\/admin\/app\/([a-z0-9-]+)$/);
-  if (m && SLUG_RE.test(m[1])) return detail(db, m[1], deps, flash);
+  if (m && SLUG_RE.test(m[1])) return detail(db, m[1], deps, flash, email);
   return errorPage(404, 'No encontrado', '<a href="/admin">Volver</a>');
 }
 
@@ -75,7 +79,7 @@ async function post(request: Request, db: D1Like, url: URL, path: string, deps: 
   const m = path.match(/^\/admin\/app\/([a-z0-9-]+)\/(key|origins|delete)$/);
   if (!m || !SLUG_RE.test(m[1])) return errorPage(404, 'No encontrado', '<a href="/admin">Volver</a>');
   const [, slug, action] = m;
-  if (slug === WEB_SLUG) return errorPage(403, 'Prohibido', 'La app de la web no se modifica desde aqui.');
+  if (slug === WEB_SLUG) return errorPage(403, 'Prohibido', 'La app de la web no se modifica desde aquí.');
   const form = await request.formData();
   if (action === 'key') return rotateKey(db, url, slug, deps);
   if (action === 'origins') return saveOrigins(db, url, slug, form);

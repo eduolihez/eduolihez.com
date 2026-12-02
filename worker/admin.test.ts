@@ -2,6 +2,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { resetAccessCache } from './access';
 import { bars, esc, handleAdmin } from './admin';
+import { notice, section, stat, table } from './admin/components';
+import { shortHash } from './admin/styles';
 import { sha256Hex } from './db';
 import { makeTestDb } from './test-db';
 
@@ -66,7 +68,7 @@ describe('handleAdmin', () => {
     expect(res.headers.get('X-Robots-Tag')).toContain('noindex');
     const html = await res.text();
     expect(html).toContain('eduolihez.com');
-    expect(html).toContain('Trafico no disponible');
+    expect(html).toContain('Tráfico no disponible');
   });
   it('crea un proyecto, enseña la clave una vez y solo guarda su hash', async () => {
     const res = await post('/admin/apps', { slug: 'bloomgram', display_name: 'BloomGram', origins: 'https://bloomgram.app' });
@@ -198,6 +200,87 @@ describe('flash (POST 303 a GET)', () => {
   });
 });
 
+const CSP_EXACT = "default-src 'none'; style-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+const noInlineStyle = (html: string) => {
+  expect(html).not.toMatch(/\sstyle\s*=/i);
+  expect(html).not.toMatch(/<style[\s>]/i);
+};
+const GROUPS = [
+  { dimensions: { date: '2026-12-01' }, sum: { requests: 10, pageViews: 4, bytes: 1000, countryMap: [{ clientCountryName: 'ES', requests: 8 }], responseStatusMap: [{ edgeResponseStatus: 200, requests: 9 }] }, uniq: { uniques: 3 } },
+];
+const fetchStats = (async (u: string | URL | Request) =>
+  String(u).includes('/cdn-cgi/access/certs')
+    ? new Response(JSON.stringify({ keys: [{ ...jwk, kid: 'k1' }] }))
+    : new Response(JSON.stringify({ data: { viewer: { zones: [{ httpRequests1dGroups: GROUPS }] } } }))) as typeof fetch;
+
+describe('layout, CSS y CSP', () => {
+  it('el CSS se sirve tras Access con su tipo, cache privada y el hash del enlace', async () => {
+    const html = await (await get('/admin')).text();
+    const href = /<link rel="stylesheet" href="(\/admin\/_\/admin\.css\?v=([0-9a-f]{8}))">/.exec(html);
+    expect(href).toBeTruthy();
+    const res = await get(href![1]);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe('text/css; charset=utf-8');
+    expect(res.headers.get('Cache-Control')).toBe('private, max-age=3600');
+    expect(res.headers.get('Set-Cookie')).toBeNull();
+    const css = await res.text();
+    expect(shortHash(css)).toBe(href![2]);
+    expect(css).toContain('prefers-color-scheme:dark');
+    expect(css).not.toMatch(/box-shadow|gradient/);
+    expect((await get('/admin/_/admin.css', true, undefined, ORIGIN, 'HEAD')).headers.get('Content-Type')).toContain('text/css');
+  });
+  it('el CSS sin Access da 401 y con otra audiencia 403', async () => {
+    expect((await get('/admin/_/admin.css', false)).status).toBe(401);
+    const res = await handleAdmin(new Request(ORIGIN + '/admin/_/admin.css', { headers: { 'Cf-Access-Jwt-Assertion': token } }), { ...env(), ACCESS_AUD: 'otra' }, { fetchFn, now: () => NOW });
+    expect(res.status).toBe(403);
+    expect(res.headers.get('Content-Type')).toContain('text/html');
+  });
+  it('el CSS no necesita D1; las paginas sin D1 dan 503', async () => {
+    const noDb = { ...env(), DB: undefined };
+    const req = (p: string) => new Request(ORIGIN + p, { headers: { 'Cf-Access-Jwt-Assertion': token } });
+    expect((await handleAdmin(req('/admin/_/admin.css'), noDb, { fetchFn, now: () => NOW })).status).toBe(200);
+    expect((await handleAdmin(req('/admin'), noDb, { fetchFn, now: () => NOW })).status).toBe(503);
+  });
+  it('CSP exacta y sin style= ni <style> en ninguna pagina', async () => {
+    await post('/admin/apps', { slug: 'sty', display_name: 'Sty' });
+    db.raw.prepare(`INSERT INTO app_events (app_id, event_id, type, payload, created_at) SELECT id, 'evt-sty-0001', 'x', '{}', ${Math.floor(NOW.getTime() / 1000)} FROM apps WHERE slug='sty'`).run();
+    const flashed = await post('/admin/app/sty/key', {});
+    const pages = [
+      await get('/admin'),
+      await get('/admin/app/sty', true, cookieOf(flashed)),
+      await get('/admin/app/eduolihez-web'),
+      await get('/admin/app/no-existe'),
+      await get('/admin/otra'),
+      await get('/admin', false),
+      await get('/admin', true, undefined, ORIGIN, 'PUT'),
+      await post('/admin/apps', { slug: 'A B', display_name: 'x' }),
+      await post('/admin/apps', { slug: 'sty', display_name: 'x' }),
+      await post('/admin/apps', { slug: 'x1', display_name: 'x' }, 'https://evil.com'),
+      await handleAdmin(new Request(ORIGIN + '/admin', { headers: { 'Cf-Access-Jwt-Assertion': token } }), { ...env(), DB: undefined }, { fetchFn, now: () => NOW }),
+      await handleAdmin(new Request(ORIGIN + '/admin', { headers: { 'Cf-Access-Jwt-Assertion': token } }), { ...env(), CF_API_TOKEN: 't', CF_ZONE_ID: 'z' }, { fetchFn: fetchStats, now: () => NOW }),
+    ];
+    expect(pages.map((p) => p.status)).toEqual([200, 200, 200, 404, 404, 401, 405, 422, 409, 403, 503, 200]);
+    for (const p of pages) {
+      expect(p.headers.get('Content-Security-Policy')).toBe(CSP_EXACT);
+      const html = await p.text();
+      noInlineStyle(html);
+      expect(html).toContain('<link rel="stylesheet" href="/admin/_/admin.css?v=');
+    }
+  });
+  it('barra lateral con la seccion activa y el resumen con trafico', async () => {
+    const res = await handleAdmin(new Request(ORIGIN + '/admin', { headers: { 'Cf-Access-Jwt-Assertion': token } }), { ...env(), CF_API_TOKEN: 't', CF_ZONE_ID: 'z' }, { fetchFn: fetchStats, now: () => NOW });
+    const html = await res.text();
+    expect(html).toContain('<a href="/admin" aria-current="page">Resumen</a>');
+    expect(html).toContain('edu@example.com');
+    expect(html).toContain('Páginas vistas');
+    expect(html).toContain('<figure class="chart">');
+    expect(html).not.toContain('Tráfico no disponible');
+    const det = await (await get('/admin/app/eduolihez-web')).text();
+    expect(det).toContain('<a href="/admin#proyectos" aria-current="page">Proyectos</a>');
+    expect(det).not.toContain('/delete');
+  });
+});
+
 describe('barrel admin.ts', () => {
   it('reexporta handleAdmin, esc y bars de los modulos de admin/', async () => {
     const barrel = await import('./admin');
@@ -215,5 +298,26 @@ describe('helpers', () => {
     expect(esc('<a href="x">&\'')).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&#39;');
     expect(bars([0, 0], ['a', 'b'])).toContain('<svg');
     expect(bars([], [])).toContain('Sin datos');
+  });
+  it('bars no lleva colores, radios ni style= en atributos', () => {
+    const svg = bars([1, 5, 0], ['a', 'b', '<c>']);
+    expect(svg).not.toMatch(/\s(fill|stroke|rx|style|font-size)=/);
+    expect(svg).toContain('&lt;c&gt; · máx. 5');
+  });
+  it('table, stat, section y notice escapan y marcan columnas numericas', () => {
+    const t = table([{ label: '<A>' }, { label: 'N', num: true }], [['x', '1']]);
+    expect(t).toContain('<th scope="col">&lt;A&gt;</th><th scope="col" class="num">N</th>');
+    expect(t).toContain('<td class="num">1</td>');
+    expect(table([{ label: 'A' }], [], 'Vacío')).toContain('<td colspan="1" class="muted">Vacío</td>');
+    expect(stat('1', '<b>')).toContain('&lt;b&gt;');
+    expect(section('T', 'x', 'id1')).toBe('<section id="id1"><h2>T</h2>x</section>');
+    expect(section('T', 'x')).toBe('<section><h2>T</h2>x</section>');
+    expect(notice('error', 'x')).toContain('role="alert"');
+    expect(notice('ok', 'x')).toContain('role="status"');
+  });
+  it('shortHash es estable y de 8 hex', () => {
+    expect(shortHash('a')).toBe(shortHash('a'));
+    expect(shortHash('a')).not.toBe(shortHash('b'));
+    expect(shortHash('')).toMatch(/^[0-9a-f]{8}$/);
   });
 });

@@ -16,7 +16,7 @@ const notFound = () => errorPage(404, 'No encontrado', 'Proyecto no encontrado. 
 export async function createApp(db: D1Like, url: URL, form: FormData, deps: AdminDeps): Promise<Response> {
   const slug = String(form.get('slug') ?? '').trim();
   const name = String(form.get('display_name') ?? '').trim().slice(0, 100);
-  if (!SLUG_RE.test(slug) || slug === WEB_SLUG || !name) return errorPage(422, 'Datos no validos', 'Slug o nombre no validos. <a href="/admin">Volver</a>');
+  if (!SLUG_RE.test(slug) || slug === WEB_SLUG || !name) return errorPage(422, 'Datos no válidos', 'Slug o nombre no válidos. <a href="/admin">Volver</a>');
   const key = generateApiKey();
   const changes = await insertApp(db, slug, name, await sha256Hex(key), parseOrigins(String(form.get('origins') ?? '')), nowSec(deps.now));
   if (changes === 0) return errorPage(409, 'Ya existe', 'Ya hay un proyecto con ese slug. <a href="/admin">Volver</a>');

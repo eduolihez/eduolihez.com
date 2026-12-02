@@ -35,9 +35,9 @@ export function parsePage(v: string | null): number | null {
   return n >= 1 ? n : null;
 }
 
-/** Paginas totales para `total` filas: al menos 1 y como mucho MAX_PAGES. */
-export function pageCount(total: number): number {
-  return Math.min(MAX_PAGES, Math.max(1, Math.ceil(total / PAGE_SIZE)));
+/** Paginas totales para `total` filas de `size` en `size`: al menos 1 y como mucho MAX_PAGES. */
+export function pageCount(total: number, size = PAGE_SIZE): number {
+  return Math.min(MAX_PAGES, Math.max(1, Math.ceil(total / size)));
 }
 
 export interface EventFilters {
@@ -93,4 +93,32 @@ export function parseListFilters(sp: URLSearchParams): ListFilters {
   const q = (sp.get('q') ?? '').trim().slice(0, Q_MAX);
   const c = sp.get('clave');
   return { q: q || null, clave: c === 'activa' || c === 'sin' ? c : null };
+}
+
+/** Auditoria: 50 filas por pagina (mismo tope de paginas que los eventos). */
+export const AUDIT_PAGE_SIZE = 50;
+const SLUG_FILTER_RE = /^[a-z0-9][a-z0-9-]{1,39}$/;
+
+export interface AuditFilters {
+  /** Solo acciones conocidas (quien llama valida con isAuditAction). */
+  accion: string | null;
+  proyecto: string | null;
+  pagina: number | null;
+}
+
+/** `?accion=` se valida contra `known`; `?proyecto=` con el formato de slug. Lo demas se ignora. */
+export function parseAuditFilters(sp: URLSearchParams, known: readonly string[]): AuditFilters {
+  const a = (sp.get('accion') ?? '').trim();
+  const p = (sp.get('proyecto') ?? '').trim();
+  return { accion: known.includes(a) ? a : null, proyecto: SLUG_FILTER_RE.test(p) ? p : null, pagina: parsePage(sp.get('pagina')) };
+}
+
+/** Query string (con `?` o vacia) de la auditoria; la pagina 1 no se escribe. */
+export function auditQuery(f: Pick<AuditFilters, 'accion' | 'proyecto'>, pagina = 1): string {
+  const sp = new URLSearchParams();
+  if (f.accion) sp.set('accion', f.accion);
+  if (f.proyecto) sp.set('proyecto', f.proyecto);
+  if (pagina > 1) sp.set('pagina', String(pagina));
+  const s = sp.toString();
+  return s ? `?${s}` : '';
 }

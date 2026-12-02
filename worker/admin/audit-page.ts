@@ -1,0 +1,99 @@
+/**
+ * audit-page.ts - GET /admin/auditoria: registro de acciones del panel, 50 por
+ * pagina (mismo patron que los eventos del detalle), con filtros ?accion= y
+ * ?proyecto= que se mantienen al paginar. Si la tabla admin_audit aun no existe
+ * (migracion 0002 sin aplicar) sale un aviso y el resto del panel sigue igual.
+ */
+import type { D1Like } from '../db';
+import { AUDIT_ACTIONS, type AuditAction, countAudit, isMissingTable, listAudit } from './audit';
+import { esc, flashBlock, fmt, fmtDate, notice, table } from './components';
+import { pager } from './detail';
+import { redirect, type Flash } from './flash';
+import { header, page } from './layout';
+import { AUDIT_PAGE_SIZE, auditQuery, MAX_PAGES, pageCount, parseAuditFilters } from './params';
+
+const BASE = '/admin/auditoria';
+export const MISSING_TABLE_MSG = 'La auditoría aún no está activada: falta aplicar la migración 0002.';
+
+export const ACTION_LABELS: Record<AuditAction, string> = {
+  'app.create': 'Proyecto creado',
+  'app.key_rotate': 'Clave rotada',
+  'app.origins_update': 'Orígenes cambiados',
+  'app.delete': 'Proyecto borrado',
+};
+
+const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/** Detalle legible a partir del JSON guardado; si no se reconoce, el JSON tal cual (escapado). */
+export function auditDetail(action: string, json: string | null): string {
+  if (!json) return '<span class="muted">—</span>';
+  let d: Record<string, unknown> | null = null;
+  try {
+    const v = JSON.parse(json);
+    d = v && typeof v === 'object' && !Array.isArray(v) ? v : null;
+  } catch {
+    d = null;
+  }
+  if (d) {
+    const [o, before, after, events] = [num(d.origins), num(d.before), num(d.after), num(d.events)];
+    if (action === 'app.create' && o !== null) return esc(plural(o, 'origen', 'orígenes'));
+    if (action === 'app.origins_update' && before !== null && after !== null) return esc(`Orígenes: ${fmt(before)} → ${fmt(after)}`);
+    if (action === 'app.delete' && events !== null) return esc(`${plural(events, 'evento borrado', 'eventos borrados')}`);
+  }
+  return `<code>${esc(json.slice(0, 200))}</code>`;
+}
+
+const actionCell = (a: string) => {
+  const label = (ACTION_LABELS as Record<string, string>)[a];
+  if (!label) return `<code>${esc(a)}</code>`;
+  return `<span class="tag${a === 'app.delete' ? ' tag-warn' : ''}">${esc(label)}</span>`;
+};
+
+const projectCell = (slug: string | null, exists: number) => {
+  if (!slug) return '<span class="muted">—</span>';
+  return exists ? `<a href="/admin/app/${esc(slug)}"><code>${esc(slug)}</code></a>` : `<code>${esc(slug)}</code> <span class="muted">(borrado)</span>`;
+};
+
+export async function auditPage(db: D1Like, url: URL, email: string, flash: Flash | null = null): Promise<Response> {
+  const f = parseAuditFilters(url.searchParams, AUDIT_ACTIONS);
+  const q = { accion: f.accion as AuditAction | null, proyecto: f.proyecto };
+  const filtered = f.accion !== null || f.proyecto !== null;
+  let total: number;
+  try {
+    total = await countAudit(db, q);
+  } catch (e) {
+    if (!isMissingTable(e)) throw e;
+    return page('Auditoría', `${header('Auditoría', 'Acciones hechas desde el panel')}${flashBlock(flash)}${notice('warn', `<p>${esc(MISSING_TABLE_MSG)}</p><p class="muted">El resto del panel funciona igual; las acciones se registrarán cuando exista la tabla.</p>`)}`, {
+      active: 'auditoria',
+      email,
+    });
+  }
+  const pages = pageCount(total, AUDIT_PAGE_SIZE);
+  if (f.pagina !== null && f.pagina > pages) return redirect(url, BASE + auditQuery(f, pages));
+  const current = f.pagina ?? 1;
+  const rows = await listAudit(db, q, AUDIT_PAGE_SIZE, (current - 1) * AUDIT_PAGE_SIZE);
+
+  const opt = (v: string, label: string) => `<option value="${esc(v)}"${(f.accion ?? '') === v ? ' selected' : ''}>${esc(label)}</option>`;
+  const form = `<form method="get" action="${BASE}" class="filters" aria-label="Filtrar auditoría">
+<label><span>Acción</span><select name="accion">${opt('', 'Todas')}${AUDIT_ACTIONS.map((a) => opt(a, ACTION_LABELS[a])).join('')}</select></label>
+<label><span>Proyecto (slug)</span><input name="proyecto" value="${esc(f.proyecto ?? '')}" maxlength="40" autocomplete="off" placeholder="mi-proyecto"></label>
+<div class="filter-actions"><button>Filtrar</button>${filtered ? `<a class="button-ghost" href="${BASE}">Quitar filtros</a>` : ''}</div></form>`;
+  const list = rows.length
+    ? table(
+        [{ label: 'Fecha' }, { label: 'Actor' }, { label: 'Acción' }, { label: 'Proyecto' }, { label: 'Detalle' }],
+        rows.map((r) => [`<span class="date">${fmtDate(r.at)}</span>`, esc(r.actor), actionCell(r.action), projectCell(r.app_slug, r.app_exists), auditDetail(r.action, r.detail)]),
+        '',
+        `Auditoría, página ${current} de ${pages}`,
+        true,
+      )
+    : `<p class="empty">${filtered ? `Ninguna acción coincide con los filtros. <a href="${BASE}">Quitar filtros</a>` : 'Todavía no hay acciones registradas. Aparecerán al crear, rotar, cambiar orígenes o borrar un proyecto.'}</p>`;
+  const shown = total > MAX_PAGES * AUDIT_PAGE_SIZE ? `<p class="muted">Solo se pueden recorrer las ${fmt(MAX_PAGES * AUDIT_PAGE_SIZE)} más recientes; filtra para ver las anteriores.</p>` : '';
+  const summary = `<p class="muted gap">${plural(total, 'acción', 'acciones')}${filtered ? ' con los filtros actuales' : ''}${pages > 1 ? ` · página ${fmt(current)} de ${fmt(pages)}` : ''} · se conservan 400 días</p>`;
+  return page(
+    'Auditoría',
+    `${header('Auditoría', 'Acciones hechas desde el panel')}${flashBlock(flash)}
+${form}${summary}${shown}<div class="gap">${list}</div>${pager(current, pages, (n) => BASE + auditQuery(f, n), 'Paginación de la auditoría')}`,
+    { active: 'auditoria', email },
+  );
+}

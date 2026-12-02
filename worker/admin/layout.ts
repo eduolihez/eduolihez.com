@@ -8,7 +8,7 @@ import { cssHref, minCssHref } from './styles';
 export const CSP =
   "default-src 'none'; style-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
-export type Section = 'resumen' | 'proyectos';
+export type Section = 'resumen' | 'proyectos' | 'auditoria';
 export interface PageOpts {
   status?: number;
   /** Entrada activa de la barra lateral. */
@@ -19,10 +19,11 @@ export interface PageOpts {
   bare?: boolean;
 }
 
-/** Solo enlaza lo que existe: Auditoria y Mensajes llegaran en otras tareas. */
+/** Solo enlaza lo que existe (el buzon de mensajes tiene su propia puerta). */
 const NAV: { id: Section; href: string; label: string }[] = [
   { id: 'resumen', href: '/admin', label: 'Resumen' },
   { id: 'proyectos', href: '/admin/apps', label: 'Proyectos' },
+  { id: 'auditoria', href: '/admin/auditoria', label: 'Auditoría' },
 ];
 
 function sidebar(active?: Section, email?: string): string {

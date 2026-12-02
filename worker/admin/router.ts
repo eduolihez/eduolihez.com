@@ -4,6 +4,7 @@
  *   GET  /admin                      resumen: trafico de la web + proyectos
  *   GET  /admin/apps                 lista de proyectos (?q=, ?clave=activa|sin)
  *   GET  /admin/app/:slug            detalle de un proyecto
+ *   GET  /admin/auditoria            registro de acciones (?accion=, ?proyecto=, ?pagina=)
  *   POST /admin/apps                 crear proyecto (303 al detalle; clave UNA vez)
  *   POST /admin/app/:slug/key        rotar clave (303 al detalle; clave UNA vez)
  *   POST /admin/app/:slug/origins    origenes permitidos
@@ -19,6 +20,7 @@ import { verifyAccess, type AccessEnv } from '../access';
 import { type D1Like, SLUG_RE, WEB_SLUG } from '../db';
 import type { WebStatsEnv } from '../webstats';
 import { createApp, removeApp, rotateKey, saveOrigins } from './actions';
+import { auditPage } from './audit-page';
 import { esc } from './components';
 import { clearFlashCookie, readFlash } from './flash';
 import type { Flash } from './flash';
@@ -78,6 +80,7 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
 function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, url: URL, path: string, email: string, flash: Flash | null): Promise<Response> | Response {
   if (path === '/admin') return overview(db, env, deps, email, flash);
   if (path === '/admin/apps') return appsList(db, deps, url.searchParams, email, flash);
+  if (path === '/admin/auditoria') return auditPage(db, url, email, flash);
   const m = path.match(/^\/admin\/app\/([a-z0-9-]+)$/);
   if (m && SLUG_RE.test(m[1])) return detail(db, m[1], deps, url, flash, email);
   return errorPage(404, 'No encontrado', '<a href="/admin">Volver</a>');

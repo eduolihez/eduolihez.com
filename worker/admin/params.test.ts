@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { escapeLike, eventRange, eventsQuery, MAX_PAGES, pageCount, parseDay, parseEventFilters, parseListFilters, parsePage } from './params';
+import { AUDIT_PAGE_SIZE, auditQuery, escapeLike, eventRange, eventsQuery, MAX_PAGES, pageCount, parseDay, parseEventFilters, parseAuditFilters, parseListFilters, parsePage } from './params';
 
 const sp = (s: string) => new URLSearchParams(s);
 
@@ -51,5 +51,24 @@ describe('params', () => {
     expect(parseListFilters(sp('q=%20hola%20&clave=activa'))).toEqual({ q: 'hola', clave: 'activa' });
     expect(parseListFilters(sp('q=&clave=otra'))).toEqual({ q: null, clave: null });
     expect(parseListFilters(sp('q=' + 'x'.repeat(100))).q).toHaveLength(60);
+  });
+});
+
+describe('filtros de auditoria', () => {
+  const KNOWN = ['app.create', 'app.delete'];
+  it('pageCount admite otro tamano de pagina', () => {
+    expect(pageCount(50, AUDIT_PAGE_SIZE)).toBe(1);
+    expect(pageCount(51, AUDIT_PAGE_SIZE)).toBe(2);
+    expect(pageCount(0, AUDIT_PAGE_SIZE)).toBe(1);
+  });
+  it('parseAuditFilters solo admite acciones conocidas y slugs validos', () => {
+    expect(parseAuditFilters(new URLSearchParams('accion=app.create&proyecto=mi-app&pagina=2'), KNOWN)).toEqual({ accion: 'app.create', proyecto: 'mi-app', pagina: 2 });
+    expect(parseAuditFilters(new URLSearchParams('accion=app.otra&proyecto=Mal%20Slug&pagina=-1'), KNOWN)).toEqual({ accion: null, proyecto: null, pagina: null });
+    expect(parseAuditFilters(new URLSearchParams(''), KNOWN)).toEqual({ accion: null, proyecto: null, pagina: null });
+  });
+  it('auditQuery conserva filtros y omite la pagina 1', () => {
+    expect(auditQuery({ accion: null, proyecto: null })).toBe('');
+    expect(auditQuery({ accion: 'app.create', proyecto: null }, 1)).toBe('?accion=app.create');
+    expect(auditQuery({ accion: 'app.create', proyecto: 'x1' }, 3)).toBe('?accion=app.create&proyecto=x1&pagina=3');
   });
 });

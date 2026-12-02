@@ -107,3 +107,108 @@ describe('registro de auditoria', () => {
     expect(warn).toHaveBeenCalledTimes(4);
   });
 });
+
+const seed = (n: number, action = 'app.key_rotate', slug: string | null = 'viva', actor = EMAIL) => {
+  const ins = db.raw.prepare('INSERT INTO admin_audit (at, actor, action, app_slug, detail) VALUES (?, ?, ?, ?, ?)');
+  for (let i = 0; i < n; i++) ins.run(T - 1000 + i, actor, action, slug, null);
+};
+const rowsIn = (html: string) => (html.match(/<tr>/g) ?? []).length - 1; // menos la cabecera
+
+describe('pantalla de auditoria (GET /admin/auditoria)', () => {
+  it('lista con etiquetas en espanol, enlace al proyecto si existe, detalle legible y aria-current', async () => {
+    await post('/admin/apps', { slug: 'viva', display_name: 'Viva', origins: 'https://a.com' });
+    await post('/admin/apps', { slug: 'muerta', display_name: 'Muerta' });
+    await post('/admin/app/viva/origins', { origins: 'https://a.com https://b.com' });
+    await post('/admin/app/muerta/delete', { confirm: 'muerta' });
+    const res = await get('/admin/auditoria');
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('<a href="/admin/auditoria" aria-current="page">Auditoría</a>');
+    expect(html).toContain('Proyecto creado');
+    expect(html).toContain('Orígenes cambiados');
+    expect(html).toContain('<span class="tag tag-warn">Proyecto borrado</span>');
+    expect(html).toContain('Orígenes: 1 → 2');
+    expect(html).toContain('0 eventos borrados');
+    expect(html).toContain('1 origen');
+    expect(html).toContain('<a href="/admin/app/viva"><code>viva</code></a>');
+    expect(html).not.toContain('href="/admin/app/muerta"');
+    expect(html).toContain('(borrado)');
+    expect(html).toContain(EMAIL);
+    expect(html).not.toMatch(/\sstyle\s*=/i);
+  });
+  it('vacia: estado vacio sin tabla', async () => {
+    const html = await (await get('/admin/auditoria')).text();
+    expect(html).toContain('Todavía no hay acciones registradas');
+    expect(html).not.toContain('<table');
+  });
+  it('escapa actor, slug y detalle desconocido (XSS) y tolera JSON corrupto', async () => {
+    db.raw.prepare('INSERT INTO admin_audit (at, actor, action, app_slug, detail) VALUES (?, ?, ?, ?, ?)').run(T, '<b>x</b>', 'app.<i>raro', null, '{"a":"<script>"}');
+    db.raw.prepare('INSERT INTO admin_audit (at, actor, action, app_slug, detail) VALUES (?, ?, ?, ?, ?)').run(T, 'a', 'app.delete', 'x"y', '{nope');
+    const html = await (await get('/admin/auditoria')).text();
+    expect(html).not.toContain('<b>x</b>');
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;b&gt;x&lt;/b&gt;');
+    expect(html).toContain('<code>app.&lt;i&gt;raro</code>');
+    expect(html).toContain('{nope');
+    expect(html).toContain('x&quot;y');
+  });
+  it('pagina de 50 en 50 con enlace siguiente; ultima pagina; fuera de rango 303 a la ultima con filtros', async () => {
+    seed(120);
+    const p1 = await (await get('/admin/auditoria')).text();
+    expect(rowsIn(p1)).toBe(50);
+    expect(p1).toContain('Página 1 de 3');
+    expect(p1).toContain('aria-label="Paginación de la auditoría"');
+    expect(p1).toContain('href="/admin/auditoria?pagina=2"');
+    const p3 = await (await get('/admin/auditoria?pagina=3')).text();
+    expect(rowsIn(p3)).toBe(20);
+    expect(p3).not.toContain('rel="next"');
+    const out = await get('/admin/auditoria?accion=app.key_rotate&proyecto=viva&pagina=9');
+    expect(out.status).toBe(303);
+    expect(out.headers.get('Location')).toBe('/admin/auditoria?accion=app.key_rotate&proyecto=viva&pagina=3');
+    expect((await get('/admin/auditoria?pagina=abc')).status).toBe(200);
+  });
+  it('filtra por accion y por proyecto; los filtros se mantienen al paginar; valores raros se ignoran', async () => {
+    seed(60, 'app.key_rotate', 'viva');
+    seed(3, 'app.create', 'otra');
+    seed(2, 'app.key_rotate', 'otra');
+    const byAction = await (await get('/admin/auditoria?accion=app.create')).text();
+    expect(rowsIn(byAction)).toBe(3);
+    expect(byAction).toContain('<option value="app.create" selected>');
+    expect(byAction).toContain('Quitar filtros');
+    const byProject = await (await get('/admin/auditoria?proyecto=otra')).text();
+    expect(rowsIn(byProject)).toBe(5);
+    const both = await (await get('/admin/auditoria?accion=app.key_rotate&proyecto=viva')).text();
+    expect(both).toContain('href="/admin/auditoria?accion=app.key_rotate&amp;proyecto=viva&amp;pagina=2"');
+    const junk = await (await get("/admin/auditoria?accion=drop'&proyecto=../x")).text();
+    expect(rowsIn(junk)).toBe(50);
+    expect(junk).not.toContain('Quitar filtros');
+    const none = await (await get('/admin/auditoria?proyecto=nadie')).text();
+    expect(none).toContain('Ninguna acción coincide con los filtros');
+  });
+  it('mas de 200 paginas: tope y aviso', async () => {
+    seed(200 * 50 + 1);
+    const html = await (await get('/admin/auditoria')).text();
+    expect(html).toContain('Página 1 de 200');
+    expect(html).toContain('Solo se pueden recorrer las 10.000 más recientes');
+  });
+  it('tabla ausente: aviso claro con 200, y el resto del panel funciona', async () => {
+    db.raw.exec('DROP TABLE admin_audit');
+    const res = await get('/admin/auditoria');
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('La auditoría aún no está activada: falta aplicar la migración 0002.');
+    expect(html).toContain('aria-current="page">Auditoría');
+    expect((await get('/admin')).status).toBe(200);
+    expect((await get('/admin/apps')).status).toBe(200);
+    expect((await get('/admin/app/eduolihez-web')).status).toBe(200);
+  });
+  it('otro error de D1 en la auditoria no se disfraza de tabla ausente', async () => {
+    const broken = { prepare: () => { throw new Error('D1 caido'); } };
+    await expect(handleAdmin(req('/admin/auditoria'), { ...env(), DB: broken as never }, deps)).rejects.toThrow('D1 caido');
+  });
+  it('HEAD: cabeceras sin cuerpo', async () => {
+    const res = await get('/admin/auditoria', 'HEAD');
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('');
+  });
+});

@@ -264,7 +264,8 @@ describe('layout, CSS y CSP', () => {
       expect(p.headers.get('Content-Security-Policy')).toBe(CSP_EXACT);
       const html = await p.text();
       noInlineStyle(html);
-      expect(html).toContain('<link rel="stylesheet" href="/admin/_/admin.css?v=');
+      // Tarea 9: la 401 de Access enlaza la hoja minima publica; el resto, la completa.
+      expect(html).toContain(p.status === 401 ? '<link rel="stylesheet" href="/admin/_/min.css?v=' : '<link rel="stylesheet" href="/admin/_/admin.css?v=');
     }
   });
   it('barra lateral con la seccion activa y el resumen con trafico', async () => {
@@ -539,6 +540,38 @@ describe('detalle de app: eventos paginados y filtros', () => {
       expect(html).not.toContain(key);
       expect(html).not.toContain(hash);
     }
+  });
+});
+
+describe('errores y paginas 401/403 con estilo', () => {
+  it('401 y 403 de Access enlazan la hoja minima, que se sirve sin Access; la completa sigue cerrada', async () => {
+    const r401 = await get('/admin/apps', false);
+    expect(r401.status).toBe(401);
+    const html = await r401.text();
+    const href = /<link rel="stylesheet" href="(\/admin\/_\/min\.css\?v=([0-9a-f]{8}))">/.exec(html);
+    expect(href).toBeTruthy();
+    expect(html).not.toContain('class="side"');
+    expect(r401.headers.get('Content-Security-Policy')).toBe(CSP_EXACT);
+    const css = await get(href![1], false);
+    expect(css.status).toBe(200);
+    expect(css.headers.get('Content-Type')).toBe('text/css; charset=utf-8');
+    expect(css.headers.get('Set-Cookie')).toBeNull();
+    const body = await css.text();
+    expect(shortHash(body)).toBe(href![2]);
+    expect(body).toContain('prefers-color-scheme:dark');
+    expect((await get('/admin/_/min.css', false, undefined, ORIGIN, 'HEAD')).status).toBe(200);
+    expect((await get('/admin/_/admin.css', false)).status).toBe(401);
+    const r403 = await handleAdmin(new Request(ORIGIN + '/admin', { headers: { 'Cf-Access-Jwt-Assertion': token } }), { ...env(), ACCESS_AUD: 'otra' }, { fetchFn, now: () => NOW });
+    expect(r403.status).toBe(403);
+    expect(await r403.text()).toContain('/admin/_/min.css?v=');
+    // POST a la hoja minima no se sirve: pasa por Access como todo lo demas.
+    expect((await handleAdmin(new Request(ORIGIN + '/admin/_/min.css', { method: 'POST' }), env(), { fetchFn, now: () => NOW })).status).toBe(401);
+  });
+  it('404 de slug inexistente o mal formado y de rutas desconocidas, sin 500', async () => {
+    for (const p of ['/admin/app/no-existe', '/admin/app/MAYUS', '/admin/app/a', '/admin/app/x/y', '/admin/apps/extra', '/admin/app/no-existe?pagina=3']) {
+      expect((await get(p)).status).toBe(404);
+    }
+    expect(await (await get('/admin/app/no-existe')).text()).toContain('href="/admin/apps"');
   });
 });
 

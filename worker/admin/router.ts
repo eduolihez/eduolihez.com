@@ -9,6 +9,7 @@
  *   POST /admin/app/:slug/origins    origenes permitidos
  *   POST /admin/app/:slug/delete     borrar proyecto y sus eventos
  *   GET  /admin/_/admin.css          hoja de estilos del panel (?v=hash)
+ *   GET  /admin/_/min.css            hoja minima de las paginas 401/403 (unica ruta SIN Access)
  * Cada peticion pasa antes por verifyAccess (Cloudflare Access). Los POST exigen
  * Origin de este mismo sitio (anti CSRF). Todo texto dinamico va escapado.
  * Los POST responden 303 con cookie flash (./flash.ts); el GET siguiente la
@@ -21,7 +22,7 @@ import { createApp, removeApp, rotateKey, saveOrigins } from './actions';
 import { esc } from './components';
 import { clearFlashCookie, readFlash } from './flash';
 import type { Flash } from './flash';
-import { CSS_PATH, cssResponse } from './styles';
+import { CSS_PATH, cssResponse, MIN_CSS_PATH, minCssResponse } from './styles';
 import { detail } from './detail';
 import { appsList, errorPage, overview } from './pages';
 
@@ -40,9 +41,11 @@ export async function handleAdmin(request: Request, env: AdminEnv, deps: AdminDe
 }
 
 async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<Response> {
-  const auth = await verifyAccess(request, env, deps.fetchFn, deps.now);
-  if (!auth.ok) return errorPage(auth.status, 'Acceso denegado', esc(auth.reason));
   const url = new URL(request.url);
+  // Unica ruta sin Access: la hoja minima de las paginas 401/403 (sin datos ni cookies).
+  if (url.pathname === MIN_CSS_PATH && (request.method === 'GET' || request.method === 'HEAD')) return minCssResponse();
+  const auth = await verifyAccess(request, env, deps.fetchFn, deps.now);
+  if (!auth.ok) return errorPage(auth.status, 'Acceso denegado', esc(auth.reason), true);
   // El CSS va tras Access como el resto, pero no necesita D1 ni consume el flash.
   if (url.pathname === CSS_PATH && (request.method === 'GET' || request.method === 'HEAD')) return cssResponse();
   const path = url.pathname.replace(/\/+$/, '') || '/admin';

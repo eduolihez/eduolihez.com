@@ -11,8 +11,8 @@ import { contactCounts, listApps, originCount, type TypeCount } from './queries'
 import type { AdminDeps, AdminEnv } from './router';
 
 /** Pagina de error con su codigo HTTP. `msg` es HTML ya escapado por quien llama. */
-export function errorPage(status: number, title: string, msg = ''): Response {
-  return page(title, `${header(title, `Error ${status}`)}${msg ? `<p>${msg}</p>` : ''}`, { status });
+export function errorPage(status: number, title: string, msg = '', bare = false): Response {
+  return page(title, `${header(title, `Error ${status}`)}${msg ? `<p>${msg}</p>` : ''}`, { status, bare });
 }
 
 /** Celda de proyecto: nombre enlazado al detalle y slug debajo. */

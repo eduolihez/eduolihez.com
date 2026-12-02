@@ -3,7 +3,7 @@
  * y cabecera de contenido. El CSS va en /admin/_/admin.css (ver styles.ts).
  */
 import { esc } from './components';
-import { cssHref } from './styles';
+import { cssHref, minCssHref } from './styles';
 
 export const CSP =
   "default-src 'none'; style-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
@@ -15,6 +15,8 @@ export interface PageOpts {
   active?: Section;
   /** Email de la sesion de Access (se muestra en la barra lateral). */
   email?: string;
+  /** Sin barra lateral y con la hoja minima (paginas 401/403 de Access). */
+  bare?: boolean;
 }
 
 /** Solo enlaza lo que existe: Auditoria y Mensajes llegaran en otras tareas. */
@@ -34,7 +36,10 @@ export function header(title: string, sub = '', crumb = ''): string {
 }
 
 export function page(title: string, body: string, opts: PageOpts = {}): Response {
-  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} · admin</title><link rel="stylesheet" href="${cssHref()}"></head><body><a class="skip" href="#main">Saltar al contenido</a><div class="shell">${sidebar(opts.active, opts.email)}<main id="main" class="content">${body}</main></div></body></html>`;
+  // bare: pagina de Access denegado, sin barra lateral y con la hoja minima publica.
+  const css = opts.bare ? minCssHref() : cssHref();
+  const inner = opts.bare ? `<main id="main" class="content">${body}</main>` : `<div class="shell">${sidebar(opts.active, opts.email)}<main id="main" class="content">${body}</main></div>`;
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} · admin</title><link rel="stylesheet" href="${css}"></head><body><a class="skip" href="#main">Saltar al contenido</a>${inner}</body></html>`;
   return new Response(html, {
     status: opts.status ?? 200,
     headers: {

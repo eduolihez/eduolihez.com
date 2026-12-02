@@ -145,3 +145,35 @@ export function cssResponse(): Response {
     },
   });
 }
+
+/**
+ * Hoja minima para las paginas 401/403 de Access: se sirve SIN Access (la
+ * completa no, y una pagina de error no puede cargarla). Solo paleta y
+ * tipografia; nada del panel ni ningun dato.
+ */
+export const MIN_CSS_PATH = '/admin/_/min.css';
+export const MIN_CSS = `:root{--bg:#ffffff;--text:#12161c;--text-muted:#454d5a;--accent:#1f3faf;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SFMono-Regular","Cascadia Mono",Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0f14;--text:#eef1f5;--text-muted:#a6b0be;--accent:#9db4ff;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--sans)}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:0}.skip:focus{left:8px;top:8px;background:var(--bg);padding:10px 14px;border:1px solid var(--text)}
+.content{padding:48px 24px;max-width:40rem;margin:0 auto}
+.head{border-bottom:1px solid var(--text);padding-bottom:12px;margin-bottom:24px}
+h1{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.025em;margin:0}
+.sub{margin:6px 0 0;color:var(--text-muted);font:500 13px/1.4 var(--mono)}
+p{margin:0 0 12px;overflow-wrap:anywhere}
+`;
+
+let minHref: string | undefined;
+export function minCssHref(): string {
+  minHref ??= `${MIN_CSS_PATH}?v=${shortHash(MIN_CSS)}`;
+  return minHref;
+}
+
+export function minCssResponse(): Response {
+  return new Response(MIN_CSS, {
+    headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' },
+  });
+}

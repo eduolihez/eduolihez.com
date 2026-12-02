@@ -212,3 +212,71 @@ describe('pantalla de auditoria (GET /admin/auditoria)', () => {
     expect(await res.text()).toBe('');
   });
 });
+
+describe('huecos del router', () => {
+  const PATHS = ['/admin', '/admin/apps', '/admin/app/eduolihez-web', '/admin/auditoria', '/admin/app/x1/key', '/admin/otra'];
+  it.each(['PUT', 'DELETE', 'PATCH'])('405 para %s en /admin y subrutas', async (method) => {
+    for (const p of PATHS) expect((await handleAdmin(req(p, method, { Origin: ORIGIN }), env(), deps)).status, `${method} ${p}`).toBe(405);
+  });
+  it('503 sin D1 en todas las pantallas y en los POST (el resumen sale con aviso)', async () => {
+    for (const p of ['/admin', '/admin/apps', '/admin/app/eduolihez-web', '/admin/auditoria']) expect((await get(p, 'GET', false)).status, p).toBe(503);
+    for (const p of ['/admin/apps', '/admin/app/x1/key', '/admin/app/x1/origins', '/admin/app/x1/delete']) {
+      expect((await post(p, { slug: 'x1', display_name: 'X' }, { Origin: ORIGIN }, false)).status, p).toBe(503);
+    }
+  });
+  it('Origin: null solo vale con Sec-Fetch-Site: same-origin', async () => {
+    expect((await post('/admin/apps', { slug: 'n1', display_name: 'N' }, { Origin: 'null' })).status).toBe(403);
+    expect((await post('/admin/apps', { slug: 'n1', display_name: 'N' }, { Origin: 'null', 'Sec-Fetch-Site': 'cross-site' })).status).toBe(403);
+    expect(appsCount()).toBe(1);
+    expect((await post('/admin/apps', { slug: 'n1', display_name: 'N' }, { Origin: 'null', 'Sec-Fetch-Site': 'same-origin' })).status).toBe(303);
+    expect(appsCount()).toBe(2);
+  });
+  it('CSRF en cada POST: Origin ajeno, sin Origin o con otro puerto/esquema da 403 y no cambia nada', async () => {
+    await post('/admin/apps', { slug: 'csrf', display_name: 'Csrf', origins: 'https://a.com' });
+    const before = JSON.stringify(db.raw.prepare('SELECT * FROM apps').all());
+    const audits = audit().length;
+    const bad: Record<string, string>[] = [{ Origin: 'https://evil.com' }, {}, { Origin: 'http://eduolihez.com' }, { Origin: 'https://eduolihez.com:8443' }, { Origin: 'https://eduolihez.com.evil.com' }];
+    for (const h of bad) {
+      for (const [p, f] of [
+        ['/admin/apps', { slug: 'otra', display_name: 'Otra' }],
+        ['/admin/app/csrf/key', {}],
+        ['/admin/app/csrf/origins', { origins: '' }],
+        ['/admin/app/csrf/delete', { confirm: 'csrf' }],
+      ] as [string, Record<string, string>][]) {
+        const res = await post(p, f, h);
+        expect(res.status, `${p} ${JSON.stringify(h)}`).toBe(403);
+        expect(res.headers.get('Set-Cookie')).toBeNull();
+      }
+    }
+    expect(JSON.stringify(db.raw.prepare('SELECT * FROM apps').all())).toBe(before);
+    expect(audit().length).toBe(audits);
+  });
+  it('la app de la web no se toca: key, origins y delete dan 403 sin registrar nada', async () => {
+    const before = JSON.stringify(db.raw.prepare("SELECT * FROM apps WHERE slug='eduolihez-web'").get());
+    expect((await post('/admin/app/eduolihez-web/key')).status).toBe(403);
+    expect((await post('/admin/app/eduolihez-web/origins', { origins: 'https://evil.com' })).status).toBe(403);
+    expect((await post('/admin/app/eduolihez-web/delete', { confirm: 'eduolihez-web' })).status).toBe(403);
+    expect(JSON.stringify(db.raw.prepare("SELECT * FROM apps WHERE slug='eduolihez-web'").get())).toBe(before);
+    expect(audit()).toEqual([]);
+  });
+  it('acciones sobre slug inexistente o mal formado dan 404', async () => {
+    for (const a of ['key', 'origins', 'delete']) {
+      expect((await post(`/admin/app/nadie/${a}`, { confirm: 'nadie' })).status).toBe(404);
+      expect((await post(`/admin/app/A_B/${a}`, { confirm: 'A_B' })).status).toBe(404);
+      expect((await post(`/admin/app/x/${a}`, { confirm: 'x' })).status).toBe(404); // slug de 1 caracter
+    }
+    expect((await post('/admin/otra', {})).status).toBe(404);
+  });
+  it('crear: slug invalido, reservado, largo, sin nombre o duplicado; nada se registra', async () => {
+    for (const slug of ['', 'A B', '-abc', 'a', 'x'.repeat(41), 'eduolihez-web', 'a_b']) {
+      expect((await post('/admin/apps', { slug, display_name: 'Nombre' })).status, slug).toBe(422);
+    }
+    expect((await post('/admin/apps', { slug: 'sin-nombre', display_name: '   ' })).status).toBe(422);
+    expect((await post('/admin/apps', { slug: 'dup', display_name: 'Dup' })).status).toBe(303);
+    const dup = await post('/admin/apps', { slug: 'dup', display_name: 'Otro' });
+    expect(dup.status).toBe(409);
+    expect(await dup.text()).toContain('Ya hay un proyecto con ese slug');
+    expect((db.raw.prepare("SELECT display_name FROM apps WHERE slug='dup'").get() as { display_name: string }).display_name).toBe('Dup');
+    expect(audit().map((r) => r.action)).toEqual(['app.create']);
+  });
+});

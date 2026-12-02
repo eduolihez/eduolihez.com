@@ -22,9 +22,10 @@ export async function getStaticPaths() {
   // translations that exist, and every page of a group lists the same set.
   const publishedEn = new Set(posts.map((p) => p.slug));
   const publishedCa = new Set((await fetchAllPostSummaries('ca')).map((p) => p.slug));
+  const publishedEs = new Set((await fetchAllPostSummaries('es')).map((p) => p.slug));
   return posts.map((post) => ({
     params: { slug: post.slug },
-    props: { post, alternates: postAlternates('en', post.slug, publishedCa, publishedEn) },
+    props: { post, alternates: postAlternates('en', post.slug, publishedCa, publishedEn, publishedEs) },
   }));
 }
 

@@ -87,18 +87,18 @@ export type PostLang = 'es' | 'ca' | 'en';
 /**
  * Slugs de un articulo en cada idioma (solo los PUBLICADOS en este build),
  * o undefined si no tiene ninguna traduccion publicada. La version espanola
- * es el ancla y siempre existe. `published` son los slugs que la API devuelve
- * de verdad por idioma: si el mapa dice que existe una version pero todavia
- * no se ha importado a la base de datos, no se anuncia (un hreflang a una
- * pagina que no existe es peor que no ponerlo).
+ * es el ancla, pero tambien se exige que este publicada. `published` son los
+ * slugs que la API devuelve de verdad por idioma: si el mapa dice que existe
+ * una version pero todavia no se ha importado a la base de datos, no se
+ * anuncia (un hreflang a una pagina que no existe es peor que no ponerlo).
  */
 export function postGroup(
   lang: PostLang,
   slug: string,
-  published: { ca?: ReadonlySet<string>; en?: ReadonlySet<string> },
+  published: { es: ReadonlySet<string>; ca?: ReadonlySet<string>; en?: ReadonlySet<string> },
 ): Partial<Record<PostLang, string>> | undefined {
   const es = lang === 'es' ? slug : lang === 'ca' ? esSlugFor(slug) : ES_BY_EN[slug];
-  if (!es) return undefined;
+  if (!es || !published.es.has(es)) return undefined;
   const ca = caSlugFor(es);
   const en = enSlugFor(es);
   const group: Partial<Record<PostLang, string>> = { es };
@@ -120,8 +120,10 @@ export function postAlternates(
   slug: string,
   publishedCa: ReadonlySet<string>,
   publishedEn: ReadonlySet<string> = new Set(),
+  // Por defecto, todos los slugs ES del mapa; las paginas pasan los publicados de verdad.
+  publishedEs: ReadonlySet<string> = new Set(Object.keys(POST_TRANSLATIONS_CA)),
 ): Partial<Record<Lang, string>> | undefined {
-  const group = postGroup(lang, slug, { ca: publishedCa, en: publishedEn });
+  const group = postGroup(lang, slug, { es: publishedEs, ca: publishedCa, en: publishedEn });
   if (!group) return undefined;
   const out: Partial<Record<Lang, string>> = {};
   for (const l of ['es', 'ca', 'en'] as const) {

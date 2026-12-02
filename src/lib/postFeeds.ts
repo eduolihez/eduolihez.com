@@ -28,6 +28,7 @@ function byLastmodDesc(a: PostDetail, b: PostDetail): number {
 
 export function buildPostsSitemap(posts: PostDetail[]): string {
   const published = {
+    es: new Set(posts.filter((p) => p.lang === 'es').map((p) => p.slug)),
     ca: new Set(posts.filter((p) => p.lang === 'ca').map((p) => p.slug)),
     en: new Set(posts.filter((p) => p.lang === 'en').map((p) => p.slug)),
   };

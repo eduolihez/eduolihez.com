@@ -20,9 +20,10 @@ export async function getStaticPaths() {
   const posts = await fetchAllPostDetails('ca');
   const publishedCa = new Set(posts.map((p) => p.slug));
   const publishedEn = new Set((await fetchAllPostSummaries('en')).map((p) => p.slug));
+  const publishedEs = new Set((await fetchAllPostSummaries('es')).map((p) => p.slug));
   return posts.map((post) => ({
     params: { slug: post.slug },
-    props: { post, alternates: postAlternates('ca', post.slug, publishedCa, publishedEn) },
+    props: { post, alternates: postAlternates('ca', post.slug, publishedCa, publishedEn, publishedEs) },
   }));
 }
 

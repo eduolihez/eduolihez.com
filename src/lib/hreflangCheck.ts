@@ -12,16 +12,28 @@ const LINK_RE = /<link\b[^>]*>/gi;
 const attr = (tag: string, name: string): string | undefined =>
   new RegExp(String.raw`\b${name}=("([^"]*)"|'([^']*)'|([^\s>]+))`, 'i').exec(tag)?.slice(2).find((v) => v !== undefined);
 
-/** Extrae los <link rel="alternate" hreflang> de un HTML. */
-export function extractHreflang(html: string): Map<string, string> {
-  const out = new Map<string, string>();
+/** Extrae los <link rel="alternate" hreflang> de un HTML, en orden y SIN colapsar repetidos. */
+export function extractHreflangList(html: string): [string, string][] {
+  const out: [string, string][] = [];
   for (const tag of html.match(LINK_RE) ?? []) {
     if (attr(tag, 'rel')?.toLowerCase() !== 'alternate') continue;
     const lang = attr(tag, 'hreflang');
     const href = attr(tag, 'href');
-    if (lang && href) out.set(lang, href);
+    if (lang && href) out.push([lang, href]);
   }
   return out;
+}
+
+/** Idiomas declarados mas de una vez con URLs distintas (Google ignora ambiguedades). */
+export function conflictingLangs(entries: [string, string][]): string[] {
+  const urls = new Map<string, Set<string>>();
+  for (const [lang, href] of entries) urls.set(lang, (urls.get(lang) ?? new Set()).add(href));
+  return [...urls].filter(([, u]) => u.size > 1).map(([lang, u]) => `${lang} (${[...u].join(', ')})`);
+}
+
+/** Como extractHreflangList, como Map (si un idioma se repite, gana el ultimo). */
+export function extractHreflang(html: string): Map<string, string> {
+  return new Map(extractHreflangList(html));
 }
 
 /** Devuelve la lista de problemas (vacia = todo recíproco). */
@@ -43,19 +55,24 @@ export function checkReciprocity(pages: HreflangMap): string[] {
   return problems;
 }
 
-/** Lee todos los .html de dist/ y devuelve los que llevan hreflang. */
-export function loadDist(dist: string, domain: string): HreflangMap {
+/**
+ * Lee todos los .html de dist/ y devuelve los que llevan hreflang. Si se pasa
+ * `problems`, ahi se anotan las paginas con un idioma repetido con URLs distintas.
+ */
+export function loadDist(dist: string, domain: string, problems: string[] = []): HreflangMap {
   const pages: HreflangMap = new Map();
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) walk(full);
       else if (name.endsWith('.html')) {
-        const links = extractHreflang(readFileSync(full, 'utf8'));
-        if (links.size === 0) continue;
+        const entries = extractHreflangList(readFileSync(full, 'utf8'));
+        if (entries.length === 0) continue;
         let rel = relative(dist, full).split(sep).join('/');
         rel = rel.replace(/index\.html$/, '');
-        pages.set(new URL(`/${rel}`, domain).href, links);
+        const page = new URL(`/${rel}`, domain).href;
+        for (const c of conflictingLangs(entries)) problems.push(`${page}: hreflang repetido con URLs distintas: ${c}`);
+        pages.set(page, new Map(entries));
       }
     }
   };

@@ -19,6 +19,18 @@ const description =
 
 const alternates = { es: '/blog/', en: '/en/blog/', ca: '/ca/blog/' };
 
+// Categories are stored in Spanish (shared with the es/ca posts); show English labels.
+const CATEGORY_LABELS_EN: Record<string, string> = {
+  'Blue Team & SOC': 'Blue Team & SOC',
+  'Cloud Security e IAM': 'Cloud Security & IAM',
+  'Vulnerabilidades': 'Vulnerabilities',
+  'Automatización': 'Automation',
+  'IA aplicada a seguridad': 'Applied AI security',
+  'Herramientas y proyectos': 'Tools & projects',
+  'Carrera y trayectoria': 'Career & background',
+  'Normativa y cumplimiento': 'Regulation & compliance',
+};
+
 const posts = await fetchAllPostSummaries(lang);
 const blogIndex = {
   name: title,
@@ -55,7 +67,7 @@ const blogIndex = {
         <p class="section-subtitle">{t('blog.subtitle')}</p>
       </div>
 
-      <BlogIndexList posts={posts} lang={lang} allLabel="All" />
+      <BlogIndexList posts={posts} lang={lang} allLabel="All" categoryLabels={CATEGORY_LABELS_EN} />
     </div>
   </section>
 </BaseLayout>

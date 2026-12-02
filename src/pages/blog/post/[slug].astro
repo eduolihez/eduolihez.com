@@ -31,9 +31,10 @@ export async function getStaticPaths() {
   // declara hacia traducciones que existen (ver postAlternates).
   const publishedCa = new Set((await fetchAllPostSummaries('ca')).map((p) => p.slug));
   const publishedEn = new Set((await fetchAllPostSummaries('en')).map((p) => p.slug));
+  const publishedEs = new Set(posts.map((p) => p.slug));
   return posts.map((post) => ({
     params: { slug: post.slug },
-    props: { post, alternates: postAlternates('es', post.slug, publishedCa, publishedEn) },
+    props: { post, alternates: postAlternates('es', post.slug, publishedCa, publishedEn, publishedEs) },
   }));
 }
 

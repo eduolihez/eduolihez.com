@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { POST_TRANSLATIONS_CA, POST_TRANSLATIONS_EN, caSlugFor, esSlugFor, postAlternates } from './postTranslations';
+import { POST_TRANSLATIONS_CA, POST_TRANSLATIONS_EN, caSlugFor, esSlugFor, postAlternates, postGroup } from './postTranslations';
 
 describe('POST_TRANSLATIONS_CA', () => {
   it('no repite slugs catalanes (la relacion es 1 a 1)', () => {
@@ -92,6 +92,15 @@ describe('POST_TRANSLATIONS_EN y alternos en ingles', () => {
     const b = postAlternates('es', es, new Set(), set(en));
     expect(b).toEqual({ es: `/blog/post/${es}/`, en: `/en/blog/post/${en}/` });
     expect(postAlternates('en', en, new Set(), set(en))).toEqual(b);
+  });
+
+  it('no declara hreflang si el slug ES no esta publicado (ni desde CA ni desde EN)', () => {
+    const none = new Set<string>();
+    expect(postAlternates('ca', ca, set(ca), set(en), none)).toBeUndefined();
+    expect(postAlternates('en', en, set(ca), set(en), none)).toBeUndefined();
+    expect(postAlternates('es', es, set(ca), set(en), none)).toBeUndefined();
+    expect(postGroup('ca', ca, { es: none, ca: set(ca) })).toBeUndefined();
+    expect(postGroup('ca', ca, { es: set(es), ca: set(ca) })).toEqual({ es, ca });
   });
 
   it('un articulo EN sin mapa no declara alternos', () => {

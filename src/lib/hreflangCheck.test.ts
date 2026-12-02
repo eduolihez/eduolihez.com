@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { checkReciprocity, extractHreflang, loadDist, type HreflangMap } from './hreflangCheck';
+import { checkReciprocity, conflictingLangs, extractHreflang, extractHreflangList, loadDist, type HreflangMap } from './hreflangCheck';
 import { SITE } from '../config';
 import { DIST, describeDist } from '../test/dist';
 
@@ -12,6 +12,18 @@ describe('extractHreflang', () => {
     const html = `<link rel="alternate" hreflang="es" href="${A}"><link rel="canonical" href="${A}">
       <link rel="alternate" type="application/rss+xml" href="/feed"><link href='${B}' hreflang='en' rel='alternate'>`;
     expect(extractHreflang(html)).toEqual(m({ es: A, en: B }));
+  });
+});
+
+describe('extractHreflangList / conflictingLangs', () => {
+  const html = `<link rel="alternate" hreflang="en" href="${A}"><link rel="alternate" hreflang="en" href="${B}"><link rel="alternate" hreflang="es" href="${A}"><link rel="alternate" hreflang="es" href="${A}">`;
+  it('acumula en lista sin colapsar los repetidos (el Map los ocultaba)', () => {
+    expect(extractHreflangList(html)).toHaveLength(4);
+    expect(extractHreflang(html).get('en')).toBe(B);
+  });
+  it('marca el idioma repetido con URLs distintas, no el repetido con la misma URL', () => {
+    expect(conflictingLangs(extractHreflangList(html))).toEqual([`en (${A}, ${B})`]);
+    expect(conflictingLangs([['es', A], ['en', B]])).toEqual([]);
   });
 });
 
@@ -42,8 +54,10 @@ describe('checkReciprocity', () => {
 describeDist('dist/ construido', () => {
   // Solo corre con build previo (`npm run build`): comprueba TODAS las paginas.
   it('todo hreflang de dist/ es recíproco', () => {
-    const pages = loadDist(DIST, SITE.domain);
+    const problems: string[] = [];
+    const pages = loadDist(DIST, SITE.domain, problems);
     expect(pages.size).toBeGreaterThan(0);
+    expect(problems).toEqual([]);
     expect(checkReciprocity(pages)).toEqual([]);
   });
 });

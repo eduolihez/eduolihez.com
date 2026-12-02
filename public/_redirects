@@ -30,17 +30,21 @@
 /en/projects/promptmaster /en/apps/prompt-master/ 301
 /en/projects/promptmaster/* /en/apps/prompt-master/:splat 301
 
+# PDF renombrado sin tilde (tarea 02). Cloudflare no documenta si compara la ruta
+# decodificada o la codificada, asi que van las dos formas (no se puede probar sin
+# desplegar: verificar con curl -I tras el deploy).
+/certificaciones/Certificado_Iniciación_Al_Desarrollo_Con_IA.pdf /certificaciones/Certificado_Iniciacion_Al_Desarrollo_Con_IA.pdf 301
+/certificaciones/Certificado_Iniciaci%C3%B3n_Al_Desarrollo_Con_IA.pdf /certificaciones/Certificado_Iniciacion_Al_Desarrollo_Con_IA.pdf 301
+
 # Rutas de codigo fuente que nunca debieron ser publicas
 /src/certs/* /certificaciones/:splat 301
 /src/Edu_Olivares_CV.pdf / 301
 /src /  301
 /src/* / 301
 
-# El indice del blog en ingles se redirige a la home del idioma (solo 5 articulos).
-# El catalan SI tiene indice propio (32 articulos): el .htaccess antiguo lo redirigia
-# por error y la home catalana enlaza a /ca/blog/.
-/en/blog /en/ 301
-/en/blog/ /en/ 301
+# Los tres idiomas tienen indice de blog propio (ES 32, CA 32, EN 5 articulos):
+# /en/blog/ ya no redirige a la home (lo hacia mientras no habia posts en ingles).
+# /en/blog sin barra: lo cubre el 301 explicito de mas abajo.
 
 # 307 -> 301 explicito a la version con barra (html_handling: auto-trailing-slash).
 # Los posts (/blog/post/<slug>) van por el Worker (run_worker_first): no entran aqui.
@@ -48,6 +52,7 @@
 /en /en/ 301
 /ca /ca/ 301
 /blog /blog/ 301
+/en/blog /en/blog/ 301
 /ca/blog /ca/blog/ 301
 /evidencias /evidencias/ 301
 /analista-soc-barcelona /analista-soc-barcelona/ 301

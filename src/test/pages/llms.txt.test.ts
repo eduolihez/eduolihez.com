@@ -15,6 +15,12 @@ import type { APIContext } from 'astro';
 // intenta evaluar el modulo como si fuera un endpoint.
 
 describe('GET /llms.txt', () => {
+  it('no lista PhishLab (esta en noindex y fuera del sitemap)', async () => {
+    const body = await GET({} as APIContext).text();
+    expect(body).not.toContain('PhishLab');
+    expect(body).not.toContain('/projects/phishlab/');
+  });
+
   it('responde texto plano con cache publica', async () => {
     const response = GET({} as APIContext);
     expect(response).toBeInstanceOf(Response);

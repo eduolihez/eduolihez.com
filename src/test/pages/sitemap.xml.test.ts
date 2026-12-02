@@ -25,17 +25,17 @@ describe('GET /sitemap.xml', () => {
     expect(body).toContain('hreflang="x-default"');
   });
 
-  it('declara /blog/ y /ca/blog/ como par es/ca (sin en: /en/blog/ redirige a la home)', async () => {
+  it('declara los tres indices del blog con hreflang es/en/ca/x-default reciprocos', async () => {
     const body = await GET({} as APIContext).text();
-    const start = body.indexOf('<loc>https://eduolihez.com/blog/</loc>');
-    expect(start).toBeGreaterThan(-1);
-    const blogEntry = body.slice(start, start + 400);
-    expect(blogEntry).toContain('hreflang="es" href="https://eduolihez.com/blog/"');
-    expect(blogEntry).toContain('hreflang="ca" href="https://eduolihez.com/ca/blog/"');
-    expect(blogEntry).toContain('hreflang="x-default" href="https://eduolihez.com/blog/"');
-    expect(blogEntry).not.toContain('hreflang="en"');
-    expect(body).toContain('<loc>https://eduolihez.com/ca/blog/</loc>');
-    expect(body).not.toContain('https://eduolihez.com/en/blog/');
+    for (const loc of ['/blog/', '/en/blog/', '/ca/blog/']) {
+      const start = body.indexOf(`<loc>https://eduolihez.com${loc}</loc>`);
+      expect(start).toBeGreaterThan(-1);
+      const blogEntry = body.slice(start, start + 600);
+      expect(blogEntry).toContain('hreflang="es" href="https://eduolihez.com/blog/"');
+      expect(blogEntry).toContain('hreflang="en" href="https://eduolihez.com/en/blog/"');
+      expect(blogEntry).toContain('hreflang="ca" href="https://eduolihez.com/ca/blog/"');
+      expect(blogEntry).toContain('hreflang="x-default" href="https://eduolihez.com/blog/"');
+    }
   });
 
   it('no emite priority ni changefreq (deprecados, Google los ignora)', async () => {

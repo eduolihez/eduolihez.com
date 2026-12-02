@@ -91,6 +91,7 @@ server/uploads/*
 dist/
 dist-ssr/
 .astro/
+.wrangler/
 node_modules/
 .cache/
 .temp/

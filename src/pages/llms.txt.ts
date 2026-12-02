@@ -53,7 +53,10 @@ export const GET: APIRoute = () => {
   // Índice de enlaces en el formato de llmstxt.org ("- [Titulo](URL): texto").
   // Va antes que la prosa para que un modelo con poco contexto encuentre
   // primero a donde ir.
+  // PhishLab esta en noindex y fuera del sitemap (decision de Edu): no se anuncia
+  // a las IAs. El resto del grafo (software.ts) no cambia.
   const softwareIndex = softwareEntries
+    .filter((e) => e.id !== 'phishlab')
     .map((e) => `- [${e.name}](${resolveUrl(e, SITE.domain)}): ${e.description.es}`)
     .join('\n');
 
@@ -224,11 +227,6 @@ Todos son desarrollos reales de ${SITE.shortName}, no encargos de terceros.
   de reglas YARA, playbooks interactivos de respuesta a incidentes,
   decodificador de payloads y vigilancia diaria del catálogo CISA KEV.
   Código abierto en https://github.com/eduolihez/eduolihez.github.io
-
-- **PhishLab** — ${SITE.domain}/projects/phishlab/
-  Biblioteca de plantillas para simulaciones de phishing autorizadas por
-  contrato, con exportación para GoPhish y un checklist de autorización en cada
-  paquete. Código en https://github.com/eduolihez/phishlab
 
 - **Triaje de phishing por desacuerdo entre clasificadores** —
   https://github.com/eduolihez/phishing-triage

@@ -7,14 +7,10 @@
  *     hermanas con <xhtml:link hreflang>. Sin eso, Google puede tomar las
  *     versiones ES/EN/CA por contenido duplicado en vez de por traducciones.
  *
- *  2. PAGINAS DE UN SOLO IDIOMA (/projects/..., /blog/). No llevan alternos:
+ *  2. PAGINAS DE UN SOLO IDIOMA (/projects/...). No llevan alternos:
  *     declarar un hreflang que no existe es un error que Search Console
- *     reporta. El indice del blog vivio antes en el grupo 1 con hermanas en
- *     /en/blog/ y /ca/blog/, pero esas dos rutas ahora redirigen a la home de
- *     su idioma (server/.htaccess) al no tener articulos todavia -- declarar
- *     un hreflang que redirige en vez de servir contenido equivalente es
- *     exactamente el error que este comentario advierte, asi que /blog/ paso
- *     a este segundo grupo el dia que se anadio esa redireccion.
+ *     reporta. Los tres indices del blog (/blog/, /en/blog/, /ca/blog/) SI
+ *     estan en el grupo 1: los tres existen (200) y son recíprocos.
  *
  * Aqui SOLO van URLs indexables (200 + sin noindex). Incluir una pagina
  * noindex en el sitemap es contradictorio y Search Console lo marca como
@@ -152,6 +148,17 @@ const translatedGroups: { paths: Record<'es' | 'en' | 'ca', string>; lastmod: st
     ]),
   },
   {
+    // Indice del blog: existe en los tres idiomas. Los articulos se listan
+    // en sitemap-posts.xml.
+    paths: { es: '/blog/', en: '/en/blog/', ca: '/ca/blog/' },
+    lastmod: gitLastMod([
+      'src/pages/blog/index.astro',
+      'src/pages/en/blog/index.astro',
+      'src/pages/ca/blog/index.astro',
+      'src/scripts/blog.ts',
+    ]),
+  },
+  {
     // "Analista SOC en Barcelona".
     paths: {
       es: '/analista-soc-barcelona/',
@@ -169,18 +176,8 @@ const translatedGroups: { paths: Record<'es' | 'en' | 'ca', string>; lastmod: st
 ];
 
 /**
- * Indice del blog: existe en espanol y en catalan (en ingles /en/blog/ sigue
- * redirigiendo a la home, asi que no se declara). Los articulos de ambos
- * idiomas se listan en sitemap-posts.xml.
- */
-const blogIndexGroup = {
-  paths: { es: '/blog/', ca: '/ca/blog/' },
-  lastmod: gitLastMod(['src/pages/blog/index.astro', 'src/pages/ca/blog/index.astro', 'src/scripts/blog.ts']),
-};
-
-/**
  * Paginas de un solo idioma: proyectos (HTML estatico bajo public/projects/)
- * y el indice del blog (ES, ver comentario de cabecera).
+ * (el indice del blog va en translatedGroups).
  *
  * SOLO van URLs canonicas e indexables. Quedan fuera a proposito
  * uninstall.html y las plantillas de demostracion de Zeora, marcadas noindex.
@@ -244,22 +241,13 @@ export const GET: APIRoute = () => {
     return (['es', 'en'] as const).map((l) => entry(url(group.paths[l]), group.lastmod, alternates));
   });
 
-  // --- 2b. Indice del blog (ES + CA, sin EN) ------------------------------
-  const blogAlternates = (['es', 'ca'] as const)
-    .map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${url(blogIndexGroup.paths[l])}"/>`)
-    .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${url(blogIndexGroup.paths.es)}"/>`)
-    .join('\n');
-  const blogIndex = (['es', 'ca'] as const).map((l) =>
-    entry(url(blogIndexGroup.paths[l]), blogIndexGroup.lastmod, blogAlternates)
-  );
-
   // --- 3. Paginas de un solo idioma -------------------------------------------
   const singleLang = singleLangPages.map((p) => entry(url(p.path), p.lastmod));
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${[...translated, ...appPages, ...blogIndex, ...singleLang].join('\n')}
+${[...translated, ...appPages, ...singleLang].join('\n')}
 </urlset>
 `;
 

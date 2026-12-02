@@ -55,8 +55,6 @@ const cells = tableOrder(evidence).map((e) => {
 // Corte de linea permitido tras "/" (FortiGate/FortiAnalyzer) con <wbr>.
 const nameParts = (s: string) => s.split('/');
 const counts = EVIDENCE_FAMILIES.map((f) => ({ f, n: cells.filter((c) => c.family === f).length }));
-const host = 'eduolihez.com';
-const sample = cells.find((c) => c.family === 'certification') ?? cells[0];
 ---
 
 <div class="evt" data-evt>
@@ -108,7 +106,7 @@ const sample = cells.find((c) => c.family === 'certification') ?? cells[0];
         ))
       }
     </ul>
-    <p class="evt-perma-hint">{t('evt.permaHint')} {host}/#{evidenceAnchor(sample.id)}</p>
+    <slot name="foot" />
   </div>
   <p class="sr-only" role="status" data-evt-status data-template={t('evt.filterStatus')}></p>
 

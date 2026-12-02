@@ -5,8 +5,9 @@
  * (<EvidenceTable />). Funciona sin JS y sin PHP.
  *
  * "Disponible" se oculta si en el panel pones open_to_work=0 (lo comprueba
- * el script de abajo via /data/settings.<lang>.json, sin recompilar). Vive en
- * una linea de altura fija para que ocultarlo no mueva nada (CLS).
+ * el script de abajo via /data/settings.<lang>.json, sin recompilar). Vive,
+ * con la ubicacion, al pie de la tabla (slot "foot"), en una linea de altura
+ * fija para que ocultarlo no mueva nada (CLS).
  */
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
@@ -34,10 +35,6 @@ const settingsUrl = `/data/settings.${lang}.json`;
       <p class="hero-lead">
         {t('hero.lead')} {t('hero.lead.em')} {t('hero.table.hint')}
       </p>
-      <p class="hero-line">
-        <span>{t('hero.location')}</span>
-        <span id="hero-status" class="hero-status">{t('hero.status')}</span>
-      </p>
     </div>
     <div class="hero-acts">
       <a href="#contacto" class="btn-primary">{t('hero.cta.contact')}</a>
@@ -52,7 +49,12 @@ const settingsUrl = `/data/settings.${lang}.json`;
     </div>
   </div>
   <div class="container-page">
-    <EvidenceTable lang={lang} />
+    <EvidenceTable lang={lang}>
+      <p class="hero-line" slot="foot">
+        <span>{t('hero.location')}</span>
+        <span id="hero-status" class="hero-status">{t('hero.status')}</span>
+      </p>
+    </EvidenceTable>
   </div>
 </section>
 

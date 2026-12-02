@@ -9,6 +9,7 @@ import {
   nextIndex,
   columnsOf,
   initEvidenceTable,
+  isOnSite,
 } from './evidence';
 
 const TABLE = `
@@ -29,7 +30,8 @@ const TABLE = `
         <li data-family="certification"><span class="evt-key">Cert <b>2</b></span></li>
         <li data-family="tool"></li>
       </ul>
-      <div data-evt-sheet hidden data-label-issuer="Emisor" data-label-company="Empresa">
+      <div data-evt-sheet hidden data-label-issuer="Emisor" data-label-company="Empresa"
+        data-label-verify="Verificar" data-label-view="Ver en la pagina">
         <span data-evt-sheet-ref></span><button type="button" data-evt-close>Cerrar</button>
         <strong data-evt-sheet-symbol></strong><span data-evt-sheet-id></span><span data-evt-sheet-year></span>
         <h2 data-evt-sheet-name></h2>
@@ -265,6 +267,36 @@ describe('initEvidenceTable()', () => {
     perma.click();
     await flush();
     expect(writeText).toHaveBeenCalledWith(permalink(window.location.href, 'E-12'));
+  });
+
+  it('el boton dice Verificar solo con fuente externa o archivo; en la propia web, Ver en la pagina', () => {
+    const { sheet, api } = mountTable();
+    const verify = sheet.querySelector<HTMLAnchorElement>('[data-evt-verify]')!;
+    api.open('E-01');
+    expect(verify.textContent).toBe('Verificar');
+    api.open('E-03');
+    expect(verify.textContent).toBe('Verificar');
+    api.open('E-05');
+    expect(verify.textContent).toBe('Ver en la pagina');
+  });
+
+  it('isOnSite: secciones y paginas locales si; PDF y externas no', () => {
+    expect(isOnSite('#habilidades')).toBe(true);
+    expect(isOnSite('/apps/nowait/')).toBe(true);
+    expect(isOnSite('/a.pdf')).toBe(false);
+    expect(isOnSite('https://github.com/x')).toBe(false);
+  });
+
+  it('un segundo init (otro DOM) desengancha los oyentes globales del anterior', () => {
+    const first = mountTable().api;
+    const second = mountTable().api; // vuelve a pintar el DOM e inicia de nuevo
+    history.replaceState(null, '', '/#e-12');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    expect(second.isOpen()).toBe(true);
+    expect(first.isOpen()).toBe(false);
+    // Clic fuera: solo reacciona el init vigente (el antiguo no tiene ficha abierta).
+    document.body.click();
+    expect(second.isOpen()).toBe(false);
   });
 
   it('usa navigator.clipboard por defecto', () => {

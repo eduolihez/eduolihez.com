@@ -132,6 +132,16 @@ export interface EvidenceTableOptions {
 
 const PERMALINK_HASH = /^#e-\d\d$/;
 
+// Oyentes globales (window/document) del init anterior: si la tabla se vuelve
+// a pintar (otro DOM en astro:page-load) se desenganchan para no acumularlos.
+let bound: AbortController | null = null;
+
+/** Fuente en esta misma web (#seccion o pagina local que no es un archivo). */
+export function isOnSite(href: string): boolean {
+  const k = sourceKind(href);
+  return k === 'section' || k === 'page';
+}
+
 /**
  * Engancha la tabla de pruebas dentro de `root`. Devuelve null si no hay tabla
  * o ya estaba enganchada (idempotente en astro:page-load).
@@ -146,6 +156,9 @@ export function initEvidenceTable(
   const sheet = wrap.querySelector<HTMLElement>('[data-evt-sheet]');
   if (!list || !sheet) return null;
   wrap.dataset.evtReady = '1';
+  bound?.abort();
+  bound = new AbortController();
+  const { signal } = bound;
 
   const columns = opts.columns ?? (() => columnsOf(list));
   const cells = [...list.querySelectorAll<HTMLAnchorElement>('a[data-evt-cell]')];
@@ -214,6 +227,9 @@ export function initEvidenceTable(
       const href = cell.getAttribute('href') ?? '';
       const attrs = linkAttrs(href);
       verify.setAttribute('href', href);
+      // "Verificar" solo para fuentes externas o archivos; en la propia web, "Ver en la pagina".
+      const label = isOnSite(href) ? sheet.dataset.labelView : sheet.dataset.labelVerify;
+      if (label) verify.textContent = label;
       if (attrs.target && attrs.rel) {
         verify.target = attrs.target;
         verify.rel = attrs.rel;
@@ -333,16 +349,20 @@ export function initEvidenceTable(
     if (href.startsWith('#')) close();
   });
   // Clic fuera de la ficha (el resto esta inert, el clic llega a <body>).
-  doc.addEventListener('click', (e) => {
-    if (isOpen() && !sheet.contains(e.target as Node)) close();
-  });
+  doc.addEventListener(
+    'click',
+    (e) => {
+      if (isOpen() && !sheet.contains(e.target as Node)) close();
+    },
+    { signal },
+  );
 
   const fromHash = () => {
     if (!PERMALINK_HASH.test(location.hash)) return;
     const id = location.hash.slice(1).toUpperCase();
     if (current?.dataset.evtCell !== id) open(id);
   };
-  window.addEventListener('hashchange', fromHash);
+  window.addEventListener('hashchange', fromHash, { signal });
   fromHash();
 
   return { open, close, filter, isOpen };

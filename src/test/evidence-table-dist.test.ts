@@ -9,6 +9,18 @@ import { evidence } from '../config';
  */
 const HOMES = ['index.html', 'en/index.html', 'ca/index.html'];
 
+/** Texto que ve o escucha el visitante: <body> sin scripts ni estilos, mas
+ *  aria-label, alt, title y los data-* que la ficha pinta como texto. */
+function visibleText(html: string): string {
+  const body = html.slice(html.indexOf('<body'));
+  const clean = body.replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, ' ');
+  const attrs = [...clean.matchAll(/\s(?:aria-label|alt|title|placeholder|data-(?:name|issuer|source|family-label|label-[a-z]+))="([^"]*)"/g)].map(
+    (m) => m[1],
+  );
+  const text = clean.replace(/<[^>]+>/g, ' ');
+  return `${text} ${attrs.join(' ')}`.replace(/&mdash;|&#8212;|&#x2014;/gi, '—').replace(/\s+/g, ' ');
+}
+
 describeDist('tabla de pruebas en las portadas (dist)', () => {
   it.each(HOMES)('%s: una celda por evidencia, con href y permalink', (rel) => {
     const html = readFileSync(distPath(rel), 'utf8');
@@ -21,16 +33,30 @@ describeDist('tabla de pruebas en las portadas (dist)', () => {
     expect(section.match(/data-evt-cell="/g)).toHaveLength(evidence.length);
   });
 
-  it.each(HOMES)('%s: sin style= en linea ni raya en la portada', (rel) => {
-    const html = readFileSync(distPath(rel), 'utf8');
-    expect(html).not.toMatch(/\sstyle="/);
-    const perfil = html.slice(html.indexOf('id="perfil"'), html.indexOf('</section>', html.indexOf('id="perfil"')));
-    expect(perfil).not.toContain('—');
+  it.each(HOMES)('%s: sin style= en linea', (rel) => {
+    expect(readFileSync(distPath(rel), 'utf8')).not.toMatch(/\sstyle="/);
+  });
+
+  it.each(HOMES)('%s: ninguna raya (—) en el texto visible ni en los textos accesibles', (rel) => {
+    const text = visibleText(readFileSync(distPath(rel), 'utf8'));
+    // Pendiente conocido, fuera de esta tarea: el titulo de PhishLab en
+    // projects.<lang>.json ("PhishLab — ..."), que pinta la seccion Proyectos.
+    // Cualquier otra raya hace fallar el test.
+    const hits = [...text.matchAll(/(\S+) — /g)].map((m) => m[0]).filter((h) => h !== 'PhishLab — ');
+    expect(hits).toEqual([]);
+    expect(text.match(/—/g)?.length ?? 0).toBe(text.match(/PhishLab — /g)?.length ?? 0);
   });
 
   it.each(HOMES)('%s: conserva #perfil, el aviso de disponibilidad y la lectura de ajustes', (rel) => {
     const html = readFileSync(distPath(rel), 'utf8');
     expect(html).toMatch(/<section id="perfil"[^>]*data-settings="\/data\/settings\.(es|en|ca)\.json"/);
     expect(html).toContain('id="hero-status"');
+  });
+
+  it('visibleText ignora scripts y lee atributos accesibles', () => {
+    expect(visibleText('<head>—</head><body><script>a—b</script><p>x</p><i aria-label="y&mdash;z"></i></body>')).toContain(
+      'y—z',
+    );
+    expect(visibleText('<body><script>a—b</script><p>x</p></body>')).not.toContain('—');
   });
 });

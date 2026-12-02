@@ -28,35 +28,30 @@ const home = lang === 'es' ? '/' : `/${lang}/`;
   alternates={socAlternates}
   breadcrumbName={p.breadcrumb}
 >
-  <section class="border-b border-bg-border py-20 sm:py-28">
-    <div class="container-page max-w-4xl">
-      <a
-        href={home}
-        class="group mb-8 inline-flex min-h-11 items-center gap-2 font-mono text-xs text-text-muted transition hover:text-accent"
-      >
-        <span class="transition-transform group-hover:-translate-x-1">&larr;</span> {p.back}
-      </a>
+  <section class="border-b border-bg-border py-14 sm:py-20">
+    <div class="container-page">
+      <a href={home} class="back-link">{p.back}</a>
 
-      <div class="reveal mb-12">
-        <h1 class="page-title">{p.h1}</h1>
-        <p class="max-w-3xl text-base leading-relaxed text-text sm:text-lg">{p.answer}</p>
+      <div class="doc-head">
+        <h1 class="page-title"><span class="fam-mark bg-fam-exp" aria-hidden="true"></span>{p.h1}</h1>
+        <p class="page-lede text-text">{p.answer}</p>
       </div>
 
       {p.sections.map((s) => (
-        <div class="reveal mb-10">
-          <h2 class="mb-4 text-xl font-bold text-text-title sm:text-2xl">{s.h}</h2>
-          <ul class="max-w-3xl list-disc space-y-2 pl-5 text-base leading-relaxed text-text-muted">
+        <div class="soc-block">
+          <h2 class="doc-h2 mb-3">{s.h}</h2>
+          <ul>
             {s.items.map((i) => <li>{i}</li>)}
           </ul>
         </div>
       ))}
 
-      <div class="reveal mb-12">
-        <h2 class="mb-4 text-xl font-bold text-text-title sm:text-2xl">{p.faqTitle}</h2>
-        <dl class="max-w-3xl space-y-5">
+      <div class="soc-block">
+        <h2 class="doc-h2 mb-1">{p.faqTitle}</h2>
+        <dl class="soc-faq">
           {p.faq.map((f) => (
             <div>
-              <dt class="font-semibold text-text">{f.q}</dt>
+              <dt class="font-semibold text-text-title">{f.q}</dt>
               <dd class="mt-1 text-text-muted">{f.a}</dd>
             </div>
           ))}
@@ -64,21 +59,21 @@ const home = lang === 'es' ? '/' : `/${lang}/`;
       </div>
 
       {articles.length > 0 && (
-        <div class="reveal mb-12">
-          <h2 class="mb-4 text-xl font-bold text-text-title sm:text-2xl">{socArticlesTitle[lang]}</h2>
-          <ul class="max-w-3xl list-disc space-y-2 pl-5 text-base leading-relaxed">
+        <div class="soc-block">
+          <h2 class="doc-h2 mb-3">{socArticlesTitle[lang]}</h2>
+          <ul>
             {articles.map((a) => (
               <li>
-                <a href={blogPostPath(lang, a.slug)} class="text-accent underline underline-offset-4 hover:decoration-2">{a.title}</a>
+                <a href={blogPostPath(lang, a.slug)}>{a.title}</a>
               </li>
             ))}
           </ul>
         </div>
       )}
 
-      <div class="flex flex-wrap gap-3">
-        <a href={`${home}#contacto`} class="btn-primary min-h-11">{p.ctaContact}</a>
-        <a href={home} class="btn-ghost min-h-11">{p.ctaHome}</a>
+      <div class="app-ctas">
+        <a href={`${home}#contacto`} class="btn-primary">{p.ctaContact}</a>
+        <a href={home} class="btn-ghost">{p.ctaHome}</a>
       </div>
     </div>
   </section>

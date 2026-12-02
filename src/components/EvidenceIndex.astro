@@ -5,7 +5,7 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import type { Lang } from '../i18n/ui';
-import { evidenceCopy, evidencePaths, evidenceRows } from '../lib/evidencePage';
+import { evidenceCopy, evidenceHomeAnchor, evidencePaths, evidenceRows } from '../lib/evidencePage';
 import { evidenceAnchor, linkAttrs, sourceType } from '../scripts/evidence';
 
 interface Props {
@@ -31,21 +31,18 @@ const sourceLabel = (href: string) => {
   alternates={evidencePaths}
   breadcrumbName={c.crumb}
 >
-  <section class="border-b border-bg-border py-20 sm:py-28">
+  <section class="border-b border-bg-border py-14 sm:py-20">
     <div class="container-page">
-      <a
-        href={home}
-        class="no-print group mb-8 inline-flex min-h-11 items-center gap-2 font-mono text-xs text-text-muted transition hover:text-accent"
-      >
-        <span class="transition-transform group-hover:-translate-x-1">&larr;</span> {c.back}
-      </a>
-      <h1 class="page-title">{c.h1}</h1>
-      <p class="page-lede">{c.lede}</p>
-      <p class="no-print mt-6">
-        <button type="button" data-print class="btn-ghost min-h-11 cursor-pointer">{c.print}</button>
-      </p>
+      <a href={home} class="back-link no-print">{c.back}</a>
+      <div class="doc-head ev-head">
+        <h1 class="page-title"><span class="fam-mark bg-fam-cert" aria-hidden="true"></span>{c.h1}</h1>
+        <p class="page-lede">{c.lede}</p>
+        <p class="no-print mt-6">
+          <button type="button" data-print class="btn-ghost">{c.print}</button>
+        </p>
+      </div>
 
-      <div class="evidence-table-wrap mt-10">
+      <div class="evidence-table-wrap">
         <table class="evidence-table">
           <thead>
             <tr>
@@ -62,12 +59,12 @@ const sourceLabel = (href: string) => {
                 const attrs = linkAttrs(r.href);
                 return (
                   <tr id={evidenceAnchor(r.id)}>
-                    <td class="font-mono">
+                    <td class="ev-cell-id">
                       <a href={`#${evidenceAnchor(r.id)}`}>{r.id}</a>
                     </td>
-                    <td>{r.label}</td>
+                    <td class="ev-cell-what">{r.label}</td>
                     <td>{r.issuer}</td>
-                    <td class="font-mono">{r.year || '—'}</td>
+                    <td class="font-mono">{r.year}</td>
                     <td>
                       <a href={r.href} target={attrs.target} rel={attrs.rel}>
                         {sourceLabel(r.href)} · {c.verify}
@@ -80,6 +77,9 @@ const sourceLabel = (href: string) => {
           </tbody>
         </table>
       </div>
+      <p class="ev-note">
+        {c.note} <a href={evidenceHomeAnchor[lang]}>{c.noteLink}</a>
+      </p>
     </div>
   </section>
 </BaseLayout>

@@ -8,6 +8,7 @@ import { evidence } from '../config';
  * en local y falla en CI sin build (ver dist.ts).
  */
 const HOMES = ['index.html', 'en/index.html', 'ca/index.html'];
+const EVIDENCE_PAGES = ['evidencias/index.html', 'en/evidence/index.html', 'ca/evidencies/index.html'];
 
 /** Texto que ve o escucha el visitante: <body> sin scripts ni estilos, mas
  *  aria-label, alt, title y los data-* que la ficha pinta como texto. */
@@ -39,12 +40,14 @@ describeDist('tabla de pruebas en las portadas (dist)', () => {
 
   it.each(HOMES)('%s: ninguna raya (—) en el texto visible ni en los textos accesibles', (rel) => {
     const text = visibleText(readFileSync(distPath(rel), 'utf8'));
-    // Pendiente conocido, fuera de esta tarea: el titulo de PhishLab en
-    // projects.<lang>.json ("PhishLab — ..."), que pinta la seccion Proyectos.
-    // Cualquier otra raya hace fallar el test.
-    const hits = [...text.matchAll(/(\S+) — /g)].map((m) => m[0]).filter((h) => h !== 'PhishLab — ');
-    expect(hits).toEqual([]);
-    expect(text.match(/—/g)?.length ?? 0).toBe(text.match(/PhishLab — /g)?.length ?? 0);
+    expect([...text.matchAll(/\S*\s?—\s?\S*/g)].map((m) => m[0])).toEqual([]);
+  });
+
+  it.each(EVIDENCE_PAGES)('%s: sin raya, sin style= y con la nota que enlaza a #e-05', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    expect(visibleText(html)).not.toContain('—');
+    expect(html).not.toMatch(/\sstyle="/);
+    expect(html).toMatch(/<p class="ev-note">[\s\S]*?href="\/((en|ca)\/)?#e-05"/);
   });
 
   it.each(HOMES)('%s: conserva #perfil, el aviso de disponibilidad y la lectura de ajustes', (rel) => {

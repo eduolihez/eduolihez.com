@@ -57,45 +57,35 @@ const t = {
 const topFeatures = app.features.slice(0, 3);
 ---
 
-<section class="relative overflow-hidden border-b border-bg-border py-24 sm:py-32">
-  <div class="container-page max-w-3xl text-center">
-    <div class="reveal mx-auto mb-8 flex flex-col items-center">
-      <div class="relative mb-6">
-        <img
-          src={app.iconPath}
-          alt={`Icono de ${app.name}`}
-          width="80"
-          height="80"
-          class="h-20 w-20 rounded-2xl border border-bg-border bg-bg-card object-contain p-3"
-        />
-        <span class="absolute -bottom-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-bg bg-mark text-on-mark">
-          <Icon name="check" class="h-4 w-4" />
-        </span>
-      </div>
-      <h1 class="page-title">{app.name}</h1>
-      <p class="max-w-xl text-base leading-relaxed text-text-muted sm:text-lg">
-        <strong class="text-text">{app.name}</strong> {t.heroSuffix}
-        {' '}{pick(app.tagline, lang)}
-      </p>
+<section class="border-b border-bg-border py-14 sm:py-20">
+  <div class="container-page">
+    <div class="app-meta app-meta--top">
+      <img src={app.iconPath} alt={`Icono de ${app.name}`} width="40" height="40" class="app-icon" />
+      <span class="app-status app-status--ok">
+        <Icon name="check" class="h-4 w-4" /> {t.installed}
+      </span>
     </div>
+    <h1 class="page-title"><span class="fam-mark bg-fam-proj" aria-hidden="true"></span>{app.name}</h1>
+    <p class="page-lede">
+      <strong class="text-text">{app.name}</strong> {t.heroSuffix}
+      {' '}{pick(app.tagline, lang)}
+    </p>
   </div>
 </section>
 
-<section class="border-b border-bg-border bg-bg-soft py-20 sm:py-28">
-  <div class="container-page max-w-4xl">
-    <div class="reveal mb-12 text-center">
+<section class="border-b border-bg-border py-14 sm:py-20">
+  <div class="container-page">
+    <div class="sec-head">
       <h2 class="section-title">{t.quickStart}</h2>
     </div>
 
-    <ol class="reveal grid gap-10 sm:grid-cols-3">
+    <ol class="app-steps">
       {
         app.howItWorks.map((step, i) => (
-          <li class="text-center">
-            <span class="mx-auto mb-3 block font-mono text-lg font-semibold tabular-nums text-accent">
-              {i + 1}
-            </span>
-            <h3 class="mb-2 text-base font-semibold text-text">{pick(step.title, lang)}</h3>
-            <p class="mx-auto max-w-xs text-sm leading-relaxed text-text-muted">{pick(step.description, lang)}</p>
+          <li>
+            <span class="app-step-n">{i + 1}</span>
+            <h3 class="app-step-title">{pick(step.title, lang)}</h3>
+            <p>{pick(step.description, lang)}</p>
           </li>
         ))
       }
@@ -103,19 +93,18 @@ const topFeatures = app.features.slice(0, 3);
   </div>
 </section>
 
-<section class="border-b border-bg-border py-20 sm:py-28">
-  <div class="container-page max-w-4xl">
-    <div class="reveal mb-12 text-center">
+<section class="border-b border-bg-border py-14 sm:py-20">
+  <div class="container-page">
+    <div class="sec-head">
       <h2 class="section-title">{t.highlights}</h2>
     </div>
 
-    <ul class="reveal grid gap-6 sm:grid-cols-3">
+    <ul class="spec-list">
       {
         topFeatures.map((f) => (
-          <li class="border-t border-bg-border pt-5 text-center">
-            <Icon name={f.icon} class="mx-auto mb-3 h-5 w-5 text-accent" />
-            <h3 class="mb-2 text-base font-semibold text-text">{pick(f.title, lang)}</h3>
-            <p class="text-sm leading-relaxed text-text-muted">{pick(f.description, lang)}</p>
+          <li class="spec-row">
+            <h3 class="spec-term">{pick(f.title, lang)}</h3>
+            <p class="spec-desc">{pick(f.description, lang)}</p>
           </li>
         ))
       }
@@ -123,39 +112,39 @@ const topFeatures = app.features.slice(0, 3);
   </div>
 </section>
 
-<section class="py-20 sm:py-28">
-  <div class="container-page max-w-2xl text-center">
-    <div class="reveal mb-8">
+<section class="py-14 sm:py-20">
+  <div class="container-page">
+    <div class="sec-head">
       <h2 class="section-title">
         {lang === 'en' ? 'Enjoying it so far?' : '¿Te está siendo útil?'}
       </h2>
     </div>
 
-    <div class="reveal mb-10 flex flex-wrap justify-center gap-3">
+    <div class="app-ctas">
       {
         app.links.chromeWebStore && (
-          <a href={app.links.chromeWebStore} class="btn-primary min-h-11" target="_blank" rel="noopener noreferrer">
+          <a href={app.links.chromeWebStore} class="btn-primary" target="_blank" rel="noopener noreferrer">
             <Icon name="store" class="h-4 w-4" /> {t.chrome}
           </a>
         )
       }
       {
         app.links.firefoxAddons && (
-          <a href={app.links.firefoxAddons} class="btn-ghost min-h-11" target="_blank" rel="noopener noreferrer">
+          <a href={app.links.firefoxAddons} class="btn-ghost" target="_blank" rel="noopener noreferrer">
             <Icon name="external" class="h-4 w-4" /> {t.firefox}
           </a>
         )
       }
-      <a href={moreHref} class="btn-ghost min-h-11">
+      <a href={moreHref} class="btn-ghost">
         <Icon name="shield" class="h-4 w-4" /> {t.more}
       </a>
     </div>
 
-    <p class="reveal font-mono text-xs text-text-faint">
+    <p class="doc-meta app-credit">
       {t.credit}{' '}
-      <a href="/" class="link-accent">{t.creditLink}</a>
+      <a href="/">{t.creditLink}</a>
       {' · '}
-      <a href="/projects/" class="link-accent">{t.otherProjects}</a>
+      <a href="/projects/">{t.otherProjects}</a>
     </p>
   </div>
 </section>

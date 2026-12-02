@@ -42,7 +42,9 @@ export const evidenceCopy: Record<Lang, Record<string, string>> = {
     description:
       'Índice de evidencias verificables de Eduardo Olivares: credenciales y archivos con emisor, año, fuente y enlace permanente.',
     h1: 'Evidencias',
-    lede: 'Cada afirmación del perfil tiene una fuente. Aquí están todas, con su emisor, su año si consta y un enlace permanente.',
+    lede: 'Credenciales y archivos que respaldan el perfil, con su emisor, su año si consta y un enlace permanente.',
+    note: 'El resto de celdas de la tabla (puestos, proyectos y herramientas) tienen su fuente en la portada.',
+    noteLink: 'Ver la tabla completa',
     id: 'ID',
     what: 'Evidencia',
     issuer: 'Emisor',
@@ -61,7 +63,9 @@ export const evidenceCopy: Record<Lang, Record<string, string>> = {
     description:
       'Index of verifiable evidence for Eduardo Olivares: credentials and files with issuer, year, source and permalink.',
     h1: 'Evidence',
-    lede: 'Every claim on the profile has a source. All of them are listed here with issuer, year when known, and a permalink.',
+    lede: 'Credentials and files that back the profile, with issuer, year when known, and a permalink.',
+    note: 'The other cells of the table (roles, projects and tools) are sourced on the home page.',
+    noteLink: 'See the full table',
     id: 'ID',
     what: 'Evidence',
     issuer: 'Issuer',
@@ -80,7 +84,9 @@ export const evidenceCopy: Record<Lang, Record<string, string>> = {
     description:
       "Índex d'evidències verificables d'Eduardo Olivares: credencials i fitxers amb emissor, any, font i enllaç permanent.",
     h1: 'Evidències',
-    lede: "Cada afirmació del perfil té una font. Aquí hi són totes, amb l'emissor, l'any si consta i un enllaç permanent.",
+    lede: "Credencials i fitxers que avalen el perfil, amb l'emissor, l'any si consta i un enllaç permanent.",
+    note: "La resta de cel·les de la taula (llocs de feina, projectes i eines) tenen la font a la portada.",
+    noteLink: 'Veure la taula completa',
     id: 'ID',
     what: 'Evidència',
     issuer: 'Emissor',
@@ -100,4 +106,11 @@ export const evidencePaths: Record<Lang, string> = {
   es: '/evidencias/',
   en: '/en/evidence/',
   ca: '/ca/evidencies/',
+};
+
+/** Primera celda que no sale en /evidencias (puestos): la nota enlaza aqui. */
+export const evidenceHomeAnchor: Record<Lang, string> = {
+  es: '/#e-05',
+  en: '/en/#e-05',
+  ca: '/ca/#e-05',
 };

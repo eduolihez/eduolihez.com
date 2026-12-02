@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evidenceCopy, evidencePaths, evidenceRows, isCredentialEvidence, issuerOf } from './evidencePage';
+import { evidenceCopy, evidenceHomeAnchor, evidencePaths, evidenceRows, isCredentialEvidence, issuerOf } from './evidencePage';
 import { evidence } from '../config';
 
 describe('evidencePage', () => {
@@ -29,6 +29,22 @@ describe('evidencePage', () => {
     for (const l of ['es', 'en', 'ca'] as const) {
       expect(evidenceCopy[l].h1).toBeTruthy();
       expect(evidencePaths[l]).toMatch(/\/$/);
+    }
+  });
+  it('lists exactly the credential and file cells (E-01..E-04, E-08..E-10)', () => {
+    expect(evidenceRows().map((r) => r.id)).toEqual(['E-01', 'E-02', 'E-03', 'E-04', 'E-08', 'E-09', 'E-10']);
+  });
+  it('explains in every language where the other cells live and links to #e-05', () => {
+    for (const l of ['es', 'en', 'ca'] as const) {
+      expect(evidenceCopy[l].note).toBeTruthy();
+      expect(evidenceCopy[l].noteLink).toBeTruthy();
+      expect(evidenceHomeAnchor[l]).toMatch(/^\/(en\/|ca\/)?#e-05$/);
+    }
+    expect(evidenceHomeAnchor.es).toBe('/#e-05');
+  });
+  it('has no em dash in any copy', () => {
+    for (const l of ['es', 'en', 'ca'] as const) {
+      for (const v of Object.values(evidenceCopy[l])) expect(v).not.toContain('—');
     }
   });
 });

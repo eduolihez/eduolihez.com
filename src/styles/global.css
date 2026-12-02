@@ -2500,3 +2500,209 @@ a.post-row:hover .post-title {
 .doc-section li::marker {
   color: var(--color-text-faint);
 }
+
+/* --- /evidencias --- */
+.evidence-table {
+  border-top: 1px solid var(--color-text);
+}
+.evidence-table thead th {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.evidence-table tbody tr:hover {
+  background: var(--color-bg-soft);
+}
+.ev-cell-id {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+.ev-cell-what {
+  color: var(--color-text-title);
+  font-weight: 600;
+}
+.ev-note {
+  max-width: 65ch;
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+/* --- Apps y proyectos (familia ambar en la marca del titular) --- */
+.app-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+.app-meta--top {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+.app-icon {
+  width: 40px;
+  height: 40px;
+  padding: 0.375rem;
+  border: 1px solid var(--color-bg-border);
+  object-fit: contain;
+}
+.app-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  font-weight: 600;
+}
+.app-status--ok {
+  color: var(--color-text);
+}
+.app-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+.app-unpublished {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+.app-shot {
+  border: 1px solid var(--color-bg-border);
+}
+.app-mockup {
+  border: 1px solid var(--color-bg-border);
+  border-top-color: var(--color-text);
+}
+.app-mockup > div {
+  padding: 1rem 1.25rem;
+}
+.app-mockup > div + div {
+  border-top: 1px solid var(--color-bg-border);
+}
+.app-mockup dt {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.app-mockup dd {
+  margin-top: 0.375rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+.app-mockup .is-after dd {
+  color: var(--color-text-title);
+}
+.app-steps {
+  display: grid;
+  border-top: 1px solid var(--color-bg-border);
+  border-left: 1px solid var(--color-bg-border);
+}
+@media (min-width: 640px) {
+  .app-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.app-steps > li {
+  padding: 1rem 1.25rem 1.25rem;
+  border-right: 1px solid var(--color-bg-border);
+  border-bottom: 1px solid var(--color-bg-border);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+.app-step-n {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.app-step-title {
+  margin-bottom: 0.375rem;
+  font-size: 1rem;
+  color: var(--color-text-title);
+}
+.app-points {
+  max-width: 44rem;
+  border-top: 1px solid var(--color-bg-border);
+}
+.app-points li {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--color-bg-border);
+  line-height: 1.6;
+  color: var(--color-text);
+}
+.app-sub {
+  margin: 2.5rem 0 1rem;
+  font-size: 1rem;
+  color: var(--color-text-title);
+}
+.app-perms th {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.app-perms td {
+  color: var(--color-text-muted);
+}
+.app-faq {
+  border-top: 1px solid var(--color-bg-border);
+}
+.app-faq > details {
+  border-bottom: 1px solid var(--color-bg-border);
+}
+.app-credit {
+  margin-top: 2rem;
+}
+
+/* --- Perfil SOC --- */
+.soc-block {
+  max-width: 44rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-bg-border);
+}
+.soc-block ul {
+  list-style: square;
+  padding-left: 1.25rem;
+  line-height: 1.7;
+  color: var(--color-text);
+}
+.soc-block li + li {
+  margin-top: 0.5rem;
+}
+.soc-block li::marker {
+  color: var(--color-text-faint);
+}
+.soc-faq > div {
+  padding-block: 0.875rem;
+  border-bottom: 1px solid var(--color-bg-border);
+}
+
+/* --- Errores --- */
+.error-page__title {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--color-text-title);
+}
+.error-page__summary {
+  color: var(--color-text-muted);
+}
+.error-page__meta {
+  border-top-color: var(--color-bg-border);
+  color: var(--color-text-muted);
+}

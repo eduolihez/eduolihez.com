@@ -1,5 +1,5 @@
 /**
- * Mapa articulo ES -> articulo CA (el mismo contenido, traducido).
+ * Mapas de traduccion de articulos: ES -> CA y ES -> EN (el mismo contenido).
  * ---------------------------------------------------------------------------
  * Los articulos viven en MySQL y cada idioma tiene sus propias filas con su
  * propio slug, asi que nada en la base de datos dice que dos filas son el
@@ -43,11 +43,36 @@ export const POST_TRANSLATIONS_CA: Readonly<Record<string, string>> = {
   'ransomware-que-hacer-en-las-primeras-24-horas': 'ransomware-que-fer-en-les-primeres-24-hores',
   'certificaciones-para-empezar-como-analista-soc': 'certificacions-per-comencar-com-a-analista-soc-quines-valen-la-pena',
   'auditar-permisos-de-microsoft-365-en-una-tarde': 'auditar-els-permisos-de-microsoft-365-en-una-tarda',
+  'ia-en-el-soc-que-automatiza-hoy-y-que-sigue-siendo-humano': 'ia-al-soc-que-automatitza-avui-i-que-continua-sent-huma',
+  'eventos-de-windows-para-triaje-soc-4624-4625-4688': 'esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688',
+  'kql-para-analistas-soc-consultas-base-defender': 'kql-per-a-analistes-soc-consultes-base-a-defender',
+};
+
+/**
+ * Mapa articulo ES -> articulo EN. Misma fuente de verdad que el de CA: la
+ * clave es siempre el slug espanol, el articulo "ancla" del grupo. Solo hay
+ * 5 articulos en ingles (posts.en.json); el resto no tiene version EN y no
+ * declara hreflang a ella.
+ */
+export const POST_TRANSLATIONS_EN: Readonly<Record<string, string>> = {
+  'ia-en-el-soc-que-automatiza-hoy-y-que-sigue-siendo-humano': 'ai-in-the-soc-what-it-automates-today-and-what-stays-human',
+  'eventos-de-windows-para-triaje-soc-4624-4625-4688': 'windows-events-for-soc-triage-4624-4625-4688',
+  'kql-para-analistas-soc-consultas-base-defender': 'kql-for-soc-analysts-base-queries-in-defender',
+  'active-directory-los-primeros-diez-cambios-en-cualquier-dominio-nuevo': 'active-directory-first-ten-changes-on-any-new-domain',
+  'comprobar-si-una-contrasena-esta-filtrada-sin-enviarsela-a-nadie': 'check-if-a-password-leaked-without-sending-it-to-anyone',
 };
 
 const ES_BY_CA: Readonly<Record<string, string>> = Object.fromEntries(
   Object.entries(POST_TRANSLATIONS_CA).map(([es, ca]) => [ca, es]),
 );
+
+const ES_BY_EN: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(POST_TRANSLATIONS_EN).map(([es, en]) => [en, es]),
+);
+
+export function enSlugFor(esSlug: string): string | undefined {
+  return POST_TRANSLATIONS_EN[esSlug];
+}
 
 export function caSlugFor(esSlug: string): string | undefined {
   return POST_TRANSLATIONS_CA[esSlug];
@@ -57,20 +82,50 @@ export function esSlugFor(caSlug: string): string | undefined {
   return ES_BY_CA[caSlug];
 }
 
+export type PostLang = 'es' | 'ca' | 'en';
+
+/**
+ * Slugs de un articulo en cada idioma (solo los PUBLICADOS en este build),
+ * o undefined si no tiene ninguna traduccion publicada. La version espanola
+ * es el ancla y siempre existe. `published` son los slugs que la API devuelve
+ * de verdad por idioma: si el mapa dice que existe una version pero todavia
+ * no se ha importado a la base de datos, no se anuncia (un hreflang a una
+ * pagina que no existe es peor que no ponerlo).
+ */
+export function postGroup(
+  lang: PostLang,
+  slug: string,
+  published: { ca?: ReadonlySet<string>; en?: ReadonlySet<string> },
+): Partial<Record<PostLang, string>> | undefined {
+  const es = lang === 'es' ? slug : lang === 'ca' ? esSlugFor(slug) : ES_BY_EN[slug];
+  if (!es) return undefined;
+  const ca = caSlugFor(es);
+  const en = enSlugFor(es);
+  const group: Partial<Record<PostLang, string>> = { es };
+  if (ca && published.ca?.has(ca)) group.ca = ca;
+  if (en && published.en?.has(en)) group.en = en;
+  return Object.keys(group).length > 1 ? group : undefined;
+}
+
+const POST_PREFIX: Record<PostLang, string> = { es: '/blog/post/', ca: '/ca/blog/post/', en: '/en/blog/post/' };
+
 /**
  * Alternos hreflang de un articulo, o undefined si no tiene traduccion
- * publicada. `publishedCa` son los slugs catalanes que la API devuelve de
- * verdad en este build: si el mapa dice que existe una version catalana pero
- * todavia no se ha importado a la base de datos, no se anuncia (un hreflang a
- * una pagina que no existe es peor que no ponerlo).
+ * publicada. Es RECIPROCO: las paginas ES, CA y EN de un mismo articulo
+ * obtienen exactamente el mismo conjunto (cada una se lista a si misma y a
+ * las demas), porque todas pasan por postGroup con los mismos publicados.
  */
 export function postAlternates(
-  lang: 'es' | 'ca',
+  lang: PostLang,
   slug: string,
   publishedCa: ReadonlySet<string>,
+  publishedEn: ReadonlySet<string> = new Set(),
 ): Partial<Record<Lang, string>> | undefined {
-  const es = lang === 'es' ? slug : esSlugFor(slug);
-  const ca = lang === 'ca' ? slug : caSlugFor(slug);
-  if (!es || !ca || !publishedCa.has(ca)) return undefined;
-  return { es: `/blog/post/${es}/`, ca: `/ca/blog/post/${ca}/` };
+  const group = postGroup(lang, slug, { ca: publishedCa, en: publishedEn });
+  if (!group) return undefined;
+  const out: Partial<Record<Lang, string>> = {};
+  for (const l of ['es', 'ca', 'en'] as const) {
+    if (group[l]) out[l] = `${POST_PREFIX[l]}${group[l]}/`;
+  }
+  return out;
 }

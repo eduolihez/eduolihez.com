@@ -7,10 +7,9 @@
  */
 import { SITE } from '../config';
 import type { PostDetail } from './posts';
-import { POST_TRANSLATIONS_CA } from './postTranslations';
+import { postGroup, type PostLang } from './postTranslations';
 
 const POST_PATHS: Record<string, string> = { es: '/blog/post/', en: '/en/blog/post/', ca: '/ca/blog/post/' };
-const HREFLANGS: Record<string, string[]> = { es: ['es-ES', 'es', 'x-default'], ca: ['ca-ES', 'ca'] };
 const LANG_NAMES: Record<string, string> = { es: 'espanol', en: 'ingles', ca: 'catalan' };
 
 export function postUrl(lang: string, slug: string): string {
@@ -28,24 +27,22 @@ function byLastmodDesc(a: PostDetail, b: PostDetail): number {
 }
 
 export function buildPostsSitemap(posts: PostDetail[]): string {
-  const publishedCa = new Set(posts.filter((p) => p.lang === 'ca').map((p) => p.slug));
-  const esByCa = new Map(Object.entries(POST_TRANSLATIONS_CA).map(([es, ca]) => [ca, es]));
+  const published = {
+    ca: new Set(posts.filter((p) => p.lang === 'ca').map((p) => p.slug)),
+    en: new Set(posts.filter((p) => p.lang === 'en').map((p) => p.slug)),
+  };
   const entries = [...posts].sort(byLastmodDesc).map((p) => {
-    let alt: { es: string; ca: string } | null = null;
-    if (p.lang === 'es' && POST_TRANSLATIONS_CA[p.slug] && publishedCa.has(POST_TRANSLATIONS_CA[p.slug]!)) {
-      alt = { es: p.slug, ca: POST_TRANSLATIONS_CA[p.slug]! };
-    } else if (p.lang === 'ca' && esByCa.has(p.slug)) {
-      alt = { es: esByCa.get(p.slug)!, ca: p.slug };
-    }
+    // Mismo grupo (y por tanto mismo conjunto reciproco) que el hreflang de
+    // las paginas: ver postGroup en postTranslations.ts.
+    const alt = postGroup(p.lang as PostLang, p.slug, published);
     let xml = `  <url>\n    <loc>${esc(postUrl(p.lang, p.slug))}</loc>\n`;
     const day = (p.updated_at || p.published_at).slice(0, 10);
     if (day) xml += `    <lastmod>${day}</lastmod>\n`;
     if (alt) {
-      for (const l of ['es', 'ca'] as const) {
-        for (const hreflang of HREFLANGS[l]!) {
-          xml += `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${esc(postUrl(l, alt[l]))}"/>\n`;
-        }
+      for (const l of ['es', 'ca', 'en'] as const) {
+        if (alt[l]) xml += `    <xhtml:link rel="alternate" hreflang="${l}" href="${esc(postUrl(l, alt[l]!))}"/>\n`;
       }
+      xml += `    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(postUrl('es', alt.es!))}"/>\n`;
     }
     return `${xml}  </url>\n`;
   });

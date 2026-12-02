@@ -2,9 +2,8 @@
 /**
  * /en/blog/post/<slug>/ — Article detail, generated at build time.
  * Same pattern as src/pages/blog/post/[slug].astro (see that file for the
- * full "why"); this is the English variant. Returns zero static paths today
- * because there are no published English posts yet -- that is expected, not
- * an error.
+ * full "why"); this is the English variant. Only the posts that exist in English
+ * (posts.en.json) get a page; zero posts would be a valid, empty build.
  */
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import BlogPostBody from '../../../../components/BlogPostBody.astro';
@@ -13,18 +12,28 @@ import { SITE } from '../../../../config';
 import { postSeo } from '../../../../lib/seoText';
 import { extractFaqFromHtml } from '../../../../scripts/seo-graph';
 import { seoOverrides } from '../../../../data/seo-overrides';
-import { fetchAllPostDetails, isoDate, type PostDetail } from '../../../../lib/posts';
+import { fetchAllPostDetails, fetchAllPostSummaries, isoDate, type PostDetail } from '../../../../lib/posts';
+import { postAlternates } from '../../../../lib/postTranslations';
+import type { Lang } from '../../../../i18n/ui';
 
 export async function getStaticPaths() {
   const posts = await fetchAllPostDetails('en');
-  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+  // Same published-slugs rule as the es/ca pages: hreflang only points to
+  // translations that exist, and every page of a group lists the same set.
+  const publishedEn = new Set(posts.map((p) => p.slug));
+  const publishedCa = new Set((await fetchAllPostSummaries('ca')).map((p) => p.slug));
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post, alternates: postAlternates('en', post.slug, publishedCa, publishedEn) },
+  }));
 }
 
 interface Props {
   post: PostDetail;
+  alternates?: Partial<Record<Lang, string>>;
 }
 
-const { post } = Astro.props;
+const { post, alternates } = Astro.props;
 const lang = 'en';
 const t = useTranslations(lang);
 
@@ -44,6 +53,7 @@ const image = new URL(
   description={seo.description}
   lang={lang}
   path={path}
+  alternates={alternates}
   withFaq={false}
   faq={extractFaqFromHtml(post.content)}
   breadcrumbs={[{ name: 'Blog', path: '/en/blog/' }]}

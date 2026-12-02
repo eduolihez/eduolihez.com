@@ -384,10 +384,8 @@ const graph = {
 {
   alternates && (
     <>
-      {alternates.es && <link rel="alternate" hreflang="es-ES" href={new URL(alternates.es, SITE.domain).href} />}
       {alternates.es && <link rel="alternate" hreflang="es" href={new URL(alternates.es, SITE.domain).href} />}
       {alternates.en && <link rel="alternate" hreflang="en" href={new URL(alternates.en, SITE.domain).href} />}
-      {alternates.ca && <link rel="alternate" hreflang="ca-ES" href={new URL(alternates.ca, SITE.domain).href} />}
       {alternates.ca && <link rel="alternate" hreflang="ca" href={new URL(alternates.ca, SITE.domain).href} />}
       <link rel="alternate" hreflang="x-default" href={new URL(alternates.es ?? alternates.ca ?? "/", SITE.domain).href} />
     </>

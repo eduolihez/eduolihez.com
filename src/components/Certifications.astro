@@ -12,8 +12,7 @@
  */
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
-import { getImage } from 'astro:assets';
-import { buildLogoMap, fetchCertificationSummaries } from '../lib/certifications';
+import { fetchCertificationSummaries } from '../lib/certifications';
 import StatusPanel from './StatusPanel.astro';
 import CertRow from './CertRow.astro';
 
@@ -30,13 +29,7 @@ const apiUrl = '/data/certifications.json';
 // cuanto carga (ver #certs-grid mas abajo) -- esto solo evita que un
 // rastreador sin JS vea el contenedor vacio.
 const ssrCerts = await fetchCertificationSummaries(lang);
-// Logos a 192 px (>3x de la caja de 56 px, nitidos en pantallas densas) en WebP; image.domains en
-// astro.config.mjs autoriza a images.credly.com.
-const LOGO_WIDTH = 192;
-const logoMap = await buildLogoMap(ssrCerts, async (src) => {
-  const img = await getImage({ src, inferSize: true, width: LOGO_WIDTH, format: 'webp' });
-  return img.src;
-});
+// Sin logos de Credly: cada fila lleva el monograma del emisor (ver CertRow).
 
 // Destacadas visibles (= DEFAULT_LIMIT de scripts/certifications.ts); el resto va
 // en <details> pero SIEMPRE en el HTML estatico (SEO).
@@ -82,16 +75,15 @@ const labels = {
         class="border-t border-bg-border bg-bg-card"
         data-api={apiUrl}
         data-labels={JSON.stringify(labels)}
-        data-logos={JSON.stringify(logoMap)}
       >
-        {ssrCerts.slice(0, FEATURED).map((c) => <CertRow cert={c} logoMap={logoMap} />)}
+        {ssrCerts.slice(0, FEATURED).map((c) => <CertRow cert={c} />)}
         {
           ssrCerts.length > FEATURED && (
             <details class="certs-more">
               <summary class="certs-more-summary">
                 {pick('Ver todas', 'Veure-les totes', 'Show all')} ({ssrCerts.length})
               </summary>
-              {ssrCerts.slice(FEATURED).map((c) => <CertRow cert={c} logoMap={logoMap} />)}
+              {ssrCerts.slice(FEATURED).map((c) => <CertRow cert={c} />)}
             </details>
           )
         }

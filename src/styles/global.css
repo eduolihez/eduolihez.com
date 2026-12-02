@@ -2299,9 +2299,20 @@ a.post-row:hover .post-row-title {
   border-radius: 0;
 }
 
-/* Certificaciones: insignia y emisor rectos. */
+/* Certificaciones: insignia y emisor rectos. Un solo tratamiento: monograma
+   del emisor en --on-fam sobre --fam-cert (>= 4.5:1 en claro y oscuro). */
 .cert-badge {
   border-radius: 2px;
+}
+.cert-badge--mono {
+  padding: 0;
+  border-color: transparent;
+  background-color: var(--fam-cert);
+  color: var(--on-fam);
+  font-family: var(--font-sans);
+  font-size: 1.1875rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
 }
 .cert-issuer {
   border-radius: 0;

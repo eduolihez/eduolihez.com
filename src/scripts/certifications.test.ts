@@ -107,31 +107,7 @@ describe('initCerts()', () => {
     expect(bare.querySelector('.cert-year')?.textContent).toBe('');
   });
 
-  it('usa la version optimizada del logo cuando el build la genero (data-logos)', async () => {
-    const grid = setupGrid();
-    const fortinetLogo = 'https://images.credly.com/images/f/fortinet.png';
-    grid.dataset.logos = JSON.stringify({ [fortinetLogo]: '/_astro/fortinet.webp' });
-    mockFetchOnce({
-      ok: true,
-      json: () =>
-        Promise.resolve([
-          { ...sampleCert, logo_url: fortinetLogo },
-          { ...sampleCert, issuer: 'Microsoft', logo_url: 'https://x.test/ms.png' },
-        ]),
-    });
-
-    initCerts();
-    await vi.waitFor(() => expect(grid.querySelectorAll('img').length).toBe(2));
-
-    const srcs = [...grid.querySelectorAll('img')].map((img) => img.getAttribute('src'));
-    expect(srcs).toContain('/_astro/fortinet.webp');
-    // Sin entrada en el mapa: se queda el original.
-    expect(srcs).toContain('https://x.test/ms.png');
-    // El nombre y el emisor ya son texto visible: el logo es decorativo.
-    expect([...grid.querySelectorAll('img')].every((img) => img.alt === '')).toBe(true);
-  });
-
-  it('con logo: insignia 56x56 con img decorativa; sin logo: monograma del emisor (ambas ramas)', async () => {
+  it('un solo tratamiento: monograma del emisor aunque la API traiga logo', async () => {
     const grid = setupGrid();
     mockFetchOnce({
       ok: true,
@@ -147,13 +123,8 @@ describe('initCerts()', () => {
     await vi.waitFor(() => expect(grid.querySelectorAll('.cert-row').length).toBe(3));
 
     const [withLogo, mono, mono2] = Array.from(grid.querySelectorAll('.cert-row'));
-    const img = withLogo.querySelector('.cert-badge img')!;
-    expect(img.getAttribute('width')).toBe('56');
-    expect(img.getAttribute('height')).toBe('56');
-    expect((img as HTMLImageElement).loading).toBe('lazy');
-    expect(img.getAttribute('alt')).toBe('');
-    expect(withLogo.querySelector('.cert-badge--mono')).toBeNull();
-    expect(mono.querySelector('img')).toBeNull();
+    expect(grid.querySelector('img')).toBeNull();
+    expect(withLogo.querySelector('.cert-badge--mono')?.textContent).toBe(issuerInitials(sampleCert.issuer));
     expect(mono.querySelector('.cert-badge--mono')?.textContent).toBe('TM');
     expect(mono.querySelector('.cert-badge--mono')?.getAttribute('aria-hidden')).toBe('true');
     expect(mono2.querySelector('.cert-badge--mono')?.textContent).toBe('CI');

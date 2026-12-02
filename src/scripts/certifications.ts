@@ -68,8 +68,6 @@ export function initCerts(): void {
 
   const apiUrl = grid.dataset.api || '';
   const labels: CertLabels = JSON.parse(grid.dataset.labels || '{}');
-  // Version WebP de cada logo generada en el build (ver buildLogoMap).
-  const logos: Record<string, string> = JSON.parse(grid.dataset.logos || '{}');
 
   let allCerts: Certification[] = [];
   let activeFilter = 'all';
@@ -80,29 +78,16 @@ export function initCerts(): void {
   let loadMoreBase: string | undefined;
 
   /**
-   * Recuadro de insignia: la imagen real de Credly si existe, si no el
-   * monograma del emisor -- nunca una imagen inventada para las certificaciones
-   * que solo tienen PDF (Trend Micro, LinkedIn...). Mismo marcado que CertRow.astro.
+   * Recuadro de insignia: SIEMPRE el monograma del emisor, blanco sobre el
+   * verde azulado de familia (--fam-cert). Un solo tratamiento: los logos de
+   * Credly (hexagonos, circulos, letterbox) rompian el ritmo de la lista.
+   * Mismo marcado que CertRow.astro.
    */
-  function logoBox(logoUrl: string | undefined, issuer: string | undefined): HTMLSpanElement {
+  function logoBox(issuer: string | undefined): HTMLSpanElement {
     const box = document.createElement('span');
-    const logo = safeUrl(logoUrl);
-    if (logo) {
-      box.className = 'cert-badge';
-      const img = document.createElement('img');
-      img.src = logos[logo] ?? logo;
-      img.alt = '';
-      img.width = 56;
-      img.height = 56;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.className = 'cert-badge-img';
-      box.appendChild(img);
-    } else {
-      box.className = 'cert-badge cert-badge--mono';
-      box.setAttribute('aria-hidden', 'true');
-      box.textContent = issuerInitials(issuer);
-    }
+    box.className = 'cert-badge cert-badge--mono';
+    box.setAttribute('aria-hidden', 'true');
+    box.textContent = issuerInitials(issuer);
     return box;
   }
 
@@ -233,7 +218,7 @@ export function initCerts(): void {
       (row as HTMLAnchorElement).rel = 'noopener noreferrer';
     }
 
-    row.appendChild(logoBox(c.logo_url, c.issuer));
+    row.appendChild(logoBox(c.issuer));
 
     const text = document.createElement('span');
     text.className = 'min-w-0';

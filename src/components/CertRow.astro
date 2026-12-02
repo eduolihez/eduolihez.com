@@ -1,6 +1,6 @@
 ---
 /**
- * <CertRow /> - Fila estatica de una certificacion (insignia, cintillo emisor + ano, nombre). Mismo marcado que makeCertRow() de src/scripts/certifications.ts: es
+ * <CertRow /> - Fila estatica de una certificacion (monograma del emisor, cintillo emisor + ano, nombre). Mismo marcado que makeCertRow() de src/scripts/certifications.ts: es
  * lo que ven buscadores y visitantes sin JS hasta que initCerts() la repinta.
  */
 import { safeUrl } from '../scripts/shared';
@@ -9,10 +9,8 @@ import type { CertificationSummary } from '../lib/certifications';
 
 interface Props {
   cert: CertificationSummary;
-  logoMap: Record<string, string>;
 }
-const { cert: c, logoMap } = Astro.props;
-const logo = safeUrl(c.logo_url);
+const { cert: c } = Astro.props;
 const link = safeUrl(c.credential_url);
 const Tag = link ? 'a' : 'div';
 ---
@@ -23,13 +21,7 @@ const Tag = link ? 'a' : 'div';
   rel={link ? 'noopener noreferrer' : undefined}
   class="cert-row"
 >
-  {logo ? (
-    <span class="cert-badge">
-      <img src={logoMap[logo] ?? logo} alt="" width="56" height="56" loading="lazy" decoding="async" class="cert-badge-img" />
-    </span>
-  ) : (
-    <span class="cert-badge cert-badge--mono" aria-hidden="true">{issuerInitials(c.issuer)}</span>
-  )}
+  <span class="cert-badge cert-badge--mono" aria-hidden="true">{issuerInitials(c.issuer)}</span>
   <span class="min-w-0">
     <span class="cert-meta">
       <span class="cert-issuer">{c.issuer}</span>

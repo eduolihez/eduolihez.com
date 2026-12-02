@@ -64,7 +64,7 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
     if (!sameOrigin) {
       return errorPage(403, 'Prohibido', `Origen no válido (${esc(String(origin))} / esperado ${esc(url.origin)}).`);
     }
-    return post(request, db, url, path, deps);
+    return post(request, db, url, path, deps, auth.email);
   }
   if (method !== 'GET' && method !== 'HEAD') return errorPage(405, 'Método no permitido');
 
@@ -83,14 +83,14 @@ function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, url: URL, path: str
   return errorPage(404, 'No encontrado', '<a href="/admin">Volver</a>');
 }
 
-async function post(request: Request, db: D1Like, url: URL, path: string, deps: AdminDeps): Promise<Response> {
-  if (path === '/admin/apps') return createApp(db, url, await request.formData(), deps);
+async function post(request: Request, db: D1Like, url: URL, path: string, deps: AdminDeps, actor: string): Promise<Response> {
+  if (path === '/admin/apps') return createApp(db, url, await request.formData(), deps, actor);
   const m = path.match(/^\/admin\/app\/([a-z0-9-]+)\/(key|origins|delete)$/);
   if (!m || !SLUG_RE.test(m[1])) return errorPage(404, 'No encontrado', '<a href="/admin">Volver</a>');
   const [, slug, action] = m;
   if (slug === WEB_SLUG) return errorPage(403, 'Prohibido', 'La app de la web no se modifica desde aquí.');
   const form = await request.formData();
-  if (action === 'key') return rotateKey(db, url, slug, deps);
-  if (action === 'origins') return saveOrigins(db, url, slug, form);
-  return removeApp(db, url, slug, form);
+  if (action === 'key') return rotateKey(db, url, slug, deps, actor);
+  if (action === 'origins') return saveOrigins(db, url, slug, form, deps, actor);
+  return removeApp(db, url, slug, form, deps, actor);
 }

@@ -150,11 +150,11 @@ export async function setOrigins(db: D1Like, slug: string, origins: string[]): P
   return res.meta?.changes ?? 0;
 }
 
-/** Borra la app y sus eventos. Devuelve las apps borradas (0 si no existia). */
-export async function deleteApp(db: D1Like, slug: string): Promise<number> {
-  await db.prepare('DELETE FROM app_events WHERE app_id = (SELECT id FROM apps WHERE slug = ?)').bind(slug).run();
+/** Borra la app y sus eventos. Devuelve cuantas apps (0 si no existia) y cuantos eventos se borraron. */
+export async function deleteApp(db: D1Like, slug: string): Promise<{ apps: number; events: number }> {
+  const ev = await db.prepare('DELETE FROM app_events WHERE app_id = (SELECT id FROM apps WHERE slug = ?)').bind(slug).run();
   const res = await db.prepare('DELETE FROM apps WHERE slug = ?').bind(slug).run();
-  return res.meta?.changes ?? 0;
+  return { apps: res.meta?.changes ?? 0, events: ev.meta?.changes ?? 0 };
 }
 
 /** Devuelve las filas insertadas (0 si el slug ya existe). */

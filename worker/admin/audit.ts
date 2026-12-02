@@ -1,0 +1,108 @@
+/**
+ * audit.ts - Registro de auditoria del panel (tabla admin_audit, migracion 0002).
+ * Solo acceso a D1, sin HTML. Todo es tolerante a que la tabla aun no exista:
+ * registrar y purgar nunca lanzan (best effort con console.warn sin datos sensibles).
+ * `detail` es un JSON corto SIN secretos: nunca la clave de API ni su hash.
+ */
+import { type D1Like, nowSec } from '../db';
+
+export const AUDIT_ACTIONS = ['app.create', 'app.key_rotate', 'app.origins_update', 'app.delete'] as const;
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+export const isAuditAction = (v: string | null): v is AuditAction => (AUDIT_ACTIONS as readonly string[]).includes(v ?? '');
+
+/** Retencion: igual que los eventos. */
+export const AUDIT_RETENTION_DAYS = 400;
+
+export interface AuditEntry {
+  actor: string;
+  action: AuditAction;
+  app_slug: string | null;
+  /** Solo recuentos y datos no sensibles. */
+  detail?: Record<string, number | string | boolean> | null;
+}
+
+/** Mensaje de error recortado, sin pila ni valores: lo justo para el log. */
+const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 120);
+
+/** true si el error es «la tabla admin_audit no existe» (migracion 0002 sin aplicar). */
+export function isMissingTable(e: unknown): boolean {
+  return /no such table/i.test(errMsg(e));
+}
+
+/**
+ * Guarda una fila de auditoria. Best effort: si falla (tabla ausente o lo que
+ * sea) devuelve false y deja un console.warn con la accion y el motivo, nunca
+ * el actor ni el detalle. `prepare` va dentro del try (en local lanza al instante).
+ */
+export async function recordAudit(db: D1Like, entry: AuditEntry, now?: () => Date): Promise<boolean> {
+  try {
+    await db
+      .prepare('INSERT INTO admin_audit (at, actor, action, app_slug, detail) VALUES (?, ?, ?, ?, ?)')
+      .bind(nowSec(now), entry.actor, entry.action, entry.app_slug, entry.detail ? JSON.stringify(entry.detail) : null)
+      .run();
+    return true;
+  } catch (e) {
+    console.warn(`[admin] auditoria no registrada (${entry.action}): ${errMsg(e)}`);
+    return false;
+  }
+}
+
+/** Purga las filas de mas de 400 dias (cron diario). Nunca lanza: la tabla puede no existir. */
+export async function purgeOldAudit(db: D1Like, now?: () => Date): Promise<boolean> {
+  try {
+    await db.prepare('DELETE FROM admin_audit WHERE at < ?').bind(nowSec(now) - AUDIT_RETENTION_DAYS * 86400).run();
+    return true;
+  } catch (e) {
+    console.warn(`[admin] purga de auditoria omitida: ${errMsg(e)}`);
+    return false;
+  }
+}
+
+export interface AuditQuery {
+  accion: AuditAction | null;
+  proyecto: string | null;
+}
+export interface AuditRow {
+  at: number;
+  actor: string;
+  action: string;
+  app_slug: string | null;
+  detail: string | null;
+  /** 1 si el proyecto sigue existiendo (para enlazarlo). */
+  app_exists: number;
+}
+
+function auditWhere(q: AuditQuery): { sql: string; params: unknown[] } {
+  const parts: string[] = [];
+  const params: unknown[] = [];
+  if (q.accion) {
+    parts.push('au.action = ?');
+    params.push(q.accion);
+  }
+  if (q.proyecto) {
+    parts.push('au.app_slug = ?');
+    params.push(q.proyecto);
+  }
+  return { sql: parts.length ? ` WHERE ${parts.join(' AND ')}` : '', params };
+}
+
+/** Lanza si la tabla no existe (quien llama decide el aviso). */
+export async function countAudit(db: D1Like, q: AuditQuery): Promise<number> {
+  const w = auditWhere(q);
+  const row = await db.prepare(`SELECT COUNT(*) AS n FROM admin_audit au${w.sql}`).bind(...w.params).first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
+/** Filas de la mas reciente a la mas antigua. */
+export async function listAudit(db: D1Like, q: AuditQuery, limit: number, offset: number): Promise<AuditRow[]> {
+  const w = auditWhere(q);
+  const { results } = await db
+    .prepare(
+      `SELECT au.at, au.actor, au.action, au.app_slug, au.detail, (a.id IS NOT NULL) AS app_exists
+         FROM admin_audit au LEFT JOIN apps a ON a.slug = au.app_slug${w.sql}
+        ORDER BY au.at DESC, au.id DESC LIMIT ? OFFSET ?`,
+    )
+    .bind(...w.params, limit, offset)
+    .all<AuditRow>();
+  return results;
+}

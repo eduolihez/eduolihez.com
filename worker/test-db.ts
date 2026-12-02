@@ -1,11 +1,15 @@
-/** Solo para tests: D1Like sobre node:sqlite, ejecutando la migracion REAL. */
-import { readFileSync } from 'node:fs';
+/** Solo para tests: D1Like sobre node:sqlite, ejecutando TODAS las migraciones REALES en orden. */
+import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import type { D1Like, D1Stmt } from './db';
 
+const MIGRATIONS = new URL('../migrations/', import.meta.url);
+
 export function makeTestDb(): D1Like & { raw: DatabaseSync } {
   const raw = new DatabaseSync(':memory:');
-  raw.exec(readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8'));
+  for (const f of readdirSync(MIGRATIONS).filter((n) => n.endsWith('.sql')).sort()) {
+    raw.exec(readFileSync(new URL(f, MIGRATIONS), 'utf8'));
+  }
   return {
     raw,
     prepare(sql: string): D1Stmt {

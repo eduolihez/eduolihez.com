@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dailyPurge } from './cron';
+import { purgeOldMessages } from './messages';
 import { makeTestDb } from './test-db';
 
 const NOW = new Date('2026-12-02T10:00:00Z');
@@ -26,6 +27,34 @@ describe('dailyPurge', () => {
     await expect(dailyPurge(db, () => NOW)).resolves.toBeUndefined();
     expect(n(db, 'app_events')).toBe(0);
     expect(warn).toHaveBeenCalledTimes(1);
+  });
+  it('mensajes: borra los de mas de 90 dias y conserva los de 90 justos', async () => {
+    const db = makeTestDb();
+    const ins = db.raw.prepare("INSERT INTO contact_messages (created_at, name, email, message) VALUES (?, ?, 'a@b.co', 'm')");
+    ins.run(T - 90 * 86400, 'justo90');
+    ins.run(T - 90 * 86400 - 1, 'pasado');
+    ins.run(T - 200 * 86400, 'viejo');
+    ins.run(T - 10, 'nuevo');
+    await dailyPurge(db, () => NOW);
+    expect((db.raw.prepare('SELECT name FROM contact_messages ORDER BY id').all() as { name: string }[]).map((r) => r.name)).toEqual(['justo90', 'nuevo']);
+  });
+  it('sin tabla de mensajes purga lo demas, avisa sin datos y no lanza', async () => {
+    const db = makeTestDb();
+    db.raw.exec('DROP TABLE contact_messages');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    db.raw.prepare("INSERT INTO app_events (app_id, event_id, type, created_at) VALUES (1, 'old-event-1', 'x', ?)").run(OLD);
+    db.raw.prepare("INSERT INTO admin_audit (at, actor, action) VALUES (?, 'a', 'app.create')").run(OLD);
+    await expect(dailyPurge(db, () => NOW)).resolves.toBeUndefined();
+    expect(n(db, 'app_events')).toBe(0);
+    expect(n(db, 'admin_audit')).toBe(0);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]![0])).toContain('contact_messages');
+  });
+  it('purgeOldMessages con D1 roto avisa con texto fijo y devuelve false', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const broken = { prepare() { throw new Error('D1_ERROR secreto@example.com'); } };
+    expect(await purgeOldMessages(broken)).toBe(false);
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('secreto');
   });
   it('sin D1 no hace nada', async () => {
     await expect(dailyPurge(undefined)).resolves.toBeUndefined();

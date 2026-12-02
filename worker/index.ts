@@ -53,7 +53,7 @@ export default {
     return env.ASSETS.fetch(request);
   },
 
-  /** Cron diario: purga los eventos y la auditoria de mas de 400 dias (ver ./cron.ts). */
+  /** Cron diario: purga eventos y auditoria (400 dias) y mensajes del buzon (90 dias); ver ./cron.ts. */
   async scheduled(_event: unknown, env: Env): Promise<void> {
     await dailyPurge(env.DB);
   },

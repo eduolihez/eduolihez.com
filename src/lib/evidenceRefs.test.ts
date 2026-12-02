@@ -13,7 +13,7 @@ describe('experienceRef', () => {
 
   it('devuelve el ancla en minusculas', () => {
     const x = experiences[0];
-    expect(experienceRef(x.role.es, x.company)).toEqual({ id: 'E-05', href: '#e-05' });
+    expect(experienceRef(x.role.es, x.company)).toEqual({ id: 'E-05', href: '#e-05', symbol: 'An' });
   });
 
   it('null si el puesto no es una celda (no inventa numero)', () => {

@@ -2235,8 +2235,52 @@ a.post-row:hover .post-row-title {
 .exp-role-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 0.25rem;
+  align-items: center;
+  column-gap: 0.625rem;
+  row-gap: 0.25rem;
+}
+/* Recuadro de familia (simbolo de 2 letras) + E-nn: enlace a la celda #e-nn. */
+.ev-tag {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+.ev-tag > span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ev-tag::after {
+  /* Objetivo tactil >= 44 px sin mover la maqueta. */
+  content: '';
+  position: absolute;
+  inset: -0.625rem -0.25rem;
+}
+.ev-tag:hover {
+  color: var(--color-accent-hover);
+}
+.ev-tag:hover > span:last-child {
+  text-decoration-thickness: 2px;
+}
+.ev-sym {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--on-fam);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
 }
 .exp-row > div:first-child h3 {
   font-weight: 700;

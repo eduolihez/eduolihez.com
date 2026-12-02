@@ -10,10 +10,12 @@ import { evidenceAnchor } from '../scripts/evidence';
 export interface EvidenceRef {
   id: string;
   href: string;
+  /** Simbolo de 2 letras de la celda (mismo que en la tabla). */
+  symbol: string;
 }
 
 function toRef(e: Evidence | undefined): EvidenceRef | null {
-  return e ? { id: e.id, href: `#${evidenceAnchor(e.id)}` } : null;
+  return e ? { id: e.id, href: `#${evidenceAnchor(e.id)}`, symbol: e.symbol } : null;
 }
 
 /** Puesto (experience.ts): misma empresa y mismo nombre de puesto en ES. */

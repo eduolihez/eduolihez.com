@@ -81,10 +81,13 @@ const getTotalPeriod = (roles: typeof experiences, lang: Lang) => {
                   return (
                   <div>
                     <div class="exp-role-head">
-                      <h4 class="text-[15px] font-semibold leading-snug text-text-title">{pick(role.role, lang)}</h4>
                       {ref && (
-                        <a href={ref.href} class="ev-ref" aria-label={`${ref.id} · ${t('evt.label')}`}>{ref.id}</a>
+                        <a href={ref.href} class="ev-tag" aria-label={`${ref.id} · ${t('evt.label')}`}>
+                          <span class="ev-sym bg-fam-exp" aria-hidden="true">{ref.symbol}</span>
+                          <span>{ref.id}</span>
+                        </a>
                       )}
+                      <h4 class="text-[15px] font-semibold leading-snug text-text-title">{pick(role.role, lang)}</h4>
                     </div>
                     {multi && <p class="mt-0.5 font-mono text-xs text-text-muted">{pick(role.period, lang)}</p>}
                     <Detail class="exp-detail" open={gi === 0 ? undefined : true} data-exp-fold={gi === 0 ? undefined : ''}>

@@ -53,8 +53,8 @@ const cells = tableOrder(evidence).map((e) => {
   };
 });
 // Corte de linea permitido tras "/" (FortiGate/FortiAnalyzer) con <wbr>.
-// Solo entre palabras largas (no en "N1/N2"); el "·" no abre linea (espacio fino duro).
-const nameParts = (s: string) => s.replace(/ · /g, ' · ').split(/(?<=[A-Za-z]{6})\/(?=[A-Za-z]{6})/);
+// Solo entre palabras largas (no en "N1/N2"); el "·" no abre ni cierra linea (espacios duros a ambos lados).
+const nameParts = (s: string) => s.replace(/ · /g, ' · ').split(/(?<=[A-Za-z]{6})\/(?=[A-Za-z]{6})/);
 const counts = EVIDENCE_FAMILIES.map((f) => ({ f, n: cells.filter((c) => c.family === f).length }));
 ---
 

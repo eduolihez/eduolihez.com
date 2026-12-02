@@ -742,7 +742,7 @@
   }
 }
 
-/* T2 - Shell "Expediente": paleta y modales sobrios (sin blur decorativo, sin
+/* T2 - Shell: paleta y modales sobrios (sin blur decorativo, sin
    halo de color, una sola familia cromatica, objetivos >= 44 px). Sobrescribe
    reglas de arriba; admin.css tiene su propia copia (T7a la sincroniza). */
 .palette-backdrop,
@@ -1315,7 +1315,7 @@ button.evt-key[aria-pressed='true'] b {
   color: var(--text-muted);
 }
 
-/* T4a: Experience, Skills, Faq, Contact (Expediente) */
+/* T4a: Experience, Skills, Faq, Contact */
 .dot-list {
   display: flex;
   flex-wrap: wrap;
@@ -1460,7 +1460,7 @@ a.post-row:hover .post-title {
   display: none;
 }
 
-/* T5 - Blog "Expediente": indice editorial y lectura de un articulo.
+/* T5 - Blog: indice editorial y lectura de un articulo.
    Sin display en .blog-list: el estado "hidden" de blog.ts sigue mandando. */
 .blog-list {
   border-top: 1px solid var(--color-bg-border);
@@ -1747,7 +1747,7 @@ a.post-row:hover .post-title {
   outline-offset: 2px;
 }
 
-/* T6 - Paginas auxiliares "Expediente": errores, sobre-esta-web, apps y proyectos. */
+/* T6 - Paginas auxiliares: errores, sobre-esta-web, apps y proyectos. */
 .error-page {
   display: flex;
   min-height: 70vh;

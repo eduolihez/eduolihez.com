@@ -75,6 +75,22 @@ describe.skipIf(!existsSync(POST))('JSON-LD en dist/', () => {
     }
   });
 
+  it('jobTitle corto por idioma y especialidades en knowsAbout', () => {
+    expect(person(graph(POST))!.jobTitle).toBe('Analista SOC');
+    expect(person(graph('dist/en/index.html'))!.jobTitle).toBe('SOC Analyst');
+    expect(person(graph('dist/ca/index.html'))!.jobTitle).toBe('Analista SOC');
+    // Coherente con el H1 de la pagina SOC.
+    for (const f of SOC) {
+      const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(readFileSync(f, 'utf8'))![1].replace(/<[^>]+>/g, '');
+      expect(h1, f).toContain(person(graph(f))!.jobTitle);
+    }
+    const knows: string[] = person(graph('dist/index.html'))!.knowsAbout;
+    for (const k of ['Cloud Security', 'Email & Collaboration Security', 'AI Security', 'LLM Red Teaming', 'Microsoft 365']) {
+      expect(knows).toContain(k);
+    }
+    expect(new Set(knows).size).toBe(knows.length);
+  });
+
   const all = htmlFiles(DIST);
 
   it('ningun post tiene ProfilePage', () => {

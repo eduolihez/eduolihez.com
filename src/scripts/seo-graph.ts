@@ -28,6 +28,21 @@ export function shouldEmitProfilePage(
   return profile ?? path === homePath;
 }
 
+/**
+ * jobTitle del JSON-LD por idioma: corto y en el idioma de la pagina, igual que
+ * el H1 de la pagina SOC ("Analista SOC en Barcelona..."). Las especialidades
+ * (Cloud Security, IAM, correo, IA) van en knowsAbout, no en el puesto.
+ */
+export const jobTitleByLang = { es: 'Analista SOC', ca: 'Analista SOC', en: 'SOC Analyst' } as const;
+
+/**
+ * knowsAbout del Person completo: temas + habilidades sin repetidos (antes
+ * 'Cloud Security' salia dos veces) y con lo que el puesto largo nombraba.
+ */
+export function buildKnowsAbout(...lists: string[][]): string[] {
+  return [...new Set(lists.flat())];
+}
+
 /** Referencia minima a la persona: lo que Google necesita sin resolver el @id. */
 export interface PersonRef {
   '@type': 'Person';

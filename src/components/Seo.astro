@@ -28,7 +28,7 @@ import { experiences } from '../data/experience';
 import { skillGroups } from '../data/skills';
 import { faqItems } from '../data/faq';
 import { pick } from '../i18n/utils';
-import { buildBlogNode, buildFaqPage, buildLightPerson, personRef, profileDates, shouldEmitProfilePage } from '../scripts/seo-graph';
+import { buildBlogNode, buildFaqPage, buildKnowsAbout, buildLightPerson, jobTitleByLang, personRef, profileDates, shouldEmitProfilePage } from '../scripts/seo-graph';
 
 interface Props {
   title: string;
@@ -179,6 +179,9 @@ const jobRoles = experiences.map((exp) => ({
 
 // Todas las habilidades planas, para knowsAbout.
 const allSkills = skillGroups.flatMap((g) => g.items);
+// Puesto corto en el idioma de la pagina; SITE.jobTitle (cadena larga en
+// ingles) sigue en llms.txt y en la paleta, pero no en el JSON-LD.
+const jobTitle = jobTitleByLang[lang];
 
 const person = {
   '@type': 'Person',
@@ -187,10 +190,10 @@ const person = {
   alternateName: ['Edu Olivares', 'eduolihez', 'Eduardo Olivares', 'Edu Olivares Hernández', 'Eduardo Olivares Hernández'],
   givenName: 'Eduardo',
   familyName: 'Olivares Hernández',
-  jobTitle: SITE.jobTitle,
+  jobTitle,
   description: bio[lang],
   url: SITE.domain,
-  image: { '@type': 'ImageObject', url: avatarUrl, caption: `${SITE.name}, ${SITE.jobTitle}` },
+  image: { '@type': 'ImageObject', url: avatarUrl, caption: `${SITE.name}, ${jobTitle}` },
   email: SITE.social.email,
   nationality: { '@type': 'Country', name: loc.countryName },
   address: {
@@ -212,7 +215,7 @@ const person = {
     geo: { '@type': 'GeoCoordinates', latitude: loc.lat, longitude: loc.lon },
   },
   workLocation: loc.areaServed.map((area) => ({ '@type': 'Place', name: area })),
-  knowsAbout: [...SITE.knowsAbout, ...allSkills],
+  knowsAbout: buildKnowsAbout(SITE.knowsAbout, allSkills, ['Microsoft 365']),
   knowsLanguage: SITE.languages.map((l) => ({
     '@type': 'Language',
     name: l.name,
@@ -349,7 +352,7 @@ const lightPerson = buildLightPerson({
   url: SITE.domain,
   image: avatarUrl,
   sameAs,
-  jobTitle: SITE.jobTitle,
+  jobTitle,
 });
 
 const graph = {

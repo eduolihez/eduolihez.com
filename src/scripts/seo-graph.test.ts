@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { profileDates, shouldEmitProfilePage, buildFaqPage, extractFaqFromHtml, buildBlogNode, personRef, buildLightPerson } from './seo-graph';
+import { profileDates, shouldEmitProfilePage, buildFaqPage, extractFaqFromHtml, buildBlogNode, personRef, buildLightPerson, jobTitleByLang, buildKnowsAbout } from './seo-graph';
 
 describe('profileDates', () => {
   // ISO 8601 con hora y zona: lo que Google acepta (la fecha sola da aviso).
@@ -141,5 +141,22 @@ describe('buildLightPerson', () => {
     for (const heavy of ['Place', 'EducationalOccupationalCredential', 'PostalAddress', 'OrganizationRole']) {
       expect(json).not.toContain(heavy);
     }
+  });
+});
+
+describe('jobTitleByLang', () => {
+  it('es corto y va en el idioma de la pagina', () => {
+    expect(jobTitleByLang).toEqual({ es: 'Analista SOC', ca: 'Analista SOC', en: 'SOC Analyst' });
+  });
+});
+
+describe('buildKnowsAbout', () => {
+  it('une las listas sin repetidos y respetando el orden', () => {
+    expect(buildKnowsAbout(['Cloud Security', 'SOC'], ['Cloud Security', 'IAM'], ['Microsoft 365'])).toEqual([
+      'Cloud Security',
+      'SOC',
+      'IAM',
+      'Microsoft 365',
+    ]);
   });
 });

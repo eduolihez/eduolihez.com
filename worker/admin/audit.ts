@@ -5,13 +5,14 @@
  * `detail` es un JSON corto SIN secretos: nunca la clave de API ni su hash.
  */
 import { type D1Like, nowSec } from '../db';
+import { AUDIT_RETENTION_DAYS } from '../retention';
 
 export const AUDIT_ACTIONS = ['app.create', 'app.key_rotate', 'app.origins_update', 'app.delete'] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export const isAuditAction = (v: string | null): v is AuditAction => (AUDIT_ACTIONS as readonly string[]).includes(v ?? '');
 
-/** Retencion: igual que los eventos. */
-export const AUDIT_RETENTION_DAYS = 400;
+/** Retencion: igual que los eventos (constante en ../retention.ts). */
+export { AUDIT_RETENTION_DAYS };
 
 export interface AuditEntry {
   actor: string;

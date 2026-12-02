@@ -9,9 +9,12 @@
  * pierde aunque falle el email.
  *
  * El aviso sale por Cloudflare Email Service (binding send_email) hacia una
- * direccion de destino verificada en Email Routing. No se guarda nada: el
- * buzon es el unico almacen (antes habia una tabla MySQL).
+ * direccion de destino verificada en Email Routing. Tras enviarlo, una copia
+ * minima (nombre, email, asunto, mensaje, idioma y fecha; sin IP ni
+ * user-agent) va al buzon del panel en D1 (./messages.ts, 90 dias).
  */
+import type { D1Like } from './db';
+import { saveContactMessage } from './messages';
 
 export interface SendEmailLike {
   send(message: unknown): Promise<unknown>;
@@ -32,6 +35,8 @@ export interface ContactEnv {
   CONTACT_ENABLED?: string;
   /** Origenes permitidos separados por coma. */
   ALLOWED_ORIGINS?: string;
+  /** Buzon del panel (opcional: el contacto funciona igual sin D1). */
+  DB?: D1Like;
 }
 export interface ContactDeps {
   makeMessage: (from: string, to: string, raw: string) => unknown;
@@ -223,5 +228,9 @@ export async function handleContact(request: Request, env: ContactEnv, deps: Con
   } catch {
     return json({ error: 'No se pudo enviar el mensaje.' }, 500);
   }
+  // Copia en el buzon del panel SOLO tras enviar el correo (si falla el envio,
+  // el cliente reenvia por Formspree y no queremos duplicados). Nunca lanza:
+  // sin D1 o sin tabla, la respuesta es la misma.
+  await saveContactMessage(env.DB, parsed.data, at);
   return json({ ok: true });
 }

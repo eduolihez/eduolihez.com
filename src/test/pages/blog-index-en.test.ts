@@ -1,10 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
+import { describeDist, distPath } from '../dist';
 import posts from '../../data/snapshot/posts.en.json';
 
-// Depende de dist/ (como hreflangCheck): se salta si no hay build previo.
-describe.skipIf(!existsSync('dist/en/blog/index.html'))('dist/en/blog/index.html sin JS', () => {
-  const html = existsSync('dist/en/blog/index.html') ? readFileSync('dist/en/blog/index.html', 'utf8') : '';
+// Depende de dist/ (como hreflangCheck): sin build se salta en local y falla en CI.
+describeDist('dist/en/blog/index.html sin JS', () => {
+  const file = distPath('en/blog/index.html');
+  const html = existsSync(file) ? readFileSync(file, 'utf8') : '';
 
   it('contiene un enlace a cada post EN en el HTML estatico', () => {
     expect(posts.length).toBeGreaterThan(0);

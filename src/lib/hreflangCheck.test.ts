@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync } from 'node:fs';
 import { checkReciprocity, extractHreflang, loadDist, type HreflangMap } from './hreflangCheck';
 import { SITE } from '../config';
+import { DIST, describeDist } from '../test/dist';
 
 const A = 'https://x.test/a/';
 const B = 'https://x.test/en/a/';
@@ -39,10 +39,10 @@ describe('checkReciprocity', () => {
   });
 });
 
-describe('dist/ construido', () => {
-  // Solo corre si hay build previo (`npm run build`): comprueba TODAS las paginas.
-  it.skipIf(!existsSync('dist/index.html'))('todo hreflang de dist/ es recíproco', () => {
-    const pages = loadDist('dist', SITE.domain);
+describeDist('dist/ construido', () => {
+  // Solo corre con build previo (`npm run build`): comprueba TODAS las paginas.
+  it('todo hreflang de dist/ es recíproco', () => {
+    const pages = loadDist(DIST, SITE.domain);
     expect(pages.size).toBeGreaterThan(0);
     expect(checkReciprocity(pages)).toEqual([]);
   });

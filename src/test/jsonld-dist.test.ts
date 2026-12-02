@@ -1,6 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { DIST, describeDist, distPath, hasDist } from './dist';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const PUBLIC = resolve(dirname(fileURLToPath(import.meta.url)), '../../public');
 
 /**
  * JSON-LD real del build (dist/). Como blog-index-en.test.ts, se salta si no
@@ -10,10 +14,9 @@ import { join } from 'node:path';
  * completo con Place, credenciales, etc. solo en portadas y pagina SOC (las que
  * llevan ProfilePage); en posts e indices, uno ligero con el mismo @id.
  */
-const DIST = 'dist';
-const POST = 'dist/blog/post/acceso-condicional-microsoft-365-politicas-base/index.html';
-const HOMES = ['dist/index.html', 'dist/en/index.html', 'dist/ca/index.html'];
-const SOC = ['dist/analista-soc-barcelona/index.html', 'dist/en/soc-analyst-barcelona/index.html', 'dist/ca/analista-soc-barcelona/index.html'];
+const POST = distPath('blog/post/acceso-condicional-microsoft-365-politicas-base/index.html');
+const HOMES = ['index.html', 'en/index.html', 'ca/index.html'].map(distPath);
+const SOC = ['analista-soc-barcelona/index.html', 'en/soc-analyst-barcelona/index.html', 'ca/analista-soc-barcelona/index.html'].map(distPath);
 const HEAVY = ['Place', 'EducationalOccupationalCredential', 'PostalAddress', 'OrganizationRole', 'GeoCoordinates'];
 const ISO_FULL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
 
@@ -51,7 +54,11 @@ function walk(v: unknown, fn: (o: Node) => void): void {
 const person = (g: Node[]) => g.find((n) => n['@type'] === 'Person');
 const types = (g: Node[]) => g.map((n) => n['@type']);
 
-describe.skipIf(!existsSync(POST))('JSON-LD en dist/', () => {
+describeDist('JSON-LD en dist/', () => {
+  it('existe el post de muestra usado por estos tests', () => {
+    expect(existsSync(POST), `falta ${POST}: si el slug cambia, actualiza POST`).toBe(true);
+  });
+
   it('un post lleva Person ligero, sin nodos pesados ni ProfilePage', () => {
     const g = graph(POST);
     const p = person(g)!;
@@ -77,25 +84,25 @@ describe.skipIf(!existsSync(POST))('JSON-LD en dist/', () => {
 
   it('jobTitle corto por idioma y especialidades en knowsAbout', () => {
     expect(person(graph(POST))!.jobTitle).toBe('Analista SOC');
-    expect(person(graph('dist/en/index.html'))!.jobTitle).toBe('SOC Analyst');
-    expect(person(graph('dist/ca/index.html'))!.jobTitle).toBe('Analista SOC');
+    expect(person(graph(distPath('en/index.html')))!.jobTitle).toBe('SOC Analyst');
+    expect(person(graph(distPath('ca/index.html')))!.jobTitle).toBe('Analista SOC');
     // Coherente con el H1 de la pagina SOC.
     for (const f of SOC) {
       const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(readFileSync(f, 'utf8'))![1].replace(/<[^>]+>/g, '');
       expect(h1, f).toContain(person(graph(f))!.jobTitle);
     }
-    const knows: string[] = person(graph('dist/index.html'))!.knowsAbout;
+    const knows: string[] = person(graph(distPath('index.html')))!.knowsAbout;
     for (const k of ['Cloud Security', 'Email & Collaboration Security', 'AI Security', 'LLM Red Teaming', 'Microsoft 365']) {
       expect(knows).toContain(k);
     }
     expect(new Set(knows).size).toBe(knows.length);
   });
 
-  const all = existsSync(DIST) ? htmlFiles(DIST) : [];
+  const all = hasDist ? htmlFiles(DIST) : [];
 
   it('ningun JSON-LD generado por <Seo /> enlaza a /projects/phishlab/ (noindex)', () => {
     for (const f of all) {
-      if (existsSync(join('public', f.slice(DIST.length + 1)))) continue;
+      if (existsSync(join(PUBLIC, f.slice(DIST.length + 1)))) continue;
       // Solo el bloque @graph de <Seo />; el ItemList propio de /projects/ es otro script.
       for (const b of blocks(f).filter((x) => x.includes('"@graph"'))) expect(b, f).not.toContain('/projects/phishlab');
     }
@@ -112,16 +119,18 @@ describe.skipIf(!existsSync(POST))('JSON-LD en dist/', () => {
       for (const b of blocks(f)) expect(() => JSON.parse(b), f).not.toThrow();
       // HTML estatico copiado de public/ (proyectos sueltos): no pasa por <Seo />
       // y su JSON-LD se mantiene a mano; solo se exige que parsee.
-      if (existsSync(join('public', f.slice(DIST.length + 1)))) continue;
+      if (existsSync(join(PUBLIC, f.slice(DIST.length + 1)))) continue;
       const g = graph(f);
-      const defined = new Set<string>();
-      const refs: string[] = [];
+      // Cada @id usado fuera de un nodo de primer nivel debe existir como nodo de
+      // primer nivel del @graph o ser un objeto descrito (@type y name).
+      const top = new Set(g.map((n) => n['@id']).filter((x): x is string => typeof x === 'string'));
+      const topNodes = new Set<Node>(g);
       walk(g, (o) => {
-        if (typeof o['@id'] !== 'string') return;
-        if (Object.keys(o).length === 1) refs.push(o['@id']);
-        else defined.add(o['@id']);
+        if (typeof o['@id'] !== 'string' || topNodes.has(o)) return;
+        // mainEntityOfPage es {@type: WebPage, @id, url}: descrito sin name.
+        const described = '@type' in o && ('name' in o || 'url' in o);
+        expect(top.has(o['@id']) || described, `${f}: @id colgante ${o['@id']}`).toBe(true);
       });
-      for (const r of refs) expect(defined.has(r), `${f}: ${r}`).toBe(true);
       walk(g, (o) => {
         // Credenciales: solo el ano de emision (dato real, no se inventa dia).
         if (o['@type'] === 'EducationalOccupationalCredential') return;

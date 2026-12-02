@@ -33,8 +33,9 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Compilar el sitio (astro build)
+        run: npm run build
+
       - name: Ejecutar tests
         run: npm test
 
-      - name: Compilar el sitio (astro build)
-        run: npm run build

@@ -364,11 +364,76 @@ describe('lista de proyectos (GET /admin/apps)', () => {
   it('el resumen ya no lleva el formulario: enlaza a la lista y al alta', async () => {
     const html = (await textOf('/admin')).html;
     expect(html).not.toContain('action="/admin/apps"');
-    expect(html).toContain('<a href="/admin/apps">Ver todos los proyectos</a>');
+    expect(html).toContain('<a href="/admin/apps">Ver todos los proyectos (1)</a>');
     expect(html).toContain('<a class="button" href="/admin/apps#nuevo">Nuevo proyecto</a>');
   });
   it('los errores del alta vuelven a la lista', async () => {
     expect(await (await post('/admin/apps', { slug: 'A B', display_name: 'x' })).text()).toContain('href="/admin/apps"');
+  });
+});
+
+/** fetch de prueba: certificados de Access y, para Cloudflare, la respuesta `cf`. */
+const fetchWith = (cf: () => Response) =>
+  (async (u: string | URL | Request) =>
+    String(u).includes('/cdn-cgi/access/certs') ? new Response(JSON.stringify({ keys: [{ ...jwk, kid: 'k1' }] })) : cf()) as typeof fetch;
+const SECRET_TOKEN = 'cf-token-secreto-123';
+const overviewWith = (cf: () => Response, e: Record<string, unknown> = {}) =>
+  handleAdmin(new Request(ORIGIN + '/admin', { headers: { 'Cf-Access-Jwt-Assertion': token } }), { ...env(), CF_API_TOKEN: SECRET_TOKEN, CF_ZONE_ID: 'z', ...e }, { fetchFn: fetchWith(cf), now: () => NOW });
+
+describe('resumen (GET /admin)', () => {
+  it('las 5 apps con mas actividad en 7 d, con enlace a la lista completa', async () => {
+    for (let i = 1; i <= 7; i++) {
+      addApp(`app-${i}`, `App ${i}`);
+      addEvents(`app-${i}`, i, 'x', T0 - 3600);
+    }
+    addEvents('app-7', 50, 'x', T0 - 20 * 86400); // antiguos: cuentan en 30 d, no en 7 d
+    const { res, html } = await textOf('/admin');
+    expect(res.status).toBe(200);
+    expect(slugsIn(html)).toEqual(['app-7', 'app-6', 'app-5', 'app-4', 'app-3']);
+    expect(html).toContain('Ver todos los proyectos (8)');
+    expect(html).toContain('<caption class="sr-only">Los 5 proyectos con más eventos en 7 días</caption>');
+  });
+  it('sin actividad en 7 d: estado vacio', async () => {
+    addApp('quieta', 'Quieta');
+    addEvents('quieta', 2, 'x', T0 - 10 * 86400);
+    const html = (await textOf('/admin')).html;
+    expect(html).toContain('Ningún proyecto ha enviado eventos en los últimos 7 días.');
+    expect(slugsIn(html)).toEqual([]);
+  });
+  it('error de la API de Cloudflare: aviso con la razon escapada y sin el token', async () => {
+    const res = await overviewWith(() => new Response(JSON.stringify({ errors: [{ message: '<img src=x onerror=alert(1)>' }] })));
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('Tráfico no disponible: GraphQL: &lt;img src=x onerror=alert(1)&gt;');
+    expect(html).not.toContain('<img');
+    expect(html).not.toContain(SECRET_TOKEN);
+    expect(html).toContain('Mensajes de contacto (30 d)');
+  });
+  it('Cloudflare responde sin trafico: estado sin datos', async () => {
+    const html = await (await overviewWith(() => new Response(JSON.stringify({ data: { viewer: { zones: [{ httpRequests1dGroups: [] }] } } })))).text();
+    expect(html).toContain('Cloudflare no tiene tráfico registrado');
+    expect(html).not.toContain('<figure class="chart">');
+  });
+  it('con trafico: tarjetas, grafico y tablas con caption; sin el token en la pagina', async () => {
+    const html = await (await overviewWith(() => new Response(JSON.stringify({ data: { viewer: { zones: [{ httpRequests1dGroups: GROUPS }] } } })))).text();
+    expect(html).toContain('Páginas vistas');
+    expect(html).toContain('<caption class="sr-only">Países: peticiones en 30 días</caption>');
+    expect(html).not.toContain(SECRET_TOKEN);
+  });
+  it('sin D1: el resumen sale con el trafico y un aviso, estado 503; HEAD igual sin cuerpo', async () => {
+    const ok = () => new Response(JSON.stringify({ data: { viewer: { zones: [{ httpRequests1dGroups: GROUPS }] } } }));
+    const res = await overviewWith(ok, { DB: undefined });
+    expect(res.status).toBe(503);
+    const html = await res.text();
+    expect(html).toContain('Sin base de datos: falta el binding D1 (DB)');
+    expect(html).toContain('Páginas vistas');
+    expect(html).not.toContain('Mensajes de contacto');
+    noInlineStyle(html);
+    const head = await handleAdmin(new Request(ORIGIN + '/admin', { method: 'HEAD', headers: { 'Cf-Access-Jwt-Assertion': token } }), { ...env(), DB: undefined }, { fetchFn, now: () => NOW });
+    expect(head.status).toBe(503);
+    expect(await head.text()).toBe('');
+    const list = await handleAdmin(new Request(ORIGIN + '/admin/apps', { headers: { 'Cf-Access-Jwt-Assertion': token } }), { ...env(), DB: undefined }, { fetchFn, now: () => NOW });
+    expect(list.status).toBe(503);
   });
 });
 

@@ -19,32 +19,42 @@ export function errorPage(status: number, title: string, msg = ''): Response {
 const projectCell = (a: { slug: string; display_name: string }) =>
   `<a href="/admin/app/${esc(a.slug)}">${esc(a.display_name)}</a><span class="slug">${esc(a.slug)}</span>`;
 
-export async function overview(db: D1Like, env: AdminEnv, deps: AdminDeps, email: string, flash: Flash | null = null): Promise<Response> {
-  const t = nowSec(deps.now);
-  const [apps, web] = await Promise.all([listApps(db, t), fetchWebStats(env, deps.fetchFn, deps.now)]);
-  const contact = await contactCounts(db, t);
+const TOP = 5;
 
-  const rows = apps.map((a) => [
-    projectCell(a),
-    fmt(a.c24),
-    fmt(a.c7),
-    fmt(a.c30),
-    `<span class="date">${fmtDate(a.last_at)}</span>`,
-    keyTag(a.slug, a.has_key, WEB_SLUG),
+/**
+ * GET /admin. Con `db` null (falta el binding D1) sale igualmente con el trafico
+ * de Cloudflare y un aviso, pero con estado 503.
+ */
+export async function overview(db: D1Like | null, env: AdminEnv, deps: AdminDeps, email: string, flash: Flash | null = null): Promise<Response> {
+  const t = nowSec(deps.now);
+  const [apps, web, contact] = await Promise.all([
+    db ? listApps(db, t) : Promise.resolve(null),
+    fetchWebStats(env, deps.fetchFn, deps.now),
+    db ? contactCounts(db, t) : Promise.resolve(null),
   ]);
-  const projects = table(
-    [{ label: 'Proyecto' }, { label: '24 h', num: true }, { label: '7 d', num: true }, { label: '30 d', num: true }, { label: 'Último evento' }, { label: 'Clave' }],
-    rows,
-    'Sin proyectos.',
-    'Proyectos',
-  );
+  const links = `<p class="links"><a href="/admin/apps">Ver todos los proyectos${apps ? ` (${fmt(apps.length)})` : ''}</a><a class="button" href="/admin/apps#nuevo">Nuevo proyecto</a></p>`;
+  let projects: string;
+  if (!apps) {
+    projects = notice('error', '<p>Sin base de datos: falta el binding D1 (DB) en el Worker. Los proyectos y los mensajes no están disponibles.</p>');
+  } else {
+    const top = apps.filter((a) => a.c7 > 0).sort((a, b) => b.c7 - a.c7 || (b.last_at ?? 0) - (a.last_at ?? 0)).slice(0, TOP);
+    projects = top.length
+      ? table(
+          [{ label: 'Proyecto' }, { label: '7 d', num: true }, { label: '30 d', num: true }, { label: 'Último evento' }],
+          top.map((a) => [projectCell(a), fmt(a.c7), fmt(a.c30), `<span class="date">${fmtDate(a.last_at)}</span>`]),
+          '',
+          `Los ${TOP} proyectos con más eventos en 7 días`,
+          true,
+        )
+      : '<p class="empty">Ningún proyecto ha enviado eventos en los últimos 7 días.</p>';
+  }
 
   return page(
     'Resumen',
     `${header('Resumen', 'eduolihez.com · últimos 30 días')}${flashBlock(flash)}
 ${webSection(web, contact)}
-${section('Proyectos', `${projects}<p class="links"><a href="/admin/apps">Ver todos los proyectos</a><a class="button" href="/admin/apps#nuevo">Nuevo proyecto</a></p>`, 'proyectos')}`,
-    { active: 'resumen', email },
+${section('Más activos · 7 días', projects + links, 'proyectos')}`,
+    { active: 'resumen', email, status: db ? 200 : 503 },
   );
 }
 
@@ -99,9 +109,12 @@ ${section('Nuevo proyecto', NEW_FORM, 'nuevo')}`,
   );
 }
 
-function webSection(web: WebStatsResult, contact: TypeCount[]): string {
-  const c = (type: string) => contact.find((x) => x.type === type)?.n ?? 0;
-  const contactStats = `<div class="stats gap">${stat(fmt(c('contact_sent')), 'Mensajes de contacto (30 d)')}${stat(fmt(c('contact_failed')), 'Contactos fallidos (30 d)')}</div>`;
+/** Seccion Web: trafico de Cloudflare (o el motivo por el que no hay) y contacto (null sin D1). */
+function webSection(web: WebStatsResult, contact: TypeCount[] | null): string {
+  const c = (type: string) => contact?.find((x) => x.type === type)?.n ?? 0;
+  const contactStats = contact
+    ? `<div class="stats gap">${stat(fmt(c('contact_sent')), 'Mensajes de contacto (30 d)')}${stat(fmt(c('contact_failed')), 'Contactos fallidos (30 d)')}</div>`
+    : '';
   if (!web.ok) {
     return section(
       'Web',
@@ -109,8 +122,11 @@ function webSection(web: WebStatsResult, contact: TypeCount[]): string {
     );
   }
   const s = web.stats;
+  if (!s.days.length || s.totals.requests === 0) {
+    return section('Web', `<p class="empty">Cloudflare no tiene tráfico registrado en los últimos 30 días.</p>${contactStats}`);
+  }
   const list = (title: string, rows: { name: string; requests: number }[]) =>
-    `<div><h3>${esc(title)}</h3>${table([{ label: 'Valor' }, { label: 'Peticiones', num: true }], rows.map((r) => [esc(r.name), fmt(r.requests)]))}</div>`;
+    `<div><h3>${esc(title)}</h3>${table([{ label: 'Valor' }, { label: 'Peticiones', num: true }], rows.map((r) => [esc(r.name), fmt(r.requests)]), 'Sin datos.', `${title}: peticiones en 30 días`, true)}</div>`;
   return section(
     'Web',
     `<div class="stats">${stat(fmt(s.totals.pageViews), 'Páginas vistas')}${stat(fmt(s.totals.uniques), 'Visitantes (suma de únicos diarios)')}${stat(fmt(s.totals.requests), 'Peticiones')}${stat(fmtBytes(s.totals.bytes), 'Transferido')}</div>

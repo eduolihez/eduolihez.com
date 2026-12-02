@@ -44,11 +44,14 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
   const url = new URL(request.url);
   // El CSS va tras Access como el resto, pero no necesita D1 ni consume el flash.
   if (url.pathname === CSS_PATH && (request.method === 'GET' || request.method === 'HEAD')) return cssResponse();
-  const db = env.DB;
-  if (!db) return errorPage(503, 'Sin base de datos', 'Falta el binding D1 (DB).');
-
   const path = url.pathname.replace(/\/+$/, '') || '/admin';
   const method = request.method;
+  const db = env.DB;
+  if (!db) {
+    // El resumen sale igual (trafico de Cloudflare + aviso) con estado 503; el resto, pagina de error.
+    if (path === '/admin' && (method === 'GET' || method === 'HEAD')) return overview(null, env, deps, auth.email);
+    return errorPage(503, 'Sin base de datos', 'Falta el binding D1 (DB).');
+  }
 
   if (method === 'POST') {
     // Anti CSRF: Access ya autentica por cookie, asi que el Origin debe ser este mismo sitio.

@@ -96,12 +96,12 @@ export async function fetchWebStats(
       totals.requests += g.sum.requests;
       totals.pageViews += g.sum.pageViews;
       totals.bytes += g.sum.bytes;
-      totals.uniques += g.uniq.uniques; // suma de unicos diarios (no son unicos del periodo)
-      return { date: g.dimensions.date, requests: g.sum.requests, pageViews: g.sum.pageViews, uniques: g.uniq.uniques, bytes: g.sum.bytes };
+      totals.uniques += g.uniq?.uniques ?? 0; // suma de unicos diarios (no son unicos del periodo)
+      return { date: g.dimensions.date, requests: g.sum.requests, pageViews: g.sum.pageViews, uniques: g.uniq?.uniques ?? 0, bytes: g.sum.bytes };
     });
     return { ok: true, stats: { days: out, totals, countries: top(countries, 8), statuses: top(statuses, 6) } };
   } catch (e) {
-    const name = e instanceof Error ? e.name : 'error';
-    return { ok: false, reason: `No se pudo consultar Cloudflare (${name}).` };
+    const detail = e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 120) : 'error';
+    return { ok: false, reason: `No se pudo consultar Cloudflare (${detail}).` };
   }
 }

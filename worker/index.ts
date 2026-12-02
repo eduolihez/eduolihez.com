@@ -13,7 +13,8 @@ import { EmailMessage } from 'cloudflare:email';
 import { handleContact, type ContactEnv } from './contact';
 import { legacyPostRedirect } from './legacy';
 import { handleAdmin, type AdminEnv } from './admin';
-import { handleIngest, purgeOldEvents, recordWebEvent, type IngestEnv } from './ingest';
+import { dailyPurge } from './cron';
+import { handleIngest, recordWebEvent, type IngestEnv } from './ingest';
 
 interface Env extends ContactEnv, IngestEnv, AdminEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -52,8 +53,8 @@ export default {
     return env.ASSETS.fetch(request);
   },
 
-  /** Cron diario: purga los eventos de mas de 400 dias. */
+  /** Cron diario: purga los eventos y la auditoria de mas de 400 dias (ver ./cron.ts). */
   async scheduled(_event: unknown, env: Env): Promise<void> {
-    if (env.DB) await purgeOldEvents(env.DB);
+    await dailyPurge(env.DB);
   },
 };

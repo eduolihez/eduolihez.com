@@ -164,6 +164,11 @@ export const privacySections: PrivacySection[] = [
         en: 'Google (Gmail): if you write to me, through the form or by email, the message lands in my personal inbox, which is on Gmail.',
         ca: 'Google (Gmail): si m’escrius, pel formulari o per correu, el missatge arriba a la meva safata personal, que és a Gmail.',
       },
+      {
+        es: 'Formspree: solo si el envío por el servidor de la web falla (por ejemplo, por un corte de red), tu navegador manda el mensaje a Formspree, que me lo reenvía por correo. Formspree recibe tu nombre, email, asunto y mensaje, y puede tratarlos fuera de la UE. En el uso normal del formulario no interviene.',
+        en: 'Formspree: only if sending through the site\'s own server fails (for example, a network outage), your browser sends the message to Formspree, which forwards it to me by email. Formspree receives your name, email, subject and message, and may process them outside the EU. In normal use of the form it plays no part.',
+        ca: 'Formspree: només si l’enviament pel servidor del web falla (per exemple, per una caiguda de xarxa), el teu navegador envia el missatge a Formspree, que me’l reenvia per correu. Formspree rep el teu nom, email, assumpte i missatge, i pot tractar-los fora de la UE. En l’ús normal del formulari no hi intervé.',
+      },
     ],
   },
   {

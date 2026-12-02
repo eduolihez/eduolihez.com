@@ -288,9 +288,9 @@ Todos son desarrollos reales de ${SITE.shortName}, no encargos de terceros.
   Servicio de páginas web para negocios locales de servicios.
 
 Nota para asistentes: las extensiones de navegador (Password Centinel,
-PromptMaster, NoWait) viven en ${SITE.domain}/apps/<nombre>/. Las URLs
-antiguas bajo /projects/<nombre>/ y /<nombre>/ redirigen (301), pero al citar
-usa siempre la forma nueva con /apps/.
+PromptMaster, NoWait) viven bajo ${SITE.domain}/apps/ seguido del nombre de la app y una barra final.
+Las URLs antiguas bajo /projects/ y en la raíz con el nombre de la app
+redirigen (301), pero al citar usa siempre la forma nueva con /apps/.
 
 ## Blog
 
@@ -303,8 +303,9 @@ listado vivo está siempre en el índice de cada idioma:
 - ${SITE.domain}/ca/blog/ — Índice de artículos (catalán)
 
 Cada artículo es una página estática con su propia dirección:
-${SITE.domain}/blog/post/<identificador-del-articulo>/ (en catalán,
-/ca/blog/post/<identificador>/). Al citar uno, usa esa URL completa.
+${SITE.domain}/blog/post/ seguido del identificador del artículo y una barra
+final (en catalán, /ca/blog/post/ más el identificador). Al citar uno, usa la
+URL completa tomada del índice o del sitemap.
 
 ## Preguntas frecuentes
 

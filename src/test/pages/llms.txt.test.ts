@@ -134,4 +134,14 @@ describe('GET /llms.txt - politica de privacidad', () => {
     expect(body).toContain('https://eduolihez.com/en/privacy/');
     expect(body).toContain('https://eduolihez.com/ca/privacitat/');
   });
+  it('no contiene URLs de plantilla con < o > y todas son absolutas validas', async () => {
+    const body = await GET({} as APIContext).text();
+    const urls = body.match(/https?:\/\/[^\s)]+/g) ?? [];
+    expect(urls.length).toBeGreaterThan(0);
+    for (const raw of urls) {
+      expect(raw).not.toMatch(/[<>]/);
+      expect(() => new URL(raw)).not.toThrow();
+    }
+    expect(body).not.toMatch(/https:\/\/eduolihez\.com\/[^\s]*[<>]/);
+  });
 });

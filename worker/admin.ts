@@ -206,7 +206,7 @@ ${
     : `<h2>Clave y origenes</h2>
 <div class="card"><p class="muted">Clave: ${app.has_key ? `activa (rotada ${fmtDate(app.key_rotated_at)})` : 'sin generar'}</p>
 <form method="post" action="/admin/app/${esc(app.slug)}/key"><button>${app.has_key ? 'Rotar clave (la anterior deja de valer)' : 'Generar clave'}</button></form></div>
-<form method="post" action="/admin/app/${esc(app.slug)}/origins" class="card" style="margin-top:10px"><label>Origenes permitidos (separados por espacios o comas; vacio = cualquiera, p. ej. un programa sin navegador)<textarea name="origins" rows="2">${esc(origins.join(' '))}</textarea></label><p><button>Guardar origenes</button></p></form>
+<form method="post" action="/admin/app/${esc(app.slug)}/origins" class="card" style="margin-top:10px"><label>Origenes permitidos (separados por espacios o comas; vacio = solo clientes sin navegador (scripts, servidores); un navegador exige estar en la lista)<textarea name="origins" rows="2">${esc(origins.join(' '))}</textarea></label><p><button>Guardar origenes</button></p></form>
 <h2>Zona peligrosa</h2>
 <form method="post" action="/admin/app/${esc(app.slug)}/delete" class="card"><label>Escribe <code>${esc(app.slug)}</code> para borrar el proyecto y TODOS sus eventos<input name="confirm" autocomplete="off"></label><p><button class="danger">Borrar proyecto</button></p></form>`
 }`,

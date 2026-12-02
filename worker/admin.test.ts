@@ -437,6 +437,111 @@ describe('resumen (GET /admin)', () => {
   });
 });
 
+/** Numero de filas de evento en la pagina (celdas de fecha de la tabla de eventos). */
+const eventRows = (html: string) => (html.split('id="eventos"')[1] ?? '').match(/<tr><th scope="row"><span class="date">/g)?.length ?? 0;
+
+describe('detalle de app: eventos paginados y filtros', () => {
+  beforeEach(() => addApp('pag', 'Pag'));
+  it('primera pagina: 25 eventos, enlace siguiente y "Página 1 de M"', async () => {
+    addEvents('pag', 60);
+    const { res, html } = await textOf('/admin/app/pag');
+    expect(res.status).toBe(200);
+    expect(eventRows(html)).toBe(25);
+    expect(html).toContain('Página 1 de 3');
+    expect(html).toContain('<a rel="next" href="/admin/app/pag?pagina=2#eventos">Siguiente</a>');
+    expect(html).toContain('<span class="off" aria-disabled="true">Anterior</span>');
+    expect(html).toContain('<caption class="sr-only">Eventos, página 1 de 3</caption>');
+    noInlineStyle(html);
+  });
+  it('ultima pagina: el resto de eventos y sin siguiente', async () => {
+    addEvents('pag', 60);
+    const html = (await textOf('/admin/app/pag?pagina=3')).html;
+    expect(eventRows(html)).toBe(10);
+    expect(html).toContain('<a rel="prev" href="/admin/app/pag?pagina=2#eventos">Anterior</a>');
+    expect(html).toContain('<span class="off" aria-disabled="true">Siguiente</span>');
+  });
+  it('fuera de rango: 303 a la ultima pagina valida, con filtros; sin eventos va a la 1', async () => {
+    addEvents('pag', 30, 'a');
+    addEvents('pag', 5, 'b');
+    const res = await get('/admin/app/pag?tipo=a&pagina=99');
+    expect(res.status).toBe(303);
+    expect(res.headers.get('Location')).toBe('/admin/app/pag?tipo=a&pagina=2#eventos');
+    const none = await get('/admin/app/pag?tipo=zz&pagina=5');
+    expect(none.headers.get('Location')).toBe('/admin/app/pag?tipo=zz#eventos');
+    expect((await get('/admin/app/pag?pagina=99', true, undefined, ORIGIN, 'HEAD')).status).toBe(303);
+  });
+  it('pagina mal formada se ignora (pagina 1, nunca 500)', async () => {
+    addEvents('pag', 30);
+    for (const p of ['0', '-2', 'abc', '1.5', '%27', '99999999999']) {
+      const { res, html } = await textOf(`/admin/app/pag?pagina=${p}`);
+      expect(res.status).toBe(200);
+      expect(html).toContain('Página 1 de 2');
+    }
+  });
+  it('filtros por tipo y fechas; se mantienen al paginar', async () => {
+    addEvents('pag', 40, 'app.error', T0, 3600); // 40 horas hacia atras
+    addEvents('pag', 10, 'install', T0 - 5 * 86400);
+    const tipo = await textOf('/admin/app/pag?tipo=app.error');
+    expect(tipo.html).toContain('40 eventos con los filtros actuales');
+    expect(tipo.html).toContain('href="/admin/app/pag?tipo=app.error&amp;pagina=2#eventos"');
+    expect(tipo.html).toContain('value="app.error"');
+    const day = new Date((T0 - 5 * 86400) * 1000).toISOString().slice(0, 10);
+    const fechas = await textOf(`/admin/app/pag?desde=${day}&hasta=${day}`);
+    expect(fechas.html).toContain('10 eventos con los filtros actuales');
+    const p2 = await textOf(`/admin/app/pag?tipo=app.error&desde=2026-11-01&pagina=2`);
+    expect(eventRows(p2.html)).toBe(15);
+    expect(p2.html).toContain('href="/admin/app/pag?tipo=app.error&amp;desde=2026-11-01#eventos">Anterior');
+  });
+  it('filtros invalidos: tipo ignorado sin aviso, fechas ignoradas con aviso, inyeccion inofensiva', async () => {
+    addEvents('pag', 3);
+    const { res, html } = await textOf(`/admin/app/pag?tipo=${encodeURIComponent("x' OR '1'='1")}&desde=2026-02-30&hasta=${encodeURIComponent('<b>')}`);
+    expect(res.status).toBe(200);
+    expect(html).toContain('3 eventos');
+    expect(html).toContain('La fecha «desde» no es válida (2026-02-30)');
+    expect(html).toContain('La fecha «hasta» no es válida (&lt;b&gt;)');
+    expect(html).not.toContain('<b>');
+    const like = await textOf('/admin/app/pag?tipo=%25');
+    expect(like.html).toContain('3 eventos');
+  });
+  it('por tipo enlaza al filtro; vacio sin eventos y vacio con filtros', async () => {
+    addEvents('pag', 2, 'install');
+    const html = (await textOf('/admin/app/pag')).html;
+    expect(html).toContain('<a href="/admin/app/pag?tipo=install#eventos"><code>install</code></a>');
+    expect((await textOf('/admin/app/pag?tipo=otro')).html).toContain('Ningún evento coincide con los filtros.');
+    addApp('vacia', 'Vacia');
+    const v = (await textOf('/admin/app/vacia')).html;
+    expect(v).toContain('Este proyecto todavía no ha enviado eventos.');
+    expect(v).not.toContain('class="pager"');
+  });
+  it('payload largo recortado a 600 con <details>; corto sin details; escapado', async () => {
+    const long = JSON.stringify({ m: '<i>' + 'x'.repeat(700) });
+    addEvents('pag', 1, 'big', T0, 60, long);
+    addEvents('pag', 1, 'small', T0 - 10, 60, '{"a":1}');
+    const html = (await textOf('/admin/app/pag')).html;
+    expect(html).toContain('<details><summary>Ver completo');
+    expect(html.match(/<details>/g)).toHaveLength(1);
+    expect(html).not.toContain('<i>');
+    expect(html).toContain('{&quot;a&quot;:1}');
+  });
+  it('mas de 200 paginas: tope y aviso', async () => {
+    addEvents('pag', 5001, 'x', T0, 1);
+    const { html } = await textOf('/admin/app/pag?pagina=200');
+    expect(html).toContain('Página 200 de 200');
+    expect(html).toContain('Solo se pueden recorrer los 5000 más recientes');
+    expect((await get('/admin/app/pag?pagina=201')).headers.get('Location')).toBe('/admin/app/pag?pagina=200#eventos');
+  });
+  it('ninguna pantalla con datos muestra la clave ni su hash', async () => {
+    const res = await post('/admin/apps', { slug: 'sec', display_name: 'Sec' });
+    const key = KEY_RE.exec((await follow(res)).html)![1];
+    const hash = await sha256Hex(key);
+    for (const p of ['/admin', '/admin/apps', '/admin/app/sec', '/admin/app/sec?pagina=1']) {
+      const html = (await textOf(p)).html;
+      expect(html).not.toContain(key);
+      expect(html).not.toContain(hash);
+    }
+  });
+});
+
 describe('barrel admin.ts', () => {
   it('reexporta handleAdmin, esc y bars de los modulos de admin/', async () => {
     const barrel = await import('./admin');

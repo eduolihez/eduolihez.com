@@ -89,12 +89,53 @@ export function getApp(db: D1Like, slug: string): Promise<AppRow | null> {
 }
 
 export async function appStats(db: D1Like, appId: number, since: number) {
-  const [types, daily, recent] = await Promise.all([
+  const [types, daily] = await Promise.all([
     db.prepare('SELECT type, COUNT(*) AS n, MAX(created_at) AS last_at FROM app_events WHERE app_id = ? AND created_at >= ? GROUP BY type ORDER BY n DESC LIMIT 30').bind(appId, since).all<{ type: string; n: number; last_at: number }>(),
     db.prepare("SELECT date(created_at, 'unixepoch') AS d, COUNT(*) AS n FROM app_events WHERE app_id = ? AND created_at >= ? GROUP BY d").bind(appId, since).all<{ d: string; n: number }>(),
-    db.prepare('SELECT type, payload, created_at FROM app_events WHERE app_id = ? ORDER BY id DESC LIMIT 50').bind(appId).all<{ type: string; payload: string | null; created_at: number }>(),
   ]);
-  return { types: types.results, daily: daily.results, recent: recent.results };
+  return { types: types.results, daily: daily.results };
+}
+
+export interface EventQuery {
+  tipo: string | null;
+  since: number | null;
+  /** Limite exclusivo. */
+  until: number | null;
+}
+export type EventRow = { type: string; payload: string | null; created_at: number };
+
+function eventWhere(appId: number, q: EventQuery): { sql: string; params: unknown[] } {
+  const parts = ['app_id = ?'];
+  const params: unknown[] = [appId];
+  if (q.tipo) {
+    parts.push('type = ?');
+    params.push(q.tipo);
+  }
+  if (q.since !== null) {
+    parts.push('created_at >= ?');
+    params.push(q.since);
+  }
+  if (q.until !== null) {
+    parts.push('created_at < ?');
+    params.push(q.until);
+  }
+  return { sql: parts.join(' AND '), params };
+}
+
+export async function countEvents(db: D1Like, appId: number, q: EventQuery): Promise<number> {
+  const w = eventWhere(appId, q);
+  const row = await db.prepare(`SELECT COUNT(*) AS n FROM app_events WHERE ${w.sql}`).bind(...w.params).first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
+/** Eventos filtrados, del mas reciente al mas antiguo. */
+export async function listEvents(db: D1Like, appId: number, q: EventQuery, limit: number, offset: number): Promise<EventRow[]> {
+  const w = eventWhere(appId, q);
+  const { results } = await db
+    .prepare(`SELECT type, payload, created_at FROM app_events WHERE ${w.sql} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`)
+    .bind(...w.params, limit, offset)
+    .all<EventRow>();
+  return results;
 }
 
 /** Devuelve las filas cambiadas (0 si el slug no existe). */

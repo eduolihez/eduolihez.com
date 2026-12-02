@@ -83,6 +83,14 @@ a.button-ghost{color:var(--text)}a.button-ghost:hover{background:var(--bg-soft);
 .filter-actions{display:flex;flex-wrap:wrap;gap:8px}
 .empty{border:1px dashed var(--control-border);padding:24px 16px;margin:0;color:var(--text-muted)}
 tbody th{text-align:left;font-weight:400}
+.meta{margin:-12px 0 20px;color:var(--text-muted);font-size:14px}
+.pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.pager a,.pager .off{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--text);font-weight:700;text-decoration:none}
+.pager a:hover{background:var(--bg-soft)}
+.pager .off{border-color:var(--border);color:var(--text-muted);font-weight:500}
+.pager .pos{font:500 13px/1.4 var(--mono);color:var(--text-muted)}
+details{margin-top:6px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-size:13px}
+a[aria-current="true"]{font-weight:700;text-decoration-thickness:2px}
 .ok,.warn,.error{border:1px solid var(--border);border-left:4px solid var(--ok);background:var(--bg-soft);padding:12px 16px;margin-bottom:16px}
 .warn{border-left-color:var(--warn)}.error{border-left-color:var(--danger)}
 .ok p:last-child,.warn p:last-child{margin:0}

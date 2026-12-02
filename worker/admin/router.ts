@@ -22,7 +22,8 @@ import { esc } from './components';
 import { clearFlashCookie, readFlash } from './flash';
 import type { Flash } from './flash';
 import { CSS_PATH, cssResponse } from './styles';
-import { appsList, detail, errorPage, overview } from './pages';
+import { detail } from './detail';
+import { appsList, errorPage, overview } from './pages';
 
 export interface AdminEnv extends AccessEnv, WebStatsEnv {
   DB?: D1Like;
@@ -75,7 +76,7 @@ function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, url: URL, path: str
   if (path === '/admin') return overview(db, env, deps, email, flash);
   if (path === '/admin/apps') return appsList(db, deps, url.searchParams, email, flash);
   const m = path.match(/^\/admin\/app\/([a-z0-9-]+)$/);
-  if (m && SLUG_RE.test(m[1])) return detail(db, m[1], deps, flash, email);
+  if (m && SLUG_RE.test(m[1])) return detail(db, m[1], deps, url, flash, email);
   return errorPage(404, 'No encontrado', '<a href="/admin">Volver</a>');
 }
 

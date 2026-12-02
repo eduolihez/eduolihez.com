@@ -72,13 +72,17 @@ export async function setKeyHash(db: D1Like, slug: string, hash: string, t: numb
   return res.meta?.changes ?? 0;
 }
 
-export async function setOrigins(db: D1Like, slug: string, origins: string[]): Promise<void> {
-  await db.prepare('UPDATE apps SET allowed_origins = ? WHERE slug = ?').bind(JSON.stringify(origins), slug).run();
+/** Devuelve las filas cambiadas (0 si el slug no existe). */
+export async function setOrigins(db: D1Like, slug: string, origins: string[]): Promise<number> {
+  const res = await db.prepare('UPDATE apps SET allowed_origins = ? WHERE slug = ?').bind(JSON.stringify(origins), slug).run();
+  return res.meta?.changes ?? 0;
 }
 
-export async function deleteApp(db: D1Like, slug: string): Promise<void> {
+/** Borra la app y sus eventos. Devuelve las apps borradas (0 si no existia). */
+export async function deleteApp(db: D1Like, slug: string): Promise<number> {
   await db.prepare('DELETE FROM app_events WHERE app_id = (SELECT id FROM apps WHERE slug = ?)').bind(slug).run();
-  await db.prepare('DELETE FROM apps WHERE slug = ?').bind(slug).run();
+  const res = await db.prepare('DELETE FROM apps WHERE slug = ?').bind(slug).run();
+  return res.meta?.changes ?? 0;
 }
 
 /** Devuelve las filas insertadas (0 si el slug ya existe). */

@@ -1,6 +1,7 @@
 /**
  * components.ts - Piezas de HTML del panel. Todo texto dinamico pasa por esc().
  */
+import type { Flash } from './flash';
 
 export function esc(v: unknown): string {
   return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
@@ -9,6 +10,14 @@ export const fmt = (n: number) => new Intl.NumberFormat('es-ES').format(n);
 export const fmtDate = (sec: number | null | undefined) =>
   sec ? new Date(sec * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : '—';
 export const fmtBytes = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} kB`);
+
+/** Aviso de la cookie flash; con clave, el bloque para copiarla (se ve una sola vez). */
+export function flashBlock(flash: Flash | null): string {
+  if (!flash) return '';
+  const msg = `<div class="${flash.kind === 'ok' ? 'ok' : 'warn'}" role="${flash.kind === 'ok' ? 'status' : 'alert'}">${esc(flash.msg)}</div>`;
+  if (!flash.key) return msg;
+  return `${msg}<div class="key"><b>Clave de API (se muestra una sola vez, cópiala ahora)</b><br><input readonly value="${esc(flash.key)}" aria-label="Clave de API"><p class="muted">Envía los eventos con <code>POST /api/events</code> y la cabecera <code>X-API-Key</code>.</p></div>`;
+}
 
 /** Barras SVG: values[i] con etiqueta labels[i] (se muestra primera y ultima). */
 export function bars(values: number[], labels: string[], height = 80): string {

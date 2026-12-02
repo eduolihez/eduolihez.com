@@ -3,7 +3,8 @@
  */
 import { type D1Like, nowSec, WEB_SLUG } from '../db';
 import { fetchWebStats, type WebStatsResult } from '../webstats';
-import { bars, esc, fmt, fmtBytes, fmtDate } from './components';
+import { bars, esc, flashBlock, fmt, fmtBytes, fmtDate } from './components';
+import type { Flash } from './flash';
 import { page } from './layout';
 import { appStats, contactCounts, getApp, listApps, type TypeCount } from './queries';
 import type { AdminDeps, AdminEnv } from './router';
@@ -12,7 +13,7 @@ export function errorPage(status: number, title: string, msg = ''): Response {
   return page(title, `<h1>${status}</h1>${msg ? `<p>${msg}</p>` : ''}`, status);
 }
 
-export async function overview(db: D1Like, env: AdminEnv, deps: AdminDeps, email: string): Promise<Response> {
+export async function overview(db: D1Like, env: AdminEnv, deps: AdminDeps, email: string, flash: Flash | null = null): Promise<Response> {
   const t = nowSec(deps.now);
   const [apps, web] = await Promise.all([listApps(db, t), fetchWebStats(env, deps.fetchFn, deps.now)]);
   const contact = await contactCounts(db, t);
@@ -20,7 +21,7 @@ export async function overview(db: D1Like, env: AdminEnv, deps: AdminDeps, email
   return page(
     'Resumen',
     `<nav><div><h1>Panel de eduolihez.com</h1><span class="muted">Sesion: ${esc(email)}</span></div></nav>
-${webSection(web, contact)}
+${flashBlock(flash)}${webSection(web, contact)}
 <h2>Proyectos</h2>
 <table><tr><th>Proyecto</th><th>24 h</th><th>7 d</th><th>30 d</th><th>Ultimo evento</th><th>Clave</th></tr>
 ${apps
@@ -56,7 +57,7 @@ function webSection(web: WebStatsResult, contact: TypeCount[]): string {
 <div class="grid" style="margin-top:10px"><div><span class="muted">Paises (peticiones)</span>${list(s.countries)}</div><div><span class="muted">Respuestas</span>${list(s.statuses)}</div></div>${contactCards}`;
 }
 
-export async function detail(db: D1Like, slug: string, deps: AdminDeps, newKey?: string, notice?: string): Promise<Response> {
+export async function detail(db: D1Like, slug: string, deps: AdminDeps, flash: Flash | null = null): Promise<Response> {
   const app = await getApp(db, slug);
   if (!app) return page('No encontrado', '<p>Proyecto no encontrado. <a href="/admin">Volver</a></p>', 404);
   const t = nowSec(deps.now);
@@ -77,13 +78,10 @@ export async function detail(db: D1Like, slug: string, deps: AdminDeps, newKey?:
     origins = [];
   }
   const isWeb = app.slug === WEB_SLUG;
-  const keyBlock = newKey
-    ? `<div class="key"><b>Clave de API (se muestra una sola vez, copiala ahora)</b><br><input readonly value="${esc(newKey)}"><p class="muted">Envia los eventos con <code>POST /api/events</code> y la cabecera <code>X-API-Key</code>.</p></div>`
-    : '';
   return page(
     app.display_name,
     `<nav><div><h1>${esc(app.display_name)}</h1><span class="muted">${esc(app.slug)} · <a href="/admin">← Resumen</a></span></div></nav>
-${notice ? `<div class="warn">${esc(notice)}</div>` : ''}${keyBlock}
+${flashBlock(flash)}
 <h2>Eventos · ultimos 30 dias</h2>
 <div class="card">${bars(values, labels)}</div>
 <h2>Por tipo</h2>

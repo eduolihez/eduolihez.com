@@ -32,7 +32,7 @@ const messages = {
 };
 ---
 
-<section id="contacto" class="bg-bg-soft py-14 sm:py-16">
+<section id="contacto" class="py-14 sm:py-16">
   <div class="container-page">
     <div class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
       <div>
@@ -79,7 +79,7 @@ const messages = {
       <div>
         <form
           id="contact-form"
-          class="rounded-md border border-bg-border bg-bg-card p-5 sm:p-6"
+          class="border border-bg-border bg-bg-card p-5 sm:p-6"
           novalidate
           data-api={apiUrl}
           data-settings={settingsUrl}
@@ -107,7 +107,7 @@ const messages = {
                 maxlength="100"
                 autocomplete="name"
                 aria-describedby="name-error"
-                class="w-full rounded-md border border-control-border bg-bg px-3.5 py-3 text-base text-text placeholder:text-text-faint aria-[invalid=true]:border-danger sm:text-sm"
+                class="w-full border border-control-border bg-bg px-3.5 py-3 text-base text-text placeholder:text-text-faint aria-[invalid=true]:border-danger sm:text-sm"
               />
               <p id="name-error" class="field-error" role="alert"></p>
             </div>
@@ -123,7 +123,7 @@ const messages = {
                 maxlength="150"
                 autocomplete="email"
                 aria-describedby="email-error"
-                class="w-full rounded-md border border-control-border bg-bg px-3.5 py-3 text-base text-text placeholder:text-text-faint aria-[invalid=true]:border-danger sm:text-sm"
+                class="w-full border border-control-border bg-bg px-3.5 py-3 text-base text-text placeholder:text-text-faint aria-[invalid=true]:border-danger sm:text-sm"
               />
               <p id="email-error" class="field-error" role="alert"></p>
             </div>
@@ -134,7 +134,7 @@ const messages = {
             <select
               id="reason"
               name="reason"
-              class="min-h-11 w-full rounded-md border border-control-border bg-bg px-3.5 py-3 text-base text-text sm:text-sm"
+              class="min-h-11 w-full border border-control-border bg-bg px-3.5 py-3 text-base text-text sm:text-sm"
             >
               <option value="other" selected>{t('contact.reason.other')}</option>
               <option value="job">{t('contact.reason.job')}</option>
@@ -153,7 +153,7 @@ const messages = {
               rows="4"
               maxlength="3000"
               aria-describedby="message-error"
-              class="w-full rounded-md border border-control-border bg-bg px-3.5 py-3 text-base text-text placeholder:text-text-faint aria-[invalid=true]:border-danger sm:text-sm resize-y"
+              class="w-full border border-control-border bg-bg px-3.5 py-3 text-base text-text placeholder:text-text-faint aria-[invalid=true]:border-danger sm:text-sm resize-y"
             ></textarea>
             <p id="message-error" class="field-error" role="alert"></p>
           </div>

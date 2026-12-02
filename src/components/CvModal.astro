@@ -17,30 +17,21 @@ const t = useTranslations(lang);
 ---
 
 <div id="cv-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="cv-modal-title">
-  <div class="relative max-h-[85vh] w-full max-w-md overflow-y-auto rounded-lg border border-bg-border bg-bg-card p-6 shadow-2xl">
-    <button id="cv-modal-close" type="button" class="absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-text-muted transition hover:bg-bg-soft hover:text-text" aria-label={t('projects.close')}>
+  <div class="relative max-h-[85vh] w-full max-w-md overflow-y-auto border border-bg-border bg-bg-card p-6">
+    <button id="cv-modal-close" type="button" class="absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center text-text-muted transition hover:bg-bg-soft hover:text-text" aria-label={t('projects.close')}>
       <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12Z"></path>
       </svg>
     </button>
 
-    <div class="mt-4 flex flex-col items-center text-center">
-      <span class="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-bg-border bg-accent-soft text-accent">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" class="text-accent" aria-hidden="true">
-          <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
-          <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/>
-        </svg>
-      </span>
+    <div class="mt-4 flex flex-col">
 
-      <h2 class="font-display text-xl font-bold tracking-tight text-text-title" id="cv-modal-title">{t('cv.modal.title')}</h2>
+      <h2 class="pr-10 text-xl font-extrabold tracking-tight text-text-title" id="cv-modal-title">{t('cv.modal.title')}</h2>
 
       <p class="mt-4 text-sm text-text-muted leading-relaxed" id="cv-modal-body">
         {t('cv.modal.body')}
       </p>
 
-      <div class="mt-6 w-full rounded-sm border border-bg-border bg-bg-soft p-3 font-mono text-xs text-text-muted">
-        <span>Status: OPTIMIZING_CV // Severity: INFO</span>
-      </div>
 
       <div class="mt-6 flex flex-col sm:flex-row gap-3 w-full">
         <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer" class="btn-primary flex-1 text-sm flex items-center justify-center gap-2">

@@ -9,6 +9,7 @@ import type { Lang } from '../i18n/ui';
 import { experiences } from '../data/experience';
 import { splitSentences } from '../scripts/sentences';
 import Icon from './Icon.astro';
+import { experienceRef } from '../lib/evidenceRefs';
 
 interface Props {
   lang: Lang;
@@ -48,8 +49,8 @@ const getTotalPeriod = (roles: typeof experiences, lang: Lang) => {
 
 <section id="experiencia" class="border-b border-bg-border py-14 sm:py-16">
   <div class="container-page">
-    <div class="reveal mb-8">
-      <h2 class="section-title">{t('experience.title')}</h2>
+    <div class="sec-head">
+      <h2 class="section-title"><span class="fam-mark bg-fam-exp" aria-hidden="true"></span>{t('experience.title')}</h2>
       <p class="section-subtitle">{t('experience.subtitle')}</p>
     </div>
 
@@ -62,24 +63,29 @@ const getTotalPeriod = (roles: typeof experiences, lang: Lang) => {
           const Detail = gi === 0 ? 'div' : 'details';
           return (
             <li
-              class={`grid gap-x-8 gap-y-3 border-b border-bg-border px-4 py-6 last:border-b-0 sm:grid-cols-[11rem_1fr] ${
-                hasCurrent ? 'bg-bg-soft' : ''
-              }`}
+              class="exp-row grid gap-x-8 gap-y-3 border-b border-bg-border py-6 last:border-b-0 sm:grid-cols-[11rem_1fr]"
             >
               <div>
                 <h3 class="text-base font-semibold leading-snug text-text">{group.company}</h3>
                 <p class="mt-1 font-mono text-xs text-text-muted">{getTotalPeriod(group.roles, lang)}</p>
                 {hasCurrent && (
-                  <p class="mt-2 inline-block rounded-sm bg-mark px-2 py-0.5 text-xs font-semibold text-on-mark">
+                  <p class="mt-2 inline-block bg-fam-exp px-2 py-0.5 text-xs font-semibold text-on-fam">
                     {t('experience.current')}
                   </p>
                 )}
               </div>
 
               <div class="space-y-6">
-                {group.roles.map((role) => (
+                {group.roles.map((role) => {
+                  const ref = experienceRef(role.role.es, role.company);
+                  return (
                   <div>
-                    <h4 class="text-[15px] font-semibold leading-snug text-text-title">{pick(role.role, lang)}</h4>
+                    <div class="exp-role-head">
+                      <h4 class="text-[15px] font-semibold leading-snug text-text-title">{pick(role.role, lang)}</h4>
+                      {ref && (
+                        <a href={ref.href} class="ev-ref" aria-label={`${ref.id} · ${t('evt.label')}`}>{ref.id}</a>
+                      )}
+                    </div>
                     {multi && <p class="mt-0.5 font-mono text-xs text-text-muted">{pick(role.period, lang)}</p>}
                     <Detail class="exp-detail" open={gi === 0 ? undefined : true} data-exp-fold={gi === 0 ? undefined : ''}>
                       {gi > 0 && <summary class="exp-summary">{t('experience.details')}</summary>}
@@ -107,7 +113,8 @@ const getTotalPeriod = (roles: typeof experiences, lang: Lang) => {
                       )}
                     </Detail>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </li>
           );

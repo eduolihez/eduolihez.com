@@ -24,7 +24,7 @@ const settingsUrl = `/data/settings.${lang}.json`;
 
 <div
   id="site-announcement"
-  class="hidden border-b border-on-ink/15 bg-ink text-sm text-on-ink"
+  class="ann-band hidden border-b border-on-ink/15 bg-ink text-sm text-on-ink"
   data-settings={settingsUrl}
   role="status"
 >
@@ -34,7 +34,7 @@ const settingsUrl = `/data/settings.${lang}.json`;
     <button
       id="ann-close"
       type="button"
-      class="-my-1 -mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-on-ink/80 transition hover:text-on-ink"
+      class="-my-1 -mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center text-on-ink/80 transition hover:text-on-ink"
       aria-label={t('announcement.close')}
     >
       <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
@@ -69,7 +69,7 @@ const settingsUrl = `/data/settings.${lang}.json`;
     html = html.replace(/_(.*?)_/g, '<em class="not-italic font-semibold">$1</em>');
 
     // Código: `texto`
-    html = html.replace(/`(.*?)`/g, '<code class="bg-on-ink/15 px-1.5 py-0.5 rounded-sm text-xs font-mono font-bold">$1</code>');
+    html = html.replace(/`(.*?)`/g, '<code class="bg-on-ink/15 px-1.5 py-0.5 text-xs font-mono font-bold">$1</code>');
 
     // Enlaces: [texto](url)
     html = html.replace(/\[(.*?)\]\((.*?)\)/g, (match, text, url) => {
@@ -77,7 +77,7 @@ const settingsUrl = `/data/settings.${lang}.json`;
       if (/^(https?:\/\/|\/)/i.test(cleanUrl)) {
         const isExternal = cleanUrl.startsWith('http');
         const target = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
-        return `<a href="${cleanUrl}" class="underline underline-offset-2 font-semibold hover:text-mark"${target}>${text}</a>`;
+        return `<a href="${cleanUrl}" class="underline underline-offset-2 font-semibold hover:text-on-ink hover:decoration-2"${target}>${text}</a>`;
       }
       return text;
     });
@@ -127,7 +127,7 @@ const settingsUrl = `/data/settings.${lang}.json`;
         const href = typeof ann.url === 'string' ? ann.url.trim() : '';
         if (href && /^(https:\/\/|\/)/i.test(href) && !hasLinks) {
           const target = href.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : '';
-          contentEl.innerHTML = `<a id="ann-link" class="hover:underline" href="${href}"${target}>${parsedHtml}</a>`;
+          contentEl.innerHTML = `<a id="ann-link" class="underline-offset-2 hover:underline hover:decoration-2" href="${href}"${target}>${parsedHtml}</a>`;
         } else {
           contentEl.innerHTML = parsedHtml;
         }

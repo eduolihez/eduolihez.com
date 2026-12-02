@@ -2,7 +2,8 @@
 /**
  * <Skills /> - Habilidades agrupadas por categoria, como un glosario denso:
  * categoria (con su icono) a la izquierda y sus habilidades en una linea que
- * fluye a la derecha. Sin carrusel, sin ventana, sin JS.
+ * fluye a la derecha. Sin carrusel, sin ventana, sin JS. Las habilidades que
+ * son celda de la tabla (familia herramienta) llevan su E-nn enlazado.
  *
  * SEO/GEO: las habilidades estan todas en el HTML estatico. La lista tambien
  * viaja en el JSON-LD (Seo.astro) y en /llms.txt.
@@ -10,7 +11,7 @@
 import { useTranslations, pick } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { skillGroups, skillRefHref } from '../data/skills';
-import Icon from './Icon.astro';
+import { toolRef } from '../lib/evidenceRefs';
 
 interface Props {
   lang: Lang;
@@ -21,8 +22,8 @@ const t = useTranslations(lang);
 
 <section id="habilidades" class="border-b border-bg-border py-14 sm:py-16">
   <div class="container-page">
-    <div class="mb-8">
-      <h2 class="section-title">{t('skills.title')}</h2>
+    <div class="sec-head">
+      <h2 class="section-title"><span class="fam-mark bg-fam-tool" aria-hidden="true"></span>{t('skills.title')}</h2>
       <p class="section-subtitle">{t('skills.subtitle')}</p>
     </div>
 
@@ -30,15 +31,22 @@ const t = useTranslations(lang);
       {
         skillGroups.map((group) => (
           <div class="grid gap-x-8 gap-y-1.5 border-b border-bg-border py-3.5 last:border-b-0 sm:grid-cols-[14rem_1fr]">
-            <dt class="flex items-start gap-2 text-sm font-semibold leading-snug text-text">
-              <Icon name={group.icon} class="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
+            <dt class="text-sm font-semibold leading-snug text-text">
               {pick(group.category, lang)}
             </dt>
             <dd>
               <ul class="dot-list skills-list text-sm leading-relaxed text-text-muted">
-                {group.items.map((item) => (
-                  <li>{item}</li>
-                ))}
+                {group.items.map((item) => {
+                  const ref = toolRef(item);
+                  return (
+                    <li>
+                      {item}
+                      {ref && (
+                        <a href={ref.href} class="ev-ref" aria-label={`${ref.id} · ${t('evt.label')}`}>{ref.id}</a>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
               {group.refs && group.refs.length > 0 && (
                 <p class="mt-2 text-xs text-text-muted">

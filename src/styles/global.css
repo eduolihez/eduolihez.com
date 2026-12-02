@@ -312,7 +312,7 @@
     @apply mb-3 font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent;
   }
   .section-title {
-    @apply font-display text-2xl font-bold tracking-tight text-text-title sm:text-3xl;
+    @apply font-display text-2xl font-extrabold tracking-tight text-text-title sm:text-3xl;
   }
   .section-subtitle {
     @apply mt-3 max-w-2xl text-[15px] leading-relaxed text-text-muted;
@@ -603,7 +603,7 @@
   transform: scale(1.08);
 }
 .palette-option[aria-selected='true']::after {
-  content: '↵';
+  content: none;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--color-text-faint);
@@ -776,8 +776,7 @@
 .palette-input:focus-visible {
   outline: 2px solid transparent;
   box-shadow:
-    inset 0 0 0 2px var(--color-text),
-    inset 0 0 0 4px var(--mark);
+    inset 0 0 0 2px var(--color-text);
 }
 .palette-option {
   min-height: 2.75rem;
@@ -2125,4 +2124,169 @@ a.post-row:hover .post-title {
 #blog-filters .blog-filter-btn {
   flex: none;
   white-space: nowrap;
+}
+
+/* T3 - Secciones de la portada en el lenguaje "Tabla periodica de pruebas".
+   Bloque sin @layer: gana a las utilidades de Tailwind que aun pintan
+   projects.ts y certifications.ts. Filas de 1 px, radios 0-2 px, sin
+   sombras; el color de familia solo en la marca de cabecera. */
+.sec-head {
+  margin-bottom: 2rem;
+}
+.section-title:has(.fam-mark) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  letter-spacing: -0.035em;
+}
+.fam-mark {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+/* E-nn: enlace a la celda de la tabla (#e-nn), dato en mono. */
+.ev-ref {
+  position: relative;
+  display: inline-block;
+  margin-left: 0.375rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ev-ref::after {
+  /* Objetivo tactil >= 44 px sin mover la maqueta. */
+  content: '';
+  position: absolute;
+  inset: -0.8rem -0.25rem;
+}
+.ev-ref:hover {
+  color: var(--color-accent-hover);
+  text-decoration-thickness: 2px;
+}
+.exp-role-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.25rem;
+}
+.exp-row > div:first-child h3 {
+  font-weight: 700;
+}
+
+/* Proyectos: filas separadas por 1 px, no tarjetas. */
+#projects-grid {
+  gap: 0;
+  border-top: 1px solid var(--color-bg-border);
+}
+@media (min-width: 768px) {
+  #projects-grid {
+    column-gap: 2rem;
+  }
+}
+.project-card {
+  border: 0;
+  border-bottom: 1px solid var(--color-bg-border);
+  border-radius: 0;
+  background: transparent;
+  padding: 1.25rem 0;
+}
+.project-card .project-body {
+  padding: 0;
+}
+.project-card > .relative {
+  margin-bottom: 1rem;
+  border: 1px solid var(--color-bg-border);
+}
+.project-card > .relative > span,
+.project-card [class*='rounded-sm'],
+.project-card li {
+  border-radius: 0;
+}
+.project-card li {
+  font-size: 0.75rem;
+}
+.project-card h3 {
+  font-weight: 700;
+}
+@media (max-width: 767px) {
+  .project-card {
+    padding: 1rem 0;
+  }
+  .project-card .project-body {
+    padding: 0;
+  }
+}
+.project-filter-btn,
+.cert-filter-btn {
+  border-radius: 0;
+}
+.modal-backdrop > div,
+.modal-panel {
+  border-radius: 0;
+  box-shadow: none;
+}
+.modal-backdrop .badge,
+.badge {
+  border-radius: 0;
+}
+
+/* Certificaciones: insignia y emisor rectos. */
+.cert-badge {
+  border-radius: 2px;
+}
+.cert-issuer {
+  border-radius: 0;
+}
+.cert-row {
+  padding-inline: 0;
+}
+#certs-grid {
+  background: transparent;
+}
+
+/* Panel de estado y paleta: rectos, sin halo. */
+.status-panel {
+  border-radius: 0;
+  background: transparent;
+}
+.status-retry {
+  border-radius: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-cursor {
+    animation: none;
+  }
+}
+.palette-panel,
+.palette-option,
+.palette-icon,
+.palette-avatar {
+  border-radius: 2px;
+}
+.palette-kbd {
+  border-radius: 0;
+  border-bottom-width: 1px;
+}
+.palette-group::before {
+  border-radius: 0;
+}
+.palette-option[aria-selected='true'] {
+  background: var(--color-bg-soft);
+  box-shadow: inset 0 0 0 1px var(--color-text);
+}
+
+/* Franja de aviso (--ink fijo): en oscuro #12161c casi no se separa del
+   fondo #0c0f14, asi que lleva borde de 1 px arriba y abajo. */
+:root[data-theme='dark'] .ann-band {
+  border-block: 1px solid var(--bg-border-hover);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ann-band {
+    border-block: 1px solid var(--bg-border-hover);
+  }
 }

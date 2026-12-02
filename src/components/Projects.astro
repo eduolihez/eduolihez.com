@@ -40,10 +40,10 @@ const labels = {
 };
 ---
 
-<section id="proyectos" class="border-b border-bg-border bg-bg-soft py-14 sm:py-16">
+<section id="proyectos" class="border-b border-bg-border py-14 sm:py-16">
   <div class="container-page">
-    <div class="reveal mb-8">
-      <h2 class="section-title">{t('projects.title')}</h2>
+    <div class="sec-head">
+      <h2 class="section-title"><span class="fam-mark bg-fam-proj" aria-hidden="true"></span>{t('projects.title')}</h2>
       <p class="section-subtitle">{t('projects.subtitle')}</p>
     </div>
 
@@ -83,13 +83,13 @@ const labels = {
         data-labels={JSON.stringify(labels)}
       >
         {ssrProjects.map((p, i) => (
-          <article class:list={['project-card flex flex-col rounded-lg border border-bg-border bg-bg-card p-5', { 'is-lead': i === 0 }]}>
+          <article class:list={['project-card flex flex-col p-5', { 'is-lead': i === 0 }]}>
             <h3 class="text-base font-semibold text-text">{p.title}</h3>
             <p class="mt-2 text-sm leading-relaxed text-text-muted">{p.summary}</p>
             {p.stack?.length ? (
               <ul class="mt-4 flex flex-wrap gap-1.5">
                 {p.stack.map((s) => (
-                  <li class="rounded-sm border border-bg-border bg-bg-soft/20 px-1.5 py-0.5 font-mono text-[11px] text-text-muted">{s}</li>
+                  <li class="border border-bg-border px-1.5 py-0.5 font-mono text-xs text-text-muted">{s}</li>
                 ))}
               </ul>
             ) : null}
@@ -134,12 +134,12 @@ const labels = {
     aria-labelledby="pm-title"
   >
     <div
-      class="relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-lg border border-bg-border bg-bg-card p-6"
+      class="modal-panel relative max-h-[85vh] w-full max-w-lg overflow-y-auto border border-bg-border bg-bg-card p-6"
     >
       <button
         id="pm-close"
         type="button"
-        class="absolute right-1 top-1 inline-flex h-11 w-11 items-center justify-center rounded-md text-text-muted transition hover:bg-bg-soft hover:text-text"
+        class="absolute right-1 top-1 inline-flex h-11 w-11 items-center justify-center text-text-muted transition hover:bg-bg-soft hover:text-text"
         aria-label="Cerrar"
       >
         <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true"
@@ -151,7 +151,7 @@ const labels = {
       </button>
       <img
         id="pm-image"
-        class="mb-4 hidden aspect-video w-full rounded-lg border border-bg-border object-cover"
+        class="mb-4 hidden aspect-video w-full border border-bg-border object-cover"
         src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
         alt=""
         width="1280"

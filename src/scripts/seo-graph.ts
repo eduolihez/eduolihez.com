@@ -28,6 +28,46 @@ export function shouldEmitProfilePage(
   return profile ?? path === homePath;
 }
 
+/** Referencia minima a la persona: lo que Google necesita sin resolver el @id. */
+export interface PersonRef {
+  '@type': 'Person';
+  '@id': string;
+  name: string;
+  url: string;
+}
+
+/**
+ * Referencia a la persona para author/publisher/about/mainEntity. Google solo
+ * resuelve @id dentro del mismo documento, asi que no basta con `{ '@id' }`:
+ * lleva tipo, nombre y URL para que el nodo se entienda por si solo.
+ */
+export function personRef(id: string, name: string, url: string): PersonRef {
+  return { '@type': 'Person', '@id': id, name, url };
+}
+
+/**
+ * Nodo Person reducido para paginas que no son de perfil (posts, indices,
+ * apps, proyectos, legales, errores). El Person completo (direccion, Place,
+ * credenciales, trayectoria...) solo va donde hay ProfilePage; repetirlo en
+ * cada post pesaba ~13 KB y mezclaba datos que no son el tema de la pagina.
+ * Mismo @id que el completo, asi que es la misma entidad.
+ */
+export function buildLightPerson(p: {
+  id: string;
+  name: string;
+  url: string;
+  image: string;
+  sameAs: string[];
+  jobTitle: string;
+}): Record<string, unknown> {
+  return {
+    ...personRef(p.id, p.name, p.url),
+    image: p.image,
+    sameAs: p.sameAs,
+    jobTitle: p.jobTitle,
+  };
+}
+
 /**
  * Nodo FAQPage de JSON-LD a partir de preguntas ya resueltas a un idioma.
  * Devuelve null si no hay preguntas (un FAQPage vacio es invalido).
@@ -99,7 +139,7 @@ export function extractFaqFromHtml(html: string): { q: string; a: string }[] {
 export function buildBlogNode(
   canonical: string,
   siteId: string,
-  personId: string,
+  person: PersonRef,
   lang: string,
   name: string,
   description: string,
@@ -114,14 +154,14 @@ export function buildBlogNode(
     url: canonical,
     inLanguage: lang,
     isPartOf: { '@id': siteId },
-    author: { '@id': personId },
-    publisher: { '@id': personId },
+    author: person,
+    publisher: person,
     blogPost: posts.map((p) => ({
       '@type': 'BlogPosting',
       headline: p.headline,
       url: p.url,
       datePublished: p.datePublished,
-      author: { '@id': personId },
+      author: person,
     })),
   };
 }

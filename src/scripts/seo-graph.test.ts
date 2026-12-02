@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { profileDates, shouldEmitProfilePage, buildFaqPage, extractFaqFromHtml, buildBlogNode } from './seo-graph';
+import { profileDates, shouldEmitProfilePage, buildFaqPage, extractFaqFromHtml, buildBlogNode, personRef, buildLightPerson } from './seo-graph';
 
 describe('profileDates', () => {
   // ISO 8601 con hora y zona: lo que Google acepta (la fecha sola da aviso).
@@ -85,12 +85,13 @@ describe('extractFaqFromHtml', () => {
 });
 
 describe('buildBlogNode', () => {
+  const ref = personRef('https://eduolihez.com/#person', 'Eduardo Olivares', 'https://eduolihez.com');
   const posts = [
     { headline: 'Uno', url: 'https://eduolihez.com/blog/post/uno/', datePublished: '2026-11-01T00:00:00+00:00' },
     { headline: 'Dos', url: 'https://eduolihez.com/blog/post/dos/', datePublished: '2026-11-02T00:00:00+00:00' },
   ];
   const build = (p = posts) =>
-    buildBlogNode('https://eduolihez.com/blog/', 'site', 'person', 'es', 'Blog', 'Desc', p);
+    buildBlogNode('https://eduolihez.com/blog/', 'site', ref, 'es', 'Blog', 'Desc', p);
 
   it('sin posts devuelve null', () => {
     expect(build([])).toBeNull();
@@ -102,6 +103,43 @@ describe('buildBlogNode', () => {
     expect(node['@id']).toBe('https://eduolihez.com/blog/#blog');
     expect(node.blogPost).toHaveLength(2);
     expect(node.blogPost[0]).toMatchObject({ '@type': 'BlogPosting', headline: 'Uno', url: posts[0].url });
-    expect(node.author).toEqual({ '@id': 'person' });
+    expect(node.author).toEqual(ref);
+    expect(node.publisher).toEqual(ref);
+    expect(node.blogPost[0].author).toEqual(ref);
+  });
+});
+
+describe('personRef', () => {
+  it('lleva @type, @id, name y url (un @id suelto no basta para Google)', () => {
+    expect(personRef('https://x.com/#person', 'Nombre', 'https://x.com')).toEqual({
+      '@type': 'Person',
+      '@id': 'https://x.com/#person',
+      name: 'Nombre',
+      url: 'https://x.com',
+    });
+  });
+});
+
+describe('buildLightPerson', () => {
+  const node = buildLightPerson({
+    id: 'https://x.com/#person',
+    name: 'Nombre',
+    url: 'https://x.com',
+    image: 'https://x.com/a.png',
+    sameAs: ['https://github.com/x'],
+    jobTitle: 'Analista SOC',
+  });
+
+  it('solo trae los campos minimos con el mismo @id que el Person completo', () => {
+    expect(Object.keys(node).sort()).toEqual(['@id', '@type', 'image', 'jobTitle', 'name', 'sameAs', 'url']);
+    expect(node['@id']).toBe('https://x.com/#person');
+    expect(node.jobTitle).toBe('Analista SOC');
+  });
+
+  it('no arrastra los nodos pesados del perfil', () => {
+    const json = JSON.stringify(node);
+    for (const heavy of ['Place', 'EducationalOccupationalCredential', 'PostalAddress', 'OrganizationRole']) {
+      expect(json).not.toContain(heavy);
+    }
   });
 });

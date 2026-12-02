@@ -28,7 +28,7 @@ import { experiences } from '../data/experience';
 import { skillGroups } from '../data/skills';
 import { faqItems } from '../data/faq';
 import { pick } from '../i18n/utils';
-import { buildBlogNode, buildFaqPage, profileDates, shouldEmitProfilePage } from '../scripts/seo-graph';
+import { buildBlogNode, buildFaqPage, buildLightPerson, personRef, profileDates, shouldEmitProfilePage } from '../scripts/seo-graph';
 
 interface Props {
   title: string;
@@ -159,6 +159,10 @@ const shareAltByLang: Record<Lang, string> = {
 // --- Datos estructurados ----------------------------------------------------
 const personId = `${SITE.domain}/#person`;
 const siteId = `${SITE.domain}/#website`;
+// Referencia con tipo, nombre y URL: Google no resuelve un `{ '@id' }` suelto
+// fuera del documento, asi que author/publisher/about/mainEntity llevan esto.
+const personRefNode = personRef(personId, SITE.name, SITE.domain);
+const sameAs = [SITE.social.linkedin, SITE.social.github, 'https://eduolihez.github.io/', 'https://www.youtube.com/@eduolihez', 'https://www.credly.com/users/eduolihez'];
 
 // Puestos de trabajo -> Schema.org (da contexto de trayectoria a Google y a las IAs).
 // startDate/endDate en ISO 8601 real (startDateISO/endDateISO de experience.ts),
@@ -251,7 +255,7 @@ const person = {
     name: e.school,
   })),
   award: SITE.awards.map((a) => a.name),
-  sameAs: [SITE.social.linkedin, SITE.social.github, 'https://eduolihez.github.io/', 'https://www.youtube.com/@eduolihez', 'https://www.credly.com/users/eduolihez'],
+  sameAs,
 };
 
 const website = {
@@ -261,9 +265,9 @@ const website = {
   name: siteNameByLang[lang],
   description: bio[lang],
   inLanguage: lang,
-  publisher: { '@id': personId },
-  author: { '@id': personId },
-  copyrightHolder: { '@id': personId },
+  publisher: personRefNode,
+  author: personRefNode,
+  copyrightHolder: personRefNode,
 };
 
 const profilePage = {
@@ -274,8 +278,8 @@ const profilePage = {
   description,
   inLanguage: lang,
   isPartOf: { '@id': siteId },
-  about: { '@id': personId },
-  mainEntity: { '@id': personId },
+  about: personRefNode,
+  mainEntity: personRefNode,
   primaryImageOfPage: { '@type': 'ImageObject', url: ogImageUrl },
   // dateCreated fijo (fecha real del primer commit del repositorio).
   // dateModified se recalcula en cada build, asi que refleja el ultimo
@@ -325,23 +329,35 @@ const blogPosting = article && {
   dateModified: article.dateModified,
   ...(article.tags?.length ? { keywords: article.tags.join(', ') } : {}),
   ...(article.readMinutes ? { timeRequired: `PT${article.readMinutes}M` } : {}),
-  mainEntityOfPage: { '@id': canonical },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonical, url: canonical },
   url: canonical,
   ...(article.image ? { image: article.image } : {}),
-  author: { '@id': personId },
-  publisher: { '@id': personId },
+  author: personRefNode,
+  publisher: personRefNode,
 };
 
 const blogNode =
   blogIndex &&
-  buildBlogNode(canonical, siteId, personId, lang, blogIndex.name, blogIndex.description, blogIndex.posts);
+  buildBlogNode(canonical, siteId, personRefNode, lang, blogIndex.name, blogIndex.description, blogIndex.posts);
+
+// Person completo solo donde hay ProfilePage (portadas y pagina SOC); en el
+// resto, el nodo ligero con el mismo @id. Una sola decision para las dos cosas.
+const isProfile = shouldEmitProfilePage(profile, path, homePath);
+const lightPerson = buildLightPerson({
+  id: personId,
+  name: SITE.name,
+  url: SITE.domain,
+  image: avatarUrl,
+  sameAs,
+  jobTitle: SITE.jobTitle,
+});
 
 const graph = {
   '@context': 'https://schema.org',
   '@graph': [
-    person,
+    isProfile ? person : lightPerson,
     website,
-    ...(shouldEmitProfilePage(profile, path, homePath) ? [profilePage] : []),
+    ...(isProfile ? [profilePage] : []),
     ...(breadcrumb ? [breadcrumb] : []),
     // Software publicado, solo en las portadas: ahi vive la lista de proyectos
     // y asi el grafo no se repite en cada pagina.

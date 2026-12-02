@@ -167,3 +167,6 @@ dist-admin/
 
 # Clave de ingesta de PhishLab: local/FTP, nunca al repo (copia telemetry.config.example.json)
 public/projects/phishlab/assets/telemetry.config.json
+
+# Migraciones de D1 (panel de admin): si se versionan.
+!migrations/*.sql

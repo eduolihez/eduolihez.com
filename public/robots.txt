@@ -12,6 +12,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 # Las webs de /projects/ SI se rastrean, salvo las paginas sin valor de
 # busqueda. La coincidencia es por prefijo, asi que hay que nombrarlas.
@@ -29,24 +30,28 @@ Allow: /sitemap-posts.xml
 User-agent: Googlebot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/zeora/templates/
 Disallow: /projects/promptmaster/uninstall.html
 
 User-agent: Googlebot-Image
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/zeora/templates/
 Disallow: /projects/promptmaster/uninstall.html
 
 User-agent: DuckDuckBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -60,18 +65,21 @@ Disallow: /projects/zeora/templates/
 User-agent: GPTBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -79,18 +87,21 @@ Disallow: /projects/zeora/templates/
 User-agent: ClaudeBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: Claude-Web
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: anthropic-ai
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -98,12 +109,14 @@ Disallow: /projects/zeora/templates/
 User-agent: PerplexityBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: Perplexity-User
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -111,6 +124,7 @@ Disallow: /projects/zeora/templates/
 User-agent: Google-Extended
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -126,12 +140,14 @@ Disallow: /projects/zeora/templates/
 User-agent: Applebot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -139,6 +155,7 @@ Disallow: /projects/zeora/templates/
 User-agent: CCBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -146,6 +163,7 @@ Disallow: /projects/zeora/templates/
 User-agent: meta-externalagent
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -153,6 +171,7 @@ Disallow: /projects/zeora/templates/
 User-agent: MistralAI-User
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -162,12 +181,14 @@ Disallow: /projects/zeora/templates/
 User-agent: Claude-User
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -175,6 +196,7 @@ Disallow: /projects/zeora/templates/
 User-agent: Bytespider
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -182,6 +204,7 @@ Disallow: /projects/zeora/templates/
 User-agent: Amazonbot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -189,6 +212,7 @@ Disallow: /projects/zeora/templates/
 User-agent: meta-externalfetcher
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -196,6 +220,7 @@ Disallow: /projects/zeora/templates/
 User-agent: DuckAssistBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -203,6 +228,7 @@ Disallow: /projects/zeora/templates/
 User-agent: Google-CloudVertexBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -210,6 +236,7 @@ Disallow: /projects/zeora/templates/
 User-agent: AI2Bot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -217,6 +244,7 @@ Disallow: /projects/zeora/templates/
 User-agent: cohere-ai
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -224,6 +252,7 @@ Disallow: /projects/zeora/templates/
 User-agent: YouBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
@@ -231,30 +260,35 @@ Disallow: /projects/zeora/templates/
 User-agent: LinkedInBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: Twitterbot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: facebookexternalhit
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: WhatsApp
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: TelegramBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 

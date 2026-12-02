@@ -11,7 +11,7 @@
     "not_found_handling": "404-page",
     // Solo /api/* y los 410 pasan por el codigo del Worker; el resto lo sirven los assets
     // directamente (gratis e ilimitado en el plan Free).
-    "run_worker_first": ["/api/*", "/badaveu", "/badaveu/*", "/mesbadalona", "/mesbadalona/*", "/projects/badaveu", "/projects/badaveu/*", "/projects/mesbadalona", "/projects/mesbadalona/*", "/blog/post", "/blog/post/", "/en/blog/post", "/en/blog/post/", "/ca/blog/post", "/ca/blog/post/"]
+    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/badaveu", "/badaveu/*", "/mesbadalona", "/mesbadalona/*", "/projects/badaveu", "/projects/badaveu/*", "/projects/mesbadalona", "/projects/mesbadalona/*", "/blog/post", "/blog/post/", "/en/blog/post", "/en/blog/post/", "/ca/blog/post", "/ca/blog/post/"]
   },
   // Aviso por email del formulario. Requiere Email Routing activo en la zona y
   // la direccion de destino verificada (Email Routing > Destination addresses).
@@ -22,10 +22,20 @@
     "CONTACT_ENABLED": "1"
   },
   // Limite por IP del formulario (5 por minuto; el periodo solo admite 10 o 60 s).
-  "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+  "ratelimits": [
+    { "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    // POST /api/events: 120 por minuto y por IP, antes de comprobar la clave.
+    { "name": "EVENTS_LIMITER", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
+  ],
+  // Telemetria y panel. Sin database_id, wrangler crea la base solo en el primer deploy
+  // (provisionado automatico). Despues: npx wrangler d1 migrations apply eduolihez-admin --remote
+  "d1_databases": [{ "binding": "DB", "database_name": "eduolihez-admin", "migrations_dir": "migrations" }],
+  "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true }
   // Se configuran en el panel (Settings > Variables and secrets), no en el repo:
   //   TURNSTILE_SECRET  (secreto)   clave secreta de Turnstile
+  //   ACCESS_TEAM_DOMAIN, ACCESS_AUD (secretos) y ACCESS_EMAIL (opcional): Cloudflare Access de /admin.
+  //   CF_API_TOKEN (secreto, Analytics: Read) y CF_ZONE_ID: trafico de la web en el panel.
   //   CONTACT_TO        (secreto)   buzon que recibe los avisos; debe estar verificado en Email Routing.
   //                                 Va como secreto porque cada `wrangler deploy` borra las variables del panel.
 }

@@ -2,6 +2,8 @@
  * Worker de eduolihez.com: sirve el sitio estatico (assets) y se queda solo con
  * lo que los assets no pueden hacer:
  *   - POST /api/contact  (formulario, ver ./contact.ts)
+ *   - POST /api/events   (telemetria de proyectos, ver ./ingest.ts)
+ *   - /admin/*           (panel tras Cloudflare Access, ver ./admin.ts)
  *   - 301 de los enlaces antiguos /blog/post/?slug=x a /blog/post/x/
  *   - 410 Gone para las webs retiradas (badaveu, mesbadalona): _redirects no admite 410.
  * Todo lo demas lo resuelve Workers Assets (_headers / _redirects incluidos);
@@ -10,8 +12,10 @@
 import { EmailMessage } from 'cloudflare:email';
 import { handleContact, type ContactEnv } from './contact';
 import { legacyPostRedirect } from './legacy';
+import { handleAdmin, type AdminEnv } from './admin';
+import { handleIngest, purgeOldEvents, recordWebEvent, type IngestEnv } from './ingest';
 
-interface Env extends ContactEnv {
+interface Env extends ContactEnv, IngestEnv, AdminEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 
@@ -19,13 +23,23 @@ interface Env extends ContactEnv {
 export const GONE_RE = /^\/(projects\/)?(badaveu|mesbadalona)(\/.*)?$/;
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/api/contact') {
-      return handleContact(request, env, {
+      const res = await handleContact(request, env, {
         makeMessage: (from, to, raw) => new EmailMessage(from, to, raw),
       });
+      // Telemetria sin datos personales: solo el resultado (para el panel).
+      if (request.method === 'POST') {
+        const type = res.status === 200 ? 'contact_sent' : res.status >= 500 ? 'contact_failed' : 'contact_rejected';
+        const p = recordWebEvent(env.DB, type, { status: res.status });
+        if (ctx) ctx.waitUntil(p);
+        else await p;
+      }
+      return res;
     }
+    if (url.pathname === '/api/events') return handleIngest(request, env);
+    if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return handleAdmin(request, env);
     const legacy = legacyPostRedirect(url);
     if (legacy) return Response.redirect(new URL(legacy, url).toString(), 301);
     if (GONE_RE.test(url.pathname)) {
@@ -36,5 +50,10 @@ export default {
       });
     }
     return env.ASSETS.fetch(request);
+  },
+
+  /** Cron diario: purga los eventos de mas de 400 dias. */
+  async scheduled(_event: unknown, env: Env): Promise<void> {
+    if (env.DB) await purgeOldEvents(env.DB);
   },
 };

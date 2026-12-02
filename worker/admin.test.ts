@@ -136,7 +136,7 @@ describe('handleAdmin', () => {
 describe('flash (POST 303 a GET)', () => {
   it('la clave se ve una vez: el GET con cookie la ensena y la borra; el siguiente no', async () => {
     const res = await post('/admin/apps', { slug: 'once', display_name: 'Once' });
-    expect(res.headers.get('Set-Cookie')).toMatch(/^__Host-flash=[A-Za-z0-9_-]+; HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=60$/);
+    expect(res.headers.get('Set-Cookie')).toMatch(/^__Host-flash=[A-Za-z0-9_-]+; HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=30$/);
     const { page, html } = await follow(res);
     const key = KEY_RE.exec(html)![1];
     expect(html).toContain('Proyecto creado.');
@@ -165,7 +165,7 @@ describe('flash (POST 303 a GET)', () => {
       { fetchFn, now: () => NOW },
     );
     expect(res.status).toBe(303);
-    expect(res.headers.get('Set-Cookie')).toMatch(/^flash=[A-Za-z0-9_-]+; HttpOnly; SameSite=Strict; Path=\/; Max-Age=60$/);
+    expect(res.headers.get('Set-Cookie')).toMatch(/^flash=[A-Za-z0-9_-]+; HttpOnly; SameSite=Strict; Path=\/; Max-Age=30$/);
     const page = await get('/admin/app/loc', true, cookieOf(res), LOCAL);
     expect(KEY_RE.test(await page.text())).toBe(true);
     expect(page.headers.get('Set-Cookie')).toBe('flash=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
@@ -435,6 +435,19 @@ describe('resumen (GET /admin)', () => {
     expect(await head.text()).toBe('');
     const list = await handleAdmin(new Request(ORIGIN + '/admin/apps', { headers: { 'Cf-Access-Jwt-Assertion': token } }), { ...env(), DB: undefined }, { fetchFn, now: () => NOW });
     expect(list.status).toBe(503);
+    expect(list.headers.get('Set-Cookie')).toBeNull();
+  });
+  it('sin D1: un GET con flash pendiente lo borra (resumen y otras paginas); HEAD no', async () => {
+    const noDb = { ...env(), DB: undefined };
+    const h = (method = 'GET') => ({ method, headers: { 'Cf-Access-Jwt-Assertion': token, Cookie: '__Host-flash=abc' } });
+    const clear = '__Host-flash=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0';
+    for (const p of ['/admin', '/admin/apps']) {
+      const res = await handleAdmin(new Request(ORIGIN + p, h()), noDb, { fetchFn, now: () => NOW });
+      expect(res.status, p).toBe(503);
+      expect(res.headers.get('Set-Cookie'), p).toBe(clear);
+    }
+    const head = await handleAdmin(new Request(ORIGIN + '/admin/apps', h('HEAD')), noDb, { fetchFn, now: () => NOW });
+    expect(head.headers.get('Set-Cookie')).toBeNull();
   });
 });
 

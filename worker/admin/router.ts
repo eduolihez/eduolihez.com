@@ -61,8 +61,10 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
   const db = env.DB;
   if (!db) {
     // El resumen sale igual (trafico de Cloudflare + aviso) con estado 503; el resto, pagina de error.
-    if (path === '/admin' && (method === 'GET' || method === 'HEAD')) return overview(null, env, deps, auth.email);
-    return errorPage(503, 'Sin base de datos', 'Falta el binding D1 (DB).');
+    const res = path === '/admin' && (method === 'GET' || method === 'HEAD') ? await overview(null, env, deps, auth.email) : errorPage(503, 'Sin base de datos', 'Falta el binding D1 (DB).');
+    // Un flash pendiente no se va a mostrar: el GET lo borra igual (HEAD no lo consume).
+    if (method === 'GET' && readFlash(request, url).present) res.headers.append('Set-Cookie', clearFlashCookie(url));
+    return res;
   }
 
   if (method === 'POST') {

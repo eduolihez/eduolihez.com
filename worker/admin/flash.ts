@@ -2,7 +2,7 @@
  * flash.ts - Mensaje de un solo uso entre un POST (303) y el GET siguiente.
  * ---------------------------------------------------------------------------
  * Cookie `__Host-flash` (en http local, `flash` sin Secure): HttpOnly,
- * SameSite=Strict, Path=/, Max-Age=60. Valor: JSON {kind, msg, key?} en
+ * SameSite=Strict, Path=/, Max-Age=30. Valor: JSON {kind, msg, key?} en
  * base64url (UTF-8). El GET que la lee la borra con Max-Age=0, asi que
  * recargar la pagina ya no repite la accion ni vuelve a ensenar la clave.
  */
@@ -48,7 +48,7 @@ export function decodeFlash(value: string): Flash | null {
 }
 
 export function setFlashCookie(url: URL, f: Flash): string {
-  return `${flashName(url)}=${encodeFlash(f)}; ${attrs(url)}; Max-Age=60`;
+  return `${flashName(url)}=${encodeFlash(f)}; ${attrs(url)}; Max-Age=30`;
 }
 
 export function clearFlashCookie(url: URL): string {

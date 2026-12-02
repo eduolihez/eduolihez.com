@@ -1,7 +1,9 @@
 /**
- * cron.ts - Tarea diaria (cron de wrangler.jsonc): purga lo que pasa de 400 dias.
+ * cron.ts - Tarea diaria (cron de wrangler.jsonc): purga mensajes (89 dias,
+ * ver retention.ts), auditoria y eventos (400 dias).
  * Va aparte de index.ts para poder testearla (index.ts importa cloudflare:email).
- * Las purgas de auditoria y mensajes nunca lanzan: si su tabla aun no existe, se omiten.
+ * Cada purga va aislada: si una falla, las demas se ejecutan igual. Los
+ * mensajes (datos personales) van PRIMERO. Los avisos de consola son fijos.
  */
 import { purgeOldAudit } from './admin/audit';
 import type { D1Like } from './db';
@@ -10,7 +12,16 @@ import { purgeOldMessages } from './messages';
 
 export async function dailyPurge(db: D1Like | undefined, now?: () => Date): Promise<void> {
   if (!db) return;
-  await purgeOldEvents(db, now);
-  await purgeOldAudit(db, now);
-  await purgeOldMessages(db, now);
+  const steps: [string, () => Promise<unknown>][] = [
+    ['mensajes', () => purgeOldMessages(db, now)],
+    ['auditoria', () => purgeOldAudit(db, now)],
+    ['eventos', () => purgeOldEvents(db, now)],
+  ];
+  for (const [name, run] of steps) {
+    try {
+      await run();
+    } catch {
+      console.warn(`[cron] purga de ${name} fallida: error de D1`);
+    }
+  }
 }

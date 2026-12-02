@@ -28,15 +28,16 @@ describe('dailyPurge', () => {
     expect(n(db, 'app_events')).toBe(0);
     expect(warn).toHaveBeenCalledTimes(1);
   });
-  it('mensajes: borra los de mas de 90 dias y conserva los de 90 justos', async () => {
+  it('mensajes: borra los de mas de 89 dias y conserva los de 89 justos (ninguno pasa de 90 con el cron diario)', async () => {
     const db = makeTestDb();
     const ins = db.raw.prepare("INSERT INTO contact_messages (created_at, name, email, message) VALUES (?, ?, 'a@b.co', 'm')");
+    ins.run(T - 89 * 86400, 'justo89');
+    ins.run(T - 89 * 86400 - 1, 'pasado');
     ins.run(T - 90 * 86400, 'justo90');
-    ins.run(T - 90 * 86400 - 1, 'pasado');
     ins.run(T - 200 * 86400, 'viejo');
     ins.run(T - 10, 'nuevo');
     await dailyPurge(db, () => NOW);
-    expect((db.raw.prepare('SELECT name FROM contact_messages ORDER BY id').all() as { name: string }[]).map((r) => r.name)).toEqual(['justo90', 'nuevo']);
+    expect((db.raw.prepare('SELECT name FROM contact_messages ORDER BY id').all() as { name: string }[]).map((r) => r.name)).toEqual(['justo89', 'nuevo']);
   });
   it('sin tabla de mensajes purga lo demas, avisa sin datos y no lanza', async () => {
     const db = makeTestDb();
@@ -54,6 +55,26 @@ describe('dailyPurge', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const broken = { prepare() { throw new Error('D1_ERROR secreto@example.com'); } };
     expect(await purgeOldMessages(broken)).toBe(false);
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('secreto');
+  });
+  it('si la purga de eventos lanza, mensajes y auditoria se purgan igual; mensajes primero y aviso fijo', async () => {
+    const db = makeTestDb();
+    db.raw.prepare("INSERT INTO contact_messages (created_at, name, email, message) VALUES (?, 'viejo', 'a@b.co', 'm'), (?, 'nuevo', 'a@b.co', 'm')").run(T - 200 * 86400, T - 10);
+    db.raw.prepare("INSERT INTO admin_audit (at, actor, action) VALUES (?, 'a', 'app.create')").run(OLD);
+    const sqls: string[] = [];
+    const flaky = {
+      prepare(sql: string) {
+        sqls.push(sql);
+        if (sql.includes('app_events')) throw new Error('D1_ERROR secreto@example.com');
+        return db.prepare(sql);
+      },
+    };
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await expect(dailyPurge(flaky, () => NOW)).resolves.toBeUndefined();
+    expect(sqls[0]).toContain('contact_messages');
+    expect((db.raw.prepare('SELECT name FROM contact_messages').all() as { name: string }[]).map((r) => r.name)).toEqual(['nuevo']);
+    expect(n(db, 'admin_audit')).toBe(0);
+    expect(warn).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(warn.mock.calls)).not.toContain('secreto');
   });
   it('sin D1 no hace nada', async () => {

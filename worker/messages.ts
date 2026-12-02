@@ -8,7 +8,7 @@
  * de Turnstile ni cabeceras. Los avisos de consola nunca llevan esos datos.
  */
 import type { D1Like } from './db';
-import { MESSAGE_RETENTION_DAYS } from './retention';
+import { MESSAGE_PURGE_DAYS } from './retention';
 
 /** Lo unico que se guarda de un mensaje (mismos campos que ParsedContact). */
 export interface StoredFields {
@@ -40,10 +40,13 @@ export async function saveContactMessage(db: D1Like | undefined, d: StoredFields
   }
 }
 
-/** Borra los mensajes de MAS de 90 dias (los de 90 justos se quedan). Nunca lanza. */
+/**
+ * Borra los mensajes de MAS de 89 dias (los de 89 justos se quedan): con el
+ * cron diario ninguno pasa de 90 (ver retention.ts). Nunca lanza.
+ */
 export async function purgeOldMessages(db: D1Like, now: () => Date = () => new Date()): Promise<boolean> {
   try {
-    const limit = Math.floor(now().getTime() / 1000) - MESSAGE_RETENTION_DAYS * 86400;
+    const limit = Math.floor(now().getTime() / 1000) - MESSAGE_PURGE_DAYS * 86400;
     await db.prepare('DELETE FROM contact_messages WHERE created_at < ?').bind(limit).run();
     return true;
   } catch (e) {

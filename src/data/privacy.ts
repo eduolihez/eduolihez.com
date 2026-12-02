@@ -137,9 +137,9 @@ export const privacySections: PrivacySection[] = [
         ca: 'Estadístiques de visites: són agregades i les conserva Cloudflare segons la seva pròpia política; no contenen dades que t’identifiquin.',
       },
       {
-        es: `Mensajes de contacto: la copia de la base de datos se borra sola a los 90 días. El correo se queda en mi bandeja mientras haga falta para atender tu consulta y su seguimiento. Puedes pedirme que borre las dos copias antes escribiendo a ${email}.`,
-        en: `Contact messages: the database copy is deleted automatically after 90 days. The email stays in my inbox for as long as I need it to handle your enquiry and follow-up. You can ask me to delete both copies sooner by writing to ${email}.`,
-        ca: `Missatges de contacte: la còpia de la base de dades s'esborra sola als 90 dies. El correu es queda a la meva safata mentre calgui per atendre la teva consulta i el seu seguiment. Em pots demanar que esborri les dues còpies abans escrivint a ${email}.`,
+        es: `Mensajes de contacto: la copia de la base de datos se borra sola en como máximo 90 días. El correo se queda en mi bandeja mientras haga falta para atender tu consulta y su seguimiento. Puedes pedirme que borre las dos copias antes escribiendo a ${email}.`,
+        en: `Contact messages: the database copy is deleted automatically within at most 90 days. The email stays in my inbox for as long as I need it to handle your enquiry and follow-up. You can ask me to delete both copies sooner by writing to ${email}.`,
+        ca: `Missatges de contacte: la còpia de la base de dades s'esborra sola en com a màxim 90 dies. El correu es queda a la meva safata mentre calgui per atendre la teva consulta i el seu seguiment. Em pots demanar que esborri les dues còpies abans escrivint a ${email}.`,
       },
     ],
   },

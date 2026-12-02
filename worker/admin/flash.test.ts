@@ -24,8 +24,8 @@ describe('flash', () => {
   it('nombre y atributos segun el protocolo', () => {
     expect(flashName(HTTPS)).toBe('__Host-flash');
     expect(flashName(HTTP)).toBe('flash');
-    expect(setFlashCookie(HTTPS, { kind: 'ok', msg: 'x' })).toMatch(/^__Host-flash=\w+; HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=60$/);
-    expect(setFlashCookie(HTTP, { kind: 'ok', msg: 'x' })).toMatch(/^flash=\w+; HttpOnly; SameSite=Strict; Path=\/; Max-Age=60$/);
+    expect(setFlashCookie(HTTPS, { kind: 'ok', msg: 'x' })).toMatch(/^__Host-flash=\w+; HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=30$/);
+    expect(setFlashCookie(HTTP, { kind: 'ok', msg: 'x' })).toMatch(/^flash=\w+; HttpOnly; SameSite=Strict; Path=\/; Max-Age=30$/);
     expect(clearFlashCookie(HTTPS)).toBe('__Host-flash=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0');
     expect(clearFlashCookie(HTTP)).toBe('flash=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
   });

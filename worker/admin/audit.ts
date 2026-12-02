@@ -42,8 +42,8 @@ export function isMissingTable(e: unknown): boolean {
 
 /**
  * Guarda una fila de auditoria. Best effort: si falla (tabla ausente o lo que
- * sea) devuelve false y deja un console.warn con la accion y el motivo, nunca
- * el actor ni el detalle. `prepare` va dentro del try (en local lanza al instante).
+ * sea) devuelve false y deja un console.warn fijo con la accion y el tipo de
+ * fallo, nunca el actor, el detalle ni el texto del error. `prepare` va dentro del try (en local lanza al instante).
  */
 export async function recordAudit(db: D1Like, entry: AuditEntry, now?: () => Date): Promise<boolean> {
   try {
@@ -53,7 +53,8 @@ export async function recordAudit(db: D1Like, entry: AuditEntry, now?: () => Dat
       .run();
     return true;
   } catch (e) {
-    console.warn(`[admin] auditoria no registrada (${entry.action}): ${errMsg(e)}`);
+    // Texto fijo: nunca el mensaje del error (podria llevar valores).
+    console.warn(`[admin] auditoria no registrada (${entry.action}): ${isMissingTable(e) ? 'falta la tabla admin_audit (migracion 0002)' : 'error de D1'}`);
     return false;
   }
 }
@@ -64,7 +65,7 @@ export async function purgeOldAudit(db: D1Like, now?: () => Date): Promise<boole
     await db.prepare('DELETE FROM admin_audit WHERE at < ?').bind(nowSec(now) - AUDIT_RETENTION_DAYS * 86400).run();
     return true;
   } catch (e) {
-    console.warn(`[admin] purga de auditoria omitida: ${errMsg(e)}`);
+    console.warn(`[admin] purga de auditoria omitida: ${isMissingTable(e) ? 'falta la tabla admin_audit' : 'error de D1'}`);
     return false;
   }
 }

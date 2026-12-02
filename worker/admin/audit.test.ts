@@ -29,14 +29,16 @@ describe('recordAudit', () => {
     expect(warn).toHaveBeenCalledTimes(1);
     const msg = String(warn.mock.calls[0][0]);
     expect(msg).toContain('app.create');
-    expect(msg).toContain('no such table');
+    expect(msg).toContain('falta la tabla admin_audit');
     expect(msg).not.toContain('secreto@example.com');
     expect(msg).not.toContain('origins');
   });
   it('tolera un fallo asincrono de run() (como D1 real)', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const fake = { prepare: () => ({ bind: () => ({ run: () => Promise.reject('caido') }) }) } as never;
+    const warn = vi.mocked(console.warn);
+    const fake = { prepare: () => ({ bind: () => ({ run: () => Promise.reject(new Error('D1_ERROR secreto@example.com')) }) }) } as never;
     expect(await recordAudit(fake, { actor: 'a', action: 'app.delete', app_slug: null })).toBe(false);
+    expect(String(warn.mock.calls[0][0])).toBe('[admin] auditoria no registrada (app.delete): error de D1');
   });
 });
 
@@ -51,6 +53,12 @@ describe('purgeOldAudit', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(await purgeOldAudit(db, () => NOW)).toBe(false);
     expect(String(warn.mock.calls[0][0])).toContain('purga de auditoria omitida');
+  });
+  it('con D1 roto avisa con texto fijo, sin el mensaje del error', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const broken = { prepare() { throw new Error('D1_ERROR secreto@example.com'); } } as never;
+    expect(await purgeOldAudit(broken, () => NOW)).toBe(false);
+    expect(String(warn.mock.calls[0][0])).toBe('[admin] purga de auditoria omitida: error de D1');
   });
 });
 

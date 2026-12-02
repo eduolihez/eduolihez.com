@@ -55,6 +55,9 @@ describe('privacy data', () => {
       expect(datos[l]).not.toMatch(/no se guardan en ninguna|not kept in any database|no es guarden en cap/);
     }
     expect(datos.es).toContain('no se guardan en esa base de datos');
+    expect(conserv.es).toContain('como máximo 90 días');
+    expect(conserv.en).toContain('at most 90 days');
+    expect(conserv.ca).toContain('com a màxim 90 dies');
     expect(PRIVACY_UPDATED).toBe('2026-12-02');
   });
 

@@ -149,4 +149,17 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
   it.each(['--bg', '--bg-card'])('anillo de foco (--text) sobre %s >= 3:1', (bg) => {
     expect(contrast(t['--text'], t[bg])).toBeGreaterThanOrEqual(3);
   });
+
+  // Sobre las bandas .bg-ink el anillo pasa a --on-ink (global.css): con --text
+  // en claro seria #12161c sobre #12161c (1:1).
+  it('anillo de foco (--on-ink) sobre --ink >= 3:1', () => {
+    expect(contrast(t['--on-ink'], t['--ink'])).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('global.css: foco sobre tinta', () => {
+  const global = readFileSync(join(process.cwd(), 'src/styles/global.css'), 'utf8');
+  it('.bg-ink cambia el color del anillo a --on-ink', () => {
+    expect(global).toMatch(/\.bg-ink :focus-visible\s*\{\s*outline-color:\s*var\(--on-ink\);/);
+  });
 });

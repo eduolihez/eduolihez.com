@@ -21,11 +21,15 @@ export function issuerOf(label: string): string {
   return label.split(' ')[0] ?? '';
 }
 
-export function evidenceRows(list: readonly Evidence[] = evidence): EvidenceRow[] {
+/** Solo credenciales y archivos: los puestos, repos y herramientas de la tabla
+ *  de la portada apuntan a secciones de la portada o a GitHub, no a un emisor. */
+export const isCredentialEvidence = (e: Evidence): boolean => e.kind === 'credential' || e.kind === 'file';
+
+export function evidenceRows(list: readonly Evidence[] = evidence.filter(isCredentialEvidence)): EvidenceRow[] {
   return list.map((e) => ({
     id: e.id,
     label: e.label,
-    issuer: issuerOf(e.label),
+    issuer: e.issuer ?? issuerOf(e.label),
     year: e.year ?? '',
     kind: e.kind,
     href: e.href,

@@ -4,6 +4,10 @@
  * Edita aqui tus datos personales, enlaces y la URL del backend PHP.
  * Es el UNICO sitio donde deberias tocar estos valores.
  */
+import certificationsData from '../public/data/certifications.json';
+import projectsData from '../public/data/projects.es.json';
+import { experiences } from './data/experience';
+import type { Localized } from './i18n/utils';
 
 export const SITE = {
   // Dominio de produccion (tambien configurado en astro.config.mjs -> site).
@@ -217,19 +221,103 @@ export function api(path: string): string {
   return `${base}${clean}`;
 }
 
-/** Fuente verificable que respalda una afirmacion del hero. */
+/** Familias de la tabla de pruebas (cada una con su color --fam-*). */
+export const EVIDENCE_FAMILIES = ['experience', 'certification', 'project', 'tool'] as const;
+export type EvidenceFamily = (typeof EVIDENCE_FAMILIES)[number];
+
+/**
+ * Anclas de seccion de la portada a las que puede apuntar una celda (las
+ * mismas en ES/EN/CA). Un `#ancla` fuera de esta lista seria un enlace roto.
+ */
+export const EVIDENCE_ANCHORS = ['perfil', 'experiencia', 'habilidades', 'proyectos', 'certificaciones', 'contacto'] as const;
+
+/** Fuente verificable que respalda una afirmacion (una celda de la tabla). */
 export interface Evidence {
   id: string;
-  kind: 'credential' | 'file' | 'repo';
+  /** `anchor`: enlace interno (#seccion o ruta local a una pagina del sitio). */
+  kind: 'credential' | 'file' | 'repo' | 'anchor';
   label: string;
   href: string;
   year?: string;
+  family: EvidenceFamily;
+  /** Simbolo de la celda: 2 letras, unico y sin parecidos (I/l, O/0). */
+  symbol: string;
+  /** Nombre por idioma cuando cambia (puestos); si no, se usa `label`. */
+  name?: Localized;
+  /** Emisor de la credencial, empresa del puesto u organizador del premio. */
+  issuer?: string;
 }
 
+type CertRecord = (typeof certificationsData)[number];
+type ProjectRecord = (typeof projectsData)[number];
+
+function certById(id: number): CertRecord {
+  const c = certificationsData.find((x) => x.id === id);
+  if (!c) throw new Error(`certifications.json: falta la id ${id}`);
+  return c;
+}
+
+function projectById(id: number): ProjectRecord {
+  const p = projectsData.find((x) => x.id === id);
+  if (!p) throw new Error(`projects.es.json: falta la id ${id}`);
+  return p;
+}
+
+const credKind = (href: string): Evidence['kind'] => (href.startsWith('https://') ? 'credential' : 'file');
+
+/** Certificacion de public/data/certifications.json (nombre, emisor, ano y enlace tal cual). */
+function certEvidence(id: string, symbol: string, certId: number): Evidence {
+  const c = certById(certId);
+  return {
+    id,
+    kind: credKind(c.credential_url),
+    label: c.name,
+    href: c.credential_url,
+    ...(c.issue_date ? { year: c.issue_date } : {}),
+    family: 'certification',
+    symbol,
+    issuer: c.issuer,
+  };
+}
+
+/** Puesto de src/data/experience.ts: la fuente es la seccion Experiencia. */
+function experienceEvidence(id: string, symbol: string, index: number): Evidence {
+  const x = experiences[index];
+  if (!x) throw new Error(`experience.ts: falta el puesto ${index}`);
+  return {
+    id,
+    kind: 'anchor',
+    label: `${x.role.es} · ${x.company}`,
+    href: '#experiencia',
+    year: x.startDateISO.slice(0, 4),
+    family: 'experience',
+    symbol,
+    name: x.role,
+    issuer: x.company,
+  };
+}
+
+/** Proyecto de public/data/projects.es.json con repositorio publico. */
+function projectEvidence(id: string, symbol: string, projectId: number): Evidence {
+  const p = projectById(projectId);
+  if (!p.repo_url) throw new Error(`projects.es.json: ${p.title} no tiene repositorio`);
+  return { id, kind: 'repo', label: p.title, href: p.repo_url, family: 'project', symbol };
+}
+
+/** Herramienta: el nombre es el de src/data/skills.ts (lo comprueba el test). */
+function toolEvidence(id: string, symbol: string, label: string): Evidence {
+  return { id, kind: 'anchor', label, href: '#habilidades', family: 'tool', symbol };
+}
+
+const dewiAward = SITE.awards[0];
+
 /**
- * Evidencias del hero ("cada afirmacion tiene un archivo"). Los `href` locales
- * deben existir en /public; los externos, ser https. `year` solo si ya consta
- * en `credentials` (no se inventa). Lo comprueba src/test/evidence.test.ts.
+ * Celdas de la tabla de pruebas de la portada. E-01..E-04 son permalinks ya
+ * publicados (#e-01): conservan id, etiqueta y enlace. Las nuevas van de E-05
+ * en adelante y no se renumeran. Los datos salen de sus fuentes (experience.ts,
+ * certifications.json, projects.es.json, awards); `year` solo si consta.
+ * El orden de pintado lo da `tableOrder` (puesto actual primero).
+ * Lo comprueba src/test/evidence.test.ts.
  */
 export const evidence: Evidence[] = [
   {
@@ -238,6 +326,9 @@ export const evidence: Evidence[] = [
     label: 'Microsoft Azure AI Fundamentals',
     href: 'https://www.credly.com/badges/3010ded8-d149-438c-b041-0da42fc58d09',
     year: '2026',
+    family: 'certification',
+    symbol: 'Az',
+    issuer: certById(2).issuer,
   },
   {
     id: 'E-02',
@@ -245,6 +336,9 @@ export const evidence: Evidence[] = [
     label: 'Fortinet NSE',
     href: 'https://www.credly.com/users/eduolihez',
     year: '2026',
+    family: 'certification',
+    symbol: 'Fn',
+    issuer: certById(1).issuer,
   },
   {
     id: 'E-03',
@@ -252,6 +346,9 @@ export const evidence: Evidence[] = [
     label: 'Trend Vision One Platform Advanced',
     href: '/certificaciones/TrendAI/TrendAI%20Vision%20One%20Platform%20Advanced.pdf',
     year: '2024',
+    family: 'certification',
+    symbol: 'Va',
+    issuer: certById(3).issuer,
   },
   {
     id: 'E-04',
@@ -259,12 +356,51 @@ export const evidence: Evidence[] = [
     label: 'TryHackMe Pre-Security',
     href: '/certificaciones/THM-R3JSJHVXSI.pdf',
     year: '2023',
+    family: 'certification',
+    symbol: 'Th',
+    issuer: certById(4).issuer,
   },
+  experienceEvidence('E-05', 'An', 0),
+  experienceEvidence('E-06', 'Tc', 1),
+  experienceEvidence('E-07', 'Lt', 2),
+  certEvidence('E-08', 'Fg', 34),
+  certEvidence('E-09', 'Vi', 25),
+  certEvidence('E-10', 'Cb', 11),
+  {
+    ...projectEvidence('E-11', 'Dw', 2),
+    year: dewiAward.year,
+    issuer: dewiAward.name.replace(/^.*?(Hackathon .+)$/, '$1'),
+  },
+  projectEvidence('E-12', 'Cr', 8),
+  projectEvidence('E-13', 'Lp', 16),
+  projectEvidence('E-14', 'Pt', 10),
+  projectEvidence('E-15', 'Kv', 9),
+  projectEvidence('E-16', 'Bt', 7),
+  toolEvidence('E-17', 'Tv', 'Trend Micro Vision One'),
+  toolEvidence('E-18', 'Fa', 'Fortinet (FortiGate/FortiAnalyzer)'),
+  toolEvidence('E-19', 'Py', 'Python'),
+  toolEvidence('E-20', 'Ad', 'Active Directory'),
 ];
 
 /**
+ * Orden de pintado: por familia (experiencia, certificacion, proyecto,
+ * herramienta) y dentro de cada una por id. El puesto actual (primera
+ * experiencia) queda en la posicion 1. No reordena la lista original.
+ */
+export function tableOrder(list: readonly Evidence[]): Evidence[] {
+  const rank = (e: Evidence) => EVIDENCE_FAMILIES.indexOf(e.family);
+  return [...list].sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id));
+}
+
+/** Clave de parecido de un simbolo: I, l y 1 cuentan igual; O y 0 tambien. */
+export function symbolKey(symbol: string): string {
+  return symbol.toLowerCase().replace(/[il1|]/g, 'l').replace(/[o0]/g, 'o');
+}
+
+/**
  * Valida una lista de evidencias. Devuelve los errores (vacio = valida).
- * `fileExists` recibe la ruta local ya decodificada (sin `%20`).
+ * `fileExists` recibe la ruta local ya decodificada (sin `%20`): un archivo de
+ * /public o una pagina del sitio (`/apps/x/`), segun quien llame.
  */
 export function validateEvidence(
   list: readonly Evidence[],
@@ -272,17 +408,36 @@ export function validateEvidence(
 ): string[] {
   const errors: string[] = [];
   const seen = new Set<string>();
+  const symbols = new Map<string, string>();
   for (const e of list) {
     if (!/^E-\d\d$/.test(e.id)) errors.push(`${e.id}: id con formato invalido`);
     if (seen.has(e.id)) errors.push(`${e.id}: id duplicado`);
     seen.add(e.id);
     if (!e.label) errors.push(`${e.id}: falta label`);
+    if (!(EVIDENCE_FAMILIES as readonly string[]).includes(e.family)) {
+      errors.push(`${e.id}: familia invalida ${e.family}`);
+    }
+    if (!/^[A-Z][a-z]$/.test(e.symbol ?? '')) {
+      errors.push(`${e.id}: simbolo invalido ${e.symbol}`);
+    } else {
+      const key = symbolKey(e.symbol);
+      const other = symbols.get(key);
+      if (other) errors.push(`${e.id}: simbolo ${e.symbol} repetido o parecido al de ${other}`);
+      else symbols.set(key, e.id);
+    }
     if (!e.href) {
       errors.push(`${e.id}: falta href`);
+    } else if (e.href.startsWith('#')) {
+      if (e.kind !== 'anchor') errors.push(`${e.id}: un #ancla debe ser kind anchor`);
+      if (!(EVIDENCE_ANCHORS as readonly string[]).includes(e.href.slice(1))) {
+        errors.push(`${e.id}: ancla desconocida ${e.href}`);
+      }
     } else if (e.href.startsWith('/')) {
       if (!fileExists(decodeURIComponent(e.href))) errors.push(`${e.id}: no existe ${e.href}`);
     } else if (!e.href.startsWith('https://')) {
       errors.push(`${e.id}: href externo debe ser https`);
+    } else if (e.kind === 'anchor') {
+      errors.push(`${e.id}: kind anchor no puede ser externo`);
     }
   }
   return errors;

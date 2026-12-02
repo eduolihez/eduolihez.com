@@ -1,16 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { evidenceCopy, evidencePaths, evidenceRows, issuerOf } from './evidencePage';
+import { evidenceCopy, evidencePaths, evidenceRows, isCredentialEvidence, issuerOf } from './evidencePage';
 import { evidence } from '../config';
 
 describe('evidencePage', () => {
-  it('builds one row per evidence with real fields', () => {
+  it('builds one row per credential/file evidence with real fields', () => {
     const rows = evidenceRows();
-    expect(rows.map((r) => r.id)).toEqual(evidence.map((e) => e.id));
+    const creds = evidence.filter((e) => e.kind === 'credential' || e.kind === 'file');
+    expect(rows.map((r) => r.id)).toEqual(creds.map((e) => e.id));
+    expect(rows.map((r) => r.id)).toContain('E-04');
     expect(rows[0].year).toBe('2026');
     expect(rows.every((r) => r.issuer && r.href)).toBe(true);
   });
-  it('uses empty year when absent', () => {
-    expect(evidenceRows([{ id: 'E-09', kind: 'repo', label: 'Repo X', href: 'https://a.b' }])[0].year).toBe('');
+  it('leaves out anchors and repos (they point at the home page or GitHub)', () => {
+    expect(isCredentialEvidence(evidence.find((e) => e.id === 'E-05')!)).toBe(false);
+    expect(isCredentialEvidence(evidence.find((e) => e.kind === 'repo')!)).toBe(false);
+  });
+  it('uses empty year when absent and the explicit issuer when present', () => {
+    const base = { id: 'E-09', kind: 'repo', label: 'Repo X', href: 'https://a.b', family: 'project', symbol: 'Rx' } as const;
+    expect(evidenceRows([base])[0].year).toBe('');
+    expect(evidenceRows([{ ...base, issuer: 'Org' }])[0].issuer).toBe('Org');
   });
   it('resolves issuer from credentials or falls back to first word', () => {
     expect(issuerOf('Trend Micro Vision One AI Security Foundation')).toBe('Trend Micro');

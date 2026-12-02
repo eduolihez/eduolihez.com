@@ -1,0 +1,140 @@
+---
+/**
+ * <EvidenceTable /> - Tabla de pruebas de la portada: cada afirmacion
+ * verificable es una celda (E-nn, ano si consta, simbolo de 2 letras, nombre)
+ * con el color de su familia. Datos: `evidence` de src/config.ts, en el orden
+ * de `tableOrder` (el puesto actual primero, a doble ancho).
+ *
+ * Sin JS: cada celda es un enlace a su fuente, el <li> lleva el permalink
+ * (#e-nn) y la leyenda es una lista. Con JS (src/scripts/evidence.ts): ficha,
+ * filtros y teclado. Sin style= en linea (CSP): color por clase de familia y
+ * retardo de entrada por :nth-child en global.css.
+ */
+import { useTranslations, pick } from '../i18n/utils';
+import type { Lang, UIKey } from '../i18n/ui';
+import { evidence, tableOrder, EVIDENCE_FAMILIES, type EvidenceFamily } from '../config';
+import { evidenceAnchor, linkAttrs, sourceKind } from '../scripts/evidence';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const famShort: Record<EvidenceFamily, string> = {
+  experience: 'exp',
+  certification: 'cert',
+  project: 'proj',
+  tool: 'tool',
+};
+const famPlural = (f: EvidenceFamily) => t(`evt.fam.${f}` as UIKey);
+const famOne = (f: EvidenceFamily) => t(`evt.one.${f}` as UIKey);
+
+const cells = tableOrder(evidence).map((e, i) => {
+  const name = e.name ? pick(e.name, lang) : e.label;
+  const attrs = linkAttrs(e.href);
+  return {
+    ...e,
+    name,
+    // El puesto actual (posicion 1) es la celda ancha y lleva la empresa.
+    wide: i === 0,
+    // Corte permitido tras "/" (FortiGate/FortiAnalyzer) sin partir palabras.
+    cellName: (e.family === 'experience' && e.issuer ? `${name} · ${e.issuer}` : name).replaceAll('/', '/​'),
+    source: t(`evt.src.${sourceKind(e.href)}` as UIKey),
+    attrs,
+  };
+});
+const counts = EVIDENCE_FAMILIES.map((f) => ({ f, n: cells.filter((c) => c.family === f).length }));
+const host = 'eduolihez.com';
+const sample = cells.find((c) => c.family === 'certification') ?? cells[0];
+---
+
+<div class="evt" data-evt>
+  <ul class="evt-list" data-evt-list aria-label={t('evt.label')}>
+    {
+      cells.map((c) => (
+        <li id={evidenceAnchor(c.id)} class:list={['evt-item', { 'evt-wide': c.wide }]}>
+          <a
+            href={c.href}
+            target={c.attrs.target}
+            rel={c.attrs.rel}
+            class={`evt-cell evt-fam-${famShort[c.family]}`}
+            data-evt-cell={c.id}
+            data-family={c.family}
+            data-family-label={famOne(c.family)}
+            data-name={c.name}
+            data-issuer={c.issuer ?? ''}
+            data-year={c.year ?? ''}
+            data-symbol={c.symbol}
+            data-source={c.source}
+          >
+            <span class="evt-id">{c.id}</span>
+            {c.year && <span class="evt-year">{c.year}</span>}
+            <span class="evt-sym" aria-hidden="true">{c.symbol}</span>
+            <span class="evt-name">{c.cellName}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="evt-foot">
+    <ul class="evt-legend" data-evt-legend aria-label={t('evt.legend')}>
+      <li data-family="all">
+        <span class="evt-key evt-key-all">{t('evt.all')} <b>{cells.length}</b></span>
+      </li>
+      {
+        counts.map(({ f, n }) => (
+          <li data-family={f}>
+            <span class="evt-key">
+              <i class={`evt-swatch evt-fam-${famShort[f]}`} aria-hidden="true" />
+              {famPlural(f)} <b>{n}</b>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="evt-perma-hint">{t('evt.permaHint')} {host}/#{evidenceAnchor(sample.id)}</p>
+  </div>
+
+  <div
+    class="evt-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="evt-sheet-name"
+    hidden
+    data-evt-sheet
+    data-label-issuer={t('evt.sheet.issuer')}
+    data-label-company={t('evt.sheet.company')}
+  >
+    <div class="evt-sheet-head">
+      <span data-evt-sheet-ref></span>
+      <button type="button" class="evt-close" data-evt-close>{t('evt.close')} <kbd>Esc</kbd></button>
+    </div>
+    <div class="evt-big">
+      <strong data-evt-sheet-symbol aria-hidden="true"></strong>
+      <span><span data-evt-sheet-id></span><br /><span data-evt-sheet-year></span></span>
+    </div>
+    <h2 id="evt-sheet-name" class="evt-sheet-name" data-evt-sheet-name></h2>
+    <dl class="evt-dl">
+      <div data-evt-row="family"><dt>{t('evt.sheet.family')}</dt><dd></dd></div>
+      <div data-evt-row="issuer"><dt>{t('evt.sheet.issuer')}</dt><dd></dd></div>
+      <div data-evt-row="year"><dt>{t('evt.sheet.year')}</dt><dd class="evt-mono"></dd></div>
+      <div data-evt-row="source"><dt>{t('evt.sheet.source')}</dt><dd></dd></div>
+      <div>
+        <dt>{t('evt.sheet.link')}</dt>
+        <dd><a class="evt-perma evt-mono" href="#perfil" data-evt-sheet-perma data-evidence-copy="">#</a></dd>
+      </div>
+    </dl>
+    <a class="evt-verify" href="#perfil" data-evt-verify>{t('evt.verify')}</a>
+    <p class="evt-hint">{t('evt.hint')}</p>
+    <p class="sr-only" aria-live="polite" data-evidence-live data-copied-text={t('hero.evidence.copied')}></p>
+  </div>
+</div>
+
+<script>
+  import { initEvidenceTable } from '../scripts/evidence';
+
+  initEvidenceTable();
+  document.addEventListener('astro:page-load', () => initEvidenceTable());
+</script>

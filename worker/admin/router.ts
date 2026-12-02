@@ -50,7 +50,9 @@ export async function handleAdmin(request: Request, env: AdminEnv, deps: AdminDe
 
 async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<Response> {
   const url = new URL(request.url);
-  // Unica ruta sin Access: la hoja minima de las paginas 401/403 (sin datos ni cookies).
+  // Hoja minima de las paginas 401/403 (sin datos ni cookies). En el dominio la cubre
+  // Access como el resto de /admin; esta rama solo servia sin Access en workers.dev
+  // (desactivado en wrangler.jsonc) y se conserva porque no cambia el comportamiento.
   if (url.pathname === MIN_CSS_PATH && (request.method === 'GET' || request.method === 'HEAD')) return minCssResponse();
   const auth = await verifyAccess(request, env, deps.fetchFn, deps.now);
   if (!auth.ok) return errorPage(auth.status, 'Acceso denegado', esc(auth.reason), true);

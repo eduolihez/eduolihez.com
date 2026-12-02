@@ -171,12 +171,10 @@ Disallow: /api/
 Disallow: /admin/
 Disallow: /projects/zeora/templates/
 
-# ByteDance (TikTok / Doubao)
+# ByteDance (TikTok / Doubao): bloqueado. Tambien se bloquea en el borde
+# (Cloudflare devuelve 403); este grupo hace que robots.txt diga lo mismo.
 User-agent: Bytespider
-Allow: /
-Disallow: /api/
-Disallow: /admin/
-Disallow: /projects/zeora/templates/
+Disallow: /
 
 # Amazon (Alexa / Rufus)
 User-agent: Amazonbot

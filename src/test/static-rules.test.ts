@@ -84,3 +84,11 @@ describe('robots.txt', () => {
     expect(read('robots.txt')).not.toContain('uninstall.html');
   });
 });
+
+describe('robots.txt', () => {
+  it('Bytespider esta bloqueado (un solo grupo, Disallow: /)', () => {
+    const txt = read('robots.txt');
+    expect(txt.match(/^User-agent: Bytespider$/gim)).toHaveLength(1);
+    expect(txt).toMatch(/User-agent: Bytespider\r?\nDisallow: \/\r?\n/);
+  });
+});

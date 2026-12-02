@@ -16,6 +16,9 @@
   // Aviso por email del formulario. Requiere Email Routing activo en la zona y
   // la direccion de destino verificada (Email Routing > Destination addresses).
   "send_email": [{ "name": "EMAIL" }],
+  // Solo el dominio: workers.dev y las preview URLs saltarian WAF, bloqueo de bots y Access.
+  "workers_dev": false,
+  "preview_urls": false,
   "vars": {
     "CONTACT_FROM": "web@eduolihez.com",
     "CONTACT_SUBJECT_PREFIX": "[Portfolio] ",

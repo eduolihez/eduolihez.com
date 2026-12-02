@@ -34,6 +34,24 @@ describeDist('tabla de pruebas en las portadas (dist)', () => {
     expect(section.match(/data-evt-cell="/g)).toHaveLength(evidence.length);
   });
 
+  it.each(HOMES)('%s: cada celda tiene aria-label "E-nn, nombre[, ano]" sin el simbolo y sin aria-haspopup', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    for (const e of evidence) {
+      const tag = html.match(new RegExp(`<a [^>]*data-evt-cell="${e.id}"[^>]*>`))![0];
+      expect(tag, e.id).not.toContain('aria-haspopup');
+      const label = /aria-label="([^"]+)"/.exec(tag)![1];
+      expect(label.startsWith(`${e.id}, `), label).toBe(true);
+      if (e.year) expect(label.endsWith(`, ${e.year}`), label).toBe(true);
+      expect(label.split(', ')).not.toContain(e.symbol);
+    }
+  });
+
+  it.each(HOMES)('%s: permalink de la ficha con nombre accesible y region status del filtro', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    expect(html).toMatch(/data-evt-sheet-perma[^>]*><span class="sr-only">[^<]+: <\/span>/);
+    expect(html).toMatch(/role="status"[^>]*data-evt-status[^>]*data-template="[^"]*\{n\}[^"]*\{m\}[^"]*\{f\}"/);
+  });
+
   it.each(HOMES)('%s: sin style= en linea', (rel) => {
     expect(readFileSync(distPath(rel), 'utf8')).not.toMatch(/\sstyle="/);
   });

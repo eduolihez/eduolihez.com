@@ -38,12 +38,16 @@ const cells = tableOrder(evidence).map((e, i) => {
     name,
     // El puesto actual (posicion 1) es la celda ancha y lleva la empresa.
     wide: i === 0,
-    // Corte permitido tras "/" (FortiGate/FortiAnalyzer) sin partir palabras.
-    cellName: (e.family === 'experience' && e.issuer ? `${name} · ${e.issuer}` : name).replaceAll('/', '/​'),
+    cellName: e.family === 'experience' && e.issuer ? `${name} · ${e.issuer}` : name,
     source: t(`evt.src.${sourceKind(e.href)}` as UIKey),
     attrs,
   };
 });
+// Nombre accesible de la celda: "E-05, Analista de Ciberseguridad · Dagram, 2026"
+// (sin el simbolo, que es decorativo).
+const cellLabel = (c: (typeof cells)[number]) => [c.id, c.cellName, c.year].filter(Boolean).join(', ');
+// Corte de linea permitido tras "/" (FortiGate/FortiAnalyzer) con <wbr>.
+const nameParts = (s: string) => s.split('/');
 const counts = EVIDENCE_FAMILIES.map((f) => ({ f, n: cells.filter((c) => c.family === f).length }));
 const host = 'eduolihez.com';
 const sample = cells.find((c) => c.family === 'certification') ?? cells[0];
@@ -67,11 +71,14 @@ const sample = cells.find((c) => c.family === 'certification') ?? cells[0];
             data-year={c.year ?? ''}
             data-symbol={c.symbol}
             data-source={c.source}
+            aria-label={cellLabel(c)}
           >
             <span class="evt-id">{c.id}</span>
             {c.year && <span class="evt-year">{c.year}</span>}
             <span class="evt-sym" aria-hidden="true">{c.symbol}</span>
-            <span class="evt-name">{c.cellName}</span>
+            <span class="evt-name">
+              {nameParts(c.cellName).map((p, i) => (i === 0 ? p : <Fragment>/<wbr />{p}</Fragment>))}
+            </span>
           </a>
         </li>
       ))
@@ -80,12 +87,12 @@ const sample = cells.find((c) => c.family === 'certification') ?? cells[0];
 
   <div class="evt-foot">
     <ul class="evt-legend" data-evt-legend aria-label={t('evt.legend')}>
-      <li data-family="all">
+      <li data-family="all" data-label={t('evt.all')}>
         <span class="evt-key evt-key-all">{t('evt.all')} <b>{cells.length}</b></span>
       </li>
       {
         counts.map(({ f, n }) => (
-          <li data-family={f}>
+          <li data-family={f} data-label={famPlural(f)}>
             <span class="evt-key">
               <i class={`evt-swatch evt-fam-${famShort[f]}`} aria-hidden="true" />
               {famPlural(f)} <b>{n}</b>
@@ -96,6 +103,7 @@ const sample = cells.find((c) => c.family === 'certification') ?? cells[0];
     </ul>
     <p class="evt-perma-hint">{t('evt.permaHint')} {host}/#{evidenceAnchor(sample.id)}</p>
   </div>
+  <p class="sr-only" role="status" data-evt-status data-template={t('evt.filterStatus')}></p>
 
   <div
     class="evt-sheet"
@@ -125,7 +133,11 @@ const sample = cells.find((c) => c.family === 'certification') ?? cells[0];
       <div data-evt-row="source"><dt>{t('evt.sheet.source')}</dt><dd></dd></div>
       <div>
         <dt>{t('evt.sheet.link')}</dt>
-        <dd><a class="evt-perma evt-mono" href="#perfil" data-evt-sheet-perma data-evidence-copy="">#</a></dd>
+        <dd>
+          <a class="evt-perma evt-mono" href="#perfil" data-evt-sheet-perma data-evidence-copy=""
+            ><span class="sr-only">{t('evt.permaLabel')}: </span><span data-evt-sheet-perma-text>#</span></a
+          >
+        </dd>
       </div>
     </dl>
     <a class="evt-verify" href="#perfil" data-evt-verify>{t('evt.verify')}</a>

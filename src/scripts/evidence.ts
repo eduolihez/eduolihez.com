@@ -136,6 +136,18 @@ const PERMALINK_HASH = /^#e-\d\d$/;
 // a pintar (otro DOM en astro:page-load) se desenganchan para no acumularlos.
 let bound: AbortController | null = null;
 
+/** Texto de la region viva del filtro: "Mostrando {n} de {m}: {f}". */
+export function filterStatus(template: string, n: number, m: number, family: string): string {
+  return template.replace('{n}', String(n)).replace('{m}', String(m)).replace('{f}', family);
+}
+
+/** Elementos enfocables visibles dentro de `root`, en orden de tabulacion del DOM. */
+export function focusables(root: Element): HTMLElement[] {
+  return [
+    ...root.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+  ].filter((el) => !el.closest('[hidden]'));
+}
+
 /** Fuente en esta misma web (#seccion o pagina local que no es un archivo). */
 export function isOnSite(href: string): boolean {
   const k = sourceKind(href);
@@ -171,8 +183,6 @@ export function initEvidenceTable(
   const doc = sheet.ownerDocument;
   doc.body.appendChild(sheet);
   initEvidenceCopy(sheet, 'clipboard' in opts ? opts.clipboard : navigator.clipboard);
-
-  cells.forEach((c) => c.setAttribute('aria-haspopup', 'dialog'));
 
   let current: HTMLAnchorElement | null = null;
   const inerted: Element[] = [];
@@ -220,7 +230,9 @@ export function initEvidenceTable(
     if (perma) {
       perma.setAttribute('href', `#${evidenceAnchor(id)}`);
       perma.dataset.evidenceCopy = id;
-      perma.textContent = permalink(`${location.host}${location.pathname}`, id);
+      // Solo el texto visible: el prefijo sr-only da el nombre accesible.
+      const text = perma.querySelector('[data-evt-sheet-perma-text]') ?? perma;
+      text.textContent = permalink(`${location.host}${location.pathname}`, id);
     }
     const verify = q<HTMLAnchorElement>('[data-evt-verify]');
     if (verify) {
@@ -250,7 +262,12 @@ export function initEvidenceTable(
     });
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.family === (all ? 'all' : family))));
     wrap!.dataset.filter = family;
+    if (status) {
+      const li = wrap!.querySelector<HTMLElement>(`[data-evt-legend] li[data-family="${all ? 'all' : family}"]`);
+      status.textContent = filterStatus(status.dataset.template ?? '', visible().length, cells.length, li?.dataset.label ?? family);
+    }
   }
+  const status = wrap.querySelector<HTMLElement>('[data-evt-status]');
 
   const open = (id: string): boolean => {
     const cell = byId(id);
@@ -337,6 +354,19 @@ export function initEvidenceTable(
     if (e.key === 'Escape') {
       e.preventDefault();
       close();
+    } else if (e.key === 'Tab') {
+      // Foco atrapado: Tab y Mayus+Tab dan la vuelta dentro de la ficha.
+      const items = focusables(sheet);
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = doc.activeElement;
+      if (e.shiftKey && (active === first || !sheet.contains(active))) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && (active === last || !sheet.contains(active))) {
+        e.preventDefault();
+        first?.focus();
+      }
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
       step(e.key === 'ArrowRight' ? 1 : -1);

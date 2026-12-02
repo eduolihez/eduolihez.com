@@ -10,6 +10,8 @@ import {
   columnsOf,
   initEvidenceTable,
   isOnSite,
+  filterStatus,
+  focusables,
 } from './evidence';
 
 const TABLE = `
@@ -26,10 +28,11 @@ const TABLE = `
           data-name="CREM" data-issuer="" data-year="" data-symbol="Cr" data-source="GitHub">E-12</a></li>
       </ul>
       <ul data-evt-legend>
-        <li data-family="all"><span class="evt-key">Todo <b>4</b></span></li>
-        <li data-family="certification"><span class="evt-key">Cert <b>2</b></span></li>
+        <li data-family="all" data-label="Todo"><span class="evt-key">Todo <b>4</b></span></li>
+        <li data-family="certification" data-label="Certificaciones"><span class="evt-key">Cert <b>2</b></span></li>
         <li data-family="tool"></li>
       </ul>
+      <p role="status" data-evt-status data-template="Mostrando {n} de {m}: {f}"></p>
       <div data-evt-sheet hidden data-label-issuer="Emisor" data-label-company="Empresa"
         data-label-verify="Verificar" data-label-view="Ver en la pagina">
         <span data-evt-sheet-ref></span><button type="button" data-evt-close>Cerrar</button>
@@ -40,7 +43,7 @@ const TABLE = `
           <div data-evt-row="issuer"><dt>Emisor</dt><dd></dd></div>
           <div data-evt-row="year"><dt>Ano</dt><dd></dd></div>
           <div data-evt-row="source"><dt>Fuente</dt><dd></dd></div>
-          <div><dt>Enlace</dt><dd><a href="#perfil" data-evt-sheet-perma data-evidence-copy="">#</a></dd></div>
+          <div><dt>Enlace</dt><dd><a href="#perfil" data-evt-sheet-perma data-evidence-copy=""><span>Enlace permanente: </span><span data-evt-sheet-perma-text>#</span></a></dd></div>
         </dl>
         <a href="#perfil" data-evt-verify>Verificar</a>
         <p data-evidence-live data-copied-text="Copiado:"></p>
@@ -297,6 +300,50 @@ describe('initEvidenceTable()', () => {
     // Clic fuera: solo reacciona el init vigente (el antiguo no tiene ficha abierta).
     document.body.click();
     expect(second.isOpen()).toBe(false);
+  });
+
+  it('filtrar anuncia "Mostrando N de M: familia" en la region status', () => {
+    mountTable();
+    const status = document.querySelector('[data-evt-status]')!;
+    const btns = [...document.querySelectorAll<HTMLButtonElement>('[data-evt-legend] button')];
+    btns[1].click();
+    expect(status.textContent).toBe('Mostrando 2 de 4: Certificaciones');
+    btns[1].click();
+    expect(status.textContent).toBe('Mostrando 4 de 4: Todo');
+  });
+
+  it('filterStatus sustituye los huecos', () => {
+    expect(filterStatus('Showing {n} of {m}: {f}', 3, 20, 'Tools')).toBe('Showing 3 of 20: Tools');
+  });
+
+  it('Tab y Mayus+Tab dan la vuelta dentro de la ficha', () => {
+    const { sheet, api } = mountTable();
+    api.open('E-01');
+    const items = focusables(sheet);
+    expect(items[0]).toBe(sheet.querySelector('[data-evt-close]'));
+    const last = items[items.length - 1];
+    const tab = (shiftKey: boolean) =>
+      sheet.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true }));
+    last.focus();
+    expect(tab(false)).toBe(false); // preventDefault
+    expect(document.activeElement).toBe(items[0]);
+    expect(tab(true)).toBe(false);
+    expect(document.activeElement).toBe(last);
+    items[1].focus();
+    expect(tab(false)).toBe(true); // en medio: el navegador sigue solo
+  });
+
+  it('focusables ignora lo que esta dentro de [hidden]', () => {
+    document.body.innerHTML = '<div id="r"><a href="#a">a</a><div hidden><button>b</button></div><button disabled>c</button></div>';
+    expect(focusables(document.getElementById('r')!).map((e) => e.textContent)).toEqual(['a']);
+  });
+
+  it('el permalink conserva su prefijo accesible y las celdas no llevan aria-haspopup', () => {
+    const { sheet, cell, api } = mountTable();
+    api.open('E-12');
+    const perma = sheet.querySelector('[data-evt-sheet-perma]')!;
+    expect(perma.textContent).toBe(`Enlace permanente: ${permalink(`${location.host}${location.pathname}`, 'E-12')}`);
+    expect(cell('E-12').hasAttribute('aria-haspopup')).toBe(false);
   });
 
   it('usa navigator.clipboard por defecto', () => {

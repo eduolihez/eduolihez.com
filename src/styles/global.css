@@ -192,7 +192,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    /* Cabecera fija (4rem) + 16 px: un salto a #ancla no queda debajo. */
+    scroll-padding-top: calc(4rem + 16px);
     -webkit-text-size-adjust: 100%;
   }
 
@@ -307,10 +308,7 @@
     @apply mx-auto w-full max-w-5xl px-5 sm:px-6 lg:px-8;
   }
 
-  /* Encabezados de seccion (minimalistas: kicker discreto + titulo limpio). */
-  .section-kicker {
-    @apply mb-3 font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent;
-  }
+  /* Encabezados de seccion. */
   .section-title {
     @apply font-display text-2xl font-extrabold tracking-tight text-text-title sm:text-3xl;
   }
@@ -738,7 +736,6 @@
     background: #fff !important;
     color: #000 !important;
   }
-  .section-kicker,
   .section-title,
   .section-subtitle {
     color: #000 !important;
@@ -905,7 +902,6 @@
 }
 .evt-item {
   display: grid;
-  scroll-margin-top: 6rem;
 }
 .evt-wide {
   grid-column: span 2;

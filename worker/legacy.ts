@@ -9,3 +9,12 @@ export function legacyPostRedirect(url: URL): string | null {
   if (!m || !slug || !SLUG_RE.test(slug)) return null;
   return `/${m[1] ?? ''}blog/post/${slug}/`;
 }
+
+/**
+ * /blog/post sin barra y sin slug valido: los assets (auto-trailing-slash) lo
+ * redirigirian con 307; aqui se devuelve a la version con barra (se usa en 301).
+ */
+export function postSlashRedirect(url: URL): string | null {
+  if (!LEGACY_POST_RE.test(url.pathname) || url.pathname.endsWith('/')) return null;
+  return `${url.pathname}/${url.search}`;
+}

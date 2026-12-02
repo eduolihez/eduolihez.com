@@ -4,14 +4,14 @@
  *   - POST /api/contact  (formulario, ver ./contact.ts)
  *   - POST /api/events   (telemetria de proyectos, ver ./ingest.ts)
  *   - /admin/*           (panel tras Cloudflare Access, ver ./admin.ts)
- *   - 301 de los enlaces antiguos /blog/post/?slug=x a /blog/post/x/
+ *   - 301 de los enlaces antiguos /blog/post/?slug=x a /blog/post/x/ y de /blog/post a /blog/post/
  *   - 410 Gone para las webs retiradas (badaveu, mesbadalona): _redirects no admite 410.
  * Todo lo demas lo resuelve Workers Assets (_headers / _redirects incluidos);
  * ver run_worker_first en wrangler.jsonc.
  */
 import { EmailMessage } from 'cloudflare:email';
 import { handleContact, type ContactEnv } from './contact';
-import { legacyPostRedirect } from './legacy';
+import { legacyPostRedirect, postSlashRedirect } from './legacy';
 import { handleAdmin, type AdminEnv } from './admin';
 import { dailyPurge } from './cron';
 import { handleIngest, recordWebEvent, type IngestEnv } from './ingest';
@@ -41,7 +41,7 @@ export default {
     }
     if (url.pathname === '/api/events') return handleIngest(request, env);
     if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return handleAdmin(request, env);
-    const legacy = legacyPostRedirect(url);
+    const legacy = legacyPostRedirect(url) ?? postSlashRedirect(url);
     if (legacy) return Response.redirect(new URL(legacy, url).toString(), 301);
     if (GONE_RE.test(url.pathname)) {
       const page = await env.ASSETS.fetch(new Request(new URL('/410/', url), { headers: request.headers }));

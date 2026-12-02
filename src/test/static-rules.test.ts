@@ -61,6 +61,17 @@ describe('_redirects', () => {
     expect(rules[find('/en/apps/prompt-master/uninstall.html')]).toEqual(['/en/apps/prompt-master/uninstall.html', '/en/apps/prompt-master/', '301']);
   });
 
+  it('comodines de promptmaster van a la pagina de la app sin :splat (B6)', () => {
+    for (const [src, dst] of [
+      ['/promptmaster/*', '/apps/prompt-master/'],
+      ['/projects/promptmaster/*', '/apps/prompt-master/'],
+      ['/en/projects/promptmaster/*', '/en/apps/prompt-master/'],
+    ]) {
+      expect(rules[find(src)]).toEqual([src, dst, '301']);
+      expect(existsSync(join(process.cwd(), 'src/pages', `${dst.replace(/\/$/, '')}.astro`)), dst).toBe(true);
+    }
+  });
+
   it('/index.html -> / en 301', () => {
     expect(rules[find('/index.html')]).toEqual(['/index.html', '/', '301']);
   });

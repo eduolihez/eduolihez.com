@@ -5,6 +5,7 @@
 # Webs de proyecto con URL antigua en la raiz
 /passwdcentinel /apps/password-centinel/ 301
 /passwdcentinel/* /apps/password-centinel/:splat 301
+# Los comodines de promptmaster van a la pagina de la app sin :splat (esa web no tiene subrutas).
 # La pagina uninstall.html de PromptMaster no existe en /apps/prompt-master/ (404):
 # va al indice. Estas reglas deben ir ANTES de los comodines (gana la primera).
 /apps/prompt-master/uninstall.html /apps/prompt-master/ 301
@@ -13,7 +14,7 @@
 /projects/promptmaster/uninstall.html /apps/prompt-master/ 301
 /en/projects/promptmaster/uninstall.html /en/apps/prompt-master/ 301
 /promptmaster /apps/prompt-master/ 301
-/promptmaster/* /apps/prompt-master/:splat 301
+/promptmaster/* /apps/prompt-master/ 301
 /fluence /projects/fluence/ 301
 /fluence/* /projects/fluence/:splat 301
 /followguard /projects/followguard/ 301
@@ -24,11 +25,11 @@
 /projects/passwdcentinel /apps/password-centinel/ 301
 /projects/passwdcentinel/* /apps/password-centinel/:splat 301
 /projects/promptmaster /apps/prompt-master/ 301
-/projects/promptmaster/* /apps/prompt-master/:splat 301
+/projects/promptmaster/* /apps/prompt-master/ 301
 /en/projects/passwdcentinel /en/apps/password-centinel/ 301
 /en/projects/passwdcentinel/* /en/apps/password-centinel/:splat 301
 /en/projects/promptmaster /en/apps/prompt-master/ 301
-/en/projects/promptmaster/* /en/apps/prompt-master/:splat 301
+/en/projects/promptmaster/* /en/apps/prompt-master/ 301
 
 # PDF renombrado sin tilde (tarea 02). Cloudflare no documenta si compara la ruta
 # decodificada o la codificada, asi que van las dos formas (no se puede probar sin

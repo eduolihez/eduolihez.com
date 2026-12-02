@@ -225,7 +225,11 @@ export async function handleAdmin(request: Request, env: AdminEnv, deps: AdminDe
 
   if (method === 'POST') {
     // Anti CSRF: Access ya autentica por cookie, asi que el Origin debe ser este mismo sitio.
-    if (request.headers.get('Origin') !== url.origin) return page('Prohibido', '<h1>403</h1><p>Origen no valido.</p>', 403);
+    const origin = request.headers.get('Origin');
+    const sameOrigin = origin === url.origin || (origin === 'null' && request.headers.get('Sec-Fetch-Site') === 'same-origin');
+    if (!sameOrigin) {
+      return page('Prohibido', `<h1>403</h1><p>Origen no valido (${esc(String(origin))} / esperado ${esc(url.origin)}).</p>`, 403);
+    }
   } else if (method !== 'GET' && method !== 'HEAD') {
     return page('Metodo no permitido', '<h1>405</h1>', 405);
   }

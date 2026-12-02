@@ -41,6 +41,28 @@ describe('privacy data', () => {
     expect(privacySections.some((s) => s.id === 'cookies')).toBe(true);
   });
 
+  it('el formulario declara el buzon: campos guardados, D1, 90 dias, sin IP ni user-agent en la base de datos', () => {
+    const datos = privacySections.find((x) => x.id === 'datos')!.list!.find((p) => p.es.startsWith('Formulario'))!;
+    const conserv = privacySections.find((x) => x.id === 'conservacion')!.list!.find((p) => p.es.startsWith('Mensajes'))!;
+    expect(datos.es).toContain('nombre, el email, el asunto, el mensaje, el idioma de la página y la fecha');
+    expect(datos.en).toContain('name, email, subject, message, the page language and the date');
+    expect(datos.ca).toContain("nom, l'email, l'assumpte, el missatge, l'idioma de la pàgina i la data");
+    for (const l of LANGS) {
+      expect(datos[l]).toContain('D1');
+      expect(datos[l]).toContain('Cloudflare Access');
+      expect(conserv[l]).toContain('90');
+      expect(conserv[l]).toContain('hola@eduolihez.com');
+      expect(datos[l]).not.toMatch(/no se guardan en ninguna|not kept in any database|no es guarden en cap/);
+    }
+    expect(datos.es).toContain('no se guardan en esa base de datos');
+    expect(PRIVACY_UPDATED).toBe('2026-12-02');
+  });
+
+  it('sin rayas largas en el texto publico', () => {
+    expect(JSON.stringify(privacySections) + JSON.stringify(privacyMeta)).not.toContain('—');
+    expect(JSON.stringify(privacySections) + JSON.stringify(privacyMeta)).not.toContain('—');
+  });
+
   it('no declara analitica propia, cookies de seguimiento ni hosting antiguo', () => {
     const all = JSON.stringify(privacySections) + JSON.stringify(privacyMeta);
     for (const w of ['eo_vid', 'eo_consent', 'CDmon', 'visit.php']) expect(all).not.toContain(w);

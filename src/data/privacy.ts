@@ -3,7 +3,7 @@
  *
  * Todo lo que se afirma aqui sale de la configuracion real: sitio estatico en
  * Cloudflare (Workers), Cloudflare Web Analytics sin cookies, formulario en
- * worker/contact.ts y correo con Email Routing. Si cambia algo de lo que se
+ * worker/contact.ts, correo con Email Routing y copia de 90 dias en D1 (worker/messages.ts). Si cambia algo de lo que se
  * recoge o de cuanto se guarda, hay que actualizar este fichero Y
  * `PRIVACY_UPDATED`.
  */
@@ -12,7 +12,7 @@ import type { Lang } from '../i18n/ui';
 export type Localized = Record<Lang, string>;
 
 /** Fecha ISO de la ultima revision del texto. */
-export const PRIVACY_UPDATED = '2026-12-01';
+export const PRIVACY_UPDATED = '2026-12-02';
 
 /** Rutas de la politica en cada idioma (hreflang, footer, banner). */
 export const privacyPaths: Record<Lang, string> = {
@@ -105,9 +105,9 @@ export const privacySections: PrivacySection[] = [
         ca: 'Estadístiques de visites. El web fa servir Cloudflare Web Analytics, que mesura visites de forma agregada i sense galetes: pàgines vistes, país, tipus de dispositiu, navegador i rendiment de càrrega. No guarda res al teu navegador ni et segueix entre llocs, i jo només veig totals, no persones concretes. Base jurídica: interès legítim a saber si el web funciona i què es llegeix (art. 6.1.f RGPD).',
       },
       {
-        es: `Formulario de contacto. Si me escribes recibo tu nombre, tu email, el asunto y el mensaje, además de tu IP y tu user-agent (estos dos últimos, para frenar el spam). Me llegan por correo a ${email} y los uso solo para contestarte; no se guardan en ninguna base de datos de la web. Base jurídica: tu petición de contacto y mi interés legítimo en responder y evitar abusos (art. 6.1.b y 6.1.f RGPD). El formulario usa Cloudflare Turnstile, un captcha invisible que envía a Cloudflare datos técnicos de tu navegador para distinguir personas de bots.`,
-        en: `Contact form. If you write to me I receive your name, email, subject and message, plus your IP and user-agent (the last two to stop spam). They reach me by email at ${email} and I use them only to reply; they are not kept in any database on the site. Legal basis: your contact request and my legitimate interest in replying and preventing abuse (GDPR art. 6.1.b and 6.1.f). The form uses Cloudflare Turnstile, an invisible captcha that sends technical browser data to Cloudflare to tell people from bots.`,
-        ca: `Formulari de contacte. Si m'escrius rebo el teu nom, el teu email, l'assumpte i el missatge, a més de la teva IP i el teu user-agent (aquests dos últims, per frenar l'spam). Em arriben per correu a ${email} i els faig servir només per contestar-te; no es guarden en cap base de dades del web. Base jurídica: la teva petició de contacte i el meu interès legítim a respondre i evitar abusos (art. 6.1.b i 6.1.f RGPD). El formulari fa servir Cloudflare Turnstile, un captcha invisible que envia a Cloudflare dades tècniques del teu navegador per distingir persones de bots.`,
+        es: `Formulario de contacto. Si me escribes recibo tu nombre, tu email, el asunto y el mensaje, además de tu IP y tu user-agent (estos dos últimos, para frenar el spam). Me llegan por correo a ${email} y los uso solo para contestarte. Además, una copia del nombre, el email, el asunto, el mensaje, el idioma de la página y la fecha se guarda en una base de datos de Cloudflare (D1) para ordenar los mensajes en mi panel privado, al que solo entro yo tras Cloudflare Access. La IP y el user-agent van en el correo, pero no se guardan en esa base de datos. Base jurídica: tu petición de contacto y mi interés legítimo en responder y evitar abusos (art. 6.1.b y 6.1.f RGPD). El formulario usa Cloudflare Turnstile, un captcha invisible que envía a Cloudflare datos técnicos de tu navegador para distinguir personas de bots.`,
+        en: `Contact form. If you write to me I receive your name, email, subject and message, plus your IP and user-agent (the last two to stop spam). They reach me by email at ${email} and I use them only to reply. A copy of your name, email, subject, message, the page language and the date is also stored in a Cloudflare database (D1) so I can sort messages in my private dashboard, which only I can open, behind Cloudflare Access. Your IP and user-agent travel in the email but are not stored in that database. Legal basis: your contact request and my legitimate interest in replying and preventing abuse (GDPR art. 6.1.b and 6.1.f). The form uses Cloudflare Turnstile, an invisible captcha that sends technical browser data to Cloudflare to tell people from bots.`,
+        ca: `Formulari de contacte. Si m'escrius rebo el teu nom, el teu email, l'assumpte i el missatge, a més de la teva IP i el teu user-agent (aquests dos últims, per frenar l'spam). M'arriben per correu a ${email} i els faig servir només per contestar-te. A més, una còpia del nom, l'email, l'assumpte, el missatge, l'idioma de la pàgina i la data es guarda en una base de dades de Cloudflare (D1) per ordenar els missatges al meu panell privat, on només entro jo després de Cloudflare Access. La IP i el user-agent van al correu, però no es guarden en aquesta base de dades. Base jurídica: la teva petició de contacte i el meu interès legítim a respondre i evitar abusos (art. 6.1.b i 6.1.f RGPD). El formulari fa servir Cloudflare Turnstile, un captcha invisible que envia a Cloudflare dades tècniques del teu navegador per distingir persones de bots.`,
       },
     ],
   },
@@ -137,9 +137,9 @@ export const privacySections: PrivacySection[] = [
         ca: 'Estadístiques de visites: són agregades i les conserva Cloudflare segons la seva pròpia política; no contenen dades que t’identifiquin.',
       },
       {
-        es: 'Mensajes de contacto: el tiempo necesario para atender tu consulta y su seguimiento. Puedes pedirme que los borre cuando quieras.',
-        en: 'Contact messages: as long as needed to handle your enquiry and follow-up. You can ask me to delete them at any time.',
-        ca: 'Missatges de contacte: el temps necessari per atendre la teva consulta i el seu seguiment. Em pots demanar que els esborri quan vulguis.',
+        es: `Mensajes de contacto: la copia de la base de datos se borra sola a los 90 días. El correo se queda en mi bandeja mientras haga falta para atender tu consulta y su seguimiento. Puedes pedirme que borre las dos copias antes escribiendo a ${email}.`,
+        en: `Contact messages: the database copy is deleted automatically after 90 days. The email stays in my inbox for as long as I need it to handle your enquiry and follow-up. You can ask me to delete both copies sooner by writing to ${email}.`,
+        ca: `Missatges de contacte: la còpia de la base de dades s'esborra sola als 90 dies. El correu es queda a la meva safata mentre calgui per atendre la teva consulta i el seu seguiment. Em pots demanar que esborri les dues còpies abans escrivint a ${email}.`,
       },
     ],
   },
@@ -155,9 +155,9 @@ export const privacySections: PrivacySection[] = [
     ],
     list: [
       {
-        es: 'Cloudflare: alojamiento de la web, red de distribución (CDN), DNS, protección frente a ataques, estadísticas agregadas, captcha Turnstile y reenvío de correo. Ve tu IP al servir la web. Puede tratar datos fuera del Espacio Económico Europeo con las garantías contractuales habituales (cláusulas contractuales tipo).',
-        en: 'Cloudflare: site hosting, content delivery network (CDN), DNS, attack protection, aggregate statistics, the Turnstile captcha and email forwarding. It sees your IP when serving the site. It may process data outside the European Economic Area under the usual contractual safeguards (standard contractual clauses).',
-        ca: 'Cloudflare: allotjament del web, xarxa de distribució (CDN), DNS, protecció davant d’atacs, estadístiques agregades, captcha Turnstile i reenviament de correu. Veu la teva IP en servir el web. Pot tractar dades fora de l’Espai Econòmic Europeu amb les garanties contractuals habituals (clàusules contractuals tipus).',
+        es: 'Cloudflare: alojamiento de la web, red de distribución (CDN), DNS, protección frente a ataques, estadísticas agregadas, captcha Turnstile, reenvío de correo y la base de datos (D1) donde se guarda la copia de los mensajes de contacto. Ve tu IP al servir la web. Puede tratar datos fuera del Espacio Económico Europeo con las garantías contractuales habituales (cláusulas contractuales tipo).',
+        en: 'Cloudflare: site hosting, content delivery network (CDN), DNS, attack protection, aggregate statistics, the Turnstile captcha, email forwarding and the database (D1) that holds the copy of contact messages. It sees your IP when serving the site. It may process data outside the European Economic Area under the usual contractual safeguards (standard contractual clauses).',
+        ca: 'Cloudflare: allotjament del web, xarxa de distribució (CDN), DNS, protecció davant d’atacs, estadístiques agregades, captcha Turnstile, reenviament de correu i la base de dades (D1) on es guarda la còpia dels missatges de contacte. Veu la teva IP en servir el web. Pot tractar dades fora de l’Espai Econòmic Europeu amb les garanties contractuals habituals (clàusules contractuals tipus).',
       },
       {
         es: 'Google (Gmail): si me escribes, por el formulario o por correo, el mensaje llega a mi bandeja personal, que está en Gmail.',

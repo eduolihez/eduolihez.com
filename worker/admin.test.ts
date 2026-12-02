@@ -114,6 +114,18 @@ describe('handleAdmin', () => {
   });
 });
 
+describe('barrel admin.ts', () => {
+  it('reexporta handleAdmin, esc y bars de los modulos de admin/', async () => {
+    const barrel = await import('./admin');
+    const router = await import('./admin/router');
+    const components = await import('./admin/components');
+    expect(Object.keys(barrel).sort()).toEqual(['bars', 'esc', 'handleAdmin']);
+    expect(barrel.handleAdmin).toBe(router.handleAdmin);
+    expect(barrel.esc).toBe(components.esc);
+    expect(barrel.bars).toBe(components.bars);
+  });
+});
+
 describe('helpers', () => {
   it('esc escapa HTML y bars no revienta con ceros', () => {
     expect(esc('<a href="x">&\'')).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&#39;');

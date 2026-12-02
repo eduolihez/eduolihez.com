@@ -63,15 +63,17 @@ export async function fetchWebStats(
   now: () => Date = () => new Date(),
   days = 30,
 ): Promise<WebStatsResult> {
-  if (!env.CF_API_TOKEN || !env.CF_ZONE_ID) return { ok: false, reason: 'Faltan CF_API_TOKEN y CF_ZONE_ID.' };
+  const token = env.CF_API_TOKEN?.trim();
+  const zone = env.CF_ZONE_ID?.trim();
+  if (!token || !zone) return { ok: false, reason: 'Faltan CF_API_TOKEN y CF_ZONE_ID.' };
   const to = now();
   const from = new Date(to.getTime() - (days - 1) * 86400_000);
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   try {
     const res = await fetchFn('https://api.cloudflare.com/client/v4/graphql', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${env.CF_API_TOKEN}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: QUERY, variables: { zone: env.CF_ZONE_ID, from: iso(from), to: iso(to) } }),
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: QUERY, variables: { zone, from: iso(from), to: iso(to) } }),
     });
     if (!res.ok) return { ok: false, reason: `Cloudflare respondio ${res.status}.` };
     const data = (await res.json()) as {
@@ -98,7 +100,8 @@ export async function fetchWebStats(
       return { date: g.dimensions.date, requests: g.sum.requests, pageViews: g.sum.pageViews, uniques: g.uniq.uniques, bytes: g.sum.bytes };
     });
     return { ok: true, stats: { days: out, totals, countries: top(countries, 8), statuses: top(statuses, 6) } };
-  } catch {
-    return { ok: false, reason: 'No se pudo consultar Cloudflare.' };
+  } catch (e) {
+    const name = e instanceof Error ? e.name : 'error';
+    return { ok: false, reason: `No se pudo consultar Cloudflare (${name}).` };
   }
 }

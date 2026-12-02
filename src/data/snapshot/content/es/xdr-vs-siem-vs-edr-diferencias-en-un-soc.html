@@ -14,7 +14,7 @@
 <h2>XDR: correlación ya hecha</h2>
 <p>El XDR parte de que el fabricante controla los sensores de varias capas y por tanto puede correlacionarlos de serie. En la práctica, en vez de tres alertas sueltas (correo sospechoso entregado, macro ejecutada, conexión a un dominio nuevo) recibes un único incidente con la secuencia completa y el usuario afectado.</p>
 <p>Para el <a href="/blog/post/triaje-de-alertas-en-un-soc-en-que-orden-mirar/">triaje de alertas</a> eso cambia mucho el tiempo por incidente. La contrapartida es que la visibilidad es mejor dentro del ecosistema del fabricante y más pobre fuera de él.</p>
-<h2>Tabla comparativa</h2>
+<h2>SIEM vs EDR vs XDR: tabla comparativa</h2>
 <table>
   <thead><tr><th></th><th>EDR</th><th>SIEM</th><th>XDR</th></tr></thead>
   <tbody>
@@ -25,7 +25,7 @@
     <tr><td>Esfuerzo de ajuste</td><td>Bajo</td><td>Alto</td><td>Medio</td></tr>
   </tbody>
 </table>
-<h2>Cuál necesita una empresa mediana</h2>
+<h2>EDR vs SIEM: cuál necesita una empresa mediana</h2>
 <p>Si hay que elegir uno, para una organización sin equipo para mantener reglas de correlación, un XDR (o un EDR con servicio gestionado) da más detección por hora de trabajo. El SIEM llega cuando hace falta retención por normativa, cuando hay fuentes que el XDR no cubre (OT, aplicaciones propias) o cuando el equipo quiere escribir su propia detección. Lo habitual es acabar con XDR y SIEM a la vez, con el XDR enviando sus incidentes al SIEM.</p>
 <h2>Preguntas frecuentes</h2>
 <h3>¿El XDR sustituye al SIEM?</h3>

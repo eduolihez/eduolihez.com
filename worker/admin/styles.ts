@@ -108,6 +108,17 @@ button:hover{text-decoration:underline;text-underline-offset:4px}
 button.danger{background:var(--danger);border-color:var(--danger);color:var(--bg)}
 .actions{margin-top:16px}
 .danger-zone{border-color:var(--danger)}
+button.button-ghost{background:var(--bg);color:var(--text)}button.button-ghost:hover{background:var(--bg-soft)}
+.count{margin-left:auto;padding:0 6px;border:1px solid currentColor;font:600 12px/18px var(--mono);font-variant-numeric:tabular-nums}
+.row-actions{display:flex;flex-wrap:wrap;gap:8px}
+.meta-list{display:grid;grid-template-columns:8rem minmax(0,1fr);margin:0;border-top:1px solid var(--border)}
+.meta-list dt,.meta-list dd{margin:0;padding:10px 0;border-bottom:1px solid var(--border)}
+.meta-list dt{font:500 12px/1.6 var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+.meta-list dd{overflow-wrap:anywhere}
+.msg-body{white-space:pre-wrap;overflow-wrap:anywhere;max-width:44rem;border:1px solid var(--border);padding:16px;font-size:15px;line-height:1.6}
+a.unread{font-weight:700}
+label.check{flex:none;flex-direction:row;align-items:center;gap:10px;min-height:44px;font-weight:500}
+label.check input{width:20px;min-height:20px;height:20px;margin:0}
 @media (max-width:48rem){
 .shell{display:block}
 .side{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;padding:8px 16px;border-right:0;border-bottom:1px solid var(--border);overflow-x:auto}

@@ -30,7 +30,7 @@ export function pager(current: number, total: number, href: (n: number) => strin
   return `<nav class="pager" aria-label="${esc(label)}">${link(current - 1, 'prev', 'Anterior')}<span class="pos">Página ${fmt(current)} de ${fmt(total)}</span>${link(current + 1, 'next', 'Siguiente')}</nav>`;
 }
 
-export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL, flash: Flash | null = null, email = ''): Promise<Response> {
+export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL, flash: Flash | null = null, email = '', inbox: number | null = null): Promise<Response> {
   const app = await getApp(db, slug);
   if (!app) return errorPage(404, 'No encontrado', 'Proyecto no encontrado. <a href="/admin/apps">Volver a proyectos</a>');
   const base = `/admin/app/${app.slug}`;
@@ -112,6 +112,6 @@ ${section('Eventos · últimos 30 días', bars(values, labels))}
 ${section('Por tipo', byType)}
 ${section('Eventos', eventsBody, 'eventos')}
 ${manage}`,
-    { active: 'proyectos', email },
+    { active: 'proyectos', email, inbox },
   );
 }

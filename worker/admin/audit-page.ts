@@ -20,6 +20,10 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   'app.key_rotate': 'Clave rotada',
   'app.origins_update': 'Orígenes cambiados',
   'app.delete': 'Proyecto borrado',
+  'message.read': 'Mensaje leído / no leído',
+  'message.star': 'Mensaje destacado',
+  'message.archive': 'Mensaje archivado',
+  'message.delete': 'Mensaje borrado',
 };
 
 const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
@@ -40,6 +44,14 @@ export function auditDetail(action: string, json: string | null): string {
     if (action === 'app.create' && o !== null) return esc(plural(o, 'origen', 'orígenes'));
     if (action === 'app.origins_update' && before !== null && after !== null) return esc(`Orígenes: ${fmt(before)} → ${fmt(after)}`);
     if (action === 'app.delete' && events !== null) return esc(`${plural(events, 'evento borrado', 'eventos borrados')}`);
+    const id = num(d.id);
+    if (action.startsWith('message.') && id !== null) {
+      const ref = `Mensaje n.º ${id}`;
+      if (action === 'message.read' && (d.status === 'read' || d.status === 'new')) return esc(`${ref}: ${d.status === 'read' ? 'leído' : 'no leído'}`);
+      if (action === 'message.star' && num(d.starred) !== null) return esc(`${ref}: ${d.starred ? 'destacado' : 'sin destacar'}`);
+      if (action === 'message.archive' && num(d.archived) !== null) return esc(`${ref}: ${d.archived ? 'archivado' : 'sacado del archivo'}`);
+      if (action === 'message.delete') return esc(`${ref}: borrado definitivo`);
+    }
   }
   return `<code>${esc(json.slice(0, 200))}</code>`;
 }
@@ -47,7 +59,7 @@ export function auditDetail(action: string, json: string | null): string {
 const actionCell = (a: string) => {
   const label = (ACTION_LABELS as Record<string, string>)[a];
   if (!label) return `<code>${esc(a)}</code>`;
-  return `<span class="tag${a === 'app.delete' ? ' tag-warn' : ''}">${esc(label)}</span>`;
+  return `<span class="tag${a === 'app.delete' || a === 'message.delete' ? ' tag-warn' : ''}">${esc(label)}</span>`;
 };
 
 const projectCell = (slug: string | null, exists: number) => {
@@ -55,7 +67,7 @@ const projectCell = (slug: string | null, exists: number) => {
   return exists ? `<a href="/admin/app/${esc(slug)}"><code>${esc(slug)}</code></a>` : `<code>${esc(slug)}</code> <span class="muted">(borrado)</span>`;
 };
 
-export async function auditPage(db: D1Like, url: URL, email: string, flash: Flash | null = null): Promise<Response> {
+export async function auditPage(db: D1Like, url: URL, email: string, flash: Flash | null = null, inbox: number | null = null): Promise<Response> {
   const f = parseAuditFilters(url.searchParams, AUDIT_ACTIONS);
   const q = { accion: f.accion as AuditAction | null, proyecto: f.proyecto };
   const filtered = f.accion !== null || f.proyecto !== null;
@@ -67,6 +79,7 @@ export async function auditPage(db: D1Like, url: URL, email: string, flash: Flas
     return page('Auditoría', `${header('Auditoría', 'Acciones hechas desde el panel')}${flashBlock(flash)}${notice('warn', `<p>${esc(MISSING_TABLE_MSG)}</p><p class="muted">El resto del panel funciona igual; las acciones se registrarán cuando exista la tabla.</p>`)}`, {
       active: 'auditoria',
       email,
+      inbox,
     });
   }
   const pages = pageCount(total, AUDIT_PAGE_SIZE);
@@ -87,13 +100,13 @@ export async function auditPage(db: D1Like, url: URL, email: string, flash: Flas
         `Auditoría, página ${current} de ${pages}`,
         true,
       )
-    : `<p class="empty">${filtered ? `Ninguna acción coincide con los filtros. <a href="${BASE}">Quitar filtros</a>` : 'Todavía no hay acciones registradas. Aparecerán al crear, rotar, cambiar orígenes o borrar un proyecto.'}</p>`;
+    : `<p class="empty">${filtered ? `Ninguna acción coincide con los filtros. <a href="${BASE}">Quitar filtros</a>` : 'Todavía no hay acciones registradas. Aparecerán al crear, rotar, cambiar orígenes o borrar un proyecto, y al gestionar un mensaje.'}</p>`;
   const shown = total > MAX_PAGES * AUDIT_PAGE_SIZE ? `<p class="muted">Solo se pueden recorrer las ${fmt(MAX_PAGES * AUDIT_PAGE_SIZE)} más recientes; filtra para ver las anteriores.</p>` : '';
   const summary = `<p class="muted gap">${plural(total, 'acción', 'acciones')}${filtered ? ' con los filtros actuales' : ''}${pages > 1 ? ` · página ${fmt(current)} de ${fmt(pages)}` : ''} · se conservan 400 días</p>`;
   return page(
     'Auditoría',
     `${header('Auditoría', 'Acciones hechas desde el panel')}${flashBlock(flash)}
 ${form}${summary}${shown}<div class="gap">${list}</div>${pager(current, pages, (n) => BASE + auditQuery(f, n), 'Paginación de la auditoría')}`,
-    { active: 'auditoria', email },
+    { active: 'auditoria', email, inbox },
   );
 }

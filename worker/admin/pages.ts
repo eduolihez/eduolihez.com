@@ -7,6 +7,7 @@ import { bars, esc, flashBlock, fmt, fmtBytes, fmtDate, keyTag, notice, section,
 import type { Flash } from './flash';
 import { header, page } from './layout';
 import { parseListFilters } from './params';
+import { contactMessagesSince } from './inbox';
 import { contactCounts, listApps, originCount, type TypeCount } from './queries';
 import type { AdminDeps, AdminEnv } from './router';
 
@@ -25,12 +26,13 @@ const TOP = 5;
  * GET /admin. Con `db` null (falta el binding D1) sale igualmente con el trafico
  * de Cloudflare y un aviso, pero con estado 503.
  */
-export async function overview(db: D1Like | null, env: AdminEnv, deps: AdminDeps, email: string, flash: Flash | null = null): Promise<Response> {
+export async function overview(db: D1Like | null, env: AdminEnv, deps: AdminDeps, email: string, flash: Flash | null = null, inbox: number | null = null): Promise<Response> {
   const t = nowSec(deps.now);
-  const [apps, web, contact] = await Promise.all([
+  const [apps, web, contact, stored] = await Promise.all([
     db ? listApps(db, t) : Promise.resolve(null),
     fetchWebStats(env, deps.fetchFn, deps.now),
     db ? contactCounts(db, t) : Promise.resolve(null),
+    db ? contactMessagesSince(db, t - 30 * 86400) : Promise.resolve(null),
   ]);
   const links = `<p class="links"><a href="/admin/apps">Ver todos los proyectos${apps ? ` (${fmt(apps.length)})` : ''}</a><a class="button" href="/admin/apps#nuevo">Nuevo proyecto</a></p>`;
   let projects: string;
@@ -52,9 +54,9 @@ export async function overview(db: D1Like | null, env: AdminEnv, deps: AdminDeps
   return page(
     'Resumen',
     `${header('Resumen', 'eduolihez.com · últimos 30 días')}${flashBlock(flash)}
-${webSection(web, contact)}
+${webSection(web, contact, stored)}
 ${section('Más activos · 7 días', projects + links, 'proyectos')}`,
-    { active: 'resumen', email, status: db ? 200 : 503 },
+    { active: 'resumen', email, status: db ? 200 : 503, inbox },
   );
 }
 
@@ -65,7 +67,7 @@ const NEW_FORM = `<form method="post" action="/admin/apps" class="panel"><div cl
 </div><div class="actions"><button>Crear y generar clave</button></div></form>`;
 
 /** GET /admin/apps: todos los proyectos, con filtro por texto (?q=) y por clave (?clave=). */
-export async function appsList(db: D1Like, deps: AdminDeps, sp: URLSearchParams, email: string, flash: Flash | null = null): Promise<Response> {
+export async function appsList(db: D1Like, deps: AdminDeps, sp: URLSearchParams, email: string, flash: Flash | null = null, inbox: number | null = null): Promise<Response> {
   const f = parseListFilters(sp);
   const apps = await listApps(db, nowSec(deps.now), f);
   const filtered = f.q !== null || f.clave !== null;
@@ -105,15 +107,20 @@ export async function appsList(db: D1Like, deps: AdminDeps, sp: URLSearchParams,
 ${form}
 <div class="gap">${list}</div>
 ${section('Nuevo proyecto', NEW_FORM, 'nuevo')}`,
-    { active: 'proyectos', email },
+    { active: 'proyectos', email, inbox },
   );
 }
 
-/** Seccion Web: trafico de Cloudflare (o el motivo por el que no hay) y contacto (null sin D1). */
-function webSection(web: WebStatsResult, contact: TypeCount[] | null): string {
+/**
+ * Seccion Web: trafico de Cloudflare (o el motivo por el que no hay) y contacto (null sin D1).
+ * «Mensajes de contacto» sale del buzon si la tabla 0003 existe (`stored`); si no, de los eventos contact_sent.
+ */
+function webSection(web: WebStatsResult, contact: TypeCount[] | null, stored: number | null = null): string {
   const c = (type: string) => contact?.find((x) => x.type === type)?.n ?? 0;
+  const sent = stored ?? c('contact_sent');
+  const sentLabel = stored !== null ? `<a href="/admin/mensajes?estado=todos">${fmt(sent)}</a>` : fmt(sent);
   const contactStats = contact
-    ? `<div class="stats gap">${stat(fmt(c('contact_sent')), 'Mensajes de contacto (30 d)')}${stat(fmt(c('contact_failed')), 'Contactos fallidos (30 d)')}</div>`
+    ? `<div class="stats gap"><div class="stat"><b>${sentLabel}</b><span>Mensajes de contacto (30 d)</span></div>${stat(fmt(c('contact_failed')), 'Contactos fallidos (30 d)')}</div>`
     : '';
   if (!web.ok) {
     return section(

@@ -5,10 +5,13 @@
  *   GET  /admin/apps                 lista de proyectos (?q=, ?clave=activa|sin)
  *   GET  /admin/app/:slug            detalle de un proyecto
  *   GET  /admin/auditoria            registro de acciones (?accion=, ?proyecto=, ?pagina=)
+ *   GET  /admin/mensajes             buzon del formulario (?estado=, ?destacados=1, ?pagina=)
+ *   GET  /admin/mensaje/:id          detalle de un mensaje (no lo marca leido)
  *   POST /admin/apps                 crear proyecto (303 al detalle; clave UNA vez)
  *   POST /admin/app/:slug/key        rotar clave (303 al detalle; clave UNA vez)
  *   POST /admin/app/:slug/origins    origenes permitidos
  *   POST /admin/app/:slug/delete     borrar proyecto y sus eventos
+ *   POST /admin/mensaje/:id/(estado|destacar|borrar)  acciones del buzon (inbox-page.ts)
  *   GET  /admin/_/admin.css          hoja de estilos del panel (?v=hash)
  *   GET  /admin/_/min.css            hoja minima de las paginas 401/403 (unica ruta SIN Access)
  * Cada peticion pasa antes por verifyAccess (Cloudflare Access). Los POST exigen
@@ -21,6 +24,9 @@ import { type D1Like, SLUG_RE, WEB_SLUG } from '../db';
 import type { WebStatsEnv } from '../webstats';
 import { createApp, removeApp, rotateKey, saveOrigins } from './actions';
 import { auditPage } from './audit-page';
+import { countNewSafe } from './inbox';
+import { messageAction, messageDetail, messagesPage } from './inbox-page';
+import { parseMessageId } from './params';
 import { esc } from './components';
 import { clearFlashCookie, readFlash } from './flash';
 import type { Flash } from './flash';
@@ -72,22 +78,34 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
 
   // Solo un GET consume el flash; HEAD lo deja para el GET de verdad.
   const fl = method === 'GET' ? readFlash(request, url) : { present: false, flash: null };
-  const res = await getPage(db, env, deps, url, path, auth.email, fl.flash);
+  // Contador de nuevos de la barra lateral: una consulta, null si la tabla 0003 no existe.
+  const inbox = await countNewSafe(db);
+  const res = await getPage(db, env, deps, url, path, auth.email, fl.flash, inbox);
   if (fl.present) res.headers.append('Set-Cookie', clearFlashCookie(url));
   return res;
 }
 
-function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, url: URL, path: string, email: string, flash: Flash | null): Promise<Response> | Response {
-  if (path === '/admin') return overview(db, env, deps, email, flash);
-  if (path === '/admin/apps') return appsList(db, deps, url.searchParams, email, flash);
-  if (path === '/admin/auditoria') return auditPage(db, url, email, flash);
+function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, url: URL, path: string, email: string, flash: Flash | null, inbox: number | null): Promise<Response> | Response {
+  if (path === '/admin') return overview(db, env, deps, email, flash, inbox);
+  if (path === '/admin/apps') return appsList(db, deps, url.searchParams, email, flash, inbox);
+  if (path === '/admin/auditoria') return auditPage(db, url, email, flash, inbox);
+  if (path === '/admin/mensajes') return messagesPage(db, url, email, flash, inbox);
+  const mm = path.match(/^\/admin\/mensaje\/([^/]+)$/);
+  const mid = mm ? parseMessageId(mm[1]) : null;
+  if (mid !== null) return messageDetail(db, mid, email, flash, inbox);
   const m = path.match(/^\/admin\/app\/([a-z0-9-]+)$/);
-  if (m && SLUG_RE.test(m[1])) return detail(db, m[1], deps, url, flash, email);
+  if (m && SLUG_RE.test(m[1])) return detail(db, m[1], deps, url, flash, email, inbox);
   return errorPage(404, 'No encontrado', '<a href="/admin">Volver</a>');
 }
 
 async function post(request: Request, db: D1Like, url: URL, path: string, deps: AdminDeps, actor: string): Promise<Response> {
   if (path === '/admin/apps') return createApp(db, url, await request.formData(), deps, actor);
+  const mm = path.match(/^\/admin\/mensaje\/([^/]+)\/(estado|destacar|borrar)$/);
+  if (mm) {
+    const id = parseMessageId(mm[1]);
+    if (id === null) return errorPage(404, 'No encontrado', '<a href="/admin/mensajes">Volver a mensajes</a>');
+    return messageAction(db, url, id, mm[2], await request.formData(), deps, actor);
+  }
   const m = path.match(/^\/admin\/app\/([a-z0-9-]+)\/(key|origins|delete)$/);
   if (!m || !SLUG_RE.test(m[1])) return errorPage(404, 'No encontrado', '<a href="/admin">Volver</a>');
   const [, slug, action] = m;

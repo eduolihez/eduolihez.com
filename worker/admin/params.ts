@@ -122,3 +122,36 @@ export function auditQuery(f: Pick<AuditFilters, 'accion' | 'proyecto'>, pagina 
   const s = sp.toString();
   return s ? `?${s}` : '';
 }
+
+/** Buzon: 25 mensajes por pagina. */
+export const MESSAGE_PAGE_SIZE = 25;
+/** `entrada` (sin parametro): nuevos y leidos, sin los archivados. */
+export type MessageEstado = 'entrada' | 'new' | 'read' | 'archived' | 'todos';
+export interface MessageFilters {
+  estado: MessageEstado;
+  destacados: boolean;
+  pagina: number | null;
+}
+
+/** `?estado=` fuera de la lista (o inyectado) vale `entrada`; `?destacados=` solo con 1. */
+export function parseMessageFilters(sp: URLSearchParams): MessageFilters {
+  const e = (sp.get('estado') ?? '').trim();
+  const estado: MessageEstado = e === 'new' || e === 'read' || e === 'archived' || e === 'todos' ? e : 'entrada';
+  return { estado, destacados: sp.get('destacados') === '1', pagina: parsePage(sp.get('pagina')) };
+}
+
+/** Query string (con `?` o vacia) del buzon; `entrada` y la pagina 1 no se escriben. */
+export function messagesQuery(f: Pick<MessageFilters, 'estado' | 'destacados'>, pagina = 1): string {
+  const sp = new URLSearchParams();
+  if (f.estado !== 'entrada') sp.set('estado', f.estado);
+  if (f.destacados) sp.set('destacados', '1');
+  if (pagina > 1) sp.set('pagina', String(pagina));
+  const s = sp.toString();
+  return s ? `?${s}` : '';
+}
+
+/** Id de mensaje: entero positivo de hasta 12 cifras; lo demas, null (404). */
+export function parseMessageId(v: string): number | null {
+  if (!/^[1-9]\d{0,11}$/.test(v)) return null;
+  return Number(v);
+}

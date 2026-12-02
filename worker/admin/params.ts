@@ -1,0 +1,96 @@
+/**
+ * params.ts - Lectura de los parametros GET del panel (filtros y paginacion).
+ * Todo lo mal formado se ignora (nunca 500); las fechas no validas dejan un aviso.
+ * Funciones puras: sin D1 ni HTML.
+ */
+
+export const PAGE_SIZE = 25;
+export const MAX_PAGES = 200;
+/** Tipos de evento que se pueden filtrar (mismo alfabeto que la ingesta). */
+export const TYPE_FILTER_RE = /^[a-z0-9_.:-]{1,60}$/;
+const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const PAGE_RE = /^\d{1,9}$/;
+const Q_MAX = 60;
+
+/** Escapa `\`, `%` y `_` para un LIKE con `ESCAPE '\'`. */
+export function escapeLike(s: string): string {
+  return s.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
+/** YYYY-MM-DD valido (2026-02-30 no lo es) a epoch en segundos a las 00:00 UTC; si no, null. */
+export function parseDay(v: string | null): number | null {
+  const m = DAY_RE.exec(v ?? '');
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const ms = Date.UTC(y, mo - 1, d);
+  const back = new Date(ms);
+  if (back.getUTCFullYear() !== y || back.getUTCMonth() !== mo - 1 || back.getUTCDate() !== d) return null;
+  return ms / 1000;
+}
+
+/** Numero de pagina entero >= 1; cualquier otra cosa se ignora (null). */
+export function parsePage(v: string | null): number | null {
+  if (!v || !PAGE_RE.test(v)) return null;
+  const n = Number(v);
+  return n >= 1 ? n : null;
+}
+
+/** Paginas totales para `total` filas: al menos 1 y como mucho MAX_PAGES. */
+export function pageCount(total: number): number {
+  return Math.min(MAX_PAGES, Math.max(1, Math.ceil(total / PAGE_SIZE)));
+}
+
+export interface EventFilters {
+  tipo: string | null;
+  desde: string | null;
+  hasta: string | null;
+  pagina: number | null;
+  /** Avisos en texto plano (se escapan al pintarlos). */
+  warnings: string[];
+}
+
+export function parseEventFilters(sp: URLSearchParams): EventFilters {
+  const warnings: string[] = [];
+  const tipoRaw = (sp.get('tipo') ?? '').trim();
+  const tipo = TYPE_FILTER_RE.test(tipoRaw) ? tipoRaw : null;
+  const day = (name: 'desde' | 'hasta'): string | null => {
+    const raw = (sp.get(name) ?? '').trim();
+    if (!raw) return null;
+    if (parseDay(raw) !== null) return raw;
+    warnings.push(`La fecha «${name}» no es válida (${raw.slice(0, 20)}); se ignora. Usa el formato AAAA-MM-DD.`);
+    return null;
+  };
+  const desde = day('desde');
+  const hasta = day('hasta');
+  return { tipo, desde, hasta, pagina: parsePage(sp.get('pagina')), warnings };
+}
+
+/** Rango de fechas en epoch: `hasta` incluye el dia entero (limite exclusivo al dia siguiente). */
+export function eventRange(f: Pick<EventFilters, 'desde' | 'hasta'>): { since: number | null; until: number | null } {
+  const since = parseDay(f.desde);
+  const until = parseDay(f.hasta);
+  return { since, until: until === null ? null : until + 86400 };
+}
+
+/** Query string (con `?` o vacia) que conserva los filtros; la pagina 1 no se escribe. */
+export function eventsQuery(f: Pick<EventFilters, 'tipo' | 'desde' | 'hasta'>, pagina = 1): string {
+  const sp = new URLSearchParams();
+  if (f.tipo) sp.set('tipo', f.tipo);
+  if (f.desde) sp.set('desde', f.desde);
+  if (f.hasta) sp.set('hasta', f.hasta);
+  if (pagina > 1) sp.set('pagina', String(pagina));
+  const s = sp.toString();
+  return s ? `?${s}` : '';
+}
+
+export type KeyFilter = 'activa' | 'sin';
+export interface ListFilters {
+  q: string | null;
+  clave: KeyFilter | null;
+}
+
+export function parseListFilters(sp: URLSearchParams): ListFilters {
+  const q = (sp.get('q') ?? '').trim().slice(0, Q_MAX);
+  const c = sp.get('clave');
+  return { q: q || null, clave: c === 'activa' || c === 'sin' ? c : null };
+}

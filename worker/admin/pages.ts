@@ -3,10 +3,11 @@
  */
 import { type D1Like, nowSec, WEB_SLUG } from '../db';
 import { fetchWebStats, type WebStatsResult } from '../webstats';
-import { bars, esc, flashBlock, fmt, fmtBytes, fmtDate, notice, section, stat, table } from './components';
+import { bars, esc, flashBlock, fmt, fmtBytes, fmtDate, keyTag, notice, section, stat, table } from './components';
 import type { Flash } from './flash';
 import { header, page } from './layout';
-import { appStats, contactCounts, getApp, listApps, type TypeCount } from './queries';
+import { parseListFilters } from './params';
+import { appStats, contactCounts, getApp, listApps, originCount, type TypeCount } from './queries';
 import type { AdminDeps, AdminEnv } from './router';
 
 /** Pagina de error con su codigo HTTP. `msg` es HTML ya escapado por quien llama. */
@@ -14,37 +15,87 @@ export function errorPage(status: number, title: string, msg = ''): Response {
   return page(title, `${header(title, `Error ${status}`)}${msg ? `<p>${msg}</p>` : ''}`, { status });
 }
 
+/** Celda de proyecto: nombre enlazado al detalle y slug debajo. */
+const projectCell = (a: { slug: string; display_name: string }) =>
+  `<a href="/admin/app/${esc(a.slug)}">${esc(a.display_name)}</a><span class="slug">${esc(a.slug)}</span>`;
+
 export async function overview(db: D1Like, env: AdminEnv, deps: AdminDeps, email: string, flash: Flash | null = null): Promise<Response> {
   const t = nowSec(deps.now);
   const [apps, web] = await Promise.all([listApps(db, t), fetchWebStats(env, deps.fetchFn, deps.now)]);
   const contact = await contactCounts(db, t);
 
   const rows = apps.map((a) => [
-    `<a href="/admin/app/${esc(a.slug)}">${esc(a.display_name)}</a><span class="slug">${esc(a.slug)}</span>`,
+    projectCell(a),
     fmt(a.c24),
     fmt(a.c7),
     fmt(a.c30),
     `<span class="date">${fmtDate(a.last_at)}</span>`,
-    `<span class="tag">${a.slug === WEB_SLUG ? 'interna' : a.has_key ? 'activa' : 'sin generar'}</span>`,
+    keyTag(a.slug, a.has_key, WEB_SLUG),
   ]);
   const projects = table(
     [{ label: 'Proyecto' }, { label: '24 h', num: true }, { label: '7 d', num: true }, { label: '30 d', num: true }, { label: 'Último evento' }, { label: 'Clave' }],
     rows,
     'Sin proyectos.',
+    'Proyectos',
   );
-  const form = `<form method="post" action="/admin/apps" class="panel"><div class="fields">
-<label><span>Slug</span><input name="slug" required placeholder="mi-proyecto" autocomplete="off"></label>
-<label><span>Nombre</span><input name="display_name" required maxlength="100" placeholder="Mi proyecto"></label>
-<label><span>Orígenes permitidos <span class="hint">(opcional)</span></span><input name="origins" placeholder="https://miproyecto.com"></label>
-</div><div class="actions"><button>Crear y generar clave</button></div></form>`;
 
   return page(
     'Resumen',
     `${header('Resumen', 'eduolihez.com · últimos 30 días')}${flashBlock(flash)}
 ${webSection(web, contact)}
-${section('Proyectos', projects, 'proyectos')}
-${section('Nuevo proyecto', form)}`,
+${section('Proyectos', `${projects}<p class="links"><a href="/admin/apps">Ver todos los proyectos</a><a class="button" href="/admin/apps#nuevo">Nuevo proyecto</a></p>`, 'proyectos')}`,
     { active: 'resumen', email },
+  );
+}
+
+const NEW_FORM = `<form method="post" action="/admin/apps" class="panel"><div class="fields">
+<label><span>Slug</span><input name="slug" required placeholder="mi-proyecto" autocomplete="off"></label>
+<label><span>Nombre</span><input name="display_name" required maxlength="100" placeholder="Mi proyecto"></label>
+<label><span>Orígenes permitidos <span class="hint">(opcional)</span></span><input name="origins" placeholder="https://miproyecto.com"></label>
+</div><div class="actions"><button>Crear y generar clave</button></div></form>`;
+
+/** GET /admin/apps: todos los proyectos, con filtro por texto (?q=) y por clave (?clave=). */
+export async function appsList(db: D1Like, deps: AdminDeps, sp: URLSearchParams, email: string, flash: Flash | null = null): Promise<Response> {
+  const f = parseListFilters(sp);
+  const apps = await listApps(db, nowSec(deps.now), f);
+  const filtered = f.q !== null || f.clave !== null;
+  const rows = apps.map((a) => {
+    const n = originCount(a.allowed_origins);
+    return [
+      projectCell(a),
+      fmt(a.c24),
+      fmt(a.c7),
+      fmt(a.c30),
+      `<span class="date">${fmtDate(a.last_at)}</span>`,
+      keyTag(a.slug, a.has_key, WEB_SLUG),
+      a.slug === WEB_SLUG ? '—' : fmt(n),
+    ];
+  });
+  const opt = (v: string, label: string) => `<option value="${v}"${(f.clave ?? '') === v ? ' selected' : ''}>${label}</option>`;
+  const form = `<form method="get" action="/admin/apps" class="filters" role="search" aria-label="Filtrar proyectos">
+<label><span>Buscar por slug o nombre</span><input type="search" name="q" value="${esc(f.q ?? '')}" maxlength="60" autocomplete="off"></label>
+<label><span>Clave</span><select name="clave">${opt('', 'Todas')}${opt('activa', 'Activa')}${opt('sin', 'Sin generar')}</select></label>
+<div class="filter-actions"><button>Filtrar</button>${filtered ? '<a class="button-ghost" href="/admin/apps">Quitar filtros</a>' : ''}</div></form>`;
+  const cols = [
+    { label: 'Proyecto' },
+    { label: '24 h', num: true },
+    { label: '7 d', num: true },
+    { label: '30 d', num: true },
+    { label: 'Último evento' },
+    { label: 'Clave' },
+    { label: 'Orígenes', num: true },
+  ];
+  const list = rows.length
+    ? table(cols, rows, '', filtered ? 'Proyectos que coinciden con el filtro' : 'Todos los proyectos', true)
+    : `<p class="empty">${filtered ? 'Ningún proyecto coincide con el filtro. <a href="/admin/apps">Quitar filtros</a>' : 'Todavía no hay proyectos. Crea el primero abajo.'}</p>`;
+  const count = `${fmt(apps.length)} ${apps.length === 1 ? 'proyecto' : 'proyectos'}${filtered ? ' con el filtro actual' : ''}`;
+  return page(
+    'Proyectos',
+    `${header('Proyectos', count)}${flashBlock(flash)}
+${form}
+<div class="gap">${list}</div>
+${section('Nuevo proyecto', NEW_FORM, 'nuevo')}`,
+    { active: 'proyectos', email },
   );
 }
 
@@ -70,7 +121,7 @@ function webSection(web: WebStatsResult, contact: TypeCount[]): string {
 
 export async function detail(db: D1Like, slug: string, deps: AdminDeps, flash: Flash | null = null, email = ''): Promise<Response> {
   const app = await getApp(db, slug);
-  if (!app) return errorPage(404, 'No encontrado', 'Proyecto no encontrado. <a href="/admin">Volver</a>');
+  if (!app) return errorPage(404, 'No encontrado', 'Proyecto no encontrado. <a href="/admin/apps">Volver a proyectos</a>');
   const t = nowSec(deps.now);
   const { types, daily, recent } = await appStats(db, app.id, t - 30 * 86400);
   // Rellena los dias sin eventos para que el grafico no engane.
@@ -114,7 +165,7 @@ ${section(
 )}`;
   return page(
     app.display_name,
-    `${header(app.display_name, app.slug, '<a href="/admin#proyectos">Proyectos</a>')}${flashBlock(flash)}
+    `${header(app.display_name, app.slug, '<a href="/admin/apps">Proyectos</a>')}${flashBlock(flash)}
 ${section('Eventos · últimos 30 días', bars(values, labels))}
 ${section('Por tipo', byType)}
 ${section('Últimos 50 eventos', last)}

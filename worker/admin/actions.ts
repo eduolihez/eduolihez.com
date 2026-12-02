@@ -11,15 +11,15 @@ import { deleteApp, insertApp, setKeyHash, setOrigins } from './queries';
 import type { AdminDeps } from './router';
 
 const appPath = (slug: string) => `/admin/app/${slug}`;
-const notFound = () => errorPage(404, 'No encontrado', 'Proyecto no encontrado. <a href="/admin">Volver</a>');
+const notFound = () => errorPage(404, 'No encontrado', 'Proyecto no encontrado. <a href="/admin/apps">Volver a proyectos</a>');
 
 export async function createApp(db: D1Like, url: URL, form: FormData, deps: AdminDeps): Promise<Response> {
   const slug = String(form.get('slug') ?? '').trim();
   const name = String(form.get('display_name') ?? '').trim().slice(0, 100);
-  if (!SLUG_RE.test(slug) || slug === WEB_SLUG || !name) return errorPage(422, 'Datos no válidos', 'Slug o nombre no válidos. <a href="/admin">Volver</a>');
+  if (!SLUG_RE.test(slug) || slug === WEB_SLUG || !name) return errorPage(422, 'Datos no válidos', 'Slug o nombre no válidos. <a href="/admin/apps">Volver a proyectos</a>');
   const key = generateApiKey();
   const changes = await insertApp(db, slug, name, await sha256Hex(key), parseOrigins(String(form.get('origins') ?? '')), nowSec(deps.now));
-  if (changes === 0) return errorPage(409, 'Ya existe', 'Ya hay un proyecto con ese slug. <a href="/admin">Volver</a>');
+  if (changes === 0) return errorPage(409, 'Ya existe', 'Ya hay un proyecto con ese slug. <a href="/admin/apps">Volver a proyectos</a>');
   return redirect(url, appPath(slug), { kind: 'ok', msg: 'Proyecto creado.', key });
 }
 

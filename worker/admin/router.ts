@@ -2,6 +2,7 @@
  * router.ts - Entrada del panel /admin (HTML renderizado en el Worker, sin JS).
  * ---------------------------------------------------------------------------
  *   GET  /admin                      resumen: trafico de la web + proyectos
+ *   GET  /admin/apps                 lista de proyectos (?q=, ?clave=activa|sin)
  *   GET  /admin/app/:slug            detalle de un proyecto
  *   POST /admin/apps                 crear proyecto (303 al detalle; clave UNA vez)
  *   POST /admin/app/:slug/key        rotar clave (303 al detalle; clave UNA vez)
@@ -21,7 +22,7 @@ import { esc } from './components';
 import { clearFlashCookie, readFlash } from './flash';
 import type { Flash } from './flash';
 import { CSS_PATH, cssResponse } from './styles';
-import { detail, errorPage, overview } from './pages';
+import { appsList, detail, errorPage, overview } from './pages';
 
 export interface AdminEnv extends AccessEnv, WebStatsEnv {
   DB?: D1Like;
@@ -62,13 +63,14 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
 
   // Solo un GET consume el flash; HEAD lo deja para el GET de verdad.
   const fl = method === 'GET' ? readFlash(request, url) : { present: false, flash: null };
-  const res = await getPage(db, env, deps, path, auth.email, fl.flash);
+  const res = await getPage(db, env, deps, url, path, auth.email, fl.flash);
   if (fl.present) res.headers.append('Set-Cookie', clearFlashCookie(url));
   return res;
 }
 
-function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, path: string, email: string, flash: Flash | null): Promise<Response> | Response {
+function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, url: URL, path: string, email: string, flash: Flash | null): Promise<Response> | Response {
   if (path === '/admin') return overview(db, env, deps, email, flash);
+  if (path === '/admin/apps') return appsList(db, deps, url.searchParams, email, flash);
   const m = path.match(/^\/admin\/app\/([a-z0-9-]+)$/);
   if (m && SLUG_RE.test(m[1])) return detail(db, m[1], deps, flash, email);
   return errorPage(404, 'No encontrado', '<a href="/admin">Volver</a>');

@@ -35,13 +35,28 @@ export interface Col {
   /** Columna numerica: alineada a la derecha, mono y tabular. */
   num?: boolean;
 }
-/** Tabla con cabecera mono. Las celdas llegan ya escapadas; `empty` si no hay filas. */
-export function table(cols: Col[], rows: string[][], empty = 'Sin datos.'): string {
+/**
+ * Tabla con cabecera mono. Las celdas llegan ya escapadas; `empty` si no hay filas.
+ * `caption` describe la tabla para lectores de pantalla (oculta a la vista: el h2
+ * de la seccion ya la titula). Con `rowHead`, la primera celda de cada fila es <th scope="row">.
+ */
+export function table(cols: Col[], rows: string[][], empty = 'Sin datos.', caption = '', rowHead = false): string {
   const head = cols.map((c) => `<th scope="col"${c.num ? ' class="num"' : ''}>${esc(c.label)}</th>`).join('');
+  const cell = (c: string, i: number) => {
+    const tag = rowHead && i === 0 ? 'th scope="row"' : 'td';
+    return `<${tag}${cols[i]?.num ? ' class="num"' : ''}>${c}</${tag.slice(0, 2)}>`;
+  };
   const body = rows.length
-    ? rows.map((r) => `<tr>${r.map((cell, i) => `<td${cols[i]?.num ? ' class="num"' : ''}>${cell}</td>`).join('')}</tr>`).join('')
+    ? rows.map((r) => `<tr>${r.map(cell).join('')}</tr>`).join('')
     : `<tr><td colspan="${cols.length}" class="muted">${esc(empty)}</td></tr>`;
-  return `<div class="table"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  const cap = caption ? `<caption class="sr-only">${esc(caption)}</caption>` : '';
+  return `<div class="table"><table>${cap}<thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+/** Etiqueta del estado de la clave, con color de familia (ok/warn) desde el CSS. */
+export function keyTag(slug: string, hasKey: number | boolean, webSlug: string): string {
+  if (slug === webSlug) return '<span class="tag">interna</span>';
+  return hasKey ? '<span class="tag tag-ok">activa</span>' : '<span class="tag tag-warn">sin generar</span>';
 }
 
 /** Seccion con titulo h2 (texto) y ancla opcional. */

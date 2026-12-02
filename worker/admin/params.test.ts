@@ -1,0 +1,55 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+import { escapeLike, eventRange, eventsQuery, MAX_PAGES, pageCount, parseDay, parseEventFilters, parseListFilters, parsePage } from './params';
+
+const sp = (s: string) => new URLSearchParams(s);
+
+describe('params', () => {
+  it('escapeLike escapa barra, % y _', () => {
+    expect(escapeLike('a%b_c\\d')).toBe('a\\%b\\_c\\\\d');
+    expect(escapeLike("o'k")).toBe("o'k");
+  });
+  it('parseDay acepta fechas reales y rechaza el resto', () => {
+    expect(parseDay('2026-12-02')).toBe(Date.UTC(2026, 11, 2) / 1000);
+    expect(parseDay('2024-02-29')).not.toBeNull();
+    for (const bad of ['2026-02-30', '2026-13-01', '2026-1-01', '02-12-2026', '', null, '2026-12-02x']) expect(parseDay(bad)).toBeNull();
+  });
+  it('parsePage: enteros >= 1; lo demas se ignora', () => {
+    expect(parsePage('3')).toBe(3);
+    for (const bad of ['0', '-1', '1.5', 'abc', '', null, '1e3', '9999999999']) expect(parsePage(bad)).toBeNull();
+  });
+  it('pageCount: minimo 1 y maximo MAX_PAGES', () => {
+    expect(pageCount(0)).toBe(1);
+    expect(pageCount(25)).toBe(1);
+    expect(pageCount(26)).toBe(2);
+    expect(pageCount(1e7)).toBe(MAX_PAGES);
+  });
+  it('parseEventFilters: tipo valido o ignorado, fechas invalidas con aviso', () => {
+    const ok = parseEventFilters(sp('tipo=app.error:x-1&desde=2026-11-01&hasta=2026-11-30&pagina=2'));
+    expect(ok).toEqual({ tipo: 'app.error:x-1', desde: '2026-11-01', hasta: '2026-11-30', pagina: 2, warnings: [] });
+    const bad = parseEventFilters(sp("tipo=%27%20OR%201%3D1&desde=2026-02-30&hasta=ayer&pagina=x"));
+    expect(bad.tipo).toBeNull();
+    expect(bad.desde).toBeNull();
+    expect(bad.hasta).toBeNull();
+    expect(bad.pagina).toBeNull();
+    expect(bad.warnings).toHaveLength(2);
+    expect(bad.warnings[0]).toContain('«desde»');
+    expect(parseEventFilters(sp('tipo=MAYUS')).tipo).toBeNull();
+    expect(parseEventFilters(sp('tipo=' + 'a'.repeat(61))).tipo).toBeNull();
+    expect(parseEventFilters(sp('')).warnings).toEqual([]);
+  });
+  it('eventRange: hasta incluye el dia entero', () => {
+    expect(eventRange({ desde: '2026-11-01', hasta: '2026-11-01' })).toEqual({ since: Date.UTC(2026, 10, 1) / 1000, until: Date.UTC(2026, 10, 2) / 1000 });
+    expect(eventRange({ desde: null, hasta: null })).toEqual({ since: null, until: null });
+  });
+  it('eventsQuery conserva filtros y omite la pagina 1', () => {
+    expect(eventsQuery({ tipo: null, desde: null, hasta: null })).toBe('');
+    expect(eventsQuery({ tipo: 'a:b', desde: '2026-11-01', hasta: null }, 1)).toBe('?tipo=a%3Ab&desde=2026-11-01');
+    expect(eventsQuery({ tipo: null, desde: null, hasta: '2026-11-30' }, 3)).toBe('?hasta=2026-11-30&pagina=3');
+  });
+  it('parseListFilters: q recortado y clave solo activa|sin', () => {
+    expect(parseListFilters(sp('q=%20hola%20&clave=activa'))).toEqual({ q: 'hola', clave: 'activa' });
+    expect(parseListFilters(sp('q=&clave=otra'))).toEqual({ q: null, clave: null });
+    expect(parseListFilters(sp('q=' + 'x'.repeat(100))).q).toHaveLength(60);
+  });
+});

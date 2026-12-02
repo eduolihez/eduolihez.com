@@ -2,6 +2,7 @@
  * queries.ts - SQL del panel. Solo acceso a D1; nada de HTML aqui.
  */
 import { type D1Like, WEB_SLUG } from '../db';
+import { escapeLike, type ListFilters } from './params';
 
 export interface AppSummary {
   id: number;
@@ -12,6 +13,7 @@ export interface AppSummary {
   c7: number;
   c30: number;
   last_at: number | null;
+  allowed_origins: string;
 }
 export interface AppRow {
   id: number;
@@ -23,19 +25,48 @@ export interface AppRow {
 }
 export type TypeCount = { type: string; n: number };
 
-export async function listApps(db: D1Like, t: number): Promise<AppSummary[]> {
+/**
+ * Todas las apps con sus recuentos. Orden: la web primero y luego por ultimo
+ * evento descendente (las que nunca han enviado nada, al final por slug).
+ * `q` busca en slug y nombre con LIKE escapado; `clave` separa activas de sin
+ * generar (la web no tiene clave pero es interna: no entra en ninguna de las dos).
+ */
+export async function listApps(db: D1Like, t: number, f: ListFilters = { q: null, clave: null }): Promise<AppSummary[]> {
+  const where: string[] = [];
+  const params: unknown[] = [t - 86400, t - 7 * 86400, t - 30 * 86400];
+  if (f.q) {
+    const like = `%${escapeLike(f.q)}%`;
+    where.push("(a.slug LIKE ? ESCAPE '\\' OR a.display_name LIKE ? ESCAPE '\\')");
+    params.push(like, like);
+  }
+  if (f.clave) {
+    where.push(f.clave === 'activa' ? 'a.key_hash IS NOT NULL' : 'a.key_hash IS NULL AND a.slug <> ?');
+    if (f.clave === 'sin') params.push(WEB_SLUG);
+  }
+  params.push(WEB_SLUG);
   const { results } = await db
     .prepare(
-      `SELECT a.id, a.slug, a.display_name, (a.key_hash IS NOT NULL) AS has_key,
+      `SELECT a.id, a.slug, a.display_name, (a.key_hash IS NOT NULL) AS has_key, a.allowed_origins,
           (SELECT COUNT(*) FROM app_events e WHERE e.app_id = a.id AND e.created_at >= ?) AS c24,
           (SELECT COUNT(*) FROM app_events e WHERE e.app_id = a.id AND e.created_at >= ?) AS c7,
           (SELECT COUNT(*) FROM app_events e WHERE e.app_id = a.id AND e.created_at >= ?) AS c30,
           (SELECT MAX(created_at) FROM app_events e WHERE e.app_id = a.id) AS last_at
-         FROM apps a ORDER BY (a.slug = ?) DESC, a.slug`,
+         FROM apps a${where.length ? ` WHERE ${where.join(' AND ')}` : ''}
+         ORDER BY (a.slug = ?) DESC, last_at DESC, a.slug`,
     )
-    .bind(t - 86400, t - 7 * 86400, t - 30 * 86400, WEB_SLUG)
+    .bind(...params)
     .all<AppSummary>();
   return results;
+}
+
+/** Numero de origenes guardados (JSON corrupto cuenta como 0, nunca revienta). */
+export function originCount(json: string | null | undefined): number {
+  try {
+    const v = JSON.parse(json || '[]');
+    return Array.isArray(v) ? v.length : 0;
+  } catch {
+    return 0;
+  }
 }
 
 /** Recuento de eventos contact* de la web en los ultimos 30 dias. */

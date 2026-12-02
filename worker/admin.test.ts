@@ -276,8 +276,99 @@ describe('layout, CSS y CSP', () => {
     expect(html).toContain('<figure class="chart">');
     expect(html).not.toContain('Tráfico no disponible');
     const det = await (await get('/admin/app/eduolihez-web')).text();
-    expect(det).toContain('<a href="/admin#proyectos" aria-current="page">Proyectos</a>');
+    // Tarea 9: Proyectos ya es una pantalla propia (/admin/apps), no un ancla del resumen.
+    expect(det).toContain('<a href="/admin/apps" aria-current="page">Proyectos</a>');
     expect(det).not.toContain('/delete');
+  });
+});
+
+const T0 = Math.floor(NOW.getTime() / 1000);
+let seq = 0;
+/** Inserta una app (con o sin clave) directamente en D1. */
+const addApp = (slug: string, name: string, key = true, origins = '[]') =>
+  db.raw.prepare('INSERT INTO apps (slug, display_name, key_hash, allowed_origins) VALUES (?, ?, ?, ?)').run(slug, name, key ? 'h'.repeat(64) : null, origins);
+/** Inserta `n` eventos de `type` en la app, separados `step` segundos hacia atras desde `from`. */
+const addEvents = (slug: string, n: number, type = 'x', from = T0, step = 60, payload: string | null = '{}') => {
+  const id = (db.raw.prepare('SELECT id FROM apps WHERE slug = ?').get(slug) as { id: number }).id;
+  const ins = db.raw.prepare('INSERT INTO app_events (app_id, event_id, type, payload, created_at) VALUES (?, ?, ?, ?, ?)');
+  for (let i = 0; i < n; i++) ins.run(id, `evt-${++seq}`, type, payload, from - i * step);
+};
+const textOf = async (path: string) => {
+  const res = await get(path);
+  return { res, html: await res.text() };
+};
+/** Slugs de proyecto en el orden en que salen en la tabla. */
+const slugsIn = (html: string) => [...html.matchAll(/<span class="slug">([^<]+)<\/span>/g)].map((m) => m[1]);
+
+describe('lista de proyectos (GET /admin/apps)', () => {
+  it('ordena la web primero y luego por ultimo evento; cuenta origenes; aria-current en Proyectos', async () => {
+    addApp('vieja', 'Vieja', true, '["https://a.com","https://b.com"]');
+    addApp('nueva', 'Nueva', false);
+    addApp('muda', 'Muda', true, 'no-es-json');
+    addEvents('vieja', 2, 'x', T0 - 5 * 86400);
+    addEvents('nueva', 3, 'x', T0 - 60);
+    const { res, html } = await textOf('/admin/apps');
+    expect(res.status).toBe(200);
+    expect(slugsIn(html)).toEqual(['eduolihez-web', 'nueva', 'vieja', 'muda']);
+    expect(html).toContain('<a href="/admin/apps" aria-current="page">Proyectos</a>');
+    expect(html).toContain('<caption class="sr-only">Todos los proyectos</caption>');
+    expect(html).toContain('<th scope="row"><a href="/admin/app/vieja">');
+    expect(html).toContain('<span class="tag tag-warn">sin generar</span>');
+    expect(html).toContain('<span class="tag tag-ok">activa</span>');
+    expect(html).toMatch(/app\/vieja">Vieja.*?<td class="num">2<\/td><\/tr>/);
+    expect(html).toMatch(/app\/muda">Muda.*?<td class="num">0<\/td><\/tr>/);
+    expect(html).toContain('4 proyectos');
+    expect(html).toContain('id="nuevo"');
+    expect(html).toContain('action="/admin/apps"');
+    noInlineStyle(html);
+  });
+  it('filtra por texto en slug o nombre y por estado de la clave', async () => {
+    addApp('bloom', 'BloomGram');
+    addApp('otra', 'Floral', false);
+    expect(slugsIn((await textOf('/admin/apps?q=BLOOM')).html)).toEqual(['bloom']);
+    expect(slugsIn((await textOf('/admin/apps?q=flor')).html)).toEqual(['otra']);
+    expect(slugsIn((await textOf('/admin/apps?clave=activa')).html)).toEqual(['bloom']);
+    expect(slugsIn((await textOf('/admin/apps?clave=sin')).html)).toEqual(['otra']);
+    const both = await textOf('/admin/apps?q=o&clave=sin');
+    expect(slugsIn(both.html)).toEqual(['otra']);
+    expect(both.html).toContain('<option value="sin" selected>');
+    expect(both.html).toContain('Quitar filtros');
+    // Valor de clave desconocido: se ignora y salen todas.
+    expect(slugsIn((await textOf('/admin/apps?clave=%27%20OR%201%3D1')).html)).toHaveLength(3);
+  });
+  it('el filtro escapa %, _, comillas y barras (LIKE literal, sin inyeccion)', async () => {
+    addApp('ab-c', 'Cien por cien');
+    addApp('a1c', 'Otra');
+    expect(slugsIn((await textOf('/admin/apps?q=%25')).html)).toEqual([]);
+    expect(slugsIn((await textOf('/admin/apps?q=a_c')).html)).toEqual([]);
+    expect(slugsIn((await textOf('/admin/apps?q=%5C')).html)).toEqual([]);
+    const quote = await textOf(`/admin/apps?q=${encodeURIComponent(`' OR 1=1 --"<b>`)}`);
+    expect(quote.res.status).toBe(200);
+    expect(slugsIn(quote.html)).toEqual([]);
+    expect(quote.html).toContain('value="&#39; OR 1=1 --&quot;&lt;b&gt;"');
+    expect(quote.html).not.toContain('<b>"');
+  });
+  it('estado vacio con filtro: aviso y enlace para quitarlo', async () => {
+    const { res, html } = await textOf('/admin/apps?q=nadie');
+    expect(res.status).toBe(200);
+    expect(html).toContain('Ningún proyecto coincide con el filtro.');
+    expect(html).toContain('0 proyectos con el filtro actual');
+    expect(html).not.toContain('<table>');
+  });
+  it('HEAD de la lista: cabeceras sin cuerpo', async () => {
+    const res = await get('/admin/apps', true, undefined, ORIGIN, 'HEAD');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Security-Policy')).toBe(CSP_EXACT);
+    expect(await res.text()).toBe('');
+  });
+  it('el resumen ya no lleva el formulario: enlaza a la lista y al alta', async () => {
+    const html = (await textOf('/admin')).html;
+    expect(html).not.toContain('action="/admin/apps"');
+    expect(html).toContain('<a href="/admin/apps">Ver todos los proyectos</a>');
+    expect(html).toContain('<a class="button" href="/admin/apps#nuevo">Nuevo proyecto</a>');
+  });
+  it('los errores del alta vuelven a la lista', async () => {
+    expect(await (await post('/admin/apps', { slug: 'A B', display_name: 'x' })).text()).toContain('href="/admin/apps"');
   });
 });
 

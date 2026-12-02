@@ -20,7 +20,7 @@ export interface PageOpts {
 /** Solo enlaza lo que existe: Auditoria y Mensajes llegaran en otras tareas. */
 const NAV: { id: Section; href: string; label: string }[] = [
   { id: 'resumen', href: '/admin', label: 'Resumen' },
-  { id: 'proyectos', href: '/admin#proyectos', label: 'Proyectos' },
+  { id: 'proyectos', href: '/admin/apps', label: 'Proyectos' },
 ];
 
 function sidebar(active?: Section, email?: string): string {

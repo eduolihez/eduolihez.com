@@ -7,7 +7,7 @@ const MIGRATIONS = new URL('../migrations/', import.meta.url);
 
 export function makeTestDb(): D1Like & { raw: DatabaseSync } {
   const raw = new DatabaseSync(':memory:');
-  for (const f of readdirSync(MIGRATIONS).filter((n) => n.endsWith('.sql')).sort()) {
+  for (const f of readdirSync(MIGRATIONS).filter((n: string) => n.endsWith('.sql')).sort()) {
     raw.exec(readFileSync(new URL(f, MIGRATIONS), 'utf8'));
   }
   return {

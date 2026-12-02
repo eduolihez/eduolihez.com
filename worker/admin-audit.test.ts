@@ -12,7 +12,8 @@ const NOW = new Date('2026-12-02T10:00:00Z');
 const T = Math.floor(NOW.getTime() / 1000);
 const ORIGIN = 'https://eduolihez.com';
 const EMAIL = 'edu@example.com';
-const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64 = (o: unknown) => b64url(new TextEncoder().encode(JSON.stringify(o)));
 let token: string;
 let jwk: JsonWebKey;
 let db: ReturnType<typeof makeTestDb>;
@@ -42,7 +43,7 @@ beforeAll(async () => {
   const h = b64({ alg: 'RS256', kid: 'k1' });
   const p = b64({ aud: [AUD], iss: `https://${HOST}`, exp: T + 3600, email: EMAIL });
   const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', pair.privateKey, new TextEncoder().encode(`${h}.${p}`));
-  token = `${h}.${p}.${Buffer.from(sig).toString('base64url')}`;
+  token = `${h}.${p}.${b64url(new Uint8Array(sig))}`;
 });
 beforeEach(() => {
   resetAccessCache();

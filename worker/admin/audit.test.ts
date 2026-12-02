@@ -44,7 +44,7 @@ describe('purgeOldAudit', () => {
   it(`borra las filas de mas de ${AUDIT_RETENTION_DAYS} dias y conserva las recientes`, async () => {
     db.raw.prepare("INSERT INTO admin_audit (at, actor, action) VALUES (?, 'a', 'app.create'), (?, 'a', 'app.delete'), (?, 'a', 'app.key_rotate')").run(T - 401 * 86400, T - 399 * 86400, T - 10);
     expect(await purgeOldAudit(db, () => NOW)).toBe(true);
-    expect(rows().map((r) => (r as { action: string }).action)).toEqual(['app.delete', 'app.key_rotate']);
+    expect(rows().map((r: unknown) => (r as { action: string }).action)).toEqual(['app.delete', 'app.key_rotate']);
   });
   it('con la tabla ausente no lanza', async () => {
     db.raw.exec('DROP TABLE admin_audit');

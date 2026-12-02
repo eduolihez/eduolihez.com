@@ -16,7 +16,6 @@ Disallow: /admin/
 
 # Las webs de /projects/ SI se rastrean, salvo las paginas sin valor de
 # busqueda. La coincidencia es por prefijo, asi que hay que nombrarlas.
-Disallow: /projects/promptmaster/uninstall.html
 # Plantillas de demostracion de Zeora: negocios ficticios, no son contenido
 # real del portfolio y no deben competir en Google.
 Disallow: /projects/zeora/templates/
@@ -32,13 +31,11 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /projects/zeora/templates/
-Disallow: /projects/promptmaster/uninstall.html
 
 User-agent: Googlebot-Image
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: Bingbot
@@ -46,13 +43,11 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /projects/zeora/templates/
-Disallow: /projects/promptmaster/uninstall.html
 
 User-agent: DuckDuckBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # --- Rastreadores de IA: PERMITIDOS a proposito -----------------------------
@@ -66,21 +61,18 @@ User-agent: GPTBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # Anthropic — Claude
@@ -88,21 +80,18 @@ User-agent: ClaudeBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: Claude-Web
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: anthropic-ai
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # Perplexity
@@ -110,14 +99,12 @@ User-agent: PerplexityBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: Perplexity-User
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # Google — Gemini y AI Overviews
@@ -125,7 +112,6 @@ User-agent: Google-Extended
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # Microsoft Copilot
@@ -141,14 +127,12 @@ User-agent: Applebot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # Common Crawl (base de datos que usan muchos modelos)
@@ -156,7 +140,6 @@ User-agent: CCBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # Meta AI
@@ -164,7 +147,6 @@ User-agent: meta-externalagent
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # Mistral
@@ -172,7 +154,6 @@ User-agent: MistralAI-User
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # Anthropic separo sus rastreadores: ClaudeBot indexa, Claude-User es una
@@ -182,14 +163,12 @@ User-agent: Claude-User
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # ByteDance (TikTok / Doubao)
@@ -197,7 +176,6 @@ User-agent: Bytespider
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # Amazon (Alexa / Rufus)
@@ -205,7 +183,6 @@ User-agent: Amazonbot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # Meta: el fetcher que resuelve enlaces citados, distinto del rastreador
@@ -213,7 +190,6 @@ User-agent: meta-externalfetcher
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # DuckDuckGo AI
@@ -221,7 +197,6 @@ User-agent: DuckAssistBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # Google Vertex AI (agentes empresariales)
@@ -229,7 +204,6 @@ User-agent: Google-CloudVertexBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # Allen Institute for AI (datasets abiertos de investigacion)
@@ -237,7 +211,6 @@ User-agent: AI2Bot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # Cohere
@@ -245,7 +218,6 @@ User-agent: cohere-ai
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # You.com
@@ -253,7 +225,6 @@ User-agent: YouBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # --- Redes sociales (para que las tarjetas de enlace se generen bien) -------
@@ -261,35 +232,30 @@ User-agent: LinkedInBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: Twitterbot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: facebookexternalhit
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: WhatsApp
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 User-agent: TelegramBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /projects/promptmaster/uninstall.html
 Disallow: /projects/zeora/templates/
 
 # --- Rastreadores agresivos de SEO comercial --------------------------------

@@ -5,6 +5,11 @@
 # Webs de proyecto con URL antigua en la raiz
 /passwdcentinel /apps/password-centinel/ 301
 /passwdcentinel/* /apps/password-centinel/:splat 301
+# La pagina uninstall.html de PromptMaster no existe en /apps/prompt-master/ (404):
+# va al indice. Estas reglas deben ir ANTES de los comodines (gana la primera).
+/promptmaster/uninstall.html /apps/prompt-master/ 301
+/projects/promptmaster/uninstall.html /apps/prompt-master/ 301
+/en/projects/promptmaster/uninstall.html /en/apps/prompt-master/ 301
 /promptmaster /apps/prompt-master/ 301
 /promptmaster/* /apps/prompt-master/:splat 301
 /fluence /projects/fluence/ 301
@@ -34,3 +39,23 @@
 # por error y la home catalana enlaza a /ca/blog/.
 /en/blog /en/ 301
 /en/blog/ /en/ 301
+
+# 307 -> 301 explicito a la version con barra (html_handling: auto-trailing-slash).
+# Los posts (/blog/post/<slug>) van por el Worker (run_worker_first): no entran aqui.
+/index.html / 301
+/en /en/ 301
+/ca /ca/ 301
+/blog /blog/ 301
+/ca/blog /ca/blog/ 301
+/evidencias /evidencias/ 301
+/analista-soc-barcelona /analista-soc-barcelona/ 301
+/sobre-esta-web /sobre-esta-web/ 301
+/privacy /privacy/ 301
+/ca/evidencies /ca/evidencies/ 301
+/ca/analista-soc-barcelona /ca/analista-soc-barcelona/ 301
+/ca/sobre-aquesta-web /ca/sobre-aquesta-web/ 301
+/ca/privacitat /ca/privacitat/ 301
+/en/evidence /en/evidence/ 301
+/en/soc-analyst-barcelona /en/soc-analyst-barcelona/ 301
+/en/about-this-website /en/about-this-website/ 301
+/en/privacy /en/privacy/ 301

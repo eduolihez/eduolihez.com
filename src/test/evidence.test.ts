@@ -6,6 +6,10 @@ import {
   evidence,
   validateEvidence,
   tableOrder,
+  cellName,
+  cellAriaLabel,
+  fullName,
+  WIDE_EVIDENCE_ID,
   symbolKey,
   EVIDENCE_FAMILIES,
   type Evidence,
@@ -81,16 +85,63 @@ describe('evidence (datos reales)', () => {
 });
 
 describe('tableOrder', () => {
-  it('pone el puesto actual en la posicion 1 y agrupa por familia', () => {
+  it('pinta E-01..E-20 en orden ascendente; el puesto actual es la celda ancha', () => {
     const order = tableOrder(evidence);
-    expect(order[0].id).toBe('E-05');
-    const fams = order.map((e) => EVIDENCE_FAMILIES.indexOf(e.family));
-    expect(fams).toEqual([...fams].sort((a, b) => a - b));
+    expect(order.map((e) => e.id)).toEqual(evidence.map((e) => e.id).sort());
+    expect(WIDE_EVIDENCE_ID).toBe('E-05');
+    expect(byId(WIDE_EVIDENCE_ID).family).toBe('experience');
   });
-  it('dentro de una familia ordena por id y no muta la lista', () => {
+  it('7 columnas: E-01..E-04 + E-05 (doble) + E-06 cierran la fila 1 (21 huecos = 3 filas)', () => {
+    const idx = tableOrder(evidence).findIndex((e) => e.id === WIDE_EVIDENCE_ID);
+    expect(idx).toBe(4);
+    expect(evidence.length + 1).toBe(21);
+  });
+  it('ordena por id y no muta la lista', () => {
     const list = [{ ...ok, id: 'E-02' }, { ...ok, id: 'E-01', symbol: 'Cd' }];
     expect(tableOrder(list).map((e) => e.id)).toEqual(['E-01', 'E-02']);
     expect(list[0].id).toBe('E-02');
+  });
+});
+
+describe('nombres de celda (short)', () => {
+  const LANGS = ['es', 'en', 'ca'] as const;
+  it('las celdas normales caben en 2 lineas (<= 25 caracteres) en es/en/ca; sin raya', () => {
+    for (const e of evidence) {
+      for (const l of LANGS) {
+        const n = cellName(e, l);
+        expect(n, `${e.id} ${l}`).not.toContain('—');
+        if (e.id !== WIDE_EVIDENCE_ID) expect(n.length, `${e.id} ${l}: ${n}`).toBeLessThanOrEqual(25);
+      }
+    }
+  });
+  it('short no toca label ni name (los usan /evidencias, la ficha y aria)', () => {
+    expect(byId('E-03').label).toBe('Trend Vision One Platform Advanced');
+    expect(cellName(byId('E-03'), 'es')).toBe('Trend Vision One Advanced');
+    expect(byId('E-08').label).toBe('Fortinet FortiGate 7.6 Operator');
+    expect(byId('E-06').name).toEqual(experiences[1].role);
+    expect(cellName(byId('E-06'), 'en')).toBe('Technician L1/L2 · Dagram');
+  });
+  it('sin short usa el nombre completo (puesto con empresa; si no, label)', () => {
+    expect(cellName(byId('E-05'), 'ca')).toBe(`${experiences[0].role.ca} · Dagram`);
+    expect(cellName(byId('E-19'), 'es')).toBe('Python');
+    expect(fullName({ ...ok, name: { es: 'Uno', en: 'One', ca: 'U' } }, 'en')).toBe('One');
+  });
+  it('aria-label: "E-nn, nombre[, ano]" y contiene el nombre visible (WCAG 2.5.3)', () => {
+    for (const e of evidence) {
+      for (const l of LANGS) {
+        const a = cellAriaLabel(e, l);
+        expect(a.startsWith(`${e.id}, `), a).toBe(true);
+        expect(a).toContain(cellName(e, l));
+        expect(a).toContain(fullName(e, l));
+        if (e.year) expect(a.endsWith(`, ${e.year}`), a).toBe(true);
+      }
+    }
+    // short contenido en el completo: solo el completo.
+    expect(cellAriaLabel(byId('E-08'), 'es')).toMatch(/^E-08, Fortinet FortiGate 7\.6 Operator(, \d{4})?$/);
+    expect(cellAriaLabel(byId('E-03'), 'es')).toBe(
+      'E-03, Trend Vision One Advanced (Trend Vision One Platform Advanced), 2024',
+    );
+    expect(cellAriaLabel({ ...ok, short: 'Equis' }, 'es')).toBe('E-01, Equis (x)');
   });
 });
 

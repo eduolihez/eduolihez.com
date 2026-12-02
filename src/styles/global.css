@@ -903,8 +903,15 @@
 .evt-item {
   display: grid;
 }
+/* E-05 a doble ancho donde cae sin dejar hueco (orden por id): con 3 columnas
+   llena la fila 2 y con 7 cierra la fila 1. Con 5 dejaria un hueco: normal. */
 .evt-wide {
   grid-column: span 2;
+}
+@media (min-width: 640px) and (max-width: 899px) {
+  .evt-wide {
+    grid-column: auto;
+  }
 }
 .evt-fam-exp { --evt-c: var(--fam-exp); }
 .evt-fam-cert { --evt-c: var(--fam-cert); }
@@ -913,7 +920,9 @@
 .evt-cell {
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  /* Filas fijas: id, simbolo (alto del simbolo ancho, base comun) y nombre
+     anclado abajo. Todos los simbolos de una fila quedan a la misma altura. */
+  grid-template-rows: auto var(--evt-sym-row, 3.25rem) 1fr;
   min-height: 6.5rem;
   padding: 0.5rem;
   background: var(--evt-c);
@@ -923,7 +932,8 @@
 }
 @media (min-width: 640px) {
   .evt-cell {
-    min-height: 8.5rem;
+    --evt-sym-row: 4.25rem;
+    min-height: 8.25rem;
     padding: 0.625rem 0.75rem 0.6875rem;
   }
 }
@@ -958,8 +968,8 @@
   }
 }
 .evt-sym {
-  align-self: center;
-  padding-block: 0.25rem;
+  align-self: end;
+  padding-bottom: 0.25rem;
   font-size: 2.125rem;
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -976,13 +986,19 @@
     font-size: 3.625rem;
   }
 }
+/* Nombre corto (`short`): 2 lineas como mucho, sin guionado ni cortes a mitad
+   de palabra; el corte tras "/" lo da un <wbr>. */
 .evt-name {
+  align-self: end;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1.25;
   text-wrap: balance;
-  overflow-wrap: anywhere;
-  hyphens: auto;
 }
 @media (min-width: 640px) {
   .evt-name {

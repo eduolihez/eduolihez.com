@@ -3,7 +3,7 @@
  * <EvidenceTable /> - Tabla de pruebas de la portada: cada afirmacion
  * verificable es una celda (E-nn, ano si consta, simbolo de 2 letras, nombre)
  * con el color de su familia. Datos: `evidence` de src/config.ts, en el orden
- * de `tableOrder` (el puesto actual primero, a doble ancho).
+ * de `tableOrder` (E-01..E-20; el puesto actual E-05 a doble ancho).
  *
  * Sin JS: cada celda es un enlace a su fuente, el <li> lleva el permalink
  * (#e-nn) y la leyenda es una lista. Con JS (src/scripts/evidence.ts): ficha,
@@ -12,7 +12,15 @@
  */
 import { useTranslations, pick } from '../i18n/utils';
 import type { Lang, UIKey } from '../i18n/ui';
-import { evidence, tableOrder, EVIDENCE_FAMILIES, type EvidenceFamily } from '../config';
+import {
+  evidence,
+  tableOrder,
+  cellName,
+  cellAriaLabel,
+  WIDE_EVIDENCE_ID,
+  EVIDENCE_FAMILIES,
+  type EvidenceFamily,
+} from '../config';
 import { evidenceAnchor, linkAttrs, sourceKind } from '../scripts/evidence';
 
 interface Props {
@@ -30,22 +38,20 @@ const famShort: Record<EvidenceFamily, string> = {
 const famPlural = (f: EvidenceFamily) => t(`evt.fam.${f}` as UIKey);
 const famOne = (f: EvidenceFamily) => t(`evt.one.${f}` as UIKey);
 
-const cells = tableOrder(evidence).map((e, i) => {
-  const name = e.name ? pick(e.name, lang) : e.label;
+const cells = tableOrder(evidence).map((e) => {
   const attrs = linkAttrs(e.href);
   return {
     ...e,
-    name,
-    // El puesto actual (posicion 1) es la celda ancha y lleva la empresa.
-    wide: i === 0,
-    cellName: e.family === 'experience' && e.issuer ? `${name} · ${e.issuer}` : name,
+    name: e.name ? pick(e.name, lang) : e.label,
+    // El puesto actual es la celda ancha (en la rejilla de 3 y de 7 columnas).
+    wide: e.id === WIDE_EVIDENCE_ID,
+    cellName: cellName(e, lang),
+    // "E-05, Analista de Ciberseguridad · Dagram, 2026" (sin el simbolo).
+    ariaLabel: cellAriaLabel(e, lang),
     source: t(`evt.src.${sourceKind(e.href)}` as UIKey),
     attrs,
   };
 });
-// Nombre accesible de la celda: "E-05, Analista de Ciberseguridad · Dagram, 2026"
-// (sin el simbolo, que es decorativo).
-const cellLabel = (c: (typeof cells)[number]) => [c.id, c.cellName, c.year].filter(Boolean).join(', ');
 // Corte de linea permitido tras "/" (FortiGate/FortiAnalyzer) con <wbr>.
 const nameParts = (s: string) => s.split('/');
 const counts = EVIDENCE_FAMILIES.map((f) => ({ f, n: cells.filter((c) => c.family === f).length }));
@@ -71,10 +77,11 @@ const sample = cells.find((c) => c.family === 'certification') ?? cells[0];
             data-year={c.year ?? ''}
             data-symbol={c.symbol}
             data-source={c.source}
-            aria-label={cellLabel(c)}
+            aria-label={c.ariaLabel}
           >
             <span class="evt-id">{c.id}</span>
-            {c.year && <span class="evt-year">{c.year}</span>}
+            {/* Ano ausente: guion corto, sin inventar el dato. */}
+            <span class="evt-year" aria-hidden={c.year ? undefined : 'true'}>{c.year ?? '–'}</span>
             <span class="evt-sym" aria-hidden="true">{c.symbol}</span>
             <span class="evt-name">
               {nameParts(c.cellName).map((p, i) => (i === 0 ? p : <Fragment>/<wbr />{p}</Fragment>))}

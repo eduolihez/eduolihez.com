@@ -46,6 +46,17 @@ describeDist('tabla de pruebas en las portadas (dist)', () => {
     }
   });
 
+  it.each(HOMES)('%s: celdas en orden E-01..E-20, E-05 ancha, ano ausente como guion corto', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    const ids = [...html.matchAll(/data-evt-cell="(E-\d\d)"/g)].map((m) => m[1]);
+    expect(ids).toEqual(evidence.map((e) => e.id).sort());
+    expect(html).toMatch(/<li id="e-05" class="evt-item evt-wide"/);
+    for (const e of evidence.filter((x) => !x.year)) {
+      const li = html.slice(html.indexOf(`id="${e.id.toLowerCase()}"`), html.indexOf('</li>', html.indexOf(`id="${e.id.toLowerCase()}"`)));
+      expect(li, e.id).toMatch(/class="evt-year" aria-hidden="true">–</);
+    }
+  });
+
   it.each(HOMES)('%s: permalink de la ficha con nombre accesible y region status del filtro', (rel) => {
     const html = readFileSync(distPath(rel), 'utf8');
     expect(html).toMatch(/data-evt-sheet-perma[^>]*><span class="sr-only">[^<]+: <\/span>/);

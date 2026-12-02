@@ -7,7 +7,8 @@
 import certificationsData from '../public/data/certifications.json';
 import projectsData from '../public/data/projects.es.json';
 import { experiences } from './data/experience';
-import type { Localized } from './i18n/utils';
+import { pick, type Localized } from './i18n/utils';
+import type { Lang } from './i18n/ui';
 
 export const SITE = {
   // Dominio de produccion (tambien configurado en astro.config.mjs -> site).
@@ -246,6 +247,12 @@ export interface Evidence {
   name?: Localized;
   /** Emisor de la credencial, empresa del puesto u organizador del premio. */
   issuer?: string;
+  /**
+   * Nombre corto de la celda de la tabla (<= 24 caracteres, 2 lineas como
+   * mucho). Solo visual: /evidencias, la ficha y el aria-label usan `label`/`name`.
+   * Sin `short`, la celda usa el nombre completo (ver `cellName`).
+   */
+  short?: string | Localized;
 }
 
 type CertRecord = (typeof certificationsData)[number];
@@ -266,7 +273,7 @@ function projectById(id: number): ProjectRecord {
 const credKind = (href: string): Evidence['kind'] => (href.startsWith('https://') ? 'credential' : 'file');
 
 /** Certificacion de public/data/certifications.json (nombre, emisor, ano y enlace tal cual). */
-function certEvidence(id: string, symbol: string, certId: number): Evidence {
+function certEvidence(id: string, symbol: string, certId: number, short?: string): Evidence {
   const c = certById(certId);
   return {
     id,
@@ -277,11 +284,12 @@ function certEvidence(id: string, symbol: string, certId: number): Evidence {
     family: 'certification',
     symbol,
     issuer: c.issuer,
+    ...(short ? { short } : {}),
   };
 }
 
 /** Puesto de src/data/experience.ts: la fuente es la seccion Experiencia. */
-function experienceEvidence(id: string, symbol: string, index: number): Evidence {
+function experienceEvidence(id: string, symbol: string, index: number, short?: Localized): Evidence {
   const x = experiences[index];
   if (!x) throw new Error(`experience.ts: falta el puesto ${index}`);
   return {
@@ -294,6 +302,7 @@ function experienceEvidence(id: string, symbol: string, index: number): Evidence
     symbol,
     name: x.role,
     issuer: x.company,
+    ...(short ? { short } : {}),
   };
 }
 
@@ -305,8 +314,8 @@ function projectEvidence(id: string, symbol: string, projectId: number): Evidenc
 }
 
 /** Herramienta: el nombre es el de src/data/skills.ts (lo comprueba el test). */
-function toolEvidence(id: string, symbol: string, label: string): Evidence {
-  return { id, kind: 'anchor', label, href: '#habilidades', family: 'tool', symbol };
+function toolEvidence(id: string, symbol: string, label: string, short?: string): Evidence {
+  return { id, kind: 'anchor', label, href: '#habilidades', family: 'tool', symbol, ...(short ? { short } : {}) };
 }
 
 const dewiAward = SITE.awards[0];
@@ -329,6 +338,7 @@ export const evidence: Evidence[] = [
     family: 'certification',
     symbol: 'Az',
     issuer: certById(2).issuer,
+    short: 'Azure AI Fundamentals',
   },
   {
     id: 'E-02',
@@ -349,6 +359,7 @@ export const evidence: Evidence[] = [
     family: 'certification',
     symbol: 'Va',
     issuer: certById(3).issuer,
+    short: 'Trend Vision One Advanced',
   },
   {
     id: 'E-04',
@@ -361,11 +372,19 @@ export const evidence: Evidence[] = [
     issuer: certById(4).issuer,
   },
   experienceEvidence('E-05', 'An', 0),
-  experienceEvidence('E-06', 'Tc', 1),
-  experienceEvidence('E-07', 'Lt', 2),
-  certEvidence('E-08', 'Fg', 34),
-  certEvidence('E-09', 'Vi', 25),
-  certEvidence('E-10', 'Cb', 11),
+  experienceEvidence('E-06', 'Tc', 1, {
+    es: 'Técnico N1/N2 · Dagram',
+    en: 'Technician L1/L2 · Dagram',
+    ca: 'Tècnic N1/N2 · Dagram',
+  }),
+  experienceEvidence('E-07', 'Lt', 2, {
+    es: 'Técnico IT · Laietània',
+    en: 'IT Technician · Laietània',
+    ca: 'Tècnic IT · Laietània',
+  }),
+  certEvidence('E-08', 'Fg', 34, 'FortiGate 7.6 Operator'),
+  certEvidence('E-09', 'Vi', 25, 'Vision One Identity'),
+  certEvidence('E-10', 'Cb', 11, 'First Certificate (B2)'),
   {
     ...projectEvidence('E-11', 'Dw', 2),
     year: dewiAward.year,
@@ -377,19 +396,45 @@ export const evidence: Evidence[] = [
   projectEvidence('E-15', 'Kv', 9),
   projectEvidence('E-16', 'Bt', 7),
   toolEvidence('E-17', 'Tv', 'Trend Micro Vision One'),
-  toolEvidence('E-18', 'Fa', 'Fortinet (FortiGate/FortiAnalyzer)'),
+  toolEvidence('E-18', 'Fa', 'Fortinet (FortiGate/FortiAnalyzer)', 'FortiGate/FortiAnalyzer'),
   toolEvidence('E-19', 'Py', 'Python'),
   toolEvidence('E-20', 'Ad', 'Active Directory'),
 ];
 
 /**
- * Orden de pintado: por familia (experiencia, certificacion, proyecto,
- * herramienta) y dentro de cada una por id. El puesto actual (primera
- * experiencia) queda en la posicion 1. No reordena la lista original.
+ * Orden de pintado: por id ascendente (E-01..E-20), para que la tabla se lea
+ * en orden. No reordena la lista original.
  */
 export function tableOrder(list: readonly Evidence[]): Evidence[] {
-  const rank = (e: Evidence) => EVIDENCE_FAMILIES.indexOf(e.family);
-  return [...list].sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id));
+  return [...list].sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** Celda ancha de la tabla: el puesto actual, caiga donde caiga en el orden. */
+export const WIDE_EVIDENCE_ID = 'E-05';
+
+/** Nombre completo en un idioma: `name` localizado (puestos, con empresa) o `label`. */
+export function fullName(e: Evidence, lang: Lang): string {
+  if (!e.name) return e.label;
+  const n = pick(e.name, lang);
+  return e.family === 'experience' && e.issuer ? `${n} · ${e.issuer}` : n;
+}
+
+/** Nombre que pinta la celda: `short` si lo hay; si no, el nombre completo. */
+export function cellName(e: Evidence, lang: Lang): string {
+  if (!e.short) return fullName(e, lang);
+  return typeof e.short === 'string' ? e.short : pick(e.short, lang);
+}
+
+/**
+ * Nombre accesible de la celda: "E-nn, nombre completo[, ano]" sin simbolo.
+ * Si el nombre corto visible no esta dentro del completo, se anade (WCAG 2.5.3:
+ * el nombre visible debe formar parte del accesible).
+ */
+export function cellAriaLabel(e: Evidence, lang: Lang): string {
+  const full = fullName(e, lang);
+  const short = cellName(e, lang);
+  const name = full.includes(short) ? full : `${short} (${full})`;
+  return [e.id, name, e.year].filter(Boolean).join(', ');
 }
 
 /** Clave de parecido de un simbolo: I, l y 1 cuentan igual; O y 0 tambien. */

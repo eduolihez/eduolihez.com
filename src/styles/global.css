@@ -804,19 +804,30 @@
   padding-top: 5.25rem;
   padding-bottom: 1.25rem;
 }
+/* Escritorio: el H1 ocupa todo el ancho (nombre y rol, 2 lineas); debajo, el
+   lead a la izquierda y las acciones a la derecha. */
 @media (min-width: 900px) {
   .hero-top {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 2rem;
-    padding-top: 5.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.75rem 2rem;
+    padding-top: 5.25rem;
     padding-bottom: 1.25rem;
+  }
+  .hero-copy {
+    display: contents;
+  }
+  .hero-h1 {
+    grid-column: 1 / -1;
+  }
+  .hero-lead {
+    margin-top: 0;
   }
 }
 /* H1: nombre y rol, dos lineas al mismo cuerpo; el rol en tono apagado. */
 .hero-h1 {
-  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-size: clamp(2rem, 5vw, 3.25rem);
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.035em;
@@ -940,7 +951,7 @@
 @media (min-width: 640px) {
   .evt-cell {
     --evt-sym-row: 4.25rem;
-    min-height: 8.25rem;
+    min-height: 8rem;
     padding: 0.625rem 0.75rem 0.6875rem;
   }
 }

@@ -14,8 +14,8 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 
-# Las webs de /projects/ SI se rastrean, salvo las paginas sin valor de
-# busqueda. La coincidencia es por prefijo, asi que hay que nombrarlas.
+# Las webs de /projects/ SI se rastrean, salvo las plantillas de
+# demostracion (la coincidencia es por prefijo, asi que hay que nombrarlas).
 # Plantillas de demostracion de Zeora: negocios ficticios, no son contenido
 # real del portfolio y no deben competir en Google.
 Disallow: /projects/zeora/templates/

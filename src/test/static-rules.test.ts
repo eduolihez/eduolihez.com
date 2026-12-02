@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -22,7 +22,7 @@ describe('_headers', () => {
     ]);
   });
 
-  it('/_astro/* va despues de toda regla por extension con Cache-Control', () => {
+  it('/_astro/* esta despues de toda otra regla con Cache-Control (el detach solo quita lo previo)', () => {
     const idxAstro = blocks.findIndex((b) => b.pattern === '/_astro/*');
     blocks.forEach((b, i) => {
       if (b.pattern !== '/_astro/*' && b.lines.some((l) => l.startsWith('Cache-Control'))) {
@@ -44,8 +44,21 @@ describe('_redirects', () => {
     .map((l) => l.trim().split(/\s+/));
   const find = (src: string) => rules.findIndex((r) => r[0] === src);
 
-  it.each(['/en', '/ca', '/evidencias', '/analista-soc-barcelona', '/blog'])('%s -> con barra en 301', (src) => {
-    expect(rules[find(src)]).toEqual([src, `${src}/`, '301']);
+  it('toda regla X -> X/ en 301 tiene pagina en src/pages', () => {
+    const slash = rules.filter((r) => r[1] === `${r[0]}/` && r[2] === '301');
+    expect(slash.length).toBeGreaterThan(10);
+    for (const [src] of slash) {
+      const base = join(process.cwd(), 'src/pages', src);
+      expect(
+        existsSync(`${base}.astro`) || existsSync(join(base, 'index.astro')),
+        src,
+      ).toBe(true);
+    }
+  });
+
+  it('uninstall.html tambien desde /apps/prompt-master/', () => {
+    expect(rules[find('/apps/prompt-master/uninstall.html')]).toEqual(['/apps/prompt-master/uninstall.html', '/apps/prompt-master/', '301']);
+    expect(rules[find('/en/apps/prompt-master/uninstall.html')]).toEqual(['/en/apps/prompt-master/uninstall.html', '/en/apps/prompt-master/', '301']);
   });
 
   it('/index.html -> / en 301', () => {

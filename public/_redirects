@@ -7,6 +7,8 @@
 /passwdcentinel/* /apps/password-centinel/:splat 301
 # La pagina uninstall.html de PromptMaster no existe en /apps/prompt-master/ (404):
 # va al indice. Estas reglas deben ir ANTES de los comodines (gana la primera).
+/apps/prompt-master/uninstall.html /apps/prompt-master/ 301
+/en/apps/prompt-master/uninstall.html /en/apps/prompt-master/ 301
 /promptmaster/uninstall.html /apps/prompt-master/ 301
 /projects/promptmaster/uninstall.html /apps/prompt-master/ 301
 /en/projects/promptmaster/uninstall.html /en/apps/prompt-master/ 301

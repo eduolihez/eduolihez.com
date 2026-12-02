@@ -67,6 +67,8 @@ thead th{font:500 12px/1.2 var(--mono);color:var(--text-muted);text-transform:up
 tbody tr:last-child td{border-bottom:0}
 tbody tr:hover{background:var(--bg-soft)}
 .num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.num{font-size:14px}
+td pre{min-width:16rem}
 .date{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .slug{display:block;color:var(--text-muted);font:500 12px/1.4 var(--mono)}
 .tag{display:inline-block;border:1px solid var(--border);padding:2px 6px;font:500 12px/1.4 var(--mono);color:var(--text-muted)}

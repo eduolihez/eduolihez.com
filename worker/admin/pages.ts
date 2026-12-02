@@ -33,9 +33,9 @@ export async function overview(db: D1Like, env: AdminEnv, deps: AdminDeps, email
     'Sin proyectos.',
   );
   const form = `<form method="post" action="/admin/apps" class="panel"><div class="fields">
-<label>Slug<input name="slug" required placeholder="mi-proyecto" autocomplete="off"></label>
-<label>Nombre<input name="display_name" required maxlength="100" placeholder="Mi proyecto"></label>
-<label>Orígenes permitidos <span class="hint">(opcional)</span><input name="origins" placeholder="https://miproyecto.com"></label>
+<label><span>Slug</span><input name="slug" required placeholder="mi-proyecto" autocomplete="off"></label>
+<label><span>Nombre</span><input name="display_name" required maxlength="100" placeholder="Mi proyecto"></label>
+<label><span>Orígenes permitidos <span class="hint">(opcional)</span></span><input name="origins" placeholder="https://miproyecto.com"></label>
 </div><div class="actions"><button>Crear y generar clave</button></div></form>`;
 
   return page(

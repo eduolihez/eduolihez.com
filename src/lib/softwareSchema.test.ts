@@ -35,7 +35,8 @@ describe('buildSoftwareNodes', () => {
     const hub = nodes.find((n) => n.name === 'Blue Team Hub');
     expect(hub?.url).toBe('https://eduolihez.github.io/');
     const phishlab = nodes.find((n) => n.name === 'PhishLab');
-    expect(phishlab?.url).toBe(`${DOMAIN}/projects/phishlab/`);
+    // /projects/phishlab/ esta en noindex: el nodo enlaza al repositorio.
+    expect(phishlab?.url).toBe('https://github.com/eduolihez/phishlab');
   });
 
   it('localises descriptions and falls back to Spanish when a language is missing', () => {

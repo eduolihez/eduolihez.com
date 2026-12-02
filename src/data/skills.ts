@@ -50,7 +50,8 @@ export const skillGroups: SkillGroup[] = [
     ],
     refs: [
       { kind: 'evidence', id: 'E-03', label: 'E-03 Trend Vision One Advanced' },
-      { kind: 'page', path: '/projects/phishlab/', label: 'PhishLab' },
+      // Repo y no /projects/phishlab/: esa pagina esta en noindex.
+      { kind: 'repo', repo: 'phishlab', label: 'PhishLab' },
     ],
   },
   {

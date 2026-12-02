@@ -43,3 +43,10 @@ describe('skill refs (mapa de evidencias)', () => {
     expect(skillRefHref({ kind: 'page', path: '/b/', label: 'x' }, 'en')).toBe('/b/');
   });
 });
+
+describe('PhishLab (noindex)', () => {
+  it('ninguna ref enlaza a /projects/phishlab/', () => {
+    const refs = skillGroups.flatMap((g) => g.refs ?? []);
+    for (const r of refs) if (r.kind === 'page') expect(r.path).not.toContain('/projects/phishlab');
+  });
+});

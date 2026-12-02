@@ -45,7 +45,8 @@ export const softwareEntries: SoftwareEntry[] = [
     id: 'phishlab',
     name: 'PhishLab',
     kind: 'code',
-    path: '/projects/phishlab/',
+    // Sin `path`: /projects/phishlab/ esta en noindex y fuera del sitemap
+    // (decision de Edu), asi que el grafo enlaza solo al repositorio.
     repo: `${GH}/phishlab`,
     description: {
       es: 'Plantillas para simulaciones de phishing autorizadas por contrato, con exportación para GoPhish y checklist de autorización.',

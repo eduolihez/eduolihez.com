@@ -93,6 +93,14 @@ describe.skipIf(!existsSync(POST))('JSON-LD en dist/', () => {
 
   const all = htmlFiles(DIST);
 
+  it('ningun JSON-LD generado por <Seo /> enlaza a /projects/phishlab/ (noindex)', () => {
+    for (const f of all) {
+      if (existsSync(join('public', f.slice(DIST.length + 1)))) continue;
+      // Solo el bloque @graph de <Seo />; el ItemList propio de /projects/ es otro script.
+      for (const b of blocks(f).filter((x) => x.includes('"@graph"'))) expect(b, f).not.toContain('/projects/phishlab');
+    }
+  });
+
   it('ningun post tiene ProfilePage', () => {
     const posts = all.filter((f) => /[\\/]blog[\\/]post[\\/]/.test(f));
     expect(posts.length).toBeGreaterThan(0);

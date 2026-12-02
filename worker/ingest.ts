@@ -11,6 +11,7 @@
  * programa sin navegador no manda Origin y no se rechaza por eso). Un event_id
  * repetido es un reintento y se responde 200 sin duplicar la fila.
  */
+import { json } from './respond';
 import { type D1Like, nowSec, safeEqual, sha256Hex } from './db';
 
 export interface RateLimitLike {
@@ -35,13 +36,6 @@ interface AppRow {
   slug: string;
   key_hash: string | null;
   allowed_origins: string;
-}
-
-function json(body: unknown, status = 200, extra: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra },
-  });
 }
 
 function originsOf(app: Pick<AppRow, 'allowed_origins'>): string[] {

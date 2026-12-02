@@ -38,6 +38,12 @@ describe('handleIngest', () => {
     expect(JSON.parse(row.payload as string)).toEqual({ v: 1 });
     expect(row.created_at).toBe(Math.floor(NOW.getTime() / 1000));
   });
+  it('B1: las respuestas JSON llevan nosniff y no-referrer', async () => {
+    for (const res of [await call(post(ev())), await call(post(ev(), {}, null))]) {
+      expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
+      expect(res.headers.get('Referrer-Policy')).toBe('no-referrer');
+    }
+  });
   it('deduplica reintentos por event_id', async () => {
     await call(post(ev()));
     const res = await call(post(ev()));

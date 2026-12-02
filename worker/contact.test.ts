@@ -102,6 +102,43 @@ describe('handleContact', () => {
     const broken = setup({ CONTACT_LIMITER: { limit: async () => { throw new Error('x'); } } });
     expect((await handleContact(req(GOOD), broken.env, broken.deps)).status).toBe(200);
   });
+  it('B2: el limitador va antes de Turnstile (429 no llama a siteverify)', async () => {
+    const limit = vi.fn().mockResolvedValue({ success: false });
+    const { env, deps, fetchFn } = setup({ CONTACT_LIMITER: { limit } });
+    expect((await handleContact(req(GOOD), env, deps)).status).toBe(429);
+    expect(limit).toHaveBeenCalledWith({ key: '1.2.3.4' });
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+  it('B2: honeypot y validacion de forma no gastan cupo', async () => {
+    const limit = vi.fn().mockResolvedValue({ success: true });
+    const { env, deps } = setup({ CONTACT_LIMITER: { limit } });
+    await handleContact(req({ ...GOOD, website: 'x' }), env, deps);
+    await handleContact(req({ ...GOOD, email: 'x' }), env, deps);
+    expect(limit).not.toHaveBeenCalled();
+  });
+  it('B2: si el limitador falla (fail-open) sigue a Turnstile', async () => {
+    const { env, deps, fetchFn } = setup({ CONTACT_LIMITER: { limit: async () => { throw new Error('x'); } } });
+    expect((await handleContact(req(GOOD), env, deps)).status).toBe(200);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+  it('B3: el 403 de Turnstile no expone codigos; van a console.warn', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { env, deps } = setup({}, false);
+    const res = await handleContact(req(GOOD), env, deps);
+    expect(res.status).toBe(403);
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body).not.toHaveProperty('detail');
+    expect(JSON.stringify(body)).not.toContain('invalid-input-response');
+    expect(warn).toHaveBeenCalledWith('contact: Turnstile rechazado', 'invalid-input-response');
+    warn.mockRestore();
+  });
+  it('B1: las respuestas (ok y error) llevan nosniff y no-referrer', async () => {
+    const { env, deps } = setup();
+    for (const res of [await handleContact(req(GOOD), env, deps), await handleContact(req(null, {}, 'GET'), env, deps)]) {
+      expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
+      expect(res.headers.get('Referrer-Policy')).toBe('no-referrer');
+    }
+  });
   it('envia el aviso y responde ok', async () => {
     const { env, deps, send, fetchFn } = setup();
     const res = await handleContact(req(GOOD), env, deps);

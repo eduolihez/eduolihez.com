@@ -15,6 +15,7 @@
  */
 import type { D1Like } from './db';
 import { saveContactMessage } from './messages';
+import { json } from './respond';
 
 export interface SendEmailLike {
   send(message: unknown): Promise<unknown>;
@@ -48,13 +49,6 @@ const LANGS = ['es', 'en', 'ca'] as const;
 const MAX = { name: 100, email: 150, subject: 150, message: 3000, body: 16_384 } as const;
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const DEFAULT_ORIGINS = ['https://eduolihez.com', 'https://www.eduolihez.com'];
-
-function json(body: unknown, status = 200, extra: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra },
-  });
-}
 
 /** Quita saltos de linea y caracteres de control (anti inyeccion de cabeceras). */
 export function stripCtl(v: unknown): string {
@@ -195,18 +189,26 @@ export async function handleContact(request: Request, env: ContactEnv, deps: Con
     // Sin secreto el formulario no puede protegerse: 500 => el cliente usa Formspree.
     return json({ error: 'Formulario no configurado.' }, 500);
   }
-  const ts = await verifyTurnstile(env.TURNSTILE_SECRET, String(input.turnstileToken ?? ''), ip, fetchFn);
-  if (!ts.ok) {
-    return json({ error: 'Verificacion anti-bot fallida. Recarga e intentalo de nuevo.', detail: ts.codes.join(',') }, 403);
-  }
 
+  // Limite de tasa ANTES de Turnstile: un token falso o reutilizado cuesta una
+  // llamada a siteverify por peticion, y sin limite eso se podria repetir sin freno.
+  // Va despues del honeypot y de la validacion de forma para no gastar cupo con
+  // peticiones invalidas (que no llegan a ningun servicio externo). Fail-open: un
+  // fallo del limitador no debe bloquear el contacto legitimo.
   if (env.CONTACT_LIMITER) {
     try {
       const rl = await env.CONTACT_LIMITER.limit({ key: ip || 'unknown' });
       if (!rl.success) return json({ error: 'Demasiados mensajes. Intentalo mas tarde.' }, 429);
     } catch {
-      // Un fallo del limitador no debe bloquear el contacto legitimo.
+      // fail-open
     }
+  }
+
+  const ts = await verifyTurnstile(env.TURNSTILE_SECRET, String(input.turnstileToken ?? ''), ip, fetchFn);
+  if (!ts.ok) {
+    // Los codigos de error de Turnstile no son datos personales: van al log, no al cliente.
+    console.warn('contact: Turnstile rechazado', ts.codes.join(','));
+    return json({ error: 'Verificacion anti-bot fallida. Recarga e intentalo de nuevo.' }, 403);
   }
 
   const to = env.CONTACT_TO;

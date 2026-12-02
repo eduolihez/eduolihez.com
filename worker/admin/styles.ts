@@ -123,7 +123,8 @@ label.check input{width:20px;min-height:20px;height:20px;margin:0}
 .shell{display:block}
 .side{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;padding:8px 16px;border-right:0;border-bottom:1px solid var(--border);overflow-x:auto}
 .side nav{flex:1}
-.side ul{flex-direction:row;white-space:nowrap}
+.side ul{flex-direction:row;flex-wrap:wrap;white-space:nowrap}
+.side nav a{padding:0 10px}
 .session{display:none}
 .content{padding:20px 16px 48px}
 h1{font-size:24px}

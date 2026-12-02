@@ -119,7 +119,7 @@ export async function messageDetail(db: D1Like, id: number, email: string, flash
 <dt>Recibido</dt><dd><span class="date">${fmtDate(m.created_at)}</span></dd>
 <dt>Estado</dt><dd>${statusTag(m.status)}${starMark(m.starred)}</dd>
 </dl>`;
-  const danger = `<form method="post" action="${p}/borrar" class="panel danger-zone"><label>Escribe <code>borrar</code> para eliminar este mensaje para siempre<input name="confirm" autocomplete="off"></label><div class="actions"><button class="danger">Borrar definitivamente</button></div></form>`;
+  const danger = `<form method="post" action="${p}/borrar" class="panel danger-zone"><label><span>Escribe <code>borrar</code> para eliminar este mensaje para siempre</span><input name="confirm" autocomplete="off"></label><div class="actions"><button class="danger">Borrar definitivamente</button></div></form>`;
   return page(
     m.subject || 'Mensaje',
     `${header(m.subject || '(sin asunto)', `Mensaje n.º ${m.id}`, `<a href="${BASE}">Mensajes</a>`)}${flashBlock(flash)}

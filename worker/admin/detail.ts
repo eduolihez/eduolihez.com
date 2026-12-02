@@ -103,7 +103,7 @@ export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL
       )}
 ${section(
   'Zona peligrosa',
-  `<form method="post" action="/admin/app/${s}/delete" class="panel danger-zone"><label>Escribe <code>${s}</code> para borrar el proyecto y TODOS sus eventos<input name="confirm" autocomplete="off"></label><div class="actions"><button class="danger">Borrar proyecto</button></div></form>`,
+  `<form method="post" action="/admin/app/${s}/delete" class="panel danger-zone"><label><span>Escribe <code>${s}</code> para borrar el proyecto y TODOS sus eventos</span><input name="confirm" autocomplete="off"></label><div class="actions"><button class="danger">Borrar proyecto</button></div></form>`,
 )}`;
   return page(
     app.display_name,

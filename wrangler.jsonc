@@ -27,9 +27,9 @@
     // POST /api/events: 120 por minuto y por IP, antes de comprobar la clave.
     { "name": "EVENTS_LIMITER", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
   ],
-  // Telemetria y panel. Sin database_id, wrangler crea la base solo en el primer deploy
-  // (provisionado automatico). Despues: npx wrangler d1 migrations apply eduolihez-admin --remote
-  "d1_databases": [{ "binding": "DB", "database_name": "eduolihez-admin", "migrations_dir": "migrations" }],
+  // Telemetria y panel. La base la creo el primer deploy (provisionado automatico);
+  // el id se fija aqui para que el CLI la encuentre: npx wrangler d1 migrations apply eduolihez-admin --remote
+  "d1_databases": [{ "binding": "DB", "database_name": "eduolihez-admin", "database_id": "53f206b8-86c0-4e8d-a7b4-fedafcf94ded", "migrations_dir": "migrations" }],
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true }
   // Se configuran en el panel (Settings > Variables and secrets), no en el repo:

@@ -91,7 +91,7 @@ describe.skipIf(!existsSync(POST))('JSON-LD en dist/', () => {
     expect(new Set(knows).size).toBe(knows.length);
   });
 
-  const all = htmlFiles(DIST);
+  const all = existsSync(DIST) ? htmlFiles(DIST) : [];
 
   it('ningun JSON-LD generado por <Seo /> enlaza a /projects/phishlab/ (noindex)', () => {
     for (const f of all) {

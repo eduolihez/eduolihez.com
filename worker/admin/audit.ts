@@ -4,7 +4,7 @@
  * registrar y purgar nunca lanzan (best effort con console.warn sin datos sensibles).
  * `detail` es un JSON corto SIN secretos: nunca la clave de API ni su hash.
  */
-import { type D1Like, nowSec } from '../db';
+import { type D1Like, isMissingTable, nowSec } from '../db';
 import { AUDIT_RETENTION_DAYS } from '../retention';
 
 /** Las de mensajes solo guardan el id y el cambio: nunca el contenido ni el email. */
@@ -30,14 +30,6 @@ export interface AuditEntry {
   app_slug: string | null;
   /** Solo recuentos y datos no sensibles. */
   detail?: Record<string, number | string | boolean> | null;
-}
-
-/** Mensaje de error recortado, sin pila ni valores: lo justo para el log. */
-const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 120);
-
-/** true si el error es «la tabla admin_audit no existe» (migracion 0002 sin aplicar). */
-export function isMissingTable(e: unknown): boolean {
-  return /no such table/i.test(errMsg(e));
 }
 
 /**

@@ -7,7 +7,7 @@
  * como salen de parseContact (ya recortados). Nada de IP, user-agent, token
  * de Turnstile ni cabeceras. Los avisos de consola nunca llevan esos datos.
  */
-import type { D1Like } from './db';
+import { type D1Like, isMissingTable } from './db';
 import { MESSAGE_PURGE_DAYS } from './retention';
 
 /** Lo unico que se guarda de un mensaje (mismos campos que ParsedContact). */
@@ -18,8 +18,6 @@ export interface StoredFields {
   message: string;
   lang: string;
 }
-
-const missing = (e: unknown) => /no such table/i.test(e instanceof Error ? e.message : String(e));
 
 /**
  * Inserta el mensaje. Devuelve false (y un console.warn fijo, sin datos ni
@@ -35,7 +33,7 @@ export async function saveContactMessage(db: D1Like | undefined, d: StoredFields
       .run();
     return true;
   } catch (e) {
-    console.warn(missing(e) ? '[contact] mensaje no guardado: falta la tabla contact_messages (migracion 0003)' : '[contact] mensaje no guardado: error de D1');
+    console.warn(isMissingTable(e) ? '[contact] mensaje no guardado: falta la tabla contact_messages (migracion 0003)' : '[contact] mensaje no guardado: error de D1');
     return false;
   }
 }
@@ -50,7 +48,7 @@ export async function purgeOldMessages(db: D1Like, now: () => Date = () => new D
     await db.prepare('DELETE FROM contact_messages WHERE created_at < ?').bind(limit).run();
     return true;
   } catch (e) {
-    console.warn(missing(e) ? '[cron] purga de mensajes omitida: falta la tabla contact_messages' : '[cron] purga de mensajes omitida: error de D1');
+    console.warn(isMissingTable(e) ? '[cron] purga de mensajes omitida: falta la tabla contact_messages' : '[cron] purga de mensajes omitida: error de D1');
     return false;
   }
 }

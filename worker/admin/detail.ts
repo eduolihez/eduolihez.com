@@ -5,7 +5,7 @@
  * rango redirige (303) a la ultima valida.
  */
 import { type D1Like, nowSec, WEB_SLUG } from '../db';
-import { bars, esc, flashBlock, fmt, fmtDate, keyTag, notice, section, table } from './components';
+import { bars, esc, flashBlock, fmt, fmtDate, keyTag, notice, pager, section, table } from './components';
 import { redirect, type Flash } from './flash';
 import { header, page } from './layout';
 import { errorPage } from './pages';
@@ -20,14 +20,6 @@ export function payloadCell(payload: string | null): string {
   const p = payload ?? '';
   if (p.length <= PAYLOAD_PREVIEW) return `<pre>${esc(p)}</pre>`;
   return `<pre>${esc(p.slice(0, PAYLOAD_PREVIEW))}…</pre><details><summary>Ver completo (${fmt(p.length)} caracteres)</summary><pre>${esc(p)}</pre></details>`;
-}
-
-/** Navegacion anterior/siguiente; los extremos sin enlace. `href(n)` ya conserva los filtros. */
-export function pager(current: number, total: number, href: (n: number) => string, label = 'Paginación de eventos'): string {
-  if (total <= 1) return '';
-  const link = (n: number, rel: string, label: string) =>
-    n >= 1 && n <= total ? `<a rel="${rel}" href="${esc(href(n))}">${label}</a>` : `<span class="off" aria-disabled="true">${label}</span>`;
-  return `<nav class="pager" aria-label="${esc(label)}">${link(current - 1, 'prev', 'Anterior')}<span class="pos">Página ${fmt(current)} de ${fmt(total)}</span>${link(current + 1, 'next', 'Siguiente')}</nav>`;
 }
 
 export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL, flash: Flash | null = null, email = '', inbox: number | null = null): Promise<Response> {

@@ -4,10 +4,9 @@
  * ?proyecto= que se mantienen al paginar. Si la tabla admin_audit aun no existe
  * (migracion 0002 sin aplicar) sale un aviso y el resto del panel sigue igual.
  */
-import type { D1Like } from '../db';
-import { AUDIT_ACTIONS, type AuditAction, countAudit, isMissingTable, listAudit } from './audit';
-import { esc, flashBlock, fmt, fmtDate, notice, table } from './components';
-import { pager } from './detail';
+import { type D1Like, isMissingTable } from '../db';
+import { AUDIT_ACTIONS, AUDIT_RETENTION_DAYS, type AuditAction, countAudit, listAudit } from './audit';
+import { esc, flashBlock, fmt, fmtDate, notice, pager, table } from './components';
 import { redirect, type Flash } from './flash';
 import { header, page } from './layout';
 import { AUDIT_PAGE_SIZE, auditQuery, MAX_PAGES, pageCount, parseAuditFilters } from './params';
@@ -102,7 +101,7 @@ export async function auditPage(db: D1Like, url: URL, email: string, flash: Flas
       )
     : `<p class="empty">${filtered ? `Ninguna acción coincide con los filtros. <a href="${BASE}">Quitar filtros</a>` : 'Todavía no hay acciones registradas. Aparecerán al crear, rotar, cambiar orígenes o borrar un proyecto, y al gestionar un mensaje.'}</p>`;
   const shown = total > MAX_PAGES * AUDIT_PAGE_SIZE ? `<p class="muted">Solo se pueden recorrer las ${fmt(MAX_PAGES * AUDIT_PAGE_SIZE)} más recientes; filtra para ver las anteriores.</p>` : '';
-  const summary = `<p class="muted gap">${plural(total, 'acción', 'acciones')}${filtered ? ' con los filtros actuales' : ''}${pages > 1 ? ` · página ${fmt(current)} de ${fmt(pages)}` : ''} · se conservan 400 días</p>`;
+  const summary = `<p class="muted gap">${plural(total, 'acción', 'acciones')}${filtered ? ' con los filtros actuales' : ''}${pages > 1 ? ` · página ${fmt(current)} de ${fmt(pages)}` : ''} · se conservan ${fmt(AUDIT_RETENTION_DAYS)} días</p>`;
   return page(
     'Auditoría',
     `${header('Auditoría', 'Acciones hechas desde el panel')}${flashBlock(flash)}

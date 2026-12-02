@@ -47,6 +47,8 @@ export async function saveOrigins(db: D1Like, url: URL, slug: string, form: Form
 
 export async function removeApp(db: D1Like, url: URL, slug: string, form: FormData, deps: AdminDeps = {}, actor = ''): Promise<Response> {
   if (String(form.get('confirm') ?? '') !== slug) {
+    // A proposito 303 con flash de error y no un 4xx: se sigue el patron POST a
+    // GET, el usuario vuelve al detalle con el aviso y recargar no reenvia el formulario.
     return redirect(url, appPath(slug), { kind: 'error', msg: 'No se ha borrado: el texto de confirmación no coincide.' });
   }
   const res = await deleteApp(db, slug);

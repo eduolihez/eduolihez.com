@@ -9,11 +9,10 @@
  * Ni el flash (cookie) ni la auditoria llevan nombre, email, asunto ni mensaje:
  * solo el id y el cambio. Si la tabla no existe (0003 sin aplicar), aviso.
  */
-import type { D1Like } from '../db';
+import { type D1Like, isMissingTable } from '../db';
 import { MESSAGE_RETENTION_DAYS } from '../retention';
-import { isMissingTable, recordAudit } from './audit';
-import { esc, flashBlock, fmt, fmtDate, notice, section, table } from './components';
-import { pager } from './detail';
+import { recordAudit } from './audit';
+import { esc, flashBlock, fmt, fmtDate, notice, pager, section, table } from './components';
 import { redirect, type Flash } from './flash';
 import { header, page } from './layout';
 import { errorPage } from './pages';

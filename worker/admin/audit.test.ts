@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeTestDb } from '../test-db';
-import { AUDIT_RETENTION_DAYS, countAudit, isAuditAction, isMissingTable, listAudit, purgeOldAudit, recordAudit } from './audit';
+import { isMissingTable } from '../db';
+import { AUDIT_RETENTION_DAYS, countAudit, isAuditAction, listAudit, purgeOldAudit, recordAudit } from './audit';
 
 const NOW = new Date('2026-12-02T10:00:00Z');
 const T = Math.floor(NOW.getTime() / 1000);

@@ -12,6 +12,11 @@ export interface D1Like {
   prepare(sql: string): D1Stmt;
 }
 
+/** true si el error es «la tabla no existe» (migracion sin aplicar). Solo mira el texto, nunca lo devuelve. */
+export function isMissingTable(e: unknown): boolean {
+  return /no such table/i.test(e instanceof Error ? e.message : String(e));
+}
+
 /** Slug de app: minusculas, digitos y guiones. */
 export const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,39}$/;
 /** Slug reservado de la propia web. */

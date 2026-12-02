@@ -3,8 +3,7 @@
  * Las consultas LANZAN si la tabla no existe: quien llama decide el aviso
  * (isMissingTable). Solo countNewSafe y contactMessagesSince no lanzan nunca.
  */
-import type { D1Like } from '../db';
-import { isMissingTable } from './audit';
+import { type D1Like, isMissingTable } from '../db';
 import type { MessageEstado } from './params';
 
 export const MESSAGE_STATUSES = ['new', 'read', 'archived'] as const;

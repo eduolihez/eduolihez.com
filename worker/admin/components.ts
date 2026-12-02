@@ -81,3 +81,11 @@ export function bars(values: number[], labels: string[], height = 80): string {
     .join('');
   return `<figure class="chart"><svg viewBox="0 0 ${w} ${height}" preserveAspectRatio="none" role="img" aria-label="Gráfico de barras, máximo ${fmt(max)}">${rects}</svg><figcaption><span>${esc(labels[0])}</span><span>${esc(labels[labels.length - 1])} · máx. ${fmt(max)}</span></figcaption></figure>`;
 }
+
+/** Navegacion anterior/siguiente; los extremos sin enlace. `href(n)` ya conserva los filtros. */
+export function pager(current: number, total: number, href: (n: number) => string, label = 'Paginación de eventos'): string {
+  if (total <= 1) return '';
+  const link = (n: number, rel: string, label: string) =>
+    n >= 1 && n <= total ? `<a rel="${rel}" href="${esc(href(n))}">${label}</a>` : `<span class="off" aria-disabled="true">${label}</span>`;
+  return `<nav class="pager" aria-label="${esc(label)}">${link(current - 1, 'prev', 'Anterior')}<span class="pos">Página ${fmt(current)} de ${fmt(total)}</span>${link(current + 1, 'next', 'Siguiente')}</nav>`;
+}

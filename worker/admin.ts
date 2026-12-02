@@ -63,7 +63,7 @@ function page(title: string, body: string, status = 200): Response {
       'Content-Security-Policy': CSP,
       'X-Robots-Tag': 'noindex, nofollow',
       'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'no-referrer',
+      'Referrer-Policy': 'same-origin',
     },
   });
 }

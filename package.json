@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "cf:dev": "wrangler dev",
-    "cf:deploy": "astro build && wrangler deploy",
+    "cf:deploy": "astro build && node scripts/deploy.mjs",
     "icons": "node scripts/gen-icons.mjs",
     "css:promptmaster": "tailwindcss -i scripts/promptmaster-tailwind/input.css -o public/projects/promptmaster/tailwind.css --minify",
     "astro": "astro",

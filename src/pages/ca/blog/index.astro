@@ -10,11 +10,11 @@
  * valor del filtre (data-category) es manté perquè coincideixi amb el de
  * cada targeta.
  */
+import BlogIndexList from '../../../components/BlogIndexList.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { useTranslations } from '../../../i18n/utils';
 import { SITE } from '../../../config';
 import { fetchAllPostSummaries, isoDate } from '../../../lib/posts';
-import { formatDate } from '../../../scripts/blog';
 
 const lang = 'ca';
 const t = useTranslations(lang);
@@ -37,9 +37,6 @@ const CATEGORY_LABELS_CA: Record<string, string> = {
 };
 
 const posts = await fetchAllPostSummaries(lang);
-const categories = [...new Set(posts.map((p) => p.category).filter((c): c is string => Boolean(c)))].sort((a, b) =>
-  a.localeCompare(b)
-);
 const blogIndex = {
   name: title,
   description,
@@ -83,69 +80,7 @@ const blogIndex = {
         </a>
       </div>
 
-      {posts.length === 0 && <p class="status-panel" data-state="empty">{t('blog.empty')}</p>}
-
-      {categories.length > 0 && (
-        <div id="blog-filters" class="mb-8 flex flex-wrap gap-2" data-all="Tots">
-          <button
-            type="button"
-            class="blog-filter-btn project-filter-btn is-active"
-            data-filter="all"
-          >
-            Tots
-          </button>
-          {categories.map((category) => (
-            <button
-              type="button"
-              class="blog-filter-btn project-filter-btn"
-              data-filter={category}
-            >
-              {CATEGORY_LABELS_CA[category] ?? category}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Llista editorial sense portades decoratives: data, minuts i categoria
-          en mono; l'enllaç del títol cobreix la fila sencera. */}
-      <div id="blog-grid" class="blog-list">
-        {posts.map((post) => {
-          const href = `/ca/blog/post/${encodeURIComponent(post.slug || '')}/`;
-          return (
-            <article class="blog-entry" data-category={post.category || undefined}>
-              <p class="blog-entry-meta">
-                <time datetime={isoDate(post.published_at).slice(0, 10)}>{formatDate(post.published_at, lang)}</time>
-                {post.read_minutes ? <span>{post.read_minutes} min</span> : null}
-                {post.category ? <span>{CATEGORY_LABELS_CA[post.category] ?? post.category}</span> : null}
-              </p>
-              <div class="min-w-0">
-                <h2 class="blog-entry-title font-bold">
-                  <a href={href} class="blog-entry-link">{post.title}</a>
-                </h2>
-                <p class="blog-entry-summary">{post.summary}</p>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-      <div id="blog-show-more-wrap" class="mt-6 flex hidden justify-center">
-        <button
-          type="button"
-          id="blog-show-more"
-          aria-expanded="false"
-          data-label-more={t('blog.showMore')}
-          data-label-less={t('blog.showLess')}
-          class="btn-ghost min-h-11 cursor-pointer"
-        >
-          {t('blog.showMore')}
-        </button>
-      </div>
+      <BlogIndexList posts={posts} lang={lang} allLabel="Tots" categoryLabels={CATEGORY_LABELS_CA} />
     </div>
   </section>
 </BaseLayout>
-
-<script>
-  import { initStaticBlogFilters } from '../../../scripts/blog';
-  initStaticBlogFilters();
-</script>

@@ -1,17 +1,14 @@
 ---
 /**
- * /en/blog/ — Blog index in English.
- *
- * The list is fetched from the PHP API on page load, so anything published in
- * /admin shows up immediately without rebuilding the site.
- *
- * The logic lives in src/scripts/blog.ts, shared with the Spanish and Catalan
- * versions.
+ * /en/blog/ — Blog index in English, rendered at BUILD TIME (same component
+ * as /blog/ and /ca/blog/): crawlers that do not run JavaScript see every
+ * post link. The list comes from the same snapshot/API as the post pages.
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogIndexList from '../../../components/BlogIndexList.astro';
 import { useTranslations } from '../../../i18n/utils';
-import { api } from '../../../config';
-import StatusPanel from '../../../components/StatusPanel.astro';
+import { SITE } from '../../../config';
+import { fetchAllPostSummaries, isoDate } from '../../../lib/posts';
 
 const lang = 'en';
 const t = useTranslations(lang);
@@ -20,8 +17,18 @@ const title = 'Cybersecurity Blog | Eduardo Olivares';
 const description =
   'Articles, tutorials, and analysis on cybersecurity, incident response, malware, Blue Team, and Python automation.';
 
-const apiUrl = api(`/api/posts.php?lang=${lang}`);
 const alternates = { es: '/blog/', en: '/en/blog/', ca: '/ca/blog/' };
+
+const posts = await fetchAllPostSummaries(lang);
+const blogIndex = {
+  name: title,
+  description,
+  posts: posts.map((p) => ({
+    headline: p.title,
+    url: new URL(`/en/blog/post/${encodeURIComponent(p.slug || '')}/`, SITE.domain).href,
+    datePublished: isoDate(p.published_at),
+  })),
+};
 ---
 
 <BaseLayout
@@ -32,6 +39,7 @@ const alternates = { es: '/blog/', en: '/en/blog/', ca: '/ca/blog/' };
   withFaq={false}
   alternates={alternates}
   breadcrumbName="Blog"
+  blogIndex={blogIndex}
 >
   <section class="border-b border-bg-border bg-bg-soft py-20 sm:py-28">
     <div class="container-page">
@@ -47,47 +55,7 @@ const alternates = { es: '/blog/', en: '/en/blog/', ca: '/ca/blog/' };
         <p class="section-subtitle">{t('blog.subtitle')}</p>
       </div>
 
-      <!-- Loading state -->
-      <StatusPanel
-        id="blog-status"
-        class="mb-8"
-        loadingText={t('blog.loading')}
-        retryText={t('status.retry')}
-      />
-
-      <!-- Tag filters (filled in by blog.ts from the loaded articles) -->
-      <div id="blog-filters" class="mb-8 hidden flex-wrap gap-2" data-all="All"></div>
-
-      <!-- Blog grid (filled in by blog.ts) -->
-      <div
-        id="blog-grid"
-        class="hidden blog-list"
-        data-api={apiUrl}
-        data-loading={t('blog.loading')}
-        data-empty={t('blog.empty')}
-        data-error={t('blog.error')}
-        data-lang={lang}
-        data-detail="/en/blog/post/"
-      >
-      </div>
-
-      <div id="blog-show-more-wrap" class="mt-6 flex hidden justify-center">
-        <button
-          type="button"
-          id="blog-show-more"
-          aria-expanded="false"
-          data-label-more={t('blog.showMore')}
-          data-label-less={t('blog.showLess')}
-          class="btn-ghost min-h-11 cursor-pointer"
-        >
-          {t('blog.showMore')}
-        </button>
-      </div>
+      <BlogIndexList posts={posts} lang={lang} allLabel="All" />
     </div>
   </section>
 </BaseLayout>
-
-<script>
-  import { initBlogList } from '../../../scripts/blog';
-  initBlogList();
-</script>

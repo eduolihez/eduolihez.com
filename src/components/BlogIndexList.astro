@@ -1,0 +1,83 @@
+---
+/**
+ * Listado del indice del blog renderizado en BUILD TIME (filtros por
+ * categoria + lista + boton "ver mas"), compartido por /blog/, /ca/blog/ y
+ * /en/blog/. Los rastreadores sin JavaScript ven todos los enlaces; el script
+ * solo muestra/oculta entradas ya presentes en el HTML.
+ */
+import { useTranslations } from '../i18n/utils';
+import { isoDate, type PostSummary } from '../lib/posts';
+import { formatDate } from '../scripts/blog';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  posts: PostSummary[];
+  lang: Lang;
+  /** Etiqueta del filtro "todos". */
+  allLabel: string;
+  /** Traduccion opcional de las categorias (que vienen de la BD en espanol). */
+  categoryLabels?: Record<string, string>;
+}
+
+const { posts, lang, allLabel, categoryLabels = {} } = Astro.props;
+const t = useTranslations(lang);
+const prefix = lang === 'es' ? '' : `/${lang}`;
+const label = (c: string) => categoryLabels[c] ?? c;
+const categories = [...new Set(posts.map((p) => p.category).filter((c): c is string => Boolean(c)))].sort((a, b) =>
+  a.localeCompare(b)
+);
+---
+
+{posts.length === 0 && <p class="status-panel" data-state="empty">{t('blog.empty')}</p>}
+
+{categories.length > 0 && (
+  <div id="blog-filters" class="mb-8 flex flex-wrap gap-2" data-all={allLabel}>
+    <button type="button" class="blog-filter-btn project-filter-btn is-active" data-filter="all">
+      {allLabel}
+    </button>
+    {categories.map((category) => (
+      <button type="button" class="blog-filter-btn project-filter-btn" data-filter={category}>
+        {label(category)}
+      </button>
+    ))}
+  </div>
+)}
+
+<div id="blog-grid" class="blog-list">
+  {posts.map((post) => {
+    const href = `${prefix}/blog/post/${encodeURIComponent(post.slug || '')}/`;
+    return (
+      <article class="blog-entry" data-category={post.category || undefined}>
+        <p class="blog-entry-meta">
+          <time datetime={isoDate(post.published_at).slice(0, 10)}>{formatDate(post.published_at, lang)}</time>
+          {post.read_minutes ? <span>{post.read_minutes} min</span> : null}
+          {post.category ? <span>{label(post.category)}</span> : null}
+        </p>
+        <div class="min-w-0">
+          <h2 class="blog-entry-title font-bold">
+            <a href={href} class="blog-entry-link">{post.title}</a>
+          </h2>
+          <p class="blog-entry-summary">{post.summary}</p>
+        </div>
+      </article>
+    );
+  })}
+</div>
+
+<div id="blog-show-more-wrap" class="mt-6 flex hidden justify-center">
+  <button
+    type="button"
+    id="blog-show-more"
+    aria-expanded="false"
+    data-label-more={t('blog.showMore')}
+    data-label-less={t('blog.showLess')}
+    class="btn-ghost min-h-11 cursor-pointer"
+  >
+    {t('blog.showMore')}
+  </button>
+</div>
+
+<script>
+  import { initStaticBlogFilters } from '../scripts/blog';
+  initStaticBlogFilters();
+</script>

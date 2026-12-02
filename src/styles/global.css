@@ -1316,15 +1316,12 @@ button.evt-key[aria-pressed='true'] b {
 }
 
 /* T4a: Experience, Skills, Faq, Contact */
+/* Lista en linea (habilidades, tecnologias): solo hueco, sin glifo separador,
+   para que ningun "·" quede colgando al principio o al final de una linea. */
 .dot-list {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 0.5rem;
-}
-.dot-list li:not(:last-child)::after {
-  content: '·';
-  margin-left: 0.5rem;
-  color: var(--text-muted);
+  column-gap: 1.125rem;
 }
 .faq-item summary::-webkit-details-marker,
 .faq-more-summary::-webkit-details-marker {
@@ -1444,13 +1441,22 @@ a.cert-row:hover .cert-name {
 }
 @media (min-width: 640px) {
   .post-row {
-    grid-template-columns: 8rem minmax(0, 1fr);
+    /* Misma columna que Experiencia y el indice del blog (11rem + 2rem). */
+    grid-template-columns: 11rem minmax(0, 1fr);
   }
+}
+/* Escalon Title (DESIGN.md): 19px 700. */
+.post-row-title {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--color-text-title);
 }
 a.post-row:hover {
   background-color: var(--color-bg-soft);
 }
-a.post-row:hover .post-title {
+a.post-row:hover .post-row-title {
   color: var(--color-accent);
 }
 #certs-filter-container {

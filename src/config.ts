@@ -12,9 +12,11 @@ export const SITE = {
   // Nombre y titulares.
   name: 'Eduardo Olivares Hernández',
   shortName: 'Edu Olivares',
-  // Mismo titular que LinkedIn: Cloud Security e IAM es el foco profesional
-  // y SOC es el trabajo de hoy. Si cambia en un sitio, cambialo en el otro
-  // (Google cruza ambos perfiles via sameAs).
+  // Titular largo, el de LinkedIn (Cloud Security e IAM es el foco profesional
+  // y SOC el trabajo de hoy). Si cambia en un sitio, cambialo en el otro
+  // (Google cruza ambos perfiles via sameAs). El JSON-LD ya NO usa este texto:
+  // lleva el jobTitle corto por idioma (jobTitleByLang en seo-graph.ts) y
+  // "Cybersecurity Analyst" sale de los datos estructurados via knowsAbout.
   jobTitle:
     'Cybersecurity Analyst · SOC · Cloud Security & IAM · Email & Collaboration Security · AI Security & LLM Red Teaming',
 
@@ -56,7 +58,9 @@ export const SITE = {
    * para saber sobre que te pueden citar. Manten la lista concreta.
    */
   knowsAbout: [
+    'Cybersecurity',
     'Cloud Security',
+    'Microsoft 365',
     'Gestión de identidades y accesos (IAM)',
     'Seguridad del correo y la colaboración (Email & Collaboration Security)',
     'Security Operations Center (SOC)',

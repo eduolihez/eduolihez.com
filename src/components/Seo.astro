@@ -28,7 +28,7 @@ import { experiences } from '../data/experience';
 import { skillGroups } from '../data/skills';
 import { faqItems } from '../data/faq';
 import { pick } from '../i18n/utils';
-import { buildBlogNode, buildFaqPage, buildKnowsAbout, buildLightPerson, jobTitleByLang, personRef, profileDates, shouldEmitProfilePage } from '../scripts/seo-graph';
+import { buildBlogNode, buildFaqPage, buildKnowsAbout, buildLightPerson, jobTitleByLang, personRef, pickPersonNode, profileDates, shouldEmitProfilePage } from '../scripts/seo-graph';
 
 interface Props {
   title: string;
@@ -215,7 +215,7 @@ const person = {
     geo: { '@type': 'GeoCoordinates', latitude: loc.lat, longitude: loc.lon },
   },
   workLocation: loc.areaServed.map((area) => ({ '@type': 'Place', name: area })),
-  knowsAbout: buildKnowsAbout(SITE.knowsAbout, allSkills, ['Microsoft 365']),
+  knowsAbout: buildKnowsAbout(SITE.knowsAbout, allSkills),
   knowsLanguage: SITE.languages.map((l) => ({
     '@type': 'Language',
     name: l.name,
@@ -358,7 +358,7 @@ const lightPerson = buildLightPerson({
 const graph = {
   '@context': 'https://schema.org',
   '@graph': [
-    isProfile ? person : lightPerson,
+    pickPersonNode(isProfile, person, lightPerson),
     website,
     ...(isProfile ? [profilePage] : []),
     ...(breadcrumb ? [breadcrumb] : []),

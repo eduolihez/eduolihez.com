@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { profileDates, shouldEmitProfilePage, buildFaqPage, extractFaqFromHtml, buildBlogNode, personRef, buildLightPerson, jobTitleByLang, buildKnowsAbout } from './seo-graph';
+import { profileDates, shouldEmitProfilePage, buildFaqPage, extractFaqFromHtml, buildBlogNode, personRef, buildLightPerson, jobTitleByLang, buildKnowsAbout, pickPersonNode } from './seo-graph';
 
 describe('profileDates', () => {
   // ISO 8601 con hora y zona: lo que Google acepta (la fecha sola da aviso).
@@ -158,5 +158,16 @@ describe('buildKnowsAbout', () => {
       'IAM',
       'Microsoft 365',
     ]);
+  });
+});
+
+describe('pickPersonNode', () => {
+  const full = { kind: 'full' };
+  const light = { kind: 'light' };
+  it('devuelve el nodo completo en paginas de perfil', () => {
+    expect(pickPersonNode(true, full, light)).toBe(full);
+  });
+  it('devuelve el ligero en el resto', () => {
+    expect(pickPersonNode(false, full, light)).toBe(light);
   });
 });

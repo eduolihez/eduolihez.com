@@ -1,3 +1,5 @@
+import type { Lang } from '../i18n/ui';
+
 /**
  * Fechas de ProfilePage en ISO 8601 completo (fecha + hora + zona).
  * Google Search Console marca "Invalid datetime value" si solo llevan la fecha
@@ -33,11 +35,13 @@ export function shouldEmitProfilePage(
  * el H1 de la pagina SOC ("Analista SOC en Barcelona..."). Las especialidades
  * (Cloud Security, IAM, correo, IA) van en knowsAbout, no en el puesto.
  */
-export const jobTitleByLang = { es: 'Analista SOC', ca: 'Analista SOC', en: 'SOC Analyst' } as const;
+export const jobTitleByLang = { es: 'Analista SOC', ca: 'Analista SOC', en: 'SOC Analyst' } satisfies Record<Lang, string>;
 
 /**
  * knowsAbout del Person completo: temas + habilidades sin repetidos (antes
- * 'Cloud Security' salia dos veces) y con lo que el puesto largo nombraba.
+ * 'Cloud Security' salia dos veces). Los temas de SITE.knowsAbout recogen lo que
+ * el jobTitle largo nombraba (Cybersecurity, Microsoft 365...), que el JSON-LD ya
+ * no usa.
  */
 export function buildKnowsAbout(...lists: string[][]): string[] {
   return [...new Set(lists.flat())];
@@ -74,7 +78,7 @@ export function buildLightPerson(p: {
   image: string;
   sameAs: string[];
   jobTitle: string;
-}): Record<string, unknown> {
+}): PersonRef & { image: string; sameAs: string[]; jobTitle: string } {
   return {
     ...personRef(p.id, p.name, p.url),
     image: p.image,
@@ -179,4 +183,9 @@ export function buildBlogNode(
       author: person,
     })),
   };
+}
+
+/** Nodo Person de la pagina: completo en paginas de perfil, ligero en el resto. */
+export function pickPersonNode<F, L>(isProfile: boolean, full: F, light: L): F | L {
+  return isProfile ? full : light;
 }

@@ -2393,7 +2393,8 @@ a.post-row:hover .post-row-title {
 
 /* --- Blog: articulo --- */
 .post-head {
-  max-width: 44rem;
+  /* Mismo ancho que .prose y .post-toc: una sola columna de lectura. */
+  max-width: 38rem;
   margin-bottom: 2.5rem;
   padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--color-bg-border);

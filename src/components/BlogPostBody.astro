@@ -23,6 +23,7 @@ import { authorByline, socAlternates } from '../data/soc-profile';
 import type { Lang } from '../i18n/ui';
 import { useTranslations, localeBase } from '../i18n/utils';
 import { SITE } from '../config';
+import { buildToc } from '../lib/postToc';
 
 interface Props {
   post: PostDetail;
@@ -45,14 +46,8 @@ const cover = safeUrl(post.cover_url);
 // Indice (TOC) solo con >= 3 secciones, sin JS: se anaden ids a los <h2> sin
 // atributos del cuerpo (el texto no cambia) y se enlaza a ellos con anclas.
 const tocTitle = { es: 'Contenido', en: 'Contents', ca: 'Continguts' }[L];
-const decode = (v: string) =>
-  v.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
-const toc: { id: string; text: string }[] = [];
-const bodyHtml = (post.content || '').replace(/<h2>(.*?)<\/h2>/gs, (_m, inner: string) => {
-  const id = `seccion-${toc.length + 1}`;
-  toc.push({ id, text: decode(inner) });
-  return `<h2 id="${id}">${inner}</h2>`;
-});
+// Una sola numeracion: la del <ol>; buildToc quita el "1." del texto del indice.
+const { html: bodyHtml, toc } = buildToc(post.content || '');
 const showToc = toc.length >= 3;
 ---
 

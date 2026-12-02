@@ -115,7 +115,8 @@ const itemList = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: 'Proyectos de Eduardo Olivares',
-  itemListElement: projects.map((p, i) => ({
+  // PhishLab (noindex) no entra: un enlace indexable a una pagina noindex es una senal contradictoria.
+  itemListElement: projects.filter((p) => !p.href.startsWith('/projects/phishlab')).map((p, i) => ({
     '@type': 'ListItem',
     position: i + 1,
     item: {

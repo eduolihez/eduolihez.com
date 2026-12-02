@@ -39,7 +39,7 @@ const title = 'Blog de ciberseguridad: IAM, M365 y SOC | Edu Olivares';
 const description =
   'Artículos prácticos de ciberseguridad: IAM y Entra ID, Microsoft 365, phishing, NIS2, hardening y automatización del SOC con Python.';
 
-// El indice existe en espanol y catalan; en ingles /en/blog/ redirige a la home.
+// El indice existe en los tres idiomas (es, ca y en); cada uno declara los otros dos como alterno.
 const alternates = { es: '/blog/', en: '/en/blog/', ca: '/ca/blog/' };
 
 const posts = await fetchAllPostSummaries(lang);

@@ -81,12 +81,22 @@ describe('tokens.css: bloques', () => {
   it('claro y oscuro declaran el mismo conjunto de tokens', () => {
     expect(Object.keys(darkAttr).sort()).toEqual(Object.keys(light).sort());
   });
-  it('incluye los tokens nuevos de marcador y tinta', () => {
-    for (const k of ['--mark', '--mark-soft', '--on-mark', '--ink']) {
+  it('incluye los tokens de marcador, tinta y familias de la tabla', () => {
+    for (const k of [
+      '--mark',
+      '--mark-soft',
+      '--on-mark',
+      '--ink',
+      '--fam-exp',
+      '--fam-cert',
+      '--fam-proj',
+      '--fam-tool',
+      '--on-fam',
+    ]) {
       expect(light[k], k).toBeDefined();
     }
   });
-  it('--ink es el mismo azul noche en ambos temas', () => {
+  it('--ink es la misma tinta en ambos temas', () => {
     expect(darkAttr['--ink']).toBe(light['--ink']);
   });
 });
@@ -100,10 +110,27 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
   const aa: [string, string][] = [
     ['--text', '--bg'],
     ['--text', '--bg-card'],
+    ['--text', '--bg-soft'],
+    ['--text-title', '--bg'],
+    ['--text-title', '--bg-soft'],
     ['--text-muted', '--bg'],
+    ['--text-muted', '--bg-soft'],
+    ['--text-faint', '--bg'],
+    ['--text-faint', '--bg-soft'],
     ['--accent', '--bg'],
     ['--accent', '--bg-card'],
+    ['--accent', '--bg-soft'],
     ['--on-accent', '--accent'],
+    // Texto seleccionado y opcion activa de la paleta.
+    ['--text', '--selection'],
+    ['--text-title', '--accent-soft'],
+    // Celdas de la tabla: texto blanco sobre cada familia.
+    ['--on-fam', '--fam-exp'],
+    ['--on-fam', '--fam-cert'],
+    ['--on-fam', '--fam-proj'],
+    ['--on-fam', '--fam-tool'],
+    // Bandas de portada.
+    ['--on-ink', '--ink'],
   ];
   it.each(aa)('%s sobre %s >= 4.5:1', (fg, bg) => {
     expect(contrast(t[fg], t[bg])).toBeGreaterThanOrEqual(4.5);
@@ -118,8 +145,7 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
     expect(contrast(t['--control-border'], t[bg])).toBeGreaterThanOrEqual(3);
   });
 
-  // El indicador de foco es el anillo --text (global.css :focus-visible); el
-  // halo --mark es refuerzo y en claro no llega a 3:1 sobre el papel.
+  // El indicador de foco es el outline --text de 3 px (global.css :focus-visible).
   it.each(['--bg', '--bg-card'])('anillo de foco (--text) sobre %s >= 3:1', (bg) => {
     expect(contrast(t['--text'], t[bg])).toBeGreaterThanOrEqual(3);
   });

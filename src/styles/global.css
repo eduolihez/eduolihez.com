@@ -56,6 +56,11 @@
   --color-on-mark: var(--on-mark);
   --color-ink: var(--ink);
   --color-on-ink: var(--on-ink);
+  --color-fam-exp: var(--fam-exp);
+  --color-fam-cert: var(--fam-cert);
+  --color-fam-proj: var(--fam-proj);
+  --color-fam-tool: var(--fam-tool);
+  --color-on-fam: var(--on-fam);
   --color-accent-cyan: var(--cyan);
   --color-cyan: var(--cyan);
   --color-violet: var(--violet);
@@ -67,9 +72,9 @@
 }
 
 @theme {
-  /* "Expediente": el acento de texto es azul tinta (--accent) y el unico
-     color de marca es el amarillo marcador (--mark), solo como relleno. Los
-     fallos usan --color-danger, nunca el acento. */
+  /* "Tabla periodica de pruebas": tinta casi negra sobre blanco frio, el
+     acento azul solo para enlaces y las cuatro familias (--fam-*) solo como
+     relleno de celdas. Los fallos usan --color-danger, nunca el acento. */
 
   /* --- Tipografia ----------------------------------------------------- */
   /* Dos familias web. Schibsted Grotesk se descarto para titulares: con ella
@@ -191,18 +196,19 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Titulares en la pila display: Inter mas pesada y apretada que el cuerpo.
-     El mono queda solo para metadato (IDs de evidencia, fechas, chips). */
+  /* Titulares: Inter 800 y apretada (suelo de tracking -0.04em). El mono
+     queda solo para metadato (IDs de evidencia, fechas, cifras). */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.025em;
+    font-weight: 800;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
   h3 {
-    letter-spacing: -0.015em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
   /* El cuerpo de un articulo se lee mejor en sans. */
   .prose h2,
@@ -214,6 +220,30 @@
     @apply bg-bg text-text font-sans antialiased;
     text-rendering: optimizeLegibility;
     caret-color: var(--accent);
+  }
+
+  /* Enlaces: el offset vale para todos; el subrayado solo para los enlaces
+     de texto corrido (sin clase). Los de navegacion y celdas lo ponen al
+     pasar el raton. */
+  a {
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+  }
+  a:not([class]) {
+    color: var(--accent);
+    text-decoration-line: underline;
+  }
+  a:not([class]):hover {
+    color: var(--accent-hover);
+    text-decoration-thickness: 2px;
+  }
+
+  /* Cifras de datos (fechas, IDs, contadores) alineadas en columna. */
+  time,
+  table,
+  .font-mono,
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 
   /* Preflight de Tailwind 4 deja los botones con el cursor por defecto (v3
@@ -237,31 +267,32 @@
     }
   }
 
-  /* Foco: hueco del color de fondo (2 px) + anillo tinta (2 px, >= 3:1 en
-     ambos temas) + halo marcador. El outline transparente lo pinta el modo
-     de alto contraste de Windows, que anula los box-shadow. */
+  /* Foco: outline tinta de 3 px (>= 3:1 en ambos temas). Es outline, no
+     box-shadow, asi que el modo de alto contraste de Windows lo respeta. */
   :focus-visible {
-    outline: 2px solid transparent;
+    outline: 3px solid var(--text);
     outline-offset: 2px;
-    box-shadow:
-      0 0 0 2px var(--bg),
-      0 0 0 4px var(--text),
-      0 0 0 7px var(--mark);
+    box-shadow: none;
   }
 
+  /* Scrollbar fina con los colores del tema. */
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-bg-border-hover) var(--color-bg);
+  }
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
   }
   ::-webkit-scrollbar-track {
     background: var(--color-bg);
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--color-bg-border);
-    border-radius: 6px;
+    background: var(--color-bg-border-hover);
+    border-radius: 0;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-bg-border-hover);
+    background: var(--color-text-faint);
   }
 
   ::selection {
@@ -287,18 +318,19 @@
     @apply mt-3 max-w-2xl text-[15px] leading-relaxed text-text-muted;
   }
 
-  /* Boton primario: relleno marcador con texto tinta (>= 7:1). El foco es
-     el global (anillo tinta + halo marcador). */
+  /* Botones rectos de 48 px. Primario: tinta invertida (texto --bg sobre
+     --text, >= 16:1). Secundario: borde tinta de 1 px. Al pasar, subrayado;
+     el foco es el global (outline tinta de 3 px). */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-mark px-4 py-2.5
-           text-sm font-semibold text-on-mark transition-colors hover:bg-mark-hover;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-none border
+           border-text bg-text px-5 text-[15px] font-bold text-bg underline-offset-4
+           hover:underline;
   }
 
-  /* Boton secundario: borde tinta. */
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border border-text
-           px-4 py-2.5 text-sm font-medium text-text transition-colors
-           hover:bg-bg-soft;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-none border
+           border-text bg-transparent px-5 text-[15px] font-bold text-text
+           underline-offset-4 transition-colors hover:bg-bg-soft hover:underline;
   }
 
   /* Chip para tecnologias (mas sobrio). */

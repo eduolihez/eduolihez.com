@@ -11,7 +11,9 @@ const HOST = 'edu.cloudflareaccess.com';
 const AUD = 'aud-1';
 const NOW = new Date('2026-12-02T10:00:00Z');
 const ORIGIN = 'https://eduolihez.com';
-const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
+/** base64url sin Buffer (tsc del Worker no tiene tipos de Node). */
+const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64 = (o: unknown) => b64url(new TextEncoder().encode(JSON.stringify(o)));
 let pair: CryptoKeyPair;
 let jwk: JsonWebKey;
 let token: string;
@@ -50,7 +52,7 @@ beforeAll(async () => {
   const h = b64({ alg: 'RS256', kid: 'k1' });
   const p = b64({ aud: [AUD], iss: `https://${HOST}`, exp: Math.floor(NOW.getTime() / 1000) + 3600, email: 'edu@example.com' });
   const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', pair.privateKey, new TextEncoder().encode(`${h}.${p}`));
-  token = `${h}.${p}.${Buffer.from(sig).toString('base64url')}`;
+  token = `${h}.${p}.${b64url(new Uint8Array(sig))}`;
 });
 beforeEach(() => {
   resetAccessCache();
@@ -89,7 +91,12 @@ describe('handleAdmin', () => {
     expect((await post('/admin/apps', { slug: 'dup', display_name: 'Dup' })).status).toBe(409);
   });
   it('bloquea POST con otro Origin o sin Origin (CSRF)', async () => {
-    expect((await post('/admin/apps', { slug: 'csrf', display_name: 'x' }, 'https://evil.com')).status).toBe(403);
+    const evil = await post('/admin/apps', { slug: 'csrf', display_name: 'x' }, 'https://evil.com');
+    expect(evil.status).toBe(403);
+    const body = await evil.text();
+    expect(body).toContain('Origen no válido.');
+    expect(body).not.toContain('evil.com');
+    expect(body).not.toContain('esperado');
     expect((await post('/admin/apps', { slug: 'csrf', display_name: 'x' }, null)).status).toBe(403);
     expect(db.raw.prepare("SELECT 1 FROM apps WHERE slug='csrf'").get()).toBeUndefined();
   });
@@ -197,6 +204,14 @@ describe('flash (POST 303 a GET)', () => {
   });
   it('405 para otros metodos', async () => {
     expect((await get('/admin', true, undefined, ORIGIN, 'PUT')).status).toBe(405);
+  });
+  it('405 antes de exigir D1: PUT, DELETE y PATCH sin base de datos no dan 503', async () => {
+    for (const method of ['PUT', 'DELETE', 'PATCH']) {
+      for (const p of ['/admin', '/admin/apps', '/admin/app/x1/key']) {
+        const res = await handleAdmin(new Request(ORIGIN + p, { method, headers: { 'Cf-Access-Jwt-Assertion': token, Origin: ORIGIN } }), { ...env(), DB: undefined }, { fetchFn, now: () => NOW });
+        expect(res.status, `${method} ${p}`).toBe(405);
+      }
+    }
   });
 });
 

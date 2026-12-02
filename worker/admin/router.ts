@@ -58,6 +58,8 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
   if (url.pathname === CSS_PATH && (request.method === 'GET' || request.method === 'HEAD')) return cssResponse();
   const path = url.pathname.replace(/\/+$/, '') || '/admin';
   const method = request.method;
+  // El metodo se comprueba antes que D1: un PUT es 405 haya o no base de datos.
+  if (method !== 'GET' && method !== 'HEAD' && method !== 'POST') return errorPage(405, 'Método no permitido');
   const db = env.DB;
   if (!db) {
     // El resumen sale igual (trafico de Cloudflare + aviso) con estado 503; el resto, pagina de error.
@@ -69,14 +71,12 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
 
   if (method === 'POST') {
     // Anti CSRF: Access ya autentica por cookie, asi que el Origin debe ser este mismo sitio.
+    // Mensaje fijo: no se repite el Origin recibido.
     const origin = request.headers.get('Origin');
     const sameOrigin = origin === url.origin || (origin === 'null' && request.headers.get('Sec-Fetch-Site') === 'same-origin');
-    if (!sameOrigin) {
-      return errorPage(403, 'Prohibido', `Origen no válido (${esc(String(origin))} / esperado ${esc(url.origin)}).`);
-    }
+    if (!sameOrigin) return errorPage(403, 'Prohibido', 'Origen no válido.');
     return post(request, db, url, path, deps, auth.email);
   }
-  if (method !== 'GET' && method !== 'HEAD') return errorPage(405, 'Método no permitido');
 
   // Solo un GET consume el flash; HEAD lo deja para el GET de verdad.
   const fl = method === 'GET' ? readFlash(request, url) : { present: false, flash: null };

@@ -1,7 +1,7 @@
 /**
  * inbox.ts - SQL del buzon (tabla contact_messages, migracion 0003). Sin HTML.
  * Las consultas LANZAN si la tabla no existe: quien llama decide el aviso
- * (isMissingTable). Solo countNewSafe y contactMessages30d toleran la ausencia.
+ * (isMissingTable). Solo countNewSafe y contactMessagesSince no lanzan nunca.
  */
 import type { D1Like } from '../db';
 import { isMissingTable } from './audit';
@@ -89,13 +89,17 @@ export async function countNewSafe(db: D1Like): Promise<number | null> {
   }
 }
 
-/** Mensajes recibidos desde `since`; null SOLO si la tabla no existe (el resumen cae a los eventos). */
+/**
+ * Mensajes recibidos desde `since`. null si la tabla no existe (el resumen cae
+ * a los eventos) o si D1 falla (aviso fijo, sin el texto del error): un fallo
+ * aqui no tumba el Resumen con un 500.
+ */
 export async function contactMessagesSince(db: D1Like, since: number): Promise<number | null> {
   try {
     const row = await db.prepare('SELECT COUNT(*) AS n FROM contact_messages WHERE created_at >= ?').bind(since).first<{ n: number }>();
     return row?.n ?? 0;
   } catch (e) {
-    if (isMissingTable(e)) return null;
-    throw e;
+    if (!isMissingTable(e)) console.warn('[admin] recuento de mensajes omitido: error de D1');
+    return null;
   }
 }

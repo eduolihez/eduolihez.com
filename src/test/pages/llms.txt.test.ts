@@ -151,3 +151,14 @@ describe('GET /llms.txt - politica de privacidad', () => {
     expect(body).not.toMatch(/https:\/\/eduolihez\.com\/[^\s]*[<>]/);
   });
 });
+
+describe('GET /llms.txt · casos', () => {
+  it('lista los casos con su fuente y sin restos de la tabla', async () => {
+    const body = await GET({} as APIContext).text();
+    expect(body).toContain('## Casos');
+    expect(body).toContain('Fuente: [');
+    expect(body).toContain('/casos/');
+    expect(body).not.toMatch(/\bE-\d{2}\b/);
+    expect(body).not.toMatch(/evidencias/i);
+  });
+});

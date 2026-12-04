@@ -19,7 +19,7 @@ export const seoOverrides: Record<string, SeoOverride> = {
     description: 'Security+, SC-200, CySA+ y BTL1: qué aporta cada certificación en un primer puesto SOC, cuáles dejar para después y qué pesa más que un título.',
   },
   'ransomware-que-hacer-en-las-primeras-24-horas': {
-    description: 'Qué hacer ante un ransomware: aislar equipos, cortar accesos, proteger copias, guardar evidencias, avisar a la AEPD en 72 h y recuperar.',
+    description: 'Qué hacer ante un ransomware: aislar equipos, cortar accesos, proteger copias, conservar pruebas, avisar a la AEPD en 72 h y recuperar.',
   },
   'he-hecho-clic-en-un-phishing-que-hacer-ahora': {
     description: 'Qué hacer en los primeros minutos tras hacer clic en un phishing, según lo ocurrido: solo clic, contraseña, fichero abierto o datos bancarios.',

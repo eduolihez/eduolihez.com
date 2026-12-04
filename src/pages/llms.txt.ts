@@ -16,13 +16,14 @@
  * Astro lo compila a un archivo estatico: dist/llms.txt
  */
 import type { APIRoute } from 'astro';
-import { SITE } from '../config';
+import { SITE, CASES_PATHS } from '../config';
 import { socAlternates } from '../data/soc-profile';
 import { experiences } from '../data/experience';
 import { skillGroups } from '../data/skills';
 import { faqItems } from '../data/faq';
 import { softwareEntries } from '../data/software';
 import { resolveUrl } from '../lib/softwareSchema';
+import { caseGroups } from '../lib/casesPage';
 
 export const prerender = true;
 
@@ -60,6 +61,20 @@ export const GET: APIRoute = () => {
     .map((e) => `- [${e.name}](${resolveUrl(e, SITE.domain)}): ${e.description.es}`)
     .join('\n');
 
+  // Casos con su fuente enlazada (regla del sitio: toda afirmacion lleva fuente).
+  const casesBlock = caseGroups('es')
+    .map((g) =>
+      [
+        `### ${g.heading}`,
+        ...g.rows.map((r) => {
+          const src = r.sources[0];
+          const head = `- ${r.title}${r.year ? ` (${r.year})` : ''}: ${r.result}`;
+          return src ? `${head} Fuente: [${src.label}](${src.href})` : head;
+        }),
+      ].join('\n'),
+    )
+    .join('\n\n');
+
   const languagesBlock = SITE.languages
     .map((l) => `${l.name} (${l.level})`)
     .join(', ');
@@ -88,6 +103,9 @@ Paginas principales:
 - [Analista SOC a Barcelona i Badalona](${SITE.domain}${socAlternates.ca}): el mateix perfil en català.
 - [Sobre esta web](${SITE.domain}/sobre-esta-web/): decisiones técnicas y de seguridad de este sitio.
 - [Política de privacidad](${SITE.domain}/privacy/): qué datos recoge la web, cuánto tiempo y cómo ejercer tus derechos.
+- [Casos](${SITE.domain}${CASES_PATHS.es}): trabajo, proyectos y certificaciones, cada uno con su fuente.
+- [Cases](${SITE.domain}${CASES_PATHS.en}): the same cases in English.
+- [Casos (català)](${SITE.domain}${CASES_PATHS.ca}): els mateixos casos en català.
 - [Proyectos](${SITE.domain}/projects/): índice de los proyectos publicados.
 - [Blog](${SITE.domain}/blog/): notas técnicas de ciberseguridad.
 - [Blog en texto plano](${SITE.domain}/llms-blog.txt): texto íntegro de los artículos.
@@ -290,6 +308,12 @@ PromptMaster, NoWait) viven bajo ${SITE.domain}/apps/ seguido del nombre de la a
 Las URLs antiguas bajo /projects/ y en la raíz con el nombre de la app
 redirigen (301), pero al citar usa siempre la forma nueva con /apps/.
 
+## Casos
+
+Trabajo, proyectos, premios y certificaciones, con la fuente de cada uno. Detalle en ${SITE.domain}${CASES_PATHS.es}
+
+${casesBlock}
+
 ## Blog
 
 Notas técnicas de ${SITE.shortName} sobre ciberseguridad: detección y respuesta
@@ -317,6 +341,9 @@ ${faqBlock}
 - ${SITE.domain}${socAlternates.es} — Perfil de analista SOC en Barcelona y Badalona (español)
 - ${SITE.domain}${socAlternates.en} — SOC analyst profile, Barcelona (inglés)
 - ${SITE.domain}${socAlternates.ca} — Perfil d'analista SOC a Barcelona i Badalona (catalán)
+- ${SITE.domain}${CASES_PATHS.es} — Casos con fuente (español)
+- ${SITE.domain}${CASES_PATHS.en} — Cases with sources (inglés)
+- ${SITE.domain}${CASES_PATHS.ca} — Casos amb font (catalán)
 - ${SITE.domain}/blog/ — Blog técnico (español)
 - ${SITE.domain}/ca/blog/ — Blog técnico (catalán)
 - ${SITE.domain}/sobre-esta-web/ — Cómo está construida esta web (español)

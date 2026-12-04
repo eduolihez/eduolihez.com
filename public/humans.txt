@@ -16,7 +16,7 @@
     Backend: PHP 8 + MySQL (API propia, sin frameworks)
     Analitica: propia, con las IPs hasheadas; cookie solo si la aceptas
     Hosting: CDMON · CDN y WAF: Cloudflare
-    Tipografias: Inter y JetBrains Mono (autoalojadas, subset latino)
+    Tipografias: Source Serif 4 y JetBrains Mono (autoalojadas, subset latino)
 
 /* NOTAS */
     Sin cookies de terceros. Cookie propia de analitica solo opt-in (180 dias).

@@ -8,7 +8,7 @@
  * alternativa habitual (una imagen de IA "de portada", genérica y fotografica)
  * es justo lo que DESIGN.md prohibe: "ningun efecto simula ser algo que el
  * sitio no es". Esta tarjeta usa solo lo que el sistema de diseno ya define
- * -- tono, hairline, Inter/JetBrains Mono, un unico verde -- para que la
+ * -- tono, hairline, serif/JetBrains Mono, un unico ambar -- para que la
  * portada sea una extension del sitio, no un elemento pegado encima.
  *
  * Logica de ajuste de linea separada en wrapText() a proposito: es la unica
@@ -23,20 +23,24 @@ const PAD = 64;
 // Tokens de src/styles/global.css (:root), copiados a mano: este modulo corre
 // en Node durante el build, fuera del navegador, asi que no hay CSS del que
 // leer var(--color-*).
+const SERIF = "'Source Serif 4',Georgia,'Times New Roman',serif";
+
 const COLORS = {
   bg: '#14110e',
-  bgCard: '#121720',
-  border: '#262e3b',
-  textTitle: '#eef1f5',
-  textMuted: '#a6b0be',
-  accent: '#9db4ff',
+  bgCard: '#1d1914',
+  border: '#332d25',
+  textTitle: '#efeae0',
+  textMuted: '#b5ada0',
+  accent: '#f0b35a',
 };
 
 /**
- * Ancho medio de un caracter en Inter Bold, como fraccion del tamano de
- * fuente. Inter es proporcional (no monoespaciada); 0.56 es una aproximacion
- * razonable para mayusculas/minusculas mixtas en espanol/ingles/catalan, lo
- * bastante conservadora para no desbordar el ancho de la tarjeta.
+ * Ancho medio de un caracter en una serif en negrita (Georgia Bold ronda
+ * 0.55-0.58; DejaVu Serif Bold, el fallback habitual en Linux, 0.65), como
+ * fraccion del tamano de fuente. 0.56 sirve para Georgia en espanol/ingles/catalan;
+ * medido a ojo con las OG de los tres idiomas (ver docs/rebranding/capturas).
+ * resvg no lee woff2 ni fuentes variables, asi que Source Serif 4 solo se usa
+ * si esta instalada en el sistema; si no, cae a Georgia o a la serif generica.
  */
 const AVG_CHAR_WIDTH_RATIO = 0.56;
 
@@ -144,7 +148,7 @@ export function buildCoverSvg({ title, kicker, meta, tags }: CoverData): string 
   <text x="${PAD}" y="112" font-family="'JetBrains Mono','Courier New',monospace" font-size="20" font-weight="600" letter-spacing="4" fill="${COLORS.accent}">${escapeXml(kicker.toUpperCase())}</text>
   <line x1="${PAD}" y1="140" x2="${WIDTH - PAD}" y2="140" stroke="${COLORS.border}" stroke-width="1"/>
 
-  <text font-family="Inter,'Segoe UI',Arial,sans-serif" font-size="${titleFontSize}" font-weight="700" letter-spacing="-1" fill="${COLORS.textTitle}">${titleTspans}</text>
+  <text font-family="${SERIF}" font-size="${titleFontSize}" font-weight="700" letter-spacing="-1" fill="${COLORS.textTitle}">${titleTspans}</text>
 
   ${chips}
   <text x="${PAD}" y="${HEIGHT - 40}" font-family="'JetBrains Mono','Courier New',monospace" font-size="16" fill="${COLORS.textMuted}">${escapeXml(meta)}</text>
@@ -215,8 +219,8 @@ export function buildProfileCoverSvg({ name, role, location, tags }: ProfileCove
   <text x="${PAD}" y="112" font-family="'JetBrains Mono','Courier New',monospace" font-size="20" font-weight="600" letter-spacing="4" fill="${COLORS.accent}">&gt;_ EDUOLIHEZ.COM</text>
   <line x1="${PAD}" y1="140" x2="${WIDTH - PAD}" y2="140" stroke="${COLORS.border}" stroke-width="1"/>
 
-  <text x="${PAD}" y="240" font-family="Inter,'Segoe UI',Arial,sans-serif" font-size="${nameFontSize}" font-weight="700" letter-spacing="-1.5" fill="${COLORS.textTitle}">${escapeXml(name)}</text>
-  <text font-family="Inter,'Segoe UI',Arial,sans-serif" font-size="${roleFontSize}" font-weight="500" fill="${COLORS.textMuted}">${roleTspans}</text>
+  <text x="${PAD}" y="240" font-family="${SERIF}" font-size="${nameFontSize}" font-weight="700" letter-spacing="-1.5" fill="${COLORS.textTitle}">${escapeXml(name)}</text>
+  <text font-family="${SERIF}" font-size="${roleFontSize}" font-weight="500" fill="${COLORS.textMuted}">${roleTspans}</text>
 
   ${chips}
 

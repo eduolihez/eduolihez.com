@@ -39,10 +39,23 @@ const settingsUrl = `/data/settings.${lang}.json`;
     </div>
     <div class="hero-acts">
       <a href="#contacto" class="btn-primary">{t('hero.cta.contact')}</a>
-      <button type="button" class="btn-ghost" data-cv-open aria-haspopup="dialog" aria-controls="cv-modal">
-        <Icon name="download" class="h-4 w-4 shrink-0" />
-        {t('hero.cta.cv')}
-      </button>
+      <span class="hero-cv">
+        <a href={SITE.cv[lang]} download class="btn-ghost">
+          <Icon name="download" class="h-4 w-4 shrink-0" />
+          {t('hero.cta.cv')}
+        </a>
+        <button
+          type="button"
+          class="btn-ghost"
+          data-cv-open
+          aria-haspopup="dialog"
+          aria-controls="cv-modal"
+          aria-label={t('cv.modal.other')}
+          title={t('cv.modal.other')}
+        >
+          <Icon name="languages" class="h-4 w-4 shrink-0" />
+        </button>
+      </span>
       <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer" class="btn-ghost">
         <Icon name="linkedin" class="h-4 w-4 shrink-0" />
         {t('hero.cta.linkedin')}

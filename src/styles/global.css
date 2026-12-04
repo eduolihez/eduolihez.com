@@ -884,6 +884,19 @@
 .hero-acts > * {
   white-space: nowrap;
 }
+/* CV: enlace al PDF del idioma de la pagina + boton "otros idiomas" pegado. */
+.hero-cv {
+  display: flex;
+}
+.hero-cv > a {
+  flex: 1 1 auto;
+}
+.hero-cv > button {
+  flex: 0 0 auto;
+  min-width: 3rem;
+  padding-inline: 0.75rem;
+  margin-left: -1px;
+}
 @media (max-width: 639px) {
   /* "Descarregar CV" + icono cabe en media fila a 360 px. */
   .hero-acts > * {

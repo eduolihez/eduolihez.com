@@ -160,8 +160,14 @@ export const SITE = {
     },
   ],
 
-  // Foto de perfil (en /public, se sirve desde la raiz). El CV no tiene PDF:
-  // los botones "Descargar CV" abren el aviso de src/components/CvModal.astro.
+  // CV en PDF, uno por idioma (en /public/cv). El boton del hero baja el del
+  // idioma de la pagina; el selector de src/components/CvModal.astro ofrece los tres.
+  cv: {
+    es: '/cv/eduardo-olivares-cv-es.pdf',
+    en: '/cv/eduardo-olivares-cv-en.pdf',
+    ca: '/cv/eduardo-olivares-cv-ca.pdf',
+  },
+  // Foto de perfil (en /public, se sirve desde la raiz).
   avatar: '/img/eduardo.webp',
   // Miniatura 144x144 (2x de los 72 px del hero) para las vistas pequenas:
   // la de 800 px pesa 30 KB y queda solo para Schema.org y redes.

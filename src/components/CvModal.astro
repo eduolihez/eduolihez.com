@@ -1,8 +1,9 @@
 ---
 /**
- * <CvModal /> - Aviso "CV en actualizacion". Se pinta una vez en BaseLayout y
- * lo abre cualquier elemento con [data-cv-open] (hero, pie, paleta). La logica
- * vive en src/scripts/cvModal.ts.
+ * <CvModal /> - Selector de idioma del CV. Se pinta una vez en BaseLayout y lo
+ * abre cualquier elemento con [data-cv-open] (boton "otros idiomas" del hero,
+ * pie, paleta, autor de los posts). El idioma de la pagina va primero y
+ * marcado; los otros dos, debajo. La logica vive en src/scripts/cvModal.ts.
  */
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
@@ -14,6 +15,10 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+
+// Nombres de cada idioma en su propio idioma: se reconocen en cualquier version.
+const NAMES: Record<Lang, string> = { es: 'Castellano', en: 'English', ca: 'Català' };
+const order = [lang, ...(['es', 'en', 'ca'] as Lang[]).filter((l) => l !== lang)];
 ---
 
 <div id="cv-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="cv-modal-title">
@@ -32,17 +37,25 @@ const t = useTranslations(lang);
         {t('cv.modal.body')}
       </p>
 
-
-      <div class="mt-6 flex flex-col sm:flex-row gap-3 w-full">
-        <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer" class="btn-primary flex-1 text-sm flex items-center justify-center gap-2">
-          <Icon name="linkedin" class="h-4 w-4" />
-          {t('cv.modal.linkedin')}
-        </a>
-        <a href={`mailto:${SITE.social.email}`} class="btn-ghost flex-1 text-sm flex items-center justify-center gap-2">
-          <Icon name="mail" class="h-4 w-4" />
-          {t('cv.modal.email')}
-        </a>
-      </div>
+      <ul class="mt-6 flex flex-col gap-3">
+        {
+          order.map((l, i) => (
+            <li>
+              <a
+                href={SITE.cv[l]}
+                download
+                hreflang={l}
+                lang={l}
+                class={`${i === 0 ? 'btn-primary' : 'btn-ghost'} w-full text-sm flex items-center justify-center gap-2`}
+              >
+                <Icon name="download" class="h-4 w-4 shrink-0" />
+                <span>{NAMES[l]} · PDF</span>
+                {i === 0 && <span class="text-xs opacity-80">({t('cv.modal.current')})</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
       <button type="button" id="cv-modal-btn-close" class="btn-ghost mt-3 w-full text-sm">
         {t('cv.modal.close')}
       </button>

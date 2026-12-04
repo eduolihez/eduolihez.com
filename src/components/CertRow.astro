@@ -9,8 +9,10 @@ import type { CertificationSummary } from '../lib/certifications';
 
 interface Props {
   cert: CertificationSummary;
+  /** Aviso para lectores de pantalla cuando la fila abre la credencial en otra pestana. */
+  newTab?: string;
 }
-const { cert: c } = Astro.props;
+const { cert: c, newTab } = Astro.props;
 const link = safeUrl(c.credential_url);
 const Tag = link ? 'a' : 'div';
 ---
@@ -28,5 +30,6 @@ const Tag = link ? 'a' : 'div';
       <span class="cert-year">{c.issue_date}</span>
     </span>
     <span class="cert-name block text-sm font-semibold text-text-title">{c.name}</span>
+    {link && newTab && <span class="sr-only"> {newTab}</span>}
   </span>
 </Tag>

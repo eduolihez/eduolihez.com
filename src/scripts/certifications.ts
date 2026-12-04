@@ -20,6 +20,8 @@ interface CertLabels {
   empty: string;
   countLabel: string;
   verify?: string;
+  /** Aviso para lectores de pantalla en las filas que abren otra pestana. */
+  newTab?: string;
 }
 
 interface Certification {
@@ -238,6 +240,12 @@ export function initCerts(): void {
     name.textContent = c.name || '';
     text.appendChild(meta);
     text.appendChild(name);
+    if (href && labels.newTab) {
+      const note = document.createElement('span');
+      note.className = 'sr-only';
+      note.textContent = ` ${labels.newTab}`;
+      text.appendChild(note);
+    }
     row.appendChild(text);
     return row;
   }

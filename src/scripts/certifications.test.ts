@@ -164,6 +164,32 @@ describe('initCerts()', () => {
     expect(linked.getAttribute('rel')).toBe('noopener noreferrer');
     expect(plain.tagName).toBe('DIV');
     expect(bad.tagName).toBe('DIV');
+    // Sin newTab en las etiquetas no hay aviso.
+    expect(linked.querySelector('.sr-only')).toBeNull();
+  });
+
+  it('avisa de la pestana nueva solo en las filas con enlace (mismo marcado que CertRow)', async () => {
+    const grid = setupGrid();
+    grid.dataset.labels = JSON.stringify({ ...JSON.parse(grid.dataset.labels!), newTab: '(se abre en una pestaña nueva)' });
+    mockFetchOnce({
+      ok: true,
+      json: () =>
+        Promise.resolve([
+          { ...sampleCert, credential_url: 'https://www.credly.com/badges/abc' },
+          { ...sampleCert, name: 'Sin enlace' },
+        ]),
+    });
+
+    initCerts();
+    await vi.waitFor(() => expect(grid.querySelectorAll('.cert-row').length).toBe(2));
+
+    const [linked, plain] = Array.from(grid.querySelectorAll('.cert-row'));
+    const note = linked.querySelector('.min-w-0 > .cert-name + .sr-only');
+    expect(note?.textContent).toBe(' (se abre en una pestaña nueva)');
+    expect(plain.querySelector('.sr-only')).toBeNull();
+
+    const astro = readFileSync(join(process.cwd(), 'src/components/CertRow.astro'), 'utf8');
+    expect(astro).toMatch(/cert-name[^\n]*<\/span>\s*\{link && newTab && <span class="sr-only"> \{newTab\}<\/span>\}/);
   });
 
   it('sin logo en la API pinta el sello neutro, nunca una imagen inventada', async () => {

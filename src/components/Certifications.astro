@@ -43,6 +43,7 @@ const labels = {
   empty: t('certs.empty'),
   countLabel: t('certs.count.label'),
   verify: t('certs.verify'),
+  newTab: t('cases.newTab'),
 };
 ---
 
@@ -76,14 +77,14 @@ const labels = {
         data-api={apiUrl}
         data-labels={JSON.stringify(labels)}
       >
-        {ssrCerts.slice(0, FEATURED).map((c) => <CertRow cert={c} />)}
+        {ssrCerts.slice(0, FEATURED).map((c) => <CertRow cert={c} newTab={labels.newTab} />)}
         {
           ssrCerts.length > FEATURED && (
             <details class="certs-more">
               <summary class="certs-more-summary">
                 {pick('Ver todas', 'Veure-les totes', 'Show all')} ({ssrCerts.length})
               </summary>
-              {ssrCerts.slice(FEATURED).map((c) => <CertRow cert={c} />)}
+              {ssrCerts.slice(FEATURED).map((c) => <CertRow cert={c} newTab={labels.newTab} />)}
             </details>
           )
         }

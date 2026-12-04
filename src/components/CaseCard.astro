@@ -1,0 +1,58 @@
+---
+/**
+ * <CaseCard /> - Una fila de caso: tipo (texto en mono, sin color), titulo,
+ * alcance y resultado en una linea cada uno, ano si consta y enlace «Fuente»
+ * visible a la primera fuente; las demas en un <details> (sin JS).
+ * Ancla: id del caso (#id). Datos: caseRow() de src/lib/casesPage.ts.
+ */
+import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+import type { CaseRow } from '../lib/casesPage';
+import { casesCopy } from '../lib/casesPage';
+
+interface Props {
+  row: CaseRow;
+  lang: Lang;
+}
+const { row, lang } = Astro.props;
+const t = useTranslations(lang);
+const c = casesCopy[lang];
+const [first, ...rest] = row.sources;
+const ext = (href: string) =>
+  href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+<article id={row.id} class="case-card" data-kind={row.kind}>
+  <p class="case-meta">
+    <span>{t(`cases.kind.${row.kind}`)}</span>
+    {row.year && <span class="case-year">{row.year}</span>}
+  </p>
+  <h3 class="case-title">{row.title}</h3>
+  <p class="case-line"><span class="case-label">{c.scope}.</span> {row.scope}</p>
+  <p class="case-line"><span class="case-label">{c.result}.</span> {row.result}</p>
+  {
+    first && (
+      <p class="case-src">
+        <a href={first.href} {...ext(first.href)}>
+          {t('cases.source')}: {first.label}
+        </a>
+      </p>
+    )
+  }
+  {
+    rest.length > 0 && (
+      <details class="case-more">
+        <summary>{t('cases.more').replace('{n}', String(rest.length))}</summary>
+        <ul>
+          {rest.map((s) => (
+            <li>
+              <a href={s.href} {...ext(s.href)}>
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )
+  }
+</article>

@@ -1,0 +1,28 @@
+---
+/**
+ * <CaseList /> - Lista vertical de casos (una fila por caso, reglas de 1 px).
+ * Sin `cases`, pinta los destacados de config.ts (maximo `limit`).
+ */
+import type { Lang } from '../i18n/ui';
+import { featuredCases, type Case } from '../config';
+import { caseRow } from '../lib/casesPage';
+import CaseCard from './CaseCard.astro';
+
+interface Props {
+  lang: Lang;
+  cases?: readonly Case[];
+  limit?: number;
+}
+const { lang, cases = featuredCases(), limit = 5 } = Astro.props;
+const rows = cases.slice(0, limit).map((c) => caseRow(c, lang));
+---
+
+<ul class="case-list">
+  {
+    rows.map((row) => (
+      <li>
+        <CaseCard row={row} lang={lang} />
+      </li>
+    ))
+  }
+</ul>

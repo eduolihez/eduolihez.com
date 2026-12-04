@@ -1,0 +1,57 @@
+---
+/**
+ * <CaseIndex /> - Indice de todos los casos agrupados por tipo (h2 por grupo,
+ * misma <CaseCard /> que la portada, ancla #id por caso). Hoy se sirve en las
+ * rutas antiguas de evidencias (CASES_INDEX_PATHS); la tarea 04 lo mueve.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Lang } from '../i18n/ui';
+import { CASES_INDEX_PATHS } from '../config';
+import { caseGroups, casesCopy } from '../lib/casesPage';
+import CaseCard from './CaseCard.astro';
+
+interface Props {
+  lang: Lang;
+  paths?: Record<Lang, string>;
+}
+const { lang, paths = CASES_INDEX_PATHS } = Astro.props;
+const c = casesCopy[lang];
+const groups = caseGroups(lang);
+const home = lang === 'es' ? '/' : `/${lang}/`;
+---
+
+<BaseLayout
+  title={c.title}
+  description={c.description}
+  lang={lang}
+  path={paths[lang]}
+  withFaq={false}
+  alternates={paths}
+  breadcrumbName={c.crumb}
+>
+  <section class="border-b border-bg-border py-14 sm:py-20">
+    <div class="container-page">
+      <a href={home} class="back-link no-print">{c.back}</a>
+      <div class="doc-head">
+        <h1 class="page-title">{c.h1}</h1>
+        <p class="page-lede">{c.lede}</p>
+      </div>
+      {
+        groups.map((g) => (
+          <section class="case-group" aria-labelledby={`grupo-${g.kind}`}>
+            <h2 id={`grupo-${g.kind}`} class="case-group-title">
+              {g.heading}
+            </h2>
+            <ul class="case-list">
+              {g.rows.map((row) => (
+                <li>
+                  <CaseCard row={row} lang={lang} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

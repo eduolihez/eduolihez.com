@@ -1,0 +1,41 @@
+---
+/**
+ * <StartHere /> - Lista corta de entradas del blog (titulo, fecha ISO y una
+ * linea de descripcion si la hay). Sin imagenes. La usa BlogPreview para
+ * «Lo ultimo» y «Para empezar».
+ */
+import type { Lang } from '../i18n/ui';
+import type { PostSummary } from '../lib/posts';
+
+interface Props {
+  lang: Lang;
+  heading: string;
+  posts: readonly PostSummary[];
+}
+const { lang, heading, posts } = Astro.props;
+const base = lang === 'es' ? '/blog/post/' : `/${lang}/blog/post/`;
+---
+
+{
+  posts.length > 0 && (
+    <div class="post-block">
+      <h3 class="post-block-title">{heading}</h3>
+      <ul class="post-list">
+        {posts.map((p) => {
+          const iso = p.published_at.slice(0, 10);
+          return (
+            <li>
+              <a href={`${base}${encodeURIComponent(p.slug)}/`} class="post-item">
+                <span class="post-item-title">{p.title}</span>
+                <time class="post-item-date" datetime={iso}>
+                  {iso}
+                </time>
+                {p.summary && <span class="post-item-desc">{p.summary}</span>}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  )
+}

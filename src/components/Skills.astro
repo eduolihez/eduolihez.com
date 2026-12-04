@@ -1,9 +1,10 @@
 ---
 /**
- * <Skills /> - Habilidades agrupadas por categoria, como un glosario denso:
- * categoria (con su icono) a la izquierda y sus habilidades en una linea que
- * fluye a la derecha. Sin carrusel, sin ventana, sin JS. Cada grupo enlaza
- * su respaldo (caso, repositorio o pagina).
+ * <Skills /> - Habilidades (#habilidades) como hoja de especimen: cuatro
+ * columnas sobre la reticula (una en movil), cada una con su numero en mono,
+ * la categoria en el titular condensado, las habilidades una por linea en
+ * mono y el respaldo (caso, repositorio o pagina) al pie. Forma distinta a
+ * las filas de casos y al indice de proyectos. Sin JS.
  *
  * SEO/GEO: las habilidades estan todas en el HTML estatico. La lista tambien
  * viaja en el JSON-LD (Seo.astro) y en /llms.txt.
@@ -14,46 +15,143 @@ import { skillGroups, skillRefHref } from '../data/skills';
 
 interface Props {
   lang: Lang;
+  /** Numero de seccion (el de la navegacion). */
+  n?: string;
 }
-const { lang } = Astro.props;
+const { lang, n = '05' } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<section id="habilidades" class="border-b border-bg-border py-14 sm:py-16">
-  <div class="container-page">
-    <div class="sec-head">
-      <h2 class="section-title">{t('skills.title')}</h2>
-      <p class="section-subtitle">{t('skills.subtitle')}</p>
-    </div>
+<section id="habilidades" class="skills-sec" aria-labelledby="habilidades-title">
+  <header class="sec-head">
+    <p class="sec-no">{n}</p>
+    <h2 id="habilidades-title" class="sec-title">{t('skills.title')}</h2>
+    <p class="sec-aside">{t('skills.subtitle')}</p>
+  </header>
 
-    <dl class="border-y border-bg-border">
-      {
-        skillGroups.map((group) => (
-          <div class="grid gap-x-8 gap-y-1.5 border-b border-bg-border py-3.5 last:border-b-0 sm:grid-cols-[14rem_1fr]">
-            <dt class="text-sm font-semibold leading-snug text-text">
-              {pick(group.category, lang)}
-            </dt>
-            <dd>
-              <ul class="dot-list skills-list text-sm leading-relaxed text-text-muted">
-                {group.items.map((item) => (
-                  <li>{item}</li>
+  <dl class="skills-sheet">
+    {
+      skillGroups.map((group, i) => (
+        <div class="skill-col">
+          <dt>
+            <span class="skill-i mono-data">{n}.{i + 1}</span>
+            <span class="skill-cat">{pick(group.category, lang)}</span>
+          </dt>
+          <dd>
+            <ul class="skill-items mono-data">
+              {group.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            {group.refs && group.refs.length > 0 && (
+              <p class="skill-refs mono-data">
+                <span>{t('skills.evidence')}:</span>
+                {group.refs.map((ref, j) => (
+                  <>
+                    {j > 0 ? ', ' : ' '}
+                    <a href={skillRefHref(ref, lang)}>{ref.label}</a>
+                  </>
                 ))}
-              </ul>
-              {group.refs && group.refs.length > 0 && (
-                <p class="mt-2 text-xs text-text-muted">
-                  <span class="font-mono">{t('skills.evidence')}:</span>
-                  {group.refs.map((ref, i) => (
-                    <>
-                      {i > 0 ? ', ' : ' '}
-                      <a href={skillRefHref(ref, lang)} class="skills-ref text-accent underline underline-offset-2">{ref.label}</a>
-                    </>
-                  ))}
-                </p>
-              )}
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
-  </div>
+              </p>
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
 </section>
+
+<style>
+  .skills-sec {
+    position: relative;
+    padding: clamp(64px, 8vw, 120px) var(--m) 40px;
+    scroll-margin-top: 56px;
+  }
+  .skills-sec .sec-title {
+    font-size: min(var(--fs-sec), 160px);
+  }
+  .skills-sheet {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    margin-top: clamp(32px, 4vw, 56px);
+    border-top: 1px solid var(--text);
+  }
+  .skill-col {
+    grid-column: span 3;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 10px 32px;
+    border-bottom: 1px solid var(--bg-border);
+  }
+  .skill-col + .skill-col {
+    border-left: 1px solid var(--bg-border);
+  }
+  .skill-col:nth-child(4n + 1) {
+    border-left: 0;
+  }
+  .skill-col dt {
+    display: grid;
+    gap: 10px;
+  }
+  .skill-i {
+    color: var(--accent);
+  }
+  .skill-cat {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 2.4vw, 38px);
+    line-height: 0.95;
+    font-weight: 750;
+    font-stretch: 72%;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  .skill-col dd {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .skill-items {
+    margin-top: 18px;
+    border-top: 1px solid var(--bg-border);
+  }
+  .skill-items li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--bg-border);
+    font-size: 15px;
+  }
+  .skill-refs {
+    margin-top: auto;
+    padding-top: 18px;
+    color: var(--text-muted);
+  }
+  .skill-refs a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .skill-refs a:hover {
+    color: var(--text);
+  }
+
+  @media (max-width: 1024px) and (min-width: 761px) {
+    .skill-col {
+      grid-column: span 6;
+    }
+    .skill-col:nth-child(odd) {
+      border-left: 0;
+    }
+  }
+  @media (max-width: 760px) {
+    .skills-sec .sec-title {
+      font-size: min(var(--fs-sec), 19vw);
+    }
+    .skill-col {
+      grid-column: 1 / -1;
+      padding: 14px 8px 28px;
+      border-left: 0;
+    }
+    .skill-col + .skill-col {
+      border-left: 0;
+    }
+  }
+</style>

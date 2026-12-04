@@ -35,9 +35,11 @@ describeDist('CSP en dist/', () => {
       expect(p.get('base-uri')).toEqual(["'self'"]);
       expect(p.has('default-src')).toBe(true);
       expect([...p.values()].flat()).not.toContain("'unsafe-eval'");
-      // B5: sin Cloudflare Insights; Formspree y Turnstile se quedan.
-      const html = readFileSync(distPath(page), 'utf8');
-      expect(html).not.toContain('cloudflareinsights.com');
+      // Formspree y Turnstile se quedan; el beacon de Cloudflare Web Analytics se permite
+      // (script-src y connect-src) sin abrir 'unsafe-inline' en scripts.
+      expect(p.get('script-src')).toContain('https://static.cloudflareinsights.com');
+      expect(p.get('connect-src')).toContain('https://cloudflareinsights.com');
+      expect(p.get('script-src')).not.toContain("'unsafe-inline'");
       expect(p.get('connect-src')).toEqual(expect.arrayContaining(['https://formspree.io', 'https://challenges.cloudflare.com']));
       expect(p.get('script-src')).toContain('https://challenges.cloudflare.com');
     });

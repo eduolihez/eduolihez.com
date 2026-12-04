@@ -40,10 +40,12 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self' data: https:",
         "font-src 'self'",
-        // static.cloudflareinsights.com se quito (B5): no se inyecta el beacon de Web
-        // Analytics. Si se activa (SITE.cfBeaconToken), hay que volver a permitirlo aqui
-        // y en scriptDirective.
-        "connect-src 'self' https://formspree.io https://challenges.cloudflare.com",
+        // Cloudflare Web Analytics: Cloudflare inyecta el beacon en el borde
+        // (static.cloudflareinsights.com) y envia las medidas a cloudflareinsights.com.
+        // Sin estos dos origenes la consola da un error de CSP y Lighthouse baja
+        // Buenas practicas. Alternativa: apagar la inyeccion en el panel de Cloudflare.
+        // El token del beacon no va en el repo.
+        "connect-src 'self' https://formspree.io https://challenges.cloudflare.com https://cloudflareinsights.com",
         // Turnstile (captcha del formulario) pinta su widget en un iframe.
         "frame-src https://challenges.cloudflare.com",
         "form-action 'self' https://formspree.io",
@@ -52,7 +54,7 @@ export default defineConfig({
       ],
       scriptDirective: {
         // Script de Turnstile (captcha del formulario, ver CLOUDFLARE.md seccion 4).
-        resources: ["'self'", 'https://challenges.cloudflare.com'],
+        resources: ["'self'", 'https://challenges.cloudflare.com', 'https://static.cloudflareinsights.com'],
       },
       styleDirective: {
         // Tailwind/estilos: permitimos estilos en linea (no ejecutan codigo).

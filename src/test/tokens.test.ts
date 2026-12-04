@@ -86,13 +86,18 @@ describe('tokens.css: bloques', () => {
       expect(light[k], k).toBeDefined();
     }
   });
-  it('paleta A «Informe»: papel calido y acento ambar en claro', () => {
-    expect(light['--bg']).toBe('#fbf9f4');
-    expect(light['--accent']).toBe('#8a4f00');
-    expect(darkAttr['--accent']).toBe('#f0b35a');
+  it('rediseno A «Editorial monocromo»: papel frio y un solo acento azul', () => {
+    expect(light['--bg']).toBe('#f0f2f2');
+    expect(light['--text']).toBe('#0b0c0e');
+    expect(light['--accent']).toBe('#0027ff');
+    // En oscuro, el mismo azul aclarado (el del bloque en tinta del boceto).
+    expect(darkAttr['--accent']).toBe('#8fa2ff');
+    expect(darkAttr['--accent']).toBe(light['--accent-on-ink']);
   });
-  it('--ink es la misma tinta en ambos temas', () => {
-    expect(darkAttr['--ink']).toBe(light['--ink']);
+  it('el bloque en tinta es igual en ambos temas', () => {
+    for (const k of ['--ink', '--on-ink', '--on-ink-muted', '--accent-on-ink', '--ink-line']) {
+      expect(darkAttr[k], k).toBe(light[k]);
+    }
   });
 });
 
@@ -135,8 +140,12 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
     ['--closed', '--bg-soft'],
     // Marcador (tinta invertida) sobre su fondo suave.
     ['--text', '--mark-soft'],
-    // Bandas de portada.
+    // Bloque en tinta (trayectoria): texto, gris y acento sobre --ink.
     ['--on-ink', '--ink'],
+    ['--on-ink-muted', '--ink'],
+    ['--accent-on-ink', '--ink'],
+    // Filas abiertas con hover/foco: texto --on-accent sobre --accent.
+    ['--on-accent', '--accent-hover'],
   ];
   it.each(aa)('%s sobre %s >= 4.5:1', (fg, bg) => {
     expect(contrast(t[fg], t[bg])).toBeGreaterThanOrEqual(4.5);

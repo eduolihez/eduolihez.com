@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Tokens de diseno, direccion A «Informe». Una sola fuente de verdad para el
-   tema claro y el oscuro.
+   Tokens de diseno, rediseno A «Editorial monocromo». Una sola fuente de
+   verdad para el tema claro y el oscuro.
 
    Resolucion del tema (por orden):
      1. <html data-theme="light|dark">  -> eleccion explicita (public/theme-init.js
@@ -8,91 +8,95 @@
      2. Sin atributo                    -> prefers-color-scheme del sistema.
    Por defecto manda el sistema; el boton solo guarda una eleccion si se pulsa.
 
-   Mundo: papel calido / tinta casi negra calida, un solo acento ambar, bordes
-   de 1 px, esquinas rectas, sin sombras ni degradados.
+   Mundo: papel gris frio / tinta casi negra, un solo acento azul electrico
+   (#0027ff en claro; en oscuro y sobre tinta, el mismo azul aclarado #8fa2ff
+   para pasar 4.5:1), gris para lo secundario, lineas de 1 px, sin sombras.
 
    Contraste (lo comprueba src/test/tokens.test.ts): texto, acento, apagados y
    estados >= 4.5:1 sobre --bg, --bg-soft y --bg-card; --on-accent sobre
    --accent >= 4.5:1; --on-mark sobre --mark >= 7:1; --control-border >= 3:1.
-   --mark es tinta invertida (mismo par que el boton primario); aun lo usan
-   Hero, Experience, ProjectLanding, Announcement y projects.ts.
-   --ink es la tinta fija de las bandas de portada (igual en ambos temas).
-   --shadow-card y --glow quedan a cero: la profundidad es un borde de 1 px.
+   --ink / --on-ink / --on-ink-muted / --accent-on-ink pintan el bloque en
+   tinta (iguales en ambos temas). --grid-line es el color de la reticula
+   visible (.grid-lines, rediseno.css): decorativa, sin requisito de contraste.
    Se publican como utilidades de Tailwind en global.css (@theme inline).
    ========================================================================== */
 
 :root {
-  --bg: #fbf9f4;
-  --bg-soft: #f2eee5;
-  --bg-card: #fbf9f4;
-  --bg-border: #d9d3c7;
-  --bg-border-hover: #bdb5a6;
-  --control-border: #7a7266;
+  --bg: #f0f2f2;
+  --bg-soft: #e5e8e9;
+  --bg-card: #f0f2f2;
+  --bg-border: #c9cdd0;
+  --bg-border-hover: #a4a9af;
+  --control-border: #6e737a;
 
-  --text: #1a1714;
-  --text-title: #1a1714;
-  --text-muted: #54504a;
-  --text-faint: #6b655c;
+  --text: #0b0c0e;
+  --text-title: #0b0c0e;
+  --text-muted: #55595f;
+  --text-faint: #5c6167;
 
-  --accent: #8a4f00;
-  --accent-hover: #6e3f00;
-  --accent-soft: #f5e6cc;
-  --on-accent: #ffffff;
+  --accent: #0027ff;
+  --accent-hover: #001dbf;
+  --accent-soft: #dce2ff;
+  --on-accent: #f0f2f2;
 
-  --mark: #1a1714;
-  --mark-hover: #35302a;
-  --mark-soft: #f2eee5;
-  --on-mark: #fbf9f4;
+  --mark: #0b0c0e;
+  --mark-hover: #2a2d31;
+  --mark-soft: #e5e8e9;
+  --on-mark: #f0f2f2;
 
-  --ink: #1a1714;
-  --on-ink: #fbf9f4;
-
+  --ink: #0b0c0e;
+  --on-ink: #f0f2f2;
+  --on-ink-muted: #a4a9af;
+  --accent-on-ink: #8fa2ff;
+  --ink-line: #3a3e44;
 
   --cyan: #0e7490;
   --violet: #6d44d8;
 
   --danger: #b3261e;
-  --warn: #8f5608;
+  --warn: #8a5207;
   --oss: #0b7050;
-  --wip: #8f5608;
+  --wip: #8a5207;
   --closed: #1b5cc0;
 
-  --scrim: rgb(26 23 20 / 0.55);
-  --grid-line: rgb(26 23 20 / 0.055);
+  --scrim: rgb(11 12 14 / 0.55);
+  --grid-line: #c9cdd0;
   --glow: transparent;
   --shadow-card: none;
-  --selection: #f3dcb4;
+  --selection: #b8c4ff;
 
   color-scheme: light;
 }
 
 /* --- Oscuro --------------------------------------------------------------- */
 :root[data-theme='dark'] {
-  --bg: #14110e;
-  --bg-soft: #1d1914;
-  --bg-card: #14110e;
-  --bg-border: #332d25;
-  --bg-border-hover: #4a4237;
-  --control-border: #857b6d;
+  --bg: #131518;
+  --bg-soft: #1b1e22;
+  --bg-card: #131518;
+  --bg-border: #2a2d31;
+  --bg-border-hover: #3a3e44;
+  --control-border: #8a8f96;
 
-  --text: #efeae0;
-  --text-title: #efeae0;
-  --text-muted: #b5ada0;
-  --text-faint: #9a9184;
+  --text: #f0f2f2;
+  --text-title: #f0f2f2;
+  --text-muted: #a4a9af;
+  --text-faint: #9399a0;
 
-  --accent: #f0b35a;
-  --accent-hover: #f6c987;
-  --accent-soft: #3a2a12;
-  --on-accent: #14110e;
+  --accent: #8fa2ff;
+  --accent-hover: #b5c2ff;
+  --accent-soft: #1c2452;
+  --on-accent: #0b0c0e;
 
-  --mark: #efeae0;
+  --mark: #f0f2f2;
   --mark-hover: #ffffff;
-  --mark-soft: #1d1914;
-  --on-mark: #14110e;
+  --mark-soft: #1b1e22;
+  --on-mark: #0b0c0e;
 
-  --ink: #1a1714;
-  --on-ink: #fbf9f4;
-
+  --ink: #0b0c0e;
+  --on-ink: #f0f2f2;
+  --on-ink-muted: #a4a9af;
+  --accent-on-ink: #8fa2ff;
+  --ink-line: #3a3e44;
 
   --cyan: #22d3ee;
   --violet: #a78bfa;
@@ -103,11 +107,11 @@
   --wip: #f59e0b;
   --closed: #60a5fa;
 
-  --scrim: rgb(5 4 3 / 0.72);
-  --grid-line: rgb(239 234 224 / 0.045);
+  --scrim: rgb(5 6 7 / 0.72);
+  --grid-line: #24272b;
   --glow: transparent;
   --shadow-card: none;
-  --selection: #4a3818;
+  --selection: #2b3a8c;
 
   color-scheme: dark;
 }
@@ -118,31 +122,33 @@
    tokens falla si los dos bloques oscuros dejan de ser identicos. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #14110e;
-    --bg-soft: #1d1914;
-    --bg-card: #14110e;
-    --bg-border: #332d25;
-    --bg-border-hover: #4a4237;
-    --control-border: #857b6d;
+    --bg: #131518;
+    --bg-soft: #1b1e22;
+    --bg-card: #131518;
+    --bg-border: #2a2d31;
+    --bg-border-hover: #3a3e44;
+    --control-border: #8a8f96;
 
-    --text: #efeae0;
-    --text-title: #efeae0;
-    --text-muted: #b5ada0;
-    --text-faint: #9a9184;
+    --text: #f0f2f2;
+    --text-title: #f0f2f2;
+    --text-muted: #a4a9af;
+    --text-faint: #9399a0;
 
-    --accent: #f0b35a;
-    --accent-hover: #f6c987;
-    --accent-soft: #3a2a12;
-    --on-accent: #14110e;
+    --accent: #8fa2ff;
+    --accent-hover: #b5c2ff;
+    --accent-soft: #1c2452;
+    --on-accent: #0b0c0e;
 
-    --mark: #efeae0;
+    --mark: #f0f2f2;
     --mark-hover: #ffffff;
-    --mark-soft: #1d1914;
-    --on-mark: #14110e;
+    --mark-soft: #1b1e22;
+    --on-mark: #0b0c0e;
 
-    --ink: #1a1714;
-    --on-ink: #fbf9f4;
-
+    --ink: #0b0c0e;
+    --on-ink: #f0f2f2;
+    --on-ink-muted: #a4a9af;
+    --accent-on-ink: #8fa2ff;
+    --ink-line: #3a3e44;
 
     --cyan: #22d3ee;
     --violet: #a78bfa;
@@ -153,11 +159,11 @@
     --wip: #f59e0b;
     --closed: #60a5fa;
 
-    --scrim: rgb(5 4 3 / 0.72);
-    --grid-line: rgb(239 234 224 / 0.045);
+    --scrim: rgb(5 6 7 / 0.72);
+    --grid-line: #24272b;
     --glow: transparent;
     --shadow-card: none;
-    --selection: #4a3818;
+    --selection: #2b3a8c;
 
     color-scheme: dark;
   }

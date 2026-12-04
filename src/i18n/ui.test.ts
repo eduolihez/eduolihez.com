@@ -48,3 +48,11 @@ describe('ui paridad', () => {
     expect(Object.keys(es).filter((k) => o[k] === es[k] && !SAME_OK[l].includes(k))).toEqual([]);
   });
 });
+
+describe('cases.newTab', () => {
+  it('presente en los 3 idiomas', () => {
+    for (const l of ['es', 'en', 'ca'] as const) {
+      expect((ui[l] as Record<string, string>)['cases.newTab']).toBeTruthy();
+    }
+  });
+});

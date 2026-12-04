@@ -214,7 +214,7 @@ export const SITE = {
   // Cloudflare Turnstile (captcha invisible del formulario). OPCIONAL.
   // Deja '' para desactivarlo. Si lo activas, pon aqui la CLAVE PUBLICA y la
   // secreta (TURNSTILE_SECRET) como Secret del Worker. challenges.cloudflare.com
-  // ya esta permitido en la CSP de public/_headers.
+  // ya esta permitido en la CSP (se define en astro.config.mjs).
   turnstileSiteKey: '0x4AAAAAAFm2qQAg_JPRQW2A',
 
   // Cloudflare Web Analytics. Cookieless, sin banner de consentimiento. Deja el placeholder para desactivarlo -- BaseLayout.astro
@@ -316,14 +316,14 @@ export function certCase(
     kind: 'certification',
     title: sameAll(c.name),
     scope: L(
-      `Certificación de ${c.issuer}, categoría ${c.category}.`,
-      `${c.issuer} certification, category ${c.category}.`,
-      `Certificació de ${c.issuer}, categoria ${c.category}.`,
+      `Certificación de ${c.issuer}.`,
+      `${c.issuer} certification.`,
+      `Certificació de ${c.issuer}.`,
     ),
     result: L(
-      `Emitida por ${c.issuer}${when.es}; ${web ? 'verificable en línea' : 'certificado en archivo'}.`,
-      `Issued by ${c.issuer}${when.en}; ${web ? 'verifiable online' : 'certificate on file'}.`,
-      `Emesa per ${c.issuer}${when.ca}; ${web ? 'verificable en línia' : 'certificat en fitxer'}.`,
+      `Emitida por ${c.issuer}${when.es}; ${web ? 'verificable en línea' : 'certificado en PDF'}.`,
+      `Issued by ${c.issuer}${when.en}; ${web ? 'verifiable online' : 'certificate as PDF'}.`,
+      `Emesa per ${c.issuer}${when.ca}; ${web ? 'verificable en línia' : 'certificat en PDF'}.`,
     ),
     ...(c.issue_date ? { year: c.issue_date } : {}),
     issuer: c.issuer,
@@ -331,7 +331,7 @@ export function certCase(
       {
         label: web
           ? L('Credencial verificable', 'Verifiable credential', 'Credencial verificable')
-          : L('Certificado (archivo)', 'Certificate (file)', 'Certificat (fitxer)'),
+          : L('Certificado (PDF)', 'Certificate (PDF)', 'Certificat (PDF)'),
         href: c.credential_url,
         kind: srcKind(c.credential_url),
       },
@@ -423,7 +423,7 @@ export const cases: Case[] = [
     L(
       'Informes que llevaban semanas a mano, ahora en menos de 1 hora.',
       'Reports that took weeks by hand now take under 1 hour.',
-      'Informes que portaven setmanes a mà, ara en menys d’1 hora.',
+      'Informes que costaven setmanes de feina manual, ara en menys d’1 hora.',
     ),
     { featured: true },
   ),
@@ -431,9 +431,9 @@ export const cases: Case[] = [
     'dagram-tecnico-n1-n2',
     1,
     L(
-      'Firewalls FortiGate y FortiAnalyzer en entornos de cliente, con scripts Python para informes y logs.',
-      'FortiGate firewalls and FortiAnalyzer in client environments, with Python scripts for reports and logs.',
-      'Tallafocs FortiGate i FortiAnalyzer en entorns de client, amb scripts Python per a informes i logs.',
+      'Firewalls FortiGate y logs en FortiAnalyzer, en entornos de cliente, con scripts Python para informes y logs.',
+      'FortiGate firewalls and FortiAnalyzer logs in client environments, with Python scripts for reports and logs.',
+      'Tallafocs FortiGate i logs a FortiAnalyzer en entorns de client, amb scripts Python per a informes i logs.',
     ),
     L(
       'Después pasé a Analista de Ciberseguridad.',
@@ -503,7 +503,7 @@ export const cases: Case[] = [
     L(
       'Probado con 7.822 correos reales: el desacuerdo entre clasificadores pierde contra una señal más simple.',
       'Tested on 7,822 real emails: classifier disagreement loses to a simpler signal.',
-      'Provat amb 7.822 correus reals: el desacord entre classificadors perd contra un senyal més simple.',
+      'Provat amb 7.822 correus reals: el desacord entre classificadors perd contra un senyal més senzill.',
     ),
     { featured: true },
   ),
@@ -522,7 +522,7 @@ export const cases: Case[] = [
     L(
       'Portal en línea con desarmador de IOCs, generador YARA y playbooks de respuesta.',
       'Live portal with an IOC defanger, YARA generator and response playbooks.',
-      'Portal en línia amb desarmador d’IOCs, generador YARA i playbooks de resposta.',
+      'Portal en línia amb neutralitzador d’IOCs, generador YARA i playbooks de resposta.',
     ),
   ),
 ];

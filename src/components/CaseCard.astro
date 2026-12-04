@@ -35,6 +35,8 @@ const ext = (href: string) =>
       <p class="case-src">
         <a href={first.href} {...ext(first.href)}>
           {t('cases.source')}: {first.label}
+          <span class="sr-only"> - {row.title}</span>
+          {first.href.startsWith('https://') && <span class="sr-only"> {t('cases.newTab')}</span>}
         </a>
       </p>
     )
@@ -48,6 +50,8 @@ const ext = (href: string) =>
             <li>
               <a href={s.href} {...ext(s.href)}>
                 {s.label}
+                <span class="sr-only"> - {row.title}</span>
+                {s.href.startsWith('https://') && <span class="sr-only"> {t('cases.newTab')}</span>}
               </a>
             </li>
           ))}

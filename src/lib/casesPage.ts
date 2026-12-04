@@ -103,9 +103,9 @@ export const casesCopy: Record<Lang, CasesCopy> = {
   ca: {
     title: 'Casos | Eduardo Olivares',
     description:
-      "Casos d'Eduardo Olivares: llocs de feina, projectes, premis i certificacions, cadascun amb el seu abast, el seu resultat i una font verificable.",
+      "Casos d'Eduardo Olivares: llocs de feina, projectes, premis i certificacions, cadascun amb abast, resultat i una font verificable.",
     h1: 'Casos',
-    lede: "Cada cas diu què abasta, què va resultar i on comprovar-ho.",
+    lede: "Cada cas diu què abasta, quin resultat va donar i on comprovar-ho.",
     kinds: { experience: 'Experiència', project: 'Projectes', award: 'Premis', certification: 'Certificacions' },
     scope: 'Abast',
     result: 'Resultat',

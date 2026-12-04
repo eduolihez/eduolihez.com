@@ -1,13 +1,12 @@
 ---
 /**
- * <Footer /> - Pie compacto: marca, contacto, proyectos publicados y una barra
- * final. La navegacion por secciones vive en la cabecera y en la paleta
+ * <Footer /> - Pie del rediseno A: marca, contacto, proyectos publicados y una
+ * barra final, en la rejilla de 12 con datos en mono. La navegacion por secciones vive en la cabecera y en la paleta
  * (Ctrl/Cmd+K); repetirla aqui solo añadia ruido.
  */
 import { useTranslations, localeBase } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { SITE } from '../config';
-import Icon from './Icon.astro';
 import { socAlternates, socProfile } from '../data/soc-profile';
 import { privacyPaths, privacyMeta } from '../data/privacy';
 
@@ -45,75 +44,43 @@ const social = [
   { label: 'LinkedIn', href: SITE.social.linkedin, icon: 'linkedin', external: true },
   { label: 'GitHub', href: SITE.social.github, icon: 'github', external: true },
 ];
-const iconLinkClass =
-  'flex h-11 w-11 items-center justify-center border border-bg-border text-text transition-colors hover:border-text hover:bg-bg-soft';
+const brand = SITE.name.split(' ').slice(0, 2).join(' ');
 ---
 
-<footer class="border-t border-text bg-bg text-sm">
-  <div class="container-page grid gap-10 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:gap-16">
+<footer class="foot">
+  <div class="foot-main grid-cols">
     <!-- Marca y contacto -->
-    <div>
-      <a href={base} class="inline-flex min-h-11 items-center gap-3 font-display text-base font-bold tracking-[-0.01em] text-text-title">
-        <span
-          class="grid h-10 w-10 place-items-center bg-text text-[19px] font-extrabold tracking-[-0.04em] text-bg"
-          aria-hidden="true">Eo</span
-        >
-        {SITE.shortName}
-      </a>
-      <p class="mt-3 max-w-sm text-text-muted">{t('hero.role')}</p>
-
-      <p class="mt-4 flex items-center gap-2 font-mono text-xs text-text-muted">
-        <Icon name="location" class="h-3.5 w-3.5 shrink-0 text-text-faint" />
-        {t('footer.location')}
-      </p>
-      <a
-        href={`mailto:${SITE.social.email}`}
-        class="mt-1 flex min-h-11 items-center gap-2 font-mono text-xs font-semibold text-text underline-offset-4 hover:underline"
-      >
-        <Icon name="mail" class="h-3.5 w-3.5 shrink-0 text-text-faint" />
-        {SITE.social.email}
-      </a>
-
-      <ul class="mt-5 flex flex-wrap gap-2" aria-label={t('footer.contact')}>
-        {
-          social.map((s) => (
-            <li>
-              <a
-                href={s.href}
-                target={s.external ? '_blank' : undefined}
-                rel={s.external ? 'noopener noreferrer' : undefined}
-                class={iconLinkClass}
-                aria-label={s.label}
-                title={s.label}
-              >
-                <Icon name={s.icon} class="h-4 w-4" />
-              </a>
-            </li>
-          ))
-        }
-        {/* El pie abre el selector de idioma del CV (ver CvModal). */}
-        <li>
-          <button
-            type="button"
-            data-cv-open
-            aria-haspopup="dialog"
-            aria-controls="cv-modal"
-            class={iconLinkClass}
-            aria-label={t('hero.cta.cv')}
-            title={t('hero.cta.cv')}
-          >
-            <Icon name="download" class="h-4 w-4" />
-          </button>
-        </li>
-      </ul>
+    <div class="foot-id">
+      <a href={base} class="foot-name">{brand}</a>
+      <p class="foot-role">{t('hero.role')}</p>
+      <p class="mono-data foot-muted">{t('footer.location')}</p>
+      <a href={`mailto:${SITE.social.email}`} class="mono-data foot-link">{SITE.social.email}</a>
     </div>
 
+    <ul class="foot-social" aria-label={t('footer.contact')}>
+      {
+        social.map((s) => (
+          <li>
+            <a href={s.href} target="_blank" rel="noopener noreferrer" class="foot-link">
+              {s.label}
+            </a>
+          </li>
+        ))
+      }
+      {/* El pie abre el selector de idioma del CV (ver CvModal). */}
+      <li>
+        <button type="button" data-cv-open aria-haspopup="dialog" aria-controls="cv-modal" class="foot-link">
+          {t('hero.cta.cv')}
+        </button>
+      </li>
+    </ul>
+
     <!-- Proyectos publicados (enlaces estaticos: ver nota de SEO arriba) -->
-    <nav aria-label={t('footer.projects')}>
-      <p class="mb-2 border-b border-bg-border text-sm font-bold text-text-title">
-        <a href="/projects/" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{t('footer.projects')}</a>
+    <nav class="foot-projects" aria-label={t('footer.projects')}>
+      <p class="mono-data foot-muted">
+        <a href="/projects/" class="foot-link">{t('footer.projects')}</a>
       </p>
-      <ul class="grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
+      <ul>
         {
           projects.map((p) => (
             <li>
@@ -121,13 +88,10 @@ const iconLinkClass =
                 href={p.href}
                 target={p.external ? '_blank' : undefined}
                 rel={p.external ? 'noopener noreferrer' : undefined}
-                class="group inline-flex min-h-11 items-center gap-2 text-text-muted underline-offset-4 transition-colors hover:text-text hover:underline"
+                class="foot-link"
               >
-                <Icon
-                  name={p.external ? 'external' : 'arrowRight'}
-                  class="h-3 w-3 shrink-0 text-text-faint transition-colors group-hover:text-text"
-                />
                 {p.name}
+                {p.external && <span aria-hidden="true"> ↗</span>}
               </a>
             </li>
           ))
@@ -137,35 +101,138 @@ const iconLinkClass =
   </div>
 
   <!-- Barra final -->
-  <div class="border-t border-bg-border">
-    <div class="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 font-mono text-xs text-text-faint">
-      <p>
-        &copy; {year} {SITE.shortName}
-        <span aria-hidden="true">·</span>
-        <a href={aboutPath} class="inline-flex min-h-11 items-center underline-offset-4 transition-colors hover:text-text hover:underline">{t('footer.aboutSite')}</a>
-        <span aria-hidden="true">·</span>
-        <a href={socAlternates[lang]} class="inline-flex min-h-11 items-center underline-offset-4 transition-colors hover:text-text hover:underline">{socProfile[lang].breadcrumb}</a>
-        <span aria-hidden="true">·</span>
-        <a href={privacyPaths[lang]} class="inline-flex min-h-11 items-center underline-offset-4 transition-colors hover:text-text hover:underline">{privacyMeta.footerLabel[lang]}</a>
-        <span aria-hidden="true">·</span>
-        {/* Reabre el aviso de cookies (consent.ts); sin JS lleva a la politica de privacidad. */}
-        <a href={`${privacyPaths[lang]}#cookies`} class="inline-flex min-h-11 items-center underline-offset-4 transition-colors hover:text-text hover:underline">{t('footer.cookies')}</a>
-      </p>
-      <div class="flex items-center gap-5">
-        <button
-          type="button"
-          data-palette-open
-          class="hidden min-h-11 items-center gap-1.5 transition-colors hover:text-text sm:inline-flex"
-          aria-label={t('palette.open')}
-        >
-          <Icon name="terminal" class="h-3.5 w-3.5" />
-          <span aria-hidden="true"><span data-shortcut-mod>Ctrl</span> K</span>
-        </button>
-        <a href="#top" class="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 transition-colors hover:text-text hover:underline">
-          <Icon name="arrowUp" class="h-3.5 w-3.5" />
-          {t('footer.backTop')}
-        </a>
-      </div>
-    </div>
+  <div class="foot-bar grid-cols mono-data">
+    <p class="foot-legal">
+      <span>&copy; {year} {SITE.shortName}</span>
+      <a href={aboutPath} class="foot-link">{t('footer.aboutSite')}</a>
+      <a href={socAlternates[lang]} class="foot-link">{socProfile[lang].breadcrumb}</a>
+      <a href={privacyPaths[lang]} class="foot-link">{privacyMeta.footerLabel[lang]}</a>
+      {/* Reabre el aviso de cookies (consent.ts); sin JS lleva a la politica de privacidad. */}
+      <a href={`${privacyPaths[lang]}#cookies`} class="foot-link">{t('footer.cookies')}</a>
+    </p>
+    <p class="foot-tools">
+      <button type="button" data-palette-open class="foot-kbd hidden min-h-11 items-center sm:inline-flex" aria-label={t('palette.open')}>
+        <span aria-hidden="true"><span data-shortcut-mod>Ctrl</span> K</span>
+      </button>
+      <a href="#top" class="foot-link">↑ {t('footer.backTop')}</a>
+    </p>
   </div>
 </footer>
+
+<style>
+  /* Pie del boceto A: linea de tinta, rejilla de 12, datos en mono gris. */
+  .foot {
+    margin-top: 120px;
+    border-top: 1px solid var(--text);
+    color: var(--text-muted);
+    font-size: 16px;
+  }
+  .foot-main {
+    padding-block: 18px 40px;
+    row-gap: 24px;
+  }
+  .foot-id {
+    grid-column: 1 / 6;
+    padding-left: 10px;
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+  .foot-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 85%;
+    font-size: 18px;
+    color: var(--text-title);
+    text-decoration: none;
+  }
+  .foot-role {
+    max-width: 40ch;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .foot-social {
+    grid-column: 6 / 9;
+    padding-inline: 10px;
+  }
+  .foot-projects {
+    grid-column: 9 / 13;
+    padding-inline: 10px;
+  }
+  .foot-projects ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+  .foot-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--grid-line);
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .foot-link:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+  .foot-muted .foot-link,
+  .foot-muted {
+    color: var(--text-muted);
+  }
+  .foot-bar {
+    border-top: 1px solid var(--grid-line);
+    padding-block: 6px 18px;
+    align-items: center;
+  }
+  .foot-legal {
+    grid-column: 1 / 10;
+    padding-left: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 20px;
+  }
+  .foot-legal .foot-link,
+  .foot-tools .foot-link {
+    color: var(--text-muted);
+  }
+  .foot-kbd {
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  .foot-kbd:hover {
+    color: var(--accent);
+  }
+  .foot-tools {
+    grid-column: 10 / 13;
+    padding-right: 10px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 20px;
+  }
+  @media (max-width: 760px) {
+    .foot {
+      margin-top: 88px;
+    }
+    .foot-id,
+    .foot-social,
+    .foot-projects,
+    .foot-legal,
+    .foot-tools {
+      grid-column: 1 / -1;
+      padding-inline: 8px;
+      justify-content: flex-start;
+    }
+  }
+</style>

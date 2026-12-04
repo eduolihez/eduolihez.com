@@ -91,14 +91,6 @@ describe('tokens.css: bloques', () => {
     expect(light['--accent']).toBe('#8a4f00');
     expect(darkAttr['--accent']).toBe('#f0b35a');
   });
-  // TEMP 03: las familias de la tabla siguen definidas hasta que la tarea 03
-  // retire los bloques que las usan; entonces se borra este test y sus pares.
-  it('TEMP 03: conserva --fam-* y --on-fam como alias', () => {
-    for (const k of ['--fam-exp', '--fam-cert', '--fam-proj', '--fam-tool', '--on-fam']) {
-      expect(light[k], k).toBeDefined();
-    }
-    expect(css).toMatch(/TEMP 03/);
-  });
   it('--ink es la misma tinta en ambos temas', () => {
     expect(darkAttr['--ink']).toBe(light['--ink']);
   });
@@ -143,11 +135,6 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
     ['--closed', '--bg-soft'],
     // Marcador (tinta invertida) sobre su fondo suave.
     ['--text', '--mark-soft'],
-    // TEMP 03: celdas de la tabla, texto blanco sobre cada familia.
-    ['--on-fam', '--fam-exp'],
-    ['--on-fam', '--fam-cert'],
-    ['--on-fam', '--fam-proj'],
-    ['--on-fam', '--fam-tool'],
     // Bandas de portada.
     ['--on-ink', '--ink'],
   ];

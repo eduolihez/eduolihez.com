@@ -2,8 +2,8 @@
 /**
  * <Skills /> - Habilidades agrupadas por categoria, como un glosario denso:
  * categoria (con su icono) a la izquierda y sus habilidades en una linea que
- * fluye a la derecha. Sin carrusel, sin ventana, sin JS. Las habilidades que
- * son celda de la tabla (familia herramienta) llevan su E-nn enlazado.
+ * fluye a la derecha. Sin carrusel, sin ventana, sin JS. Cada grupo enlaza
+ * su respaldo (caso, repositorio o pagina).
  *
  * SEO/GEO: las habilidades estan todas en el HTML estatico. La lista tambien
  * viaja en el JSON-LD (Seo.astro) y en /llms.txt.
@@ -11,7 +11,6 @@
 import { useTranslations, pick } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { skillGroups, skillRefHref } from '../data/skills';
-import { toolRef } from '../lib/evidenceRefs';
 
 interface Props {
   lang: Lang;
@@ -23,7 +22,7 @@ const t = useTranslations(lang);
 <section id="habilidades" class="border-b border-bg-border py-14 sm:py-16">
   <div class="container-page">
     <div class="sec-head">
-      <h2 class="section-title"><span class="fam-mark bg-fam-tool" aria-hidden="true"></span>{t('skills.title')}</h2>
+      <h2 class="section-title">{t('skills.title')}</h2>
       <p class="section-subtitle">{t('skills.subtitle')}</p>
     </div>
 
@@ -36,17 +35,9 @@ const t = useTranslations(lang);
             </dt>
             <dd>
               <ul class="dot-list skills-list text-sm leading-relaxed text-text-muted">
-                {group.items.map((item) => {
-                  const ref = toolRef(item);
-                  return (
-                    <li>
-                      {item}
-                      {ref && (
-                        <a href={ref.href} class="ev-ref" aria-label={`${ref.id} · ${t('evt.label')}`}>{ref.id}</a>
-                      )}
-                    </li>
-                  );
-                })}
+                {group.items.map((item) => (
+                  <li>{item}</li>
+                ))}
               </ul>
               {group.refs && group.refs.length > 0 && (
                 <p class="mt-2 text-xs text-text-muted">

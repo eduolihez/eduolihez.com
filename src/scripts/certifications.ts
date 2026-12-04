@@ -78,8 +78,8 @@ export function initCerts(): void {
   let loadMoreBase: string | undefined;
 
   /**
-   * Recuadro de insignia: SIEMPRE el monograma del emisor, blanco sobre el
-   * verde azulado de familia (--fam-cert). Un solo tratamiento: los logos de
+   * Recuadro de insignia: SIEMPRE el monograma del emisor, en papel sobre
+   * tinta invertida (--mark / --on-mark). Un solo tratamiento: los logos de
    * Credly (hexagonos, circulos, letterbox) rompian el ritmo de la lista.
    * Mismo marcado que CertRow.astro.
    */

@@ -18,26 +18,21 @@ const t = useTranslations(lang);
 const base = localeBase(lang);
 
 // Menu movil y paleta: todas las secciones.
+// Mismo orden que la portada; el blog apunta a su bloque (#blog), que enlaza
+// al indice completo.
 const nav = [
+  { href: `${base}#blog`, label: t('nav.blog') },
+  { href: `${base}#casos`, label: t('nav.cases') },
   { href: `${base}#experiencia`, label: t('nav.experience') },
-  { href: `${base}#proyectos`, label: t('nav.projects') },
   { href: `${base}#certificaciones`, label: t('nav.certifications') },
   { href: `${base}#habilidades`, label: t('nav.skills') },
-  // Con la barra final: la web se compila con build.format 'directory', asi
-  // que la pagina real es /blog/. Sin la barra, Apache responde un 301 a
-  // /blog/ en cada clic (un salto de mas) y el enlace interno deja de
-  // coincidir con la canonica que declara la propia pagina.
-  // Solo en espanol y catalan: el blog no tiene contenido en ingles todavia
-  // (ver BlogPreview.astro), asi que un enlace a un listado vacio en ese idioma
-  // solo genera contenido fino y confunde al visitante.
-  ...(lang === 'es' || lang === 'ca' ? [{ href: `${base}blog/`, label: t('nav.blog') }] : []),
   { href: `${base}#faq`, label: t('nav.faq') },
   { href: `${base}#contacto`, label: t('nav.contact') },
 ];
 
-// Barra de escritorio: solo lo esencial. Certificaciones y FAQ siguen a un
-// Ctrl+K de distancia (paleta) y en el menu movil.
-const DESKTOP_HIDDEN = new Set([`${base}#certificaciones`, `${base}#faq`]);
+// Barra de escritorio: cinco enlaces como maximo. Habilidades y FAQ siguen a
+// un Ctrl+K de distancia (paleta) y en el menu movil.
+const DESKTOP_HIDDEN = new Set([`${base}#habilidades`, `${base}#faq`]);
 const desktopNav = nav.filter((item) => !DESKTOP_HIDDEN.has(item.href));
 
 // Enlaces de idioma (a la home de cada idioma).

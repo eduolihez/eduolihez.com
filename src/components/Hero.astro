@@ -1,74 +1,56 @@
 ---
 /**
- * <Hero /> - Portada "Tabla periodica de pruebas": titular (nombre y rol) con
- * tres acciones (contacto, CV, LinkedIn) y debajo la tabla de pruebas
- * (<EvidenceTable />). Funciona sin JS y sin PHP.
+ * <Hero /> - Portada «Informe»: H1 con el nombre, el rol de config, una frase
+ * de promesa, tres cifras calculadas (<Figures />) y dos CTA con jerarquia
+ * («Ver un caso» y «Contactar»). CV y LinkedIn van como enlaces de texto; el
+ * selector de CV (CvModal) sigue abriendose con [data-cv-open].
  *
  * "Disponible" va oculto por defecto y solo se muestra si en el panel pones
  * open_to_work=1 (lo comprueba el script de abajo via /data/settings.<lang>.json,
- * sin recompilar). Vive,
- * con la ubicacion, al pie de la tabla (slot "foot"), en una linea de altura
- * fija para que ocultarlo no mueva nada (CLS).
+ * sin recompilar), en una linea de altura fija para no mover nada (CLS).
  */
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
-import { SITE } from '../config';
-import Icon from './Icon.astro';
-import EvidenceTable from './EvidenceTable.astro';
+import { SITE, featuredCases } from '../config';
+import type { PostSummary } from '../lib/posts';
+import Figures from './Figures.astro';
 
 interface Props {
   lang: Lang;
+  posts: readonly PostSummary[];
 }
-const { lang } = Astro.props;
+const { lang, posts } = Astro.props;
 const t = useTranslations(lang);
 // Misma URL (con lang) que Announcement y Contact: getSettings() comparte una
 // sola peticion por URL, y con URLs distintas volverian a ser dos.
 const settingsUrl = `/data/settings.${lang}.json`;
+const firstCase = featuredCases()[0];
+const caseAnchor = firstCase ? `#${firstCase.id}` : '#casos';
 ---
 
 <section id="perfil" class="hero" data-settings={settingsUrl}>
-  <div class="container-page hero-top">
-    <div class="hero-copy">
-      <h1 class="hero-h1">
-        <span class="hero-h1-name">{SITE.name}</span>
-        <span class="hero-h1-role">{t('hero.title')}</span>
-      </h1>
-      <p class="hero-lead">
-        {t('hero.lead')} {t('hero.lead.em')} {t('hero.table.hint')}
-      </p>
-    </div>
-    <div class="hero-acts">
-      <a href="#contacto" class="btn-primary">{t('hero.cta.contact')}</a>
-      <span class="hero-cv">
-        <a href={SITE.cv[lang]} download class="btn-ghost">
-          <Icon name="download" class="h-4 w-4 shrink-0" />
-          {t('hero.cta.cv')}
-        </a>
-        <button
-          type="button"
-          class="btn-ghost"
-          data-cv-open
-          aria-haspopup="dialog"
-          aria-controls="cv-modal"
-          aria-label={t('cv.modal.other')}
-          title={t('cv.modal.other')}
-        >
-          <Icon name="languages" class="h-4 w-4 shrink-0" />
-        </button>
-      </span>
-      <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer" class="btn-ghost">
-        <Icon name="linkedin" class="h-4 w-4 shrink-0" />
-        {t('hero.cta.linkedin')}
-      </a>
-    </div>
-  </div>
   <div class="container-page">
-    <EvidenceTable lang={lang}>
-      <p class="hero-line" slot="foot">
+    <div class="hero-inner">
+      <h1 class="hero-h1">{SITE.name}</h1>
+      <p class="hero-role" lang={lang === 'en' ? undefined : 'en'}>{SITE.jobTitle}</p>
+      <p class="hero-lead">{t('hero.lead')} {t('hero.lead.em')}</p>
+      <p class="hero-line">
         <span>{t('hero.location')}</span>
         <span id="hero-status" class="hero-status hidden">{t('hero.status')}</span>
       </p>
-    </EvidenceTable>
+      <Figures lang={lang} posts={posts} />
+      <div class="hero-ctas">
+        <a href={caseAnchor} class="btn-primary">{t('hero.cta.case')}</a>
+        <a href="#contacto" class="btn-ghost">{t('hero.cta.contact')}</a>
+      </div>
+      <p class="hero-links">
+        <a href={SITE.cv[lang]} download>{t('hero.cta.cv')}</a>
+        <button type="button" data-cv-open aria-haspopup="dialog" aria-controls="cv-modal">
+          {t('cv.modal.other')}
+        </button>
+        <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">{t('hero.cta.linkedin')}</a>
+      </p>
+    </div>
   </div>
 </section>
 

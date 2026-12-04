@@ -65,7 +65,7 @@ const topFeatures = app.features.slice(0, 3);
         <Icon name="check" class="h-4 w-4" /> {t.installed}
       </span>
     </div>
-    <h1 class="page-title"><span class="fam-mark bg-fam-proj" aria-hidden="true"></span>{app.name}</h1>
+    <h1 class="page-title">{app.name}</h1>
     <p class="page-lede">
       <strong class="text-text">{app.name}</strong> {t.heroSuffix}
       {' '}{pick(app.tagline, lang)}

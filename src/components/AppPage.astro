@@ -93,7 +93,7 @@ const moreScreenshots = app.screenshots.slice(1);
 
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start lg:gap-16">
       <div class="min-w-0">
-        <h1 class="page-title"><span class="fam-mark bg-fam-proj" aria-hidden="true"></span>{app.name}</h1>
+        <h1 class="page-title">{app.name}</h1>
         <p class="page-lede">{pick(app.tagline, lang)}</p>
 
         <div class="app-meta">
@@ -227,8 +227,8 @@ const moreScreenshots = app.screenshots.slice(1);
     </ul>
 
     <h3 class="app-sub">{t.permissions}</h3>
-    <div class="evidence-table-wrap">
-      <table class="evidence-table app-perms">
+    <div class="data-table-wrap">
+      <table class="data-table app-perms">
         <tbody>
           {
             app.permissions.map((perm) => (

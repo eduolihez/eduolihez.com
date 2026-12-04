@@ -17,8 +17,6 @@
    --mark es tinta invertida (mismo par que el boton primario); aun lo usan
    Hero, Experience, ProjectLanding, Announcement y projects.ts.
    --ink es la tinta fija de las bandas de portada (igual en ambos temas).
-   --fam-* y --on-fam ya no son parte del sistema: alias TEMP 03 hasta que la
-   tarea 03 retire la tabla.
    --shadow-card y --glow quedan a cero: la profundidad es un borde de 1 px.
    Se publican como utilidades de Tailwind en global.css (@theme inline).
    ========================================================================== */
@@ -49,12 +47,6 @@
   --ink: #1a1714;
   --on-ink: #fbf9f4;
 
-  /* TEMP 03: familias de la tabla, fuera del sistema; se borran en la tarea 03. */
-  --fam-exp: #1f3faf;
-  --fam-cert: #0b6b63;
-  --fam-proj: #9a4b0a;
-  --fam-tool: #3a4150;
-  --on-fam: #ffffff;
 
   --cyan: #0e7490;
   --violet: #6d44d8;
@@ -101,12 +93,6 @@
   --ink: #1a1714;
   --on-ink: #fbf9f4;
 
-  /* TEMP 03: familias de la tabla, fuera del sistema; se borran en la tarea 03. */
-  --fam-exp: #2f52d6;
-  --fam-cert: #0e7a70;
-  --fam-proj: #a8530a;
-  --fam-tool: #4a5366;
-  --on-fam: #ffffff;
 
   --cyan: #22d3ee;
   --violet: #a78bfa;
@@ -157,12 +143,6 @@
     --ink: #1a1714;
     --on-ink: #fbf9f4;
 
-    /* TEMP 03: familias de la tabla, fuera del sistema; se borran en la tarea 03. */
-    --fam-exp: #2f52d6;
-    --fam-cert: #0e7a70;
-    --fam-proj: #a8530a;
-    --fam-tool: #4a5366;
-    --on-fam: #ffffff;
 
     --cyan: #22d3ee;
     --violet: #a78bfa;

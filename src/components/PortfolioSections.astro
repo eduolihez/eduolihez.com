@@ -1,15 +1,20 @@
 ---
 /**
- * <PortfolioSections /> - Ensambla todas las secciones del portfolio para un
- * idioma. Lo usan las 3 paginas (ES/EN/CA) para no duplicar el marcado.
+ * <PortfolioSections /> - Ensambla la portada para un idioma. Lo usan las 3
+ * paginas (ES/EN/CA). Orden: hero, blog, casos, experiencia y
+ * certificaciones, habilidades, FAQ y contacto. Los posts se leen una vez y
+ * sirven al hero (cifra de articulos del idioma) y al bloque de blog.
  */
 import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+import { CASES_INDEX_PATHS } from '../config';
+import { fetchAllPostSummaries } from '../lib/posts';
 import Hero from './Hero.astro';
-import Experience from './Experience.astro';
-import Skills from './Skills.astro';
-import Projects from './Projects.astro';
-import Certifications from './Certifications.astro';
 import BlogPreview from './BlogPreview.astro';
+import CaseList from './CaseList.astro';
+import Experience from './Experience.astro';
+import Certifications from './Certifications.astro';
+import Skills from './Skills.astro';
 import Faq from './Faq.astro';
 import Contact from './Contact.astro';
 
@@ -17,13 +22,25 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
+const t = useTranslations(lang);
+const posts = await fetchAllPostSummaries(lang);
 ---
 
-<Hero lang={lang} />
+<Hero lang={lang} posts={posts} />
+<BlogPreview lang={lang} posts={posts} />
+<section id="casos" class="home-sec" aria-labelledby="casos-title">
+  {/* Ancla antigua: llms.txt y la paleta aun enlazan a #proyectos. */}
+  <span id="proyectos"></span>
+  <div class="container-page">
+    <div class="home-sec-head">
+      <h2 id="casos-title">{t('cases.title')}</h2>
+      <a href={CASES_INDEX_PATHS[lang]} class="text-link">{t('cases.all')}</a>
+    </div>
+    <CaseList lang={lang} />
+  </div>
+</section>
 <Experience lang={lang} />
-<Projects lang={lang} />
 <Certifications lang={lang} />
 <Skills lang={lang} />
-<BlogPreview lang={lang} />
 <Faq lang={lang} />
 <Contact lang={lang} />

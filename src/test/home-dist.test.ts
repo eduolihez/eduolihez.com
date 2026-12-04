@@ -1,0 +1,57 @@
+import { it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { describeDist, distPath } from './dist';
+import { featuredCases } from '../config';
+
+/**
+ * Portadas e indice de casos ya construidos (dist/). Se salta sin build en
+ * local y falla en CI sin build (ver dist.ts).
+ */
+const HOMES = ['index.html', 'en/index.html', 'ca/index.html'];
+const INDEXES = ['evidencias/index.html', 'en/evidence/index.html', 'ca/evidencies/index.html'];
+
+function visibleText(html: string): string {
+  const body = html.slice(html.indexOf('<body'));
+  const clean = body.replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, ' ');
+  const attrs = [...clean.matchAll(/\s(?:aria-label|alt|title|placeholder)="([^"]*)"/g)].map((m) => m[1]);
+  return `${clean.replace(/<[^>]+>/g, ' ')} ${attrs.join(' ')}`.replace(/&mdash;|&#8212;|&#x2014;/gi, '—');
+}
+
+describeDist('portada de casos (dist)', () => {
+  it.each(HOMES)('%s: un solo H1, orden de secciones y sin restos de la tabla', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    const order = ['id="perfil"', 'id="blog"', 'id="casos"', 'id="experiencia"', 'id="certificaciones"', 'id="habilidades"', 'id="faq"', 'id="contacto"'];
+    const pos = order.map((a) => html.indexOf(a));
+    for (const p of pos) expect(p).toBeGreaterThan(-1);
+    expect([...pos].sort((a, b) => a - b)).toEqual(pos);
+    expect(html).not.toMatch(/data-evt-|E-\d\d|fam-mark/);
+  });
+
+  it.each(HOMES)('%s: cada caso de portada enlaza a su fuente (max. 5)', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    const section = html.slice(html.indexOf('id="casos"'), html.indexOf('id="experiencia"'));
+    const cards = section.split('<article ').slice(1);
+    expect(cards.length).toBe(Math.min(5, featuredCases().length));
+    for (const c of cards) expect(c).toMatch(/class="case-src">\s*<a href="[^"]+"/);
+  });
+
+  it.each(HOMES)('%s: conserva #perfil con ajustes, #hero-status y el selector de CV', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    expect(html).toMatch(/<section id="perfil"[^>]*data-settings="\/data\/settings\.(es|en|ca)\.json"/);
+    expect(html).toContain('id="hero-status"');
+    expect(html).toMatch(/data-cv-open[^>]*aria-controls="cv-modal"/);
+  });
+
+  it.each([...HOMES, ...INDEXES])('%s: sin style= en linea ni raya en el texto', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    expect(html).not.toMatch(/\sstyle="/);
+    expect(visibleText(html)).not.toContain('—');
+  });
+
+  it.each(INDEXES)('%s: indice de casos agrupado (h2) con ancla por caso', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    expect(html.match(/<h2[^>]*class="case-group-title"/g)!.length).toBeGreaterThanOrEqual(3);
+    expect(html).toContain('id="dewi-app"');
+  });
+});

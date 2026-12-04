@@ -147,7 +147,7 @@ export const SITE = {
     { name: 'Fortinet FortiGate 7.6 Operator', issuer: 'Fortinet', year: '2026' },
     { name: 'Microsoft Certified: Azure AI Fundamentals', issuer: 'Microsoft', year: '2026' },
     { name: 'IT Specialist - Python', issuer: 'Certiport' },
-    { name: 'First Certificate in English (B2)', issuer: 'Cambridge English', year: '2021' },
+    { name: 'First Certificate in English (B2)', issuer: 'Cambridge English', year: '2025' },
   ] as { name: string; issuer: string; year?: string }[],
 
   /** Reconocimientos. Alimentan la propiedad `award` de Schema.org. */

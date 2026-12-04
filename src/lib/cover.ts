@@ -26,7 +26,7 @@ const PAD = 64;
 const SERIF = "'Source Serif 4',Georgia,'Times New Roman',serif";
 
 const COLORS = {
-  bg: '#14110e',
+  bg: '#131518',
   bgCard: '#1d1914',
   border: '#332d25',
   textTitle: '#efeae0',

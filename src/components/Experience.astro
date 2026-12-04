@@ -16,10 +16,8 @@ import Icon from './Icon.astro';
 
 interface Props {
   lang: Lang;
-  /** Numero de seccion (el de la navegacion). */
-  n?: string;
 }
-const { lang, n = '04' } = Astro.props;
+const { lang } = Astro.props;
 const t = useTranslations(lang);
 
 // Rotulos propios del bloque (la tarea 08 los pasa a ui.ts).
@@ -31,9 +29,7 @@ const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\
 ---
 
 <section id="experiencia" class="ink-block tray-sec" aria-labelledby="experiencia-title">
-  <div class="grid-lines is-local" aria-hidden="true"></div>
   <header class="sec-head">
-    <p class="sec-no">{n}</p>
     <h2 id="experiencia-title" class="sec-title">{t('experience.title')}</h2>
     <p class="sec-aside">{t('experience.subtitle')}</p>
   </header>
@@ -55,7 +51,7 @@ const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\
               <Detail class="exp-detail job-more" open={i === 0 ? undefined : true} data-exp-fold={i === 0 ? undefined : ''}>
                 {i > 0 && <summary class="exp-summary job-sum">{t('experience.details')}</summary>}
                 <p class="job-d">{pick(role.description, lang)}</p>
-                <ul class="job-tech mono-data" aria-label={t('experience.tech')}>
+                <ul class="job-tech" aria-label={t('experience.tech')}>
                   {role.tech.map((tech) => (
                     <li>{tech}</li>
                   ))}
@@ -79,8 +75,8 @@ const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\
         <span class="tray-certs__n">{total}</span>
         {say('credenciales y cursos', 'credencials i cursos', 'credentials and courses')}
       </h3>
-      <p class="tray-certs__k mono-data">{say('Las de más peso', 'Les de més pes', 'The ones that weigh most')}</p>
-      <ul class="tray-certs__l mono-data">
+      <p class="tray-certs__k">{say('Las de más peso', 'Les de més pes', 'The ones that weigh most')}</p>
+      <ul class="tray-certs__l">
         {
           credentials.map((c) => (
             <li>
@@ -90,7 +86,7 @@ const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\
           ))
         }
       </ul>
-      <p class="tray-certs__more mono-data">
+      <p class="tray-certs__more">
         <a href="#certificaciones">{say(`Ver las ${total}`, `Veure-les totes (${total})`, `See all ${total}`)}</a>
       </p>
     </aside>
@@ -105,8 +101,8 @@ const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\
 
 <style>
   .tray-sec {
-    margin-top: clamp(64px, 8vw, 120px);
-    padding: 28px var(--m) clamp(56px, 7vw, 96px);
+    margin-top: var(--sec-pad);
+    padding: clamp(72px, 9vw, 144px) var(--m) clamp(80px, 10vw, 160px);
     scroll-margin-top: var(--header-h);
     /* En oscuro el fondo (#131518) y la tinta (#0b0c0e) casi se confunden
        (1,07:1): linea arriba y abajo con --ink-edge, >= 3:1 sobre --bg. */
@@ -121,20 +117,16 @@ const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\
   .tray {
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    margin-top: clamp(40px, 4.5vw, 64px);
+    margin-top: clamp(48px, 6vw, 96px);
     position: relative;
   }
   .jobs {
-    grid-column: 2 / 8;
+    grid-column: 1 / 8;
   }
   .job {
     display: grid;
     gap: 4px;
-    padding: 0 10px 44px;
-  }
-  .job + .job {
-    border-top: 1px solid var(--ink-line);
-    padding-top: 22px;
+    padding: 0 10px 56px;
   }
   .job-p {
     display: flex;
@@ -170,8 +162,8 @@ const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\
   }
   .job-d {
     max-width: 60ch;
-    font-size: 1rem;
-    line-height: 1.55;
+    font-size: 17px;
+    line-height: 1.6;
     color: var(--on-ink-soft);
   }
   .job-tech {
@@ -179,6 +171,7 @@ const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\
     flex-wrap: wrap;
     gap: 2px 14px;
     margin-top: 12px;
+    font-size: 15px;
     color: var(--on-ink-muted);
   }
   .job-link {
@@ -217,19 +210,19 @@ const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\
     color: var(--accent-on-ink);
   }
   .tray-certs__k {
-    margin-top: 22px;
+    margin-top: 28px;
+    font-size: 15px;
     color: var(--on-ink-muted);
   }
   .tray-certs__l {
     margin-top: 8px;
-    border-top: 1px solid var(--ink-line);
   }
   .tray-certs__l li {
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--ink-line);
+    padding: 5px 0;
+    font-size: 15px;
   }
   .tray-certs__y {
     color: var(--on-ink-muted);

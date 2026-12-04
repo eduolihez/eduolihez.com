@@ -45,7 +45,7 @@ const home = lang === 'es' ? '/' : `/${lang}/`;
             <ol class="type-rows case-list">
               {g.rows.map((row, i) => (
                 <li>
-                  <CaseCard row={row} lang={lang} n={String(i + 1).padStart(2, '0')} open={row.id === FLAGSHIP_CASE} />
+                  <CaseCard row={row} lang={lang} open={row.id === FLAGSHIP_CASE} />
                 </li>
               ))}
             </ol>

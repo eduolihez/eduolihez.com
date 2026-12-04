@@ -13,20 +13,17 @@ interface Props {
   lang: Lang;
   cases?: readonly Case[];
   limit?: number;
-  /** Prefijo del numero de fila (numero de la seccion). */
-  n?: string;
 }
-const { lang, cases = featuredCases(), limit = 5, n = '' } = Astro.props;
+const { lang, cases = featuredCases(), limit = 5 } = Astro.props;
 const ordered = [...cases.filter((c) => c.id === FLAGSHIP_CASE), ...cases.filter((c) => c.id !== FLAGSHIP_CASE)];
 const rows = ordered.slice(0, limit).map((c) => caseRow(c, lang));
-const num = (i: number) => (n ? `${n}.${i + 1}` : String(i + 1).padStart(2, '0'));
 ---
 
 <ol class="type-rows case-list">
   {
-    rows.map((row, i) => (
+    rows.map((row) => (
       <li>
-        <CaseCard row={row} lang={lang} n={num(i)} open={row.id === FLAGSHIP_CASE} />
+        <CaseCard row={row} lang={lang} open={row.id === FLAGSHIP_CASE} />
       </li>
     ))
   }

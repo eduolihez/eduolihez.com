@@ -3,9 +3,8 @@
    (.claude/bocetos/a). Colores y fuentes salen de tokens.css / global.css;
    aqui solo maqueta y tipografia:
      - escala fluida (--fs-*), publicada en Tailwind como text-hero, text-sec...
-     - reticula visible de 12 lineas (4 en movil): .grid-lines
-     - rejilla de maqueta: .grid-cols
-     - cabecera de seccion numerada: .sec-head / .sec-no / .sec-title / .sec-aside
+     - rejilla de maqueta (12 columnas, 4 en movil, sin lineas visibles): .grid-cols
+     - cabecera de seccion: .sec-head / .sec-title / .sec-aside
      - titulares gigantes condensados: .display
      - datos en mono: .mono-data
      - filas tipograficas a todo el ancho: .type-rows / .type-row*
@@ -15,8 +14,9 @@
    ========================================================================== */
 
 :root {
-  /* Margen lateral y columnas de la reticula. */
+  /* Margen lateral, columnas de la rejilla y aire entre secciones. */
   --m: clamp(16px, 2.5vw, 40px);
+  --sec-pad: clamp(112px, 13vw, 208px);
   --cols: 12;
 
   /* Escala tipografica fluida (escritorio). */
@@ -34,6 +34,7 @@
 @media (max-width: 760px) {
   :root {
     --cols: 4;
+    --sec-pad: 96px;
     --fs-hero: 29vw;
     --fs-sec: 22vw;
     --fs-mail: 12.8vw;
@@ -44,31 +45,7 @@
 }
 
 @layer components {
-  /* --- Reticula visible ----------------------------------------------------
-     Un <div class="grid-lines" aria-hidden="true"></div> al principio del
-     body: lineas finas fijas detras de todo. Con .is-local se queda dentro de
-     su contenedor (que debe tener position: relative). */
-  .grid-lines {
-    position: fixed;
-    inset: 0 var(--m);
-    z-index: -1;
-    pointer-events: none;
-    border-inline: 1px solid var(--grid-line);
-    background: repeating-linear-gradient(
-      to right,
-      transparent 0 calc(100% / var(--cols) - 1px),
-      var(--grid-line) calc(100% / var(--cols) - 1px) calc(100% / var(--cols))
-    );
-  }
-  .grid-lines.is-local {
-    position: absolute;
-    z-index: 0;
-  }
-  .ink-block .grid-lines {
-    --grid-line: var(--ink-line);
-  }
-
-  /* --- Rejilla de maqueta (mismas columnas que la reticula) --------------- */
+  /* --- Rejilla de maqueta  --------------- */
   .grid-cols {
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -96,27 +73,16 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* --- Cabecera de seccion numerada (00-04) --------------------------------
-     <header class="sec-head"><p class="sec-no">01</p><h2 class="sec-title">
-     ...</h2><p class="sec-aside">...</p></header> */
+  /* --- Cabecera de seccion ------------------------------------------------
+     <header class="sec-head"><h2 class="sec-title">...</h2>
+     <p class="sec-aside">...</p></header>. Sin filete: separa el aire. */
   .sec-head {
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     align-items: end;
-    border-top: 1px solid var(--text);
-    padding-top: 14px;
-  }
-  .sec-no {
-    grid-column: 1 / 2;
-    align-self: start;
-    padding-left: 10px;
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: var(--fs-data);
-    font-variant-numeric: tabular-nums;
   }
   .sec-title {
-    grid-column: 2 / 10;
+    grid-column: 1 / 10;
     padding-left: 10px;
     font-family: var(--font-display);
     font-size: var(--fs-sec);
@@ -131,25 +97,27 @@
     grid-column: 10 / 13;
     padding: 0 10px 8px;
     font-size: 17px;
+    line-height: 1.5;
     color: var(--text-muted);
   }
 
   /* --- Filas tipograficas a todo el ancho ----------------------------------
      <ol class="type-rows"><li class="type-row [type-row--open]">
-       <div class="type-row__head"><span class="type-row__i">01</span>
+       <div class="type-row__head">
          <h3 class="type-row__t"><a href>...</a></h3>
          <span class="type-row__m">...</span></div>
        <div class="type-row__more"><div class="type-row__body">...</div></div>
      </li></ol>
      Cerrada por defecto; se abre con hover o foco dentro. --open (insignia)
      siempre abierta; en tactil (hover: none) todas abiertas. El enlace del
-     titulo cubre la fila entera. */
-  .type-rows {
-    border-bottom: 1px solid var(--text);
-  }
+     titulo cubre la fila entera. Unico separador: un filete suave entre
+     filas (--grid-line), sin marco arriba ni abajo. */
   .type-row {
     position: relative;
-    border-top: 1px solid var(--text);
+  }
+  li + li > .type-row,
+  .type-row + .type-row {
+    border-top: 1px solid var(--grid-line);
   }
   .type-row__head,
   .type-row__body {
@@ -158,17 +126,10 @@
   }
   .type-row__head {
     align-items: baseline;
-    padding: 14px 0 16px;
-  }
-  .type-row__i {
-    grid-column: 1 / 2;
-    padding-left: 10px;
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: var(--fs-data);
+    padding: 20px 0 22px;
   }
   .type-row__t {
-    grid-column: 2 / 10;
+    grid-column: 1 / 10;
     padding-left: 10px;
     font-family: var(--font-display);
     font-size: var(--fs-row);
@@ -213,9 +174,7 @@
     background: var(--accent);
     color: var(--on-accent);
   }
-  .type-row:hover .type-row__i,
   .type-row:hover .type-row__m,
-  .type-row:focus-within .type-row__i,
   .type-row:focus-within .type-row__m {
     color: var(--on-accent);
   }
@@ -238,9 +197,6 @@
   .type-row--open {
     box-shadow: inset 6px 0 0 var(--accent);
   }
-  .type-row--open .type-row__i {
-    color: var(--accent);
-  }
   .type-row--open:hover,
   .type-row--open:focus-within {
     box-shadow: none;
@@ -254,7 +210,6 @@
       background: none;
       color: inherit;
     }
-    .type-row:hover .type-row__i,
     .type-row:hover .type-row__m {
       color: var(--text-muted);
     }
@@ -266,13 +221,8 @@
     background: var(--ink);
     color: var(--on-ink);
   }
-  .ink-block .sec-head,
-  .ink-block .type-rows,
   .ink-block .type-row {
-    border-color: var(--on-ink);
-  }
-  .ink-block .sec-no {
-    color: var(--accent-on-ink);
+    border-color: var(--ink-line);
   }
   .ink-block .sec-aside {
     color: var(--on-ink-muted);
@@ -283,14 +233,10 @@
 
   /* --- Movil -------------------------------------------------------------- */
   @media (max-width: 760px) {
-    .sec-no,
     .sec-title,
     .sec-aside {
       grid-column: 1 / -1;
       padding-inline: 8px;
-    }
-    .sec-title {
-      padding-top: 12px;
     }
     .sec-aside {
       padding-top: 16px;
@@ -298,17 +244,14 @@
     .type-row__head {
       row-gap: 8px;
     }
-    .type-row__i {
-      padding-left: 8px;
-    }
-    .type-row__m {
-      grid-column: 2 / -1;
-      padding: 0 8px;
-    }
     .type-row__t {
       grid-column: 1 / -1;
-      grid-row: 2;
       padding: 0 8px;
+    }
+    .type-row__m {
+      grid-column: 1 / -1;
+      padding: 0 8px;
+      text-align: left;
     }
   }
 }

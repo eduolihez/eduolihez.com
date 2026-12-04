@@ -15,36 +15,32 @@ import { skillGroups, skillRefHref } from '../data/skills';
 
 interface Props {
   lang: Lang;
-  /** Numero de seccion (el de la navegacion). */
-  n?: string;
 }
-const { lang, n = '06' } = Astro.props;
+const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
 <section id="habilidades" class="skills-sec" aria-labelledby="habilidades-title">
   <header class="sec-head">
-    <p class="sec-no">{n}</p>
     <h2 id="habilidades-title" class="sec-title">{t('skills.title')}</h2>
     <p class="sec-aside">{t('skills.subtitle')}</p>
   </header>
 
   <dl class="skills-sheet">
     {
-      skillGroups.map((group, i) => (
+      skillGroups.map((group) => (
         <div class="skill-col">
           <dt>
-            <span class="skill-i mono-data">{n}.{i + 1}</span>
             <span class="skill-cat">{pick(group.category, lang)}</span>
           </dt>
           <dd>
-            <ul class="skill-items mono-data">
+            <ul class="skill-items">
               {group.items.map((item) => (
                 <li>{item}</li>
               ))}
             </ul>
             {group.refs && group.refs.length > 0 && (
-              <p class="skill-refs mono-data">
+              <p class="skill-refs">
                 <span>{t('skills.evidence')}:</span>
                 {group.refs.map((ref, j) => (
                   <>{j > 0 ? ', ' : ' '}<a href={skillRefHref(ref, lang)}>{ref.label}</a></>
@@ -61,7 +57,7 @@ const t = useTranslations(lang);
 <style>
   .skills-sec {
     position: relative;
-    padding: clamp(64px, 8vw, 120px) var(--m) 40px;
+    padding: var(--sec-pad) var(--m) 0;
     scroll-margin-top: var(--header-h);
   }
   .skills-sec .sec-title {
@@ -70,28 +66,18 @@ const t = useTranslations(lang);
   .skills-sheet {
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    margin-top: clamp(32px, 4vw, 56px);
-    border-top: 1px solid var(--text);
+    margin-top: clamp(40px, 5vw, 72px);
+    row-gap: 40px;
   }
   .skill-col {
     grid-column: span 3;
     display: flex;
     flex-direction: column;
-    padding: 14px 10px 32px;
-    border-bottom: 1px solid var(--bg-border);
-  }
-  .skill-col + .skill-col {
-    border-left: 1px solid var(--bg-border);
-  }
-  .skill-col:nth-child(4n + 1) {
-    border-left: 0;
+    padding: 0 10px;
   }
   .skill-col dt {
     display: grid;
     gap: 10px;
-  }
-  .skill-i {
-    color: var(--accent);
   }
   .skill-cat {
     font-family: var(--font-display);
@@ -108,17 +94,17 @@ const t = useTranslations(lang);
     flex-direction: column;
   }
   .skill-items {
-    margin-top: 18px;
-    border-top: 1px solid var(--bg-border);
+    margin-top: 16px;
   }
   .skill-items li {
-    padding: 6px 0;
-    border-bottom: 1px solid var(--bg-border);
-    font-size: 15px;
+    padding: 3px 0;
+    font-size: 16px;
+    color: var(--text-muted);
   }
   .skill-refs {
     margin-top: auto;
     padding-top: 18px;
+    font-size: 15px;
     color: var(--text-muted);
   }
   .skill-refs a {
@@ -134,9 +120,6 @@ const t = useTranslations(lang);
     .skill-col {
       grid-column: span 6;
     }
-    .skill-col:nth-child(odd) {
-      border-left: 0;
-    }
   }
   @media (max-width: 760px) {
     .skills-sec .sec-title {
@@ -144,11 +127,7 @@ const t = useTranslations(lang);
     }
     .skill-col {
       grid-column: 1 / -1;
-      padding: 14px 8px 28px;
-      border-left: 0;
-    }
-    .skill-col + .skill-col {
-      border-left: 0;
+      padding: 0 8px;
     }
   }
 </style>

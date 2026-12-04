@@ -14,10 +14,8 @@ import { safeUrl } from '../scripts/shared';
 
 interface Props {
   lang: Lang;
-  /** Numero de seccion (el de la navegacion). */
-  n?: string;
 }
-const { lang, n = '03' } = Astro.props;
+const { lang } = Astro.props;
 const t = useTranslations(lang);
 // Solo repos https:// absolutos: safeUrl admite rutas y mailto:, y new URL()
 // lanzaria con un repo relativo (tumbaria el build).
@@ -41,20 +39,16 @@ const items = (await fetchProjectSummaries(lang))
 
 <section id="proyectos" class="code-sec" aria-labelledby="proyectos-title">
   <header class="code-head">
-    <p class="sec-no">{n}</p>
     <h2 id="proyectos-title" class="code-title">{t('projects.title')}</h2>
     <p class="code-sub">{t('projects.subtitle')}</p>
   </header>
   <ol class="code-index">
     {
-      items.map((p, i) => (
+      items.map((p) => (
         <li class="code-row">
-          <span class="code-n mono-data" aria-hidden="true">
-            {String(i + 1).padStart(2, '0')}
-          </span>
           <h3 class="code-name">{p.title}</h3>
-          {p.stack.length > 0 && <p class="code-stack mono-data">{p.stack.join(' / ')}</p>}
-          <p class="code-repo mono-data">
+          {p.stack.length > 0 && <p class="code-stack">{p.stack.join(' / ')}</p>}
+          <p class="code-repo">
             <a href={p.repo} target="_blank" rel="noopener noreferrer">
               <span class="sr-only">{t('projects.repo')}: </span>
               {p.path}
@@ -70,17 +64,17 @@ const items = (await fetchProjectSummaries(lang))
 <style>
   .code-sec {
     position: relative;
-    padding: clamp(48px, 6vw, 96px) var(--m) 40px;
+    padding: var(--sec-pad) var(--m) 0;
     scroll-margin-top: var(--header-h);
   }
   .code-head {
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     align-items: end;
-    padding-bottom: 18px;
+    padding-bottom: 24px;
   }
   .code-title {
-    grid-column: 2 / 8;
+    grid-column: 1 / 8;
     padding-left: 10px;
     font-family: var(--font-display);
     font-size: var(--fs-sub);
@@ -95,23 +89,14 @@ const items = (await fetchProjectSummaries(lang))
     text-align: right;
     color: var(--text-muted);
   }
-  .code-index {
-    border-top: 1px solid var(--text);
-  }
   .code-row {
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     align-items: baseline;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--grid-line);
-  }
-  .code-n {
-    grid-column: 1 / 2;
-    padding-left: 10px;
-    color: var(--text-muted);
+    padding: 8px 0;
   }
   .code-name {
-    grid-column: 2 / 6;
+    grid-column: 1 / 6;
     padding-left: 10px;
     font-size: 20px;
     font-weight: 600;
@@ -150,16 +135,13 @@ const items = (await fetchProjectSummaries(lang))
     .code-sub {
       padding-top: 10px;
     }
-    .code-n {
-      padding-left: 8px;
-    }
     .code-name {
-      grid-column: 2 / -1;
+      grid-column: 1 / -1;
       padding: 0 8px;
     }
     .code-stack,
     .code-repo {
-      grid-column: 2 / -1;
+      grid-column: 1 / -1;
       padding: 4px 8px 0;
       text-align: left;
     }

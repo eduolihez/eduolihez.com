@@ -3,8 +3,7 @@
  * <PortfolioSections /> - Ensambla la portada para un idioma. Lo usan las 3
  * paginas (ES/EN/CA). Orden: hero, blog, casos, proyectos, experiencia y
  * certificaciones, habilidades, FAQ y contacto. Los posts se leen una vez y
- * sirven al bloque de blog. La reticula visible (.grid-lines) va aqui, fuera
- * de la cabecera (su backdrop-filter atraparia un hijo fixed).
+ * sirven al bloque de blog.
  */
 import type { Lang } from '../i18n/ui';
 import { fetchAllPostSummaries } from '../lib/posts';
@@ -25,7 +24,6 @@ const { lang } = Astro.props;
 const posts = await fetchAllPostSummaries(lang);
 ---
 
-<div class="grid-lines" aria-hidden="true"></div>
 <Hero lang={lang} />
 <BlogPreview lang={lang} posts={posts} />
 <CasesSection lang={lang} />

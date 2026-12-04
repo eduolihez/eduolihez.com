@@ -45,7 +45,6 @@ const x = TXT[lang];
 
 <figure class="fig1" aria-labelledby="fig1-cap">
   <figcaption id="fig1-cap" class="fig1-cap">
-    <span class="mono-data fig1-no">Fig. 1 · phishing-triage</span>
     <span class="fig1-q">{x.q}</span>
   </figcaption>
   <div class="ruler" role="img" aria-label={x.aria}>
@@ -54,7 +53,7 @@ const x = TXT[lang];
       <div class="ruler-a"><span class="mono-data">{x.a}</span></div>
     </div>
     <div class="ruler-scale mono-data" aria-hidden="true">
-      <span>0</span><span class="mid">25</span><span>50</span><span class="mid">75</span><span>{x.unit}</span>
+      <span>0</span><span>{x.unit}</span>
     </div>
   </div>
 </figure>
@@ -62,23 +61,16 @@ const x = TXT[lang];
 <style>
   .fig1 {
     grid-column: 1 / -1;
-    margin-top: 72px;
-    padding: 0 10px 64px;
-    border-top: 1px solid var(--text);
+    margin-top: clamp(96px, 10vw, 160px);
+    padding: 0 10px;
   }
   .fig1-cap {
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    padding-top: 14px;
     margin-inline: -10px;
   }
-  .fig1-no {
-    grid-column: 1 / 4;
-    padding-inline: 10px;
-    color: var(--text-muted);
-  }
   .fig1-q {
-    grid-column: 4 / 11;
+    grid-column: 1 / 9;
     padding-inline: 10px;
     font-family: var(--font-display);
     font-size: var(--fs-quote);
@@ -87,15 +79,12 @@ const x = TXT[lang];
     font-stretch: 85%;
   }
   .ruler {
-    margin-top: 36px;
+    margin-top: 40px;
   }
   .ruler-track {
     position: relative;
-    height: 132px;
+    height: 112px;
     border-bottom: 2px solid var(--text);
-    background:
-      repeating-linear-gradient(to right, var(--text) 0 1px, transparent 1px 10%) bottom left / 100% 28px no-repeat,
-      repeating-linear-gradient(to right, var(--text-muted) 0 1px, transparent 1px 1%) bottom left / 100% 10px no-repeat;
   }
   .ruler-a,
   .ruler-b {
@@ -138,23 +127,19 @@ const x = TXT[lang];
 
   @media (max-width: 760px) {
     .fig1 {
-      margin-top: 56px;
+      margin-top: 80px;
       padding-inline: 8px;
     }
     .fig1-cap {
       margin-inline: -8px;
     }
-    .fig1-no,
     .fig1-q {
       grid-column: 1 / -1;
       padding-inline: 8px;
-    }
-    .fig1-q {
-      padding-top: 8px;
       font-size: 24px;
     }
     .ruler-track {
-      height: 150px;
+      height: 140px;
     }
     .ruler-a span,
     .ruler-b span {
@@ -167,9 +152,6 @@ const x = TXT[lang];
     }
     .ruler-a span {
       left: calc(100% * 22.62 / 14.1 + 8px);
-    }
-    .ruler-scale .mid {
-      display: none;
     }
   }
 </style>

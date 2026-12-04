@@ -11,10 +11,8 @@ import type { Lang } from '../i18n/ui';
 import { SITE } from '../config';
 interface Props {
   lang: Lang;
-  /** Numero de seccion (el de la navegacion). */
-  n?: string;
 }
-const { lang, n = '08' } = Astro.props;
+const { lang } = Astro.props;
 const t = useTranslations(lang);
 
 const apiUrl = '/api/contact';
@@ -35,13 +33,12 @@ const messages = {
 
 <section id="contacto" class="ct-sec" aria-labelledby="contact-title">
   <header class="sec-head">
-    <p class="sec-no">{n}</p>
     <h2 id="contact-title" class="sec-title">{t('contact.title')}</h2>
   </header>
 
   <p class="ct-sub">{t('contact.subtitle')}</p>
   <p class="ct-mail"><a href={`mailto:${SITE.social.email}`}>{SITE.social.email}</a></p>
-  <ul class="ct-links mono-data">
+  <ul class="ct-links">
     <li><a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
     <li><a href={SITE.social.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
     <li><a href={SITE.vcard} download>{t('contact.vcard')}</a></li>
@@ -330,7 +327,7 @@ const messages = {
 <style>
   .ct-sec {
     position: relative;
-    padding: clamp(64px, 8vw, 120px) var(--m) 40px;
+    padding: var(--sec-pad) var(--m) 40px;
     scroll-margin-top: var(--header-h);
   }
   .ct-sec .sec-title {
@@ -338,7 +335,6 @@ const messages = {
   }
   .ct-sub {
     max-width: 40ch;
-    margin-left: calc(100% / var(--cols));
     padding: 48px 10px 0;
     font-size: clamp(19px, 1.6vw, 22px);
     line-height: 1.35;
@@ -351,8 +347,7 @@ const messages = {
   }
   .ct-mail a {
     display: block;
-    padding-bottom: 2vw;
-    border-bottom: 1px solid var(--text);
+    padding-bottom: 1vw;
     font-family: var(--font-display);
     font-size: min(var(--fs-mail), 200px);
     line-height: 0.85;
@@ -370,7 +365,6 @@ const messages = {
     display: flex;
     flex-wrap: wrap;
     gap: 0 32px;
-    margin-left: calc(100% / var(--cols));
     padding: 12px 10px 0;
   }
   .ct-links a {
@@ -386,7 +380,7 @@ const messages = {
   }
   .ct-form {
     max-width: 880px;
-    margin: clamp(40px, 5vw, 72px) 0 0 calc(100% / var(--cols));
+    margin: clamp(56px, 7vw, 112px) 0 0;
     padding-inline: 10px;
   }
   .ct-card {

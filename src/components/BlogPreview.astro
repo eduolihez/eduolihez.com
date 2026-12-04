@@ -17,10 +17,8 @@ interface Props {
   lang: Lang;
   /** Posts del idioma, del mas reciente al mas antiguo. */
   posts: readonly PostSummary[];
-  /** Numero de seccion (el de la navegacion). */
-  n?: string;
 }
-const { lang, posts, n = '01' } = Astro.props;
+const { lang, posts } = Astro.props;
 const t = useTranslations(lang);
 const blogIndexPath = lang === 'es' ? '/blog/' : `/${lang}/blog/`;
 const postBase = lang === 'es' ? '/blog/post/' : `/${lang}/blog/post/`;
@@ -43,7 +41,6 @@ const shown = (p: PostSummary) => iso(p).split('-').reverse().join('.');
   latest && (
     <section id="blog" class="blog-sec" aria-labelledby="blog-title">
       <header class="sec-head">
-        <p class="sec-no">{n}</p>
         <h2 id="blog-title" class="sec-title">{t('blog.title')}</h2>
         <p class="sec-aside">{t('blog.homeSubtitle')}</p>
       </header>
@@ -64,7 +61,7 @@ const shown = (p: PostSummary) => iso(p).split('-').reverse().join('.');
       </ol>
 
       <p class="blog-more">
-        <a href={blogIndexPath} class="mono-data">
+        <a href={blogIndexPath}>
           {t('blog.viewAll')} <span aria-hidden="true">→</span>
         </a>
       </p>
@@ -75,7 +72,7 @@ const shown = (p: PostSummary) => iso(p).split('-').reverse().join('.');
 <style>
   .blog-sec {
     position: relative;
-    padding: clamp(64px, 8vw, 120px) var(--m) 40px;
+    padding: var(--sec-pad) var(--m) 0;
     scroll-margin-top: var(--header-h);
   }
   .blog-sec .sec-title {
@@ -90,8 +87,7 @@ const shown = (p: PostSummary) => iso(p).split('-').reverse().join('.');
     display: grid;
     align-content: start;
     gap: 12px;
-    padding: 18px 10px 30px;
-    border-top: 1px solid var(--text);
+    padding: 0 10px 40px;
   }
   .post--lead {
     grid-column: 1 / 7;
@@ -141,7 +137,6 @@ const shown = (p: PostSummary) => iso(p).split('-').reverse().join('.');
   }
   .blog-more {
     padding: 8px 10px 0;
-    border-top: 1px solid var(--text);
   }
   .blog-more a {
     display: inline-flex;

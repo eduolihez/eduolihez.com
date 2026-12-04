@@ -71,18 +71,21 @@ describe('CaseList', () => {
 });
 
 describe('Filas tipograficas (boceto A)', () => {
-  it('portada: insignia primero, siempre abierta y numerada con la seccion', async () => {
-    const html = await render(CaseList, { lang: 'es', n: '02' });
+  it('portada: insignia primero, siempre abierta y sin numeracion de fila', async () => {
+    const html = await render(CaseList, { lang: 'es' });
     const first = html.indexOf('<article ');
     expect(html.slice(first, first + 200)).toMatch(/id="phishing-triage" class="case-card type-row type-row--open"/);
     expect(html.match(/type-row--open/g)).toHaveLength(1);
-    expect(html).toContain('>02.1<');
+    // Limpieza del rediseno: sin numeros de fila (02.1...) ni de seccion.
+    expect(html).not.toContain('type-row__i');
+    expect(html).not.toContain('sec-no');
+    expect(html).not.toMatch(/>\d{2}\.\d+</);
     expect(html).toContain('14,10');
     expect(html).toContain('22,62');
   });
 
   it('el titulo enlaza a la primera fuente y avisa de pestana nueva', async () => {
-    const html = await render(CaseCard, { row: caseRow(synth('tres'), 'es'), lang: 'es', n: '01' });
+    const html = await render(CaseCard, { row: caseRow(synth('tres'), 'es'), lang: 'es' });
     expect(html).toMatch(/<h3 class="type-row__t">\s*<a href="https:\/\/github\.com\/x\/tres" target="_blank"[^>]*>\s*Titulo tres[\s\S]*?sr-only/);
     expect(html).not.toContain('type-row--open');
   });

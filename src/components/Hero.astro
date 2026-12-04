@@ -2,7 +2,7 @@
 /**
  * <Hero /> - Seccion 00 del rediseno A: nombre gigante asimetrico
  * («Olivares» desplazado y en acento), rol dentro del h1 (texto real, es el
- * LCP), ubicacion y puesto actual en mono, entradilla, CTA (CV del idioma,
+ * LCP), ubicacion y puesto actual, entradilla, CTA (CV del idioma,
  * contacto, LinkedIn y CV en otros idiomas via CvModal) y la Fig. 1.
  *
  * El h1 es una subrejilla de la seccion: asi el rol puede ir en la columna
@@ -33,14 +33,13 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
 ---
 
 <section id="perfil" class="hero-a grid-cols" data-settings={settingsUrl}>
-  <p class="mono-data hero-idx">00 / {t('nav.about')}</p>
   <h1 class="hero-name">
     <span class="l1">{first}</span>
     <span class="l2">{last}</span>
     <span class="hero-rol">{t('hero.role')}</span>
   </h1>
 
-  <div class="hero-meta mono-data">
+  <div class="hero-meta">
     <p>{t('hero.location')}</p>
     {job && <p>{job.company} · {job.period[lang]}</p>}
     <p class="hero-status-line">
@@ -70,19 +69,13 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
 <style>
   .hero-a {
     /* Cabecera fija de 56 px + aire del boceto. */
-    padding-top: calc(var(--header-h) + 28px);
-    grid-template-rows: auto auto auto auto auto;
+    padding-top: calc(var(--header-h) + 40px);
+    grid-template-rows: auto auto auto auto;
     row-gap: 0;
-  }
-  .hero-idx {
-    grid-column: 1 / 4;
-    grid-row: 1;
-    padding: 0 10px;
-    color: var(--text-muted);
   }
   .hero-name {
     grid-column: 1 / -1;
-    grid-row: 2 / 5;
+    grid-row: 1 / 4;
     display: grid;
     grid-template-columns: subgrid;
     grid-template-rows: subgrid;
@@ -124,8 +117,10 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
   }
   .hero-meta {
     grid-column: 1 / 4;
-    grid-row: 4 / 6;
+    grid-row: 3 / 5;
     padding: 40px 10px 0;
+    font-size: 15px;
+    line-height: 1.5;
     color: var(--text-muted);
     display: grid;
     gap: 4px;
@@ -149,7 +144,7 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
   }
   .hero-body {
     grid-column: 4 / 11;
-    grid-row: 5;
+    grid-row: 4;
     padding: 0 10px;
   }
   .hero-ent {
@@ -217,15 +212,11 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
 
   @media (max-width: 760px) {
     .hero-a {
-      padding-top: calc(var(--header-h) + 20px);
-      grid-template-rows: auto auto auto auto auto auto;
-    }
-    .hero-idx {
-      grid-column: 1 / -1;
-      padding: 0 8px;
+      padding-top: calc(var(--header-h) + 28px);
+      grid-template-rows: auto auto auto auto auto;
     }
     .hero-name {
-      grid-row: 2 / 6;
+      grid-row: 1 / 5;
     }
     .l1 {
       margin-top: 10px;
@@ -236,8 +227,8 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
     }
     .hero-meta {
       grid-column: 1 / -1;
-      grid-row: 4;
-      padding: 28px 8px 0;
+      grid-row: 3;
+      padding: 32px 8px 0;
     }
     .hero-status-line {
       margin-top: 4px;
@@ -249,7 +240,7 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
     }
     .hero-body {
       grid-column: 1 / -1;
-      grid-row: 6;
+      grid-row: 5;
       padding: 0 8px;
     }
     .hbtn {

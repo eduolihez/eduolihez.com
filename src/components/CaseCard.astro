@@ -15,12 +15,10 @@ import { casesCopy } from '../lib/casesPage';
 interface Props {
   row: CaseRow;
   lang: Lang;
-  /** Numero de fila en mono (p. ej. «02.1»). */
-  n?: string;
   /** Siempre abierta (caso insignia). */
   open?: boolean;
 }
-const { row, lang, n = '', open = false } = Astro.props;
+const { row, lang, open = false } = Astro.props;
 const t = useTranslations(lang);
 const c = casesCopy[lang];
 const [first, ...rest] = row.sources;
@@ -30,7 +28,6 @@ const ext = (href: string) => (isExt(href) ? { target: '_blank', rel: 'noopener 
 
 <article id={row.id} class:list={['case-card type-row', { 'type-row--open': open }]} data-kind={row.kind}>
   <div class="type-row__head">
-    <span class="type-row__i mono-data" aria-hidden={n ? undefined : 'true'}>{n}</span>
     <h3 class="type-row__t" tabindex={first ? undefined : 0}>
       {
         first ? (
@@ -43,7 +40,7 @@ const ext = (href: string) => (isExt(href) ? { target: '_blank', rel: 'noopener 
         )
       }
     </h3>
-    <p class="type-row__m mono-data">
+    <p class="type-row__m">
       <span>{t(`cases.kind.${row.kind}`)}</span>
       {row.year && <span class="case-year"> · {row.year}</span>}
     </p>
@@ -52,7 +49,7 @@ const ext = (href: string) => (isExt(href) ? { target: '_blank', rel: 'noopener 
     <div class="type-row__body case-body">
       <p class="case-scope"><span class="sr-only">{c.scope}: </span>{row.scope}</p>
       <p class="case-res"><span class="sr-only">{c.result}: </span>{row.result}</p>
-      <div class="case-links mono-data">
+      <div class="case-links">
         {
           first && (
             <p class="case-src">
@@ -105,13 +102,13 @@ const ext = (href: string) => (isExt(href) ? { target: '_blank', rel: 'noopener 
       align-items: start;
     }
     .case-scope {
-      grid-column: 2 / 7;
+      grid-column: 1 / 7;
       padding: 0 10px 22px;
     }
     .case-res {
       grid-column: 7 / 11;
       padding: 0 10px 22px;
-      font-weight: 650;
+      font-weight: 600;
       font-size: 21px;
       line-height: 1.3;
     }

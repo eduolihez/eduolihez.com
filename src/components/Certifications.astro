@@ -19,10 +19,8 @@ import CertRow from './CertRow.astro';
 
 interface Props {
   lang: Lang;
-  /** Numero de seccion (el de la navegacion). */
-  n?: string;
 }
-const { lang, n = '05' } = Astro.props;
+const { lang } = Astro.props;
 const t = useTranslations(lang);
 
 const apiUrl = '/data/certifications.json';
@@ -57,11 +55,10 @@ const labels = {
 
 <section id="certificaciones" class="certs-sec" aria-labelledby="certificaciones-title">
   <header class="sec-head">
-    <p class="sec-no">{n}</p>
     <h2 id="certificaciones-title" class="sec-title">{t('certs.title')}</h2>
     <p class="sec-aside">
       {t('certs.subtitle')}
-      <span class="certs-count mono-data">
+      <span class="certs-count">
         <span id="certs-counter" class="certs-count__n" data-target="0">{total}</span>
         {countLabel}
       </span>
@@ -88,7 +85,7 @@ const labels = {
       {
         ssrCerts.length > FEATURED && (
           <details class="certs-more">
-            <summary class="certs-more-summary mono-data">
+            <summary class="certs-more-summary">
               {pick('Ver todas', 'Veure totes', 'Show all')} ({ssrCerts.length})
             </summary>
             {ssrCerts.slice(FEATURED).map((c) => <CertRow cert={c} newTab={labels.newTab} />)}
@@ -99,12 +96,12 @@ const labels = {
   </div>
 
   <div id="certs-load-more-container" class="certs-load hidden">
-    <button id="certs-load-more-btn" type="button" class="certs-load__btn mono-data">
+    <button id="certs-load-more-btn" type="button" class="certs-load__btn">
       <span>{pick('Ver todas', 'Veure totes', 'Show all')}</span>
     </button>
   </div>
 
-  <p class="certs-credly mono-data">
+  <p class="certs-credly">
     <a href="https://www.credly.com/users/eduolihez" target="_blank" rel="noopener noreferrer">
       {t('certs.credly')}<span class="sr-only"> {t('cases.newTab')}</span>
     </a>
@@ -120,7 +117,7 @@ const labels = {
 <style>
   .certs-sec {
     position: relative;
-    padding: clamp(64px, 8vw, 120px) var(--m) 40px;
+    padding: var(--sec-pad) var(--m) 0;
     scroll-margin-top: var(--header-h);
   }
   .certs-sec .sec-title {
@@ -139,8 +136,7 @@ const labels = {
     margin-top: 24px;
   }
   .certs-body {
-    margin-top: clamp(32px, 4vw, 56px);
-    border-bottom: 1px solid var(--text);
+    margin-top: clamp(40px, 5vw, 72px);
   }
 
   /* --- Fila: monograma en mono, nombre en grande, emisor y ano a la derecha. */
@@ -149,16 +145,17 @@ const labels = {
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     align-items: baseline;
     min-height: 0;
-    padding: 14px 0 16px;
-    border-top: 1px solid var(--text);
-    border-bottom: 0;
+    padding: 12px 0;
+    border: 0;
     color: var(--text);
     text-decoration: none;
   }
   #certs-grid :global(.cert-row > .min-w-0) {
     display: contents;
   }
+  /* Sin monograma: el emisor ya va a la derecha. */
   #certs-grid :global(.cert-badge) {
+    display: none;
     grid-column: 1 / 2;
     width: auto;
     height: auto;
@@ -172,7 +169,7 @@ const labels = {
     justify-content: flex-start;
   }
   #certs-grid :global(.cert-name) {
-    grid-column: 2 / 10;
+    grid-column: 1 / 10;
     grid-row: 1;
     display: block;
     padding-left: 10px;
@@ -196,8 +193,7 @@ const labels = {
     gap: 2px 12px;
     margin: 0;
     padding: 0 10px;
-    font-family: var(--font-mono);
-    font-size: var(--fs-data);
+    font-size: 15px;
     color: var(--text-muted);
     text-align: right;
   }
@@ -232,8 +228,7 @@ const labels = {
   #certs-grid :global(.certs-more-summary) {
     justify-content: flex-start;
     padding: 0 10px;
-    border-top: 1px solid var(--text);
-    border-bottom: 0;
+    border: 0;
     font-size: 15px;
     color: var(--accent);
   }
@@ -274,14 +269,17 @@ const labels = {
     #certs-grid :global(.cert-badge) {
       padding-left: 8px;
     }
-    #certs-grid :global(.cert-meta) {
-      grid-column: 2 / -1;
-      padding: 0 8px;
-    }
     #certs-grid :global(.cert-name) {
       grid-column: 1 / -1;
-      grid-row: 2;
+      grid-row: 1;
       padding: 0 8px;
+    }
+    #certs-grid :global(.cert-meta) {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-content: flex-start;
+      padding: 0 8px;
+      text-align: left;
     }
     .certs-credly {
       text-align: left;

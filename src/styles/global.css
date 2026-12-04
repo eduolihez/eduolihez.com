@@ -1832,7 +1832,7 @@ a.post-row:hover .post-row-title {
 }
 
 /* T4 - Plantillas internas (blog, privacidad, evidencias, apps, proyectos,
-   SOC, errores) en el lenguaje «Informe»: filas de 1 px,
+   SOC) en el lenguaje «Informe»: filas de 1 px,
    radios 0, sin sombras ni degradados. Modo lectura en blog y privacidad:
    columna de ~70 caracteres y jerarquia por peso y reglas, sin adorno. */
 .back-link {
@@ -2287,6 +2287,12 @@ a.post-row:hover .post-row-title {
 .hero-links button:hover {
   color: var(--color-accent-hover);
   text-decoration-thickness: 2px;
+}
+.hero-links a:focus-visible,
+.hero-links button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
 /* Cifras: una fila de tres, numero en mono. */

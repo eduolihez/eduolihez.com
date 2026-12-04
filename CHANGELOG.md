@@ -9,6 +9,10 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Changed
 
+- **CSP.** Se permite `https://static.cloudflareinsights.com` en `script-src` y
+  `https://cloudflareinsights.com` en `connect-src` para el beacon de analítica de
+  Cloudflare (Web Analytics); el resto de la política no cambia.
+
 - **Rebranding «Informe».** La identidad pasa de «Expediente» a «Informe»: papel cálido
   en claro y tinta cálida en oscuro, un solo acento ámbar, Source Serif 4 para el texto,
   JetBrains Mono para los datos y la fuente del sistema para la interfaz, esquinas rectas

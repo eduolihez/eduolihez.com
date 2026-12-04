@@ -1,172 +1,158 @@
 ---
 /**
- * <Projects /> - Isla dinamica (lee public/data/projects*.json). Minimalista.
- * - Script PROCESADO por Astro (externo) -> compatible con CSP estricta.
- * - safeUrl(): sanea las URLs del JSON (bloquea javascript:, S3).
- * - Modal de detalle accesible (F6): descripcion larga, stack y enlaces.
- * Config (endpoint + textos) se pasa por data-* en #projects-grid.
+ * <Projects /> - Proyectos (#proyectos) como indice de codigo: numero, nombre,
+ * stack en mono y enlace al repositorio. Solo proyectos con repositorio real
+ * (repo_url valida). Forma distinta a los casos: lineas finas, sin filas que
+ * se abran ni bloques de color. Datos del JSON estatico de proyectos leido en
+ * build (src/lib/projects.ts); sin JS. Sin ids por fila: los casos ya usan los
+ * mismos slugs como ancla.
  */
-import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
 import { fetchProjectSummaries } from '../lib/projects';
 import { safeUrl } from '../scripts/shared';
-import StatusPanel from './StatusPanel.astro';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-
-const apiUrl = `/data/projects.${lang}.json`;
-
-// Primer pintado en build-time (ver src/lib/projects.ts): initProjects()
-// vacia y reconstruye #projects-grid en cuanto carga, esto solo evita que un
-// rastreador sin JS -- o el primer frame para todos los demas -- vea el
-// contenedor vacio.
-const ssrProjects = await fetchProjectSummaries(lang);
-const labels = {
-  loading: t('projects.loading'),
-  error: t('projects.error'),
-  empty: t('projects.empty'),
-  repo: t('projects.repo'),
-  demo: t('projects.demo'),
-  featured: t('projects.featured'),
-  details: t('projects.details'),
-  close: t('projects.close'),
-  badgeOpenSource: t('projects.badge.openSource'),
-  badgeInDevelopment: t('projects.badge.inDevelopment'),
-  badgePrivateCode: t('projects.badge.privateCode'),
-};
+const items = (await fetchProjectSummaries(lang))
+  .filter((p) => p.title && safeUrl(p.repo_url))
+  .map((p) => {
+    const repo = safeUrl(p.repo_url) as string;
+    const url = new URL(repo);
+    return {
+      title: p.title as string,
+      stack: p.stack ?? [],
+      repo,
+      path: `${url.hostname.replace(/^www\./, '')}${url.pathname.replace(/\/$/, '')}`,
+    };
+  });
 ---
 
-<section id="proyectos" class="border-b border-bg-border py-14 sm:py-16">
-  <div class="container-page">
-    <div class="sec-head">
-      <h2 class="section-title">{t('projects.title')}</h2>
-      <p class="section-subtitle">{t('projects.subtitle')}</p>
-    </div>
-
-    <!-- Filtros de Proyectos -->
-    <div id="projects-filters" class="hidden mb-6 flex flex-wrap gap-2">
-      <button type="button" class="project-filter-btn is-active" aria-pressed="true" data-filter="all">
-        {t('projects.filter.all')}
-      </button>
-      <button type="button" class="project-filter-btn" aria-pressed="false" data-filter="open-source">
-        {t('projects.filter.openSource')}
-      </button>
-      <button type="button" class="project-filter-btn" aria-pressed="false" data-filter="in-development">
-        {t('projects.filter.inDevelopment')}
-      </button>
-      <button type="button" class="project-filter-btn" aria-pressed="false" data-filter="private-code">
-        {t('projects.filter.privateCode')}
-      </button>
-    </div>
-
-    <!-- Reserva de alto: cargando, vacio y error ocupan lo mismo que una fila de tarjetas. -->
-    <div class="projects-body">
-      <StatusPanel
-        id="projects-status"
-        class="hidden mb-4"
-        loadingText={t('projects.loading')}
-        retryText={t('status.retry')}
-      />
-
-      {!ssrProjects.length && (
-        <noscript><p class="status-panel border-dashed">{t('projects.empty')}</p></noscript>
-      )}
-
-      <div
-        id="projects-grid"
-        class="grid gap-4 md:grid-cols-2"
-        data-api={apiUrl}
-        data-labels={JSON.stringify(labels)}
-      >
-        {ssrProjects.map((p, i) => (
-          <article class:list={['project-card flex flex-col p-5', { 'is-lead': i === 0 }]}>
-            <h3 class="text-base font-semibold text-text">{p.title}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-text-muted">{p.summary}</p>
-            {p.stack?.length ? (
-              <ul class="mt-4 flex flex-wrap gap-1.5">
-                {p.stack.map((s) => (
-                  <li class="border border-bg-border px-1.5 py-0.5 font-mono text-xs text-text-muted">{s}</li>
-                ))}
-              </ul>
-            ) : null}
-            <div class="mt-auto flex flex-wrap items-center gap-x-4 pt-4">
-              {safeUrl(p.repo_url) && (
-                <a href={safeUrl(p.repo_url)} class="project-link" target="_blank" rel="noopener noreferrer">
-                  {labels.repo}
-                </a>
-              )}
-              {safeUrl(p.demo_url) && (
-                <a href={safeUrl(p.demo_url)} class="project-link" target="_blank" rel="noopener noreferrer">
-                  {labels.demo}
-                </a>
-              )}
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
-
-    <div id="projects-show-more-wrap" class="mt-6 hidden flex justify-center">
-      <button
-        type="button"
-        id="projects-show-more"
-        aria-expanded="false"
-        data-label-more={t('projects.showMore')}
-        data-label-less={t('projects.showLess')}
-        class="btn-ghost min-h-11 cursor-pointer"
-      >
-        {t('projects.showMore')}
-      </button>
-    </div>
-  </div>
-
-  <!-- Modal de detalle -->
-  <div
-    id="project-modal"
-    class="modal-backdrop"
-    hidden
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="pm-title"
-  >
-    <div
-      class="modal-panel relative max-h-[85vh] w-full max-w-lg overflow-y-auto border border-bg-border bg-bg-card p-6"
-    >
-      <button
-        id="pm-close"
-        type="button"
-        class="absolute right-1 top-1 inline-flex h-11 w-11 items-center justify-center text-text-muted transition hover:bg-bg-soft hover:text-text"
-        aria-label="Cerrar"
-      >
-        <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true"
-          ><path
-            fill="currentColor"
-            d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12Z"
-          ></path></svg
-        >
-      </button>
-      <img
-        id="pm-image"
-        class="mb-4 hidden aspect-video w-full border border-bg-border object-cover"
-        src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-        alt=""
-        width="1280"
-        height="720"
-      />
-      <h3 id="pm-title" class="pr-8 text-lg font-semibold text-text"></h3>
-      <p id="pm-desc" class="mt-3 whitespace-pre-line text-sm leading-relaxed text-text-muted"></p>
-      <ul id="pm-stack" class="mt-4 flex flex-wrap gap-1.5"></ul>
-      <div id="pm-links" class="mt-5 flex flex-wrap gap-2"></div>
-    </div>
-  </div>
+<section id="proyectos" class="code-sec" aria-labelledby="proyectos-title">
+  <header class="code-head">
+    <h2 id="proyectos-title" class="code-title">{t('projects.title')}</h2>
+    <p class="code-sub">{t('projects.subtitle')}</p>
+  </header>
+  <ol class="code-index">
+    {
+      items.map((p, i) => (
+        <li class="code-row">
+          <span class="code-n mono-data" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <h3 class="code-name">{p.title}</h3>
+          {p.stack.length > 0 && <p class="code-stack mono-data">{p.stack.join(' / ')}</p>}
+          <p class="code-repo mono-data">
+            <a href={p.repo} target="_blank" rel="noopener noreferrer">
+              <span class="sr-only">{t('projects.repo')}: </span>
+              {p.path}
+              <span class="sr-only"> {t('cases.newTab')}</span>
+            </a>
+          </p>
+        </li>
+      ))
+    }
+  </ol>
 </section>
 
-<script>
-  import { initProjects } from '../scripts/projects';
-  initProjects();
-  document.addEventListener('astro:page-load', initProjects);
-</script>
+<style>
+  .code-sec {
+    position: relative;
+    padding: clamp(48px, 6vw, 96px) var(--m) 40px;
+    scroll-margin-top: 56px;
+  }
+  .code-head {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    align-items: end;
+    padding-bottom: 18px;
+  }
+  .code-title {
+    grid-column: 2 / 8;
+    padding-left: 10px;
+    font-family: var(--font-display);
+    font-size: var(--fs-sub);
+    line-height: 0.95;
+    font-weight: 750;
+    font-stretch: 72%;
+    letter-spacing: -0.01em;
+  }
+  .code-sub {
+    grid-column: 8 / 13;
+    padding: 0 10px 4px;
+    text-align: right;
+    color: var(--text-muted);
+  }
+  .code-index {
+    border-top: 1px solid var(--text);
+  }
+  .code-row {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--grid-line);
+  }
+  .code-n {
+    grid-column: 1 / 2;
+    padding-left: 10px;
+    color: var(--text-muted);
+  }
+  .code-name {
+    grid-column: 2 / 6;
+    padding-left: 10px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .code-stack {
+    grid-column: 6 / 10;
+    padding: 0 10px;
+    color: var(--text-muted);
+  }
+  .code-repo {
+    grid-column: 10 / 13;
+    padding: 0 10px;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .code-repo a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .code-repo a:hover {
+    text-decoration-thickness: 2px;
+  }
+  @media (max-width: 760px) {
+    .code-title,
+    .code-sub {
+      grid-column: 1 / -1;
+      padding-inline: 8px;
+      text-align: left;
+    }
+    .code-sub {
+      padding-top: 10px;
+    }
+    .code-n {
+      padding-left: 8px;
+    }
+    .code-name {
+      grid-column: 2 / -1;
+      padding: 0 8px;
+    }
+    .code-stack,
+    .code-repo {
+      grid-column: 2 / -1;
+      padding: 4px 8px 0;
+      text-align: left;
+    }
+  }
+</style>

@@ -14,8 +14,8 @@
 
    Contraste (lo comprueba src/test/tokens.test.ts): texto, acento, apagados y
    estados >= 4.5:1 sobre --bg, --bg-soft y --bg-card; --on-accent sobre
-   --accent >= 4.5:1; --on-mark sobre --mark >= 7:1; --control-border >= 3:1.
-   --ink / --on-ink / --on-ink-muted / --accent-on-ink pintan el bloque en
+   --accent >= 4.5:1; --on-mark sobre --mark >= 7:1; --control-border >= 3:1; --ink-edge (borde del bloque en tinta) >= 3:1 sobre --bg.
+   --ink / --on-ink / --on-ink-muted / --on-ink-soft / --accent-on-ink pintan el bloque en
    tinta (iguales en ambos temas). --grid-line es el color de la reticula
    visible (.grid-lines, rediseno.css): decorativa, sin requisito de contraste.
    Se publican como utilidades de Tailwind en global.css (@theme inline).
@@ -47,8 +47,10 @@
   --ink: #0b0c0e;
   --on-ink: #f0f2f2;
   --on-ink-muted: #a4a9af;
+  --on-ink-soft: #d9dcde;
   --accent-on-ink: #8fa2ff;
   --ink-line: #3a3e44;
+  --ink-edge: #6b7078;
 
   --cyan: #0e7490;
   --violet: #6d44d8;
@@ -95,8 +97,10 @@
   --ink: #0b0c0e;
   --on-ink: #f0f2f2;
   --on-ink-muted: #a4a9af;
+  --on-ink-soft: #d9dcde;
   --accent-on-ink: #8fa2ff;
   --ink-line: #3a3e44;
+  --ink-edge: #6b7078;
 
   --cyan: #22d3ee;
   --violet: #a78bfa;
@@ -147,8 +151,10 @@
     --ink: #0b0c0e;
     --on-ink: #f0f2f2;
     --on-ink-muted: #a4a9af;
+    --on-ink-soft: #d9dcde;
     --accent-on-ink: #8fa2ff;
     --ink-line: #3a3e44;
+    --ink-edge: #6b7078;
 
     --cyan: #22d3ee;
     --violet: #a78bfa;

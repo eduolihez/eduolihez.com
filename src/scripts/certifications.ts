@@ -19,7 +19,6 @@ interface CertLabels {
   error: string;
   empty: string;
   countLabel: string;
-  verify?: string;
   /** Aviso para lectores de pantalla en las filas que abren otra pestana. */
   newTab?: string;
 }

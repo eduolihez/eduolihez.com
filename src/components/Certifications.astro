@@ -10,6 +10,7 @@
  *
  * Script PROCESADO (externo, CSP-safe). safeUrl() sanea las URLs de la BD (S3).
  */
+import { caseCounts } from '../config';
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { fetchCertificationSummaries } from '../lib/certifications';
@@ -31,6 +32,8 @@ const apiUrl = '/data/certifications.json';
 // cuanto carga (ver #certs-grid mas abajo) -- esto solo evita que un
 // rastreador sin JS vea el contenedor vacio.
 const ssrCerts = await fetchCertificationSummaries(lang);
+// Misma cifra que el bloque de trayectoria: una sola fuente.
+const total = caseCounts().certifications;
 // Sin logos de Credly: cada fila lleva el monograma del emisor (ver CertRow).
 
 // Destacadas visibles (= DEFAULT_LIMIT de scripts/certifications.ts); el resto va
@@ -47,7 +50,6 @@ const labels = {
   error: t('certs.error'),
   empty: t('certs.empty'),
   countLabel,
-  verify: t('certs.verify'),
   newTab: t('cases.newTab'),
 };
 ---
@@ -60,7 +62,7 @@ const labels = {
     <p class="sec-aside">
       {t('certs.subtitle')}
       <span class="certs-count mono-data">
-        <span id="certs-counter" class="certs-count__n" data-target="0">{ssrCerts.length}</span>
+        <span id="certs-counter" class="certs-count__n" data-target="0">{total}</span>
         {countLabel}
       </span>
     </p>
@@ -87,7 +89,7 @@ const labels = {
         ssrCerts.length > FEATURED && (
           <details class="certs-more">
             <summary class="certs-more-summary mono-data">
-              {pick('Ver todas', 'Veure-les totes', 'Show all')} ({ssrCerts.length})
+              {pick('Ver todas', 'Veure totes', 'Show all')} ({ssrCerts.length})
             </summary>
             {ssrCerts.slice(FEATURED).map((c) => <CertRow cert={c} newTab={labels.newTab} />)}
           </details>
@@ -98,7 +100,7 @@ const labels = {
 
   <div id="certs-load-more-container" class="certs-load hidden">
     <button id="certs-load-more-btn" type="button" class="certs-load__btn mono-data">
-      <span>{pick('Ver todas', 'Veure-les totes', 'Show all')}</span>
+      <span>{pick('Ver todas', 'Veure totes', 'Show all')}</span>
     </button>
   </div>
 

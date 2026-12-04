@@ -58,6 +58,7 @@
   --color-ink: var(--ink);
   --color-on-ink: var(--on-ink);
   --color-on-ink-muted: var(--on-ink-muted);
+  --color-on-ink-soft: var(--on-ink-soft);
   --color-accent-on-ink: var(--accent-on-ink);
   --color-ink-line: var(--ink-line);
   --color-grid-line: var(--grid-line);

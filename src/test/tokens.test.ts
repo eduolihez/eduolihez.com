@@ -145,6 +145,7 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
     // Bloque en tinta (trayectoria): texto, gris y acento sobre --ink.
     ['--on-ink', '--ink'],
     ['--on-ink-muted', '--ink'],
+    ['--on-ink-soft', '--ink'],
     ['--accent-on-ink', '--ink'],
   ];
   it.each(aa)('%s sobre %s >= 4.5:1', (fg, bg) => {
@@ -156,6 +157,9 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
   });
 
   // WCAG 1.4.11: el borde de inputs/select/textarea y de .palette-input.
+  it.each(['--bg', '--bg-soft'])('--ink-edge sobre %s >= 3:1', (bg) => {
+    expect(contrast(t['--ink-edge'], t[bg])).toBeGreaterThanOrEqual(3);
+  });
   it.each(['--bg', '--bg-card'])('--control-border sobre %s >= 3:1', (bg) => {
     expect(contrast(t['--control-border'], t[bg])).toBeGreaterThanOrEqual(3);
   });

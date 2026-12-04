@@ -108,10 +108,9 @@ const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\
     margin-top: clamp(64px, 8vw, 120px);
     padding: 28px var(--m) clamp(56px, 7vw, 96px);
     scroll-margin-top: var(--header-h);
-    /* En oscuro el fondo (#131518) y la tinta (#0b0c0e) casi se confunden:
-       linea arriba y abajo. --bg-border-hover cambia con el tema, asi cubre
-       data-theme y prefers-color-scheme; en claro queda pegada a la tinta. */
-    border-block: 1px solid var(--bg-border-hover);
+    /* En oscuro el fondo (#131518) y la tinta (#0b0c0e) casi se confunden
+       (1,07:1): linea arriba y abajo con --ink-edge, >= 3:1 sobre --bg. */
+    border-block: 1px solid var(--ink-edge);
   }
   .tray-sec .sec-head {
     position: relative;
@@ -173,7 +172,7 @@ const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\
     max-width: 60ch;
     font-size: 1rem;
     line-height: 1.55;
-    color: #d9dcde;
+    color: var(--on-ink-soft);
   }
   .job-tech {
     display: flex;

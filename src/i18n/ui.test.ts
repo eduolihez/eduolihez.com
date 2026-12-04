@@ -33,7 +33,7 @@ describe('ui paridad', () => {
     ca: [
       'nav.about', 'nav.faq', 'nav.menu', 'nav.language', 'nav.blog', 'nav.main', 'nav.cases',
       'palette.group.language', 'palette.theme.system', 'hero.cta.contact', 'hero.cta.linkedin',
-      'post.author.profile', 'post.author.contact', 'evt.sheet.company', 'experience.current',
+      'post.author.profile', 'post.author.contact', 'experience.current',
       'projects.filter.openSource', 'projects.badge.openSource', 'certs.verify', 'contact.email',
       'consent.title', 'blog.title', 'cases.title',
     ],

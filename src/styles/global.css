@@ -349,9 +349,9 @@
   }
 
   /* --- Panel de estado (cargando / vacio / error) ----------------------
-     Proyectos, certificaciones y blog se pintan desde el API PHP, asi que
-     sus tres estados no son casos raros: son lo que ve cualquiera que entre
-     mientras el backend tarda, o si se cae. Antes los tres eran la misma
+     Proyectos, certificaciones y blog se pintan desde JSON estatico (public/data
+     y el snapshot del blog), asi que sus tres estados no son casos raros: son
+     lo que ve cualquiera que entre si la peticion tarda o falla. Antes los tres eran la misma
      linea de texto gris suelta, sin borde, sin icono y sin salida; el error
      solo se distinguia de la carga en que se paraba el spinner.
 
@@ -1690,10 +1690,9 @@ a.post-row:hover .post-row-title {
   white-space: nowrap;
 }
 
-/* T3 - Secciones de la portada en el lenguaje "Tabla periodica de pruebas".
-   Bloque sin @layer: gana a las utilidades de Tailwind que aun pintan
-   projects.ts y certifications.ts. Filas de 1 px, radios 0-2 px, sin
-   sombras; el color de familia solo en la marca de cabecera. */
+/* T3 - Secciones de la portada. Bloque sin @layer: gana a las utilidades de
+   Tailwind que aun pintan projects.ts y certifications.ts. Filas de 1 px,
+   esquinas rectas, sin sombras. */
 .sec-head {
   margin-bottom: 2rem;
 }
@@ -1704,7 +1703,6 @@ a.post-row:hover .post-row-title {
   column-gap: 0.625rem;
   row-gap: 0.25rem;
 }
-/* Recuadro de familia (simbolo de 2 letras) + E-nn: enlace a la celda #e-nn. */
 .exp-row > div:first-child h3 {
   font-weight: 700;
 }

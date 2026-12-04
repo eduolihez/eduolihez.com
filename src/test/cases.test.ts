@@ -1,0 +1,125 @@
+import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  SITE,
+  cases,
+  casesByKind,
+  featuredCases,
+  caseHref,
+  caseCounts,
+  evidence,
+  CASE_KINDS,
+  type Case,
+} from '../config';
+import { experiences } from '../data/experience';
+import certifications from '../../public/data/certifications.json';
+import projects from '../../public/data/projects.es.json';
+import posts from '../data/snapshot/posts.es.json';
+
+const LANGS = ['es', 'en', 'ca'] as const;
+const fileExists = (p: string) => existsSync(join(process.cwd(), 'public', decodeURIComponent(p)));
+
+describe('cases (datos reales)', () => {
+  it('ids unicos y en kebab-case, sin patron E-nn', () => {
+    const ids = cases.map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) {
+      expect(id, id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(id, id).not.toMatch(/E-\d\d/i);
+    }
+  });
+
+  it('cubre las 16 evidencias que no son herramientas', () => {
+    expect(cases).toHaveLength(evidence.filter((e) => e.family !== 'tool').length);
+    expect(cases).toHaveLength(16);
+  });
+
+  it('cada caso tiene tipo valido y al menos una fuente real (https o fichero de public)', () => {
+    for (const c of cases) {
+      expect(CASE_KINDS, c.id).toContain(c.kind);
+      expect(c.sources.length, c.id).toBeGreaterThanOrEqual(1);
+      for (const s of c.sources) {
+        const ok = s.href.startsWith('https://') || (s.href.startsWith('/') && fileExists(s.href));
+        expect(ok, `${c.id}: ${s.href}`).toBe(true);
+        for (const l of LANGS) expect((s.label[l] ?? s.label.es).trim(), `${c.id} label ${l}`).not.toBe('');
+      }
+    }
+  });
+
+  it('titulo, alcance y resultado no vacios en es/en/ca; ca igual a es solo si esta declarado', () => {
+    for (const c of cases) {
+      for (const f of ['title', 'scope', 'result'] as const) {
+        for (const l of LANGS) expect(c[f][l]?.trim(), `${c.id}.${f}.${l}`).toBeTruthy();
+        if (c[f].ca === c[f].es && f !== 'title') {
+          expect(c.caFromEs, `${c.id}.${f}: ca igual a es sin declarar caFromEs`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('ningun texto lleva raya (—) ni E-nn', () => {
+    for (const c of cases) {
+      const all = JSON.stringify([c.title, c.scope, c.result, c.sources.map((s) => s.label)]);
+      expect(all, c.id).not.toContain('—');
+      expect(all, c.id).not.toMatch(/E-\d\d/);
+    }
+  });
+
+  it('los puestos salen de experience.ts (empresa, rol y ano)', () => {
+    const exp = casesByKind('experience');
+    expect(exp).toHaveLength(3);
+    exp.forEach((c, i) => {
+      expect(c.issuer).toBe(experiences[i].company);
+      expect(c.title.es).toBe(`${experiences[i].role.es} · ${experiences[i].company}`);
+      expect(String(c.year)).toContain(experiences[i].startDateISO.slice(0, 4));
+    });
+  });
+
+  it('las certificaciones salen de certifications.json tal cual', () => {
+    for (const c of casesByKind('certification')) {
+      const j = certifications.find((x) => x.credential_url === c.sources[0].href)!;
+      expect(j, c.id).toBeDefined();
+      expect([c.title.es, c.issuer, c.year]).toEqual([j.name, j.issuer, j.issue_date]);
+    }
+  });
+
+  it('los proyectos y el premio salen de projects.es.json con su repositorio', () => {
+    for (const c of [...casesByKind('project'), ...casesByKind('award')]) {
+      const p = projects.find((x) => x.repo_url === c.sources[0].href)!;
+      expect(p, c.id).toBeDefined();
+      expect(c.title.es).toBe(p.title);
+      expect(c.scope.es).toBe(p.summary);
+      if (c.kind === 'project') expect(c.year).toBeUndefined();
+    }
+    const [award] = casesByKind('award');
+    expect(award.year).toBe(SITE.awards[0].year);
+  });
+});
+
+describe('helpers', () => {
+  it('casesByKind y featuredCases filtran', () => {
+    expect(CASE_KINDS.flatMap((k) => casesByKind(k))).toHaveLength(cases.length);
+    expect(featuredCases().length).toBeGreaterThan(0);
+    expect(featuredCases().every((c) => c.featured)).toBe(true);
+    const list: Case[] = [{ ...cases[0], featured: false }];
+    expect(featuredCases(list)).toEqual([]);
+    expect(casesByKind('award', list)).toEqual([]);
+  });
+
+  it('caseHref apunta a la ficha del indice por idioma', () => {
+    expect(caseHref('kev-digest', 'es')).toBe('/casos/#kev-digest');
+    expect(caseHref('kev-digest', 'en')).toBe('/en/cases/#kev-digest');
+    expect(caseHref('kev-digest', 'ca')).toBe('/ca/casos/#kev-digest');
+  });
+
+  it('caseCounts son cifras calculadas de los datos', () => {
+    const now = new Date('2099-01-01T00:00:00Z');
+    expect(caseCounts(now)).toEqual({
+      certifications: certifications.length,
+      projects: projects.filter((p) => p.repo_url).length,
+      posts: posts.length,
+    });
+    expect(caseCounts(new Date('2000-01-01T00:00:00Z')).posts).toBe(0);
+  });
+});

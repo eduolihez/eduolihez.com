@@ -6,6 +6,9 @@
  */
 import certificationsData from '../public/data/certifications.json';
 import projectsData from '../public/data/projects.es.json';
+import projectsEn from '../public/data/projects.en.json';
+import projectsCa from '../public/data/projects.ca.json';
+import postsEs from './data/snapshot/posts.es.json';
 import { experiences } from './data/experience';
 import { pick, type Localized } from './i18n/utils';
 import type { Lang } from './i18n/ui';
@@ -492,4 +495,399 @@ export function validateEvidence(
     }
   }
   return errors;
+}
+
+/* ---------------------------------------------------------------------------
+ * Casos (sustituyen a `evidence` en la tarea 03; hasta entonces conviven).
+ * Un caso se entiende sin abrirlo (titulo, alcance, resultado) y lleva al menos
+ * una fuente enlazada. Los datos salen de las mismas fuentes que `evidence`
+ * (experience.ts, certifications.json, projects.*.json, awards): no se duplican.
+ * Lo comprueba src/test/cases.test.ts.
+ * ------------------------------------------------------------------------- */
+
+export type CaseKind = 'experience' | 'project' | 'certification' | 'award';
+export const CASE_KINDS: readonly CaseKind[] = ['experience', 'project', 'certification', 'award'];
+
+export interface CaseSource {
+  label: Localized;
+  /** `https://...` o ruta de un fichero de /public. */
+  href: string;
+  kind: 'credential' | 'repo' | 'file' | 'page';
+}
+
+export interface Case {
+  /** Slug estable en kebab-case; nunca E-nn. */
+  id: string;
+  kind: CaseKind;
+  title: Localized;
+  /** Alcance en una frase. */
+  scope: Localized;
+  /** Resultado verificable en una frase. */
+  result: Localized;
+  /** Solo si consta en los datos de origen (no se inventa). */
+  year?: number | string;
+  /** Empresa o emisor, si lo hay. */
+  issuer?: string;
+  /** Al menos una, todas con href real. */
+  sources: CaseSource[];
+  tags: string[];
+  /** Entra en la portada. */
+  featured?: boolean;
+  /** Declarado: algun texto en catalan sigue siendo el castellano (pendiente de traducir). */
+  caFromEs?: boolean;
+}
+
+/** Rutas del indice de casos por idioma. Las fichas se enlazan con #id. */
+export const CASES_PATHS: Record<Lang, string> = { es: '/casos/', en: '/en/cases/', ca: '/ca/casos/' };
+
+const L = (es: string, en: string, ca: string): Localized => ({ es, en, ca });
+const srcKind = (href: string): CaseSource['kind'] => (href.startsWith('https://') ? 'credential' : 'file');
+const sameAll = (s: string): Localized => ({ es: s, en: s, ca: s });
+
+const cvSource: CaseSource = {
+  label: L('Currículum (PDF)', 'Résumé (PDF)', 'Currículum (PDF)'),
+  href: SITE.cv.es,
+  kind: 'file',
+};
+const linkedinSource: CaseSource = {
+  label: L('Perfil de LinkedIn', 'LinkedIn profile', 'Perfil de LinkedIn'),
+  href: SITE.social.linkedin,
+  kind: 'page',
+};
+
+function certCase(
+  id: string,
+  certId: number,
+  scope: Localized,
+  result: Localized,
+  extra: Partial<Case> = {},
+): Case {
+  const c = certById(certId);
+  return {
+    id,
+    kind: 'certification',
+    title: sameAll(c.name),
+    scope,
+    result,
+    ...(c.issue_date ? { year: c.issue_date } : {}),
+    issuer: c.issuer,
+    sources: [
+      {
+        label: c.credential_url.startsWith('https://')
+          ? L('Credencial verificable', 'Verifiable credential', 'Credencial verificable')
+          : L('Certificado (archivo)', 'Certificate (file)', 'Certificat (fitxer)'),
+        href: c.credential_url,
+        kind: srcKind(c.credential_url),
+      },
+    ],
+    tags: [c.category],
+    ...extra,
+  };
+}
+
+function experienceCase(
+  id: string,
+  index: number,
+  scope: Localized,
+  result: Localized,
+  extra: Partial<Case> = {},
+): Case {
+  const x = experiences[index];
+  if (!x) throw new Error(`experience.ts: falta el puesto ${index}`);
+  const start = x.startDateISO.slice(0, 4);
+  const end = x.endDateISO?.slice(0, 4);
+  const sources: CaseSource[] = [cvSource, linkedinSource];
+  if (x.link) sources.unshift({ label: x.link.label, href: x.link.url, kind: 'repo' });
+  const title: Localized = {
+    es: `${x.role.es} · ${x.company}`,
+    en: `${x.role.en ?? x.role.es} · ${x.company}`,
+    ca: `${x.role.ca ?? x.role.es} · ${x.company}`,
+  };
+  return {
+    id,
+    kind: 'experience',
+    title,
+    scope,
+    result,
+    year: end && end !== start ? `${start}-${end}` : Number(start),
+    issuer: x.company,
+    sources,
+    tags: x.tech.slice(0, 4),
+    ...extra,
+  };
+}
+
+function projectCase(
+  id: string,
+  projectId: number,
+  result: Localized,
+  extra: Partial<Case> = {},
+): Case {
+  const p = projectById(projectId);
+  if (!p.repo_url) throw new Error(`projects.es.json: ${p.title} no tiene repositorio`);
+  const en = projectsEn.find((x) => x.id === projectId);
+  const ca = projectsCa.find((x) => x.id === projectId);
+  const scope: Localized = { es: p.summary, en: en?.summary ?? p.summary, ca: ca?.summary ?? p.summary };
+  const sources: CaseSource[] = [
+    { label: L('Repositorio en GitHub', 'GitHub repository', 'Repositori a GitHub'), href: p.repo_url, kind: 'repo' },
+  ];
+  if (p.demo_url) {
+    sources.push({ label: L('Versión en línea', 'Live version', 'Versió en línia'), href: p.demo_url, kind: 'page' });
+  }
+  return {
+    id,
+    kind: 'project',
+    title: sameAll(p.title),
+    scope,
+    result,
+    sources,
+    tags: p.stack.slice(0, 4),
+    ...(scope.ca === scope.es ? { caFromEs: true } : {}),
+    ...extra,
+  };
+}
+
+const dewiYear = SITE.awards[0].year;
+
+/** Contenido sustantivo de E-01..E-16 (las herramientas E-17..E-20 viven en skills). */
+export const cases: Case[] = [
+  experienceCase(
+    'dagram-analista-ciberseguridad',
+    0,
+    L(
+      'Triaje diario de alertas de Trend Vision One, informes con Python, phishing simulado y soporte de identidades.',
+      'Daily Trend Vision One alert triage, Python reporting, phishing simulation and identity support.',
+      "Triatge diari d'alertes de Trend Vision One, informes amb Python, phishing simulat i suport d'identitats.",
+    ),
+    L(
+      'Informes que llevaban semanas a mano, ahora en menos de 1 hora.',
+      'Reports that took weeks by hand now take under 1 hour.',
+      'Informes que portaven setmanes a mà, ara en menys d’1 hora.',
+    ),
+    { featured: true },
+  ),
+  experienceCase(
+    'dagram-tecnico-n1-n2',
+    1,
+    L(
+      'Firewalls FortiGate y FortiAnalyzer en entornos de cliente, con scripts Python para informes y logs.',
+      'FortiGate firewalls and FortiAnalyzer in client environments, with Python scripts for reports and logs.',
+      'Tallafocs FortiGate i FortiAnalyzer en entorns de client, amb scripts Python per a informes i logs.',
+    ),
+    L(
+      'Pasé a Analista de Ciberseguridad a los cuatro meses.',
+      'Moved up to Cybersecurity Analyst after four months.',
+      "Vaig passar a Analista de Ciberseguretat als quatre mesos.",
+    ),
+  ),
+  experienceCase(
+    'laietania-tecnico-it',
+    2,
+    L(
+      'Soporte a más de 100 usuarios, Active Directory y red local.',
+      'Support for 100+ users, Active Directory and the LAN.',
+      'Suport a més de 100 usuaris, Active Directory i xarxa local.',
+    ),
+    L(
+      'La mayoría de incidencias resueltas en menos de 24 horas.',
+      'Most issues resolved in under 24 hours.',
+      "La majoria d'incidències resoltes en menys de 24 hores.",
+    ),
+  ),
+  certCase(
+    'azure-ai-fundamentals',
+    2,
+    L(
+      'Conceptos de IA y aprendizaje automático y servicios de Azure AI.',
+      'AI and machine learning concepts and Azure AI services.',
+      "Conceptes d'IA i aprenentatge automàtic i serveis d'Azure AI.",
+    ),
+    L(
+      'Insignia de Microsoft verificable en Credly.',
+      'Microsoft badge verifiable on Credly.',
+      'Insígnia de Microsoft verificable a Credly.',
+    ),
+  ),
+  certCase(
+    'fortinet-nse',
+    1,
+    L(
+      'Programa de certificación en seguridad de red de Fortinet.',
+      'Fortinet network security certification program.',
+      'Programa de certificació en seguretat de xarxa de Fortinet.',
+    ),
+    L(
+      'Insignias de Fortinet verificables en mi perfil público de Credly.',
+      'Fortinet badges verifiable on my public Credly profile.',
+      'Insígnies de Fortinet verificables al meu perfil públic de Credly.',
+    ),
+  ),
+  certCase(
+    'trend-vision-one-platform-advanced',
+    3,
+    L(
+      'Uso avanzado de la plataforma Vision One (XDR) de TrendAI.',
+      'Advanced use of the TrendAI Vision One (XDR) platform.',
+      "Ús avançat de la plataforma Vision One (XDR) de TrendAI.",
+    ),
+    L(
+      'Certificado de TrendAI en PDF; es la plataforma que uso a diario en el SOC.',
+      'TrendAI certificate as a PDF; the platform I use daily in the SOC.',
+      "Certificat de TrendAI en PDF; és la plataforma que faig servir cada dia al SOC.",
+    ),
+  ),
+  certCase(
+    'tryhackme-pre-security',
+    4,
+    L(
+      'Ruta de introducción a la ciberseguridad de TryHackMe.',
+      'TryHackMe introductory cybersecurity path.',
+      "Ruta d'introducció a la ciberseguretat de TryHackMe.",
+    ),
+    L(
+      'Certificado de TryHackMe en PDF, emitido en 2023.',
+      'TryHackMe certificate as a PDF, issued in 2023.',
+      'Certificat de TryHackMe en PDF, emès el 2023.',
+    ),
+  ),
+  certCase(
+    'fortigate-7-6-operator',
+    34,
+    L(
+      'Operación de firewalls FortiGate 7.6.',
+      'Operating FortiGate 7.6 firewalls.',
+      'Operació de tallafocs FortiGate 7.6.',
+    ),
+    L(
+      'Insignia de Fortinet verificable en Credly.',
+      'Fortinet badge verifiable on Credly.',
+      'Insígnia de Fortinet verificable a Credly.',
+    ),
+  ),
+  certCase(
+    'vision-one-identity-security',
+    25,
+    L(
+      'Seguridad de identidades en la plataforma Vision One.',
+      'Identity security on the Vision One platform.',
+      "Seguretat d'identitats a la plataforma Vision One.",
+    ),
+    L(
+      'Certificado de TrendAI en PDF.',
+      'TrendAI certificate as a PDF.',
+      'Certificat de TrendAI en PDF.',
+    ),
+  ),
+  certCase(
+    'cambridge-first-b2',
+    11,
+    L(
+      'Inglés de nivel B2 del marco europeo.',
+      'English at CEFR level B2.',
+      "Anglès de nivell B2 del marc europeu.",
+    ),
+    L(
+      'Certificado de Cambridge English (imagen), emitido en 2025.',
+      'Cambridge English certificate (image), issued in 2025.',
+      'Certificat de Cambridge English (imatge), emès el 2025.',
+    ),
+  ),
+  projectCase(
+    'dewi-app',
+    2,
+    L(
+      'Primer premio de la 8a Hackathon TecnoCampus.',
+      'First prize at the 8th TecnoCampus Hackathon.',
+      'Primer premi de la 8a Hackathon TecnoCampus.',
+    ),
+    {
+      kind: 'award',
+      year: dewiYear,
+      issuer: 'Hackathon TecnoCampus',
+      featured: true,
+    },
+  ),
+  projectCase(
+    'crem-report-generator',
+    8,
+    L(
+      'Genera el informe mensual de seguridad que antes se hacía a mano.',
+      'Generates the monthly security report that used to be built by hand.',
+      "Genera l'informe mensual de seguretat que abans es feia a mà.",
+    ),
+    { featured: true },
+  ),
+  projectCase(
+    'llm-chatbot-pentest',
+    16,
+    L(
+      'Puntúa cada payload con un modelo juez independiente y se niega a ejecutarse sin autorización y alcance.',
+      'Scores every payload with an independent judge model and refuses to run without authorization and scope.',
+      "Puntua cada payload amb un model jutge independent i es nega a executar-se sense autorització i abast.",
+    ),
+    { featured: true },
+  ),
+  projectCase(
+    'phishing-triage',
+    10,
+    L(
+      'Probado con 7.822 correos reales: el desacuerdo entre clasificadores pierde contra una señal más simple.',
+      'Tested on 7,822 real emails: classifier disagreement loses to a simpler signal.',
+      'Provat amb 7.822 correus reals: el desacord entre classificadors perd contra un senyal més simple.',
+    ),
+    { featured: true },
+  ),
+  projectCase(
+    'kev-digest',
+    9,
+    L(
+      'Revisa el catálogo cada tres horas y deja un registro versionado en Markdown.',
+      'Checks the catalog every three hours and keeps a versioned Markdown log.',
+      'Revisa el catàleg cada tres hores i deixa un registre versionat en Markdown.',
+    ),
+  ),
+  projectCase(
+    'blue-team-hub',
+    7,
+    L(
+      'Portal en línea con desarmador de IOCs, generador YARA y playbooks de respuesta.',
+      'Live portal with an IOC defanger, YARA generator and response playbooks.',
+      'Portal en línia amb desarmador d’IOCs, generador YARA i playbooks de resposta.',
+    ),
+  ),
+];
+
+export function casesByKind(kind: CaseKind, list: readonly Case[] = cases): Case[] {
+  return list.filter((c) => c.kind === kind);
+}
+
+export function featuredCases(list: readonly Case[] = cases): Case[] {
+  return list.filter((c) => c.featured);
+}
+
+/** Enlace a un caso dentro del indice de casos del idioma. */
+export function caseHref(id: string, lang: Lang): string {
+  return `${CASES_PATHS[lang]}#${id}`;
+}
+
+export interface CaseCounts {
+  certifications: number;
+  /** Proyectos con repositorio publico. */
+  projects: number;
+  /** Articulos publicados en espanol (snapshot del repo, sin red). */
+  posts: number;
+}
+
+/** Cifras de la portada, calculadas de los datos reales. `now` solo para tests. */
+export function caseCounts(now: Date = new Date()): CaseCounts {
+  const published = (postsEs as { published_at?: string }[]).filter((p) => {
+    if (!p.published_at) return false;
+    const t = Date.parse(p.published_at.replace(' ', 'T') + 'Z');
+    return Number.isFinite(t) && t <= now.getTime();
+  });
+  return {
+    certifications: certificationsData.length,
+    projects: projectsData.filter((p) => p.repo_url).length,
+    posts: published.length,
+  };
 }

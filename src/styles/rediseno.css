@@ -1,0 +1,311 @@
+/* ==========================================================================
+   Rediseno A «Editorial monocromo»: piezas reutilizables del boceto
+   (.claude/bocetos/a). Colores y fuentes salen de tokens.css / global.css;
+   aqui solo maqueta y tipografia:
+     - escala fluida (--fs-*), publicada en Tailwind como text-hero, text-sec...
+     - reticula visible de 12 lineas (4 en movil): .grid-lines
+     - rejilla de maqueta: .grid-cols
+     - cabecera de seccion numerada: .sec-head / .sec-no / .sec-title / .sec-aside
+     - titulares gigantes condensados: .display
+     - datos en mono: .mono-data
+     - filas tipograficas a todo el ancho: .type-rows / .type-row*
+     - bloque en tinta: .ink-block
+   Todo vive en @layer components para que las utilidades de Tailwind sigan
+   ganando. Sin animaciones (las pone la tarea 07, solo transform/opacity).
+   ========================================================================== */
+
+:root {
+  /* Margen lateral y columnas de la reticula. */
+  --m: clamp(16px, 2.5vw, 40px);
+  --cols: 12;
+
+  /* Escala tipografica fluida (escritorio). */
+  --fs-hero: 14vw; /* nombre del hero */
+  --fs-sec: 11vw; /* titulo de seccion */
+  --fs-mail: 12.4vw; /* email de contacto */
+  --fs-num: clamp(96px, 12vw, 190px); /* cifra gigante del bloque en tinta */
+  --fs-row: clamp(40px, 6.4vw, 104px); /* titulo de fila tipografica */
+  --fs-lead: clamp(34px, 4.4vw, 68px); /* entradilla del hero */
+  --fs-sub: clamp(30px, 3.4vw, 52px); /* subtitulos (puesto, post grande) */
+  --fs-quote: clamp(22px, 2.2vw, 32px); /* pie de figura */
+  --fs-data: 14px; /* rotulos en mono */
+}
+
+@media (max-width: 760px) {
+  :root {
+    --cols: 4;
+    --fs-hero: 29vw;
+    --fs-sec: 22vw;
+    --fs-mail: 12.8vw;
+    --fs-num: 40vw;
+    --fs-row: 13vw;
+    --fs-lead: 40px;
+  }
+}
+
+@layer components {
+  /* --- Reticula visible ----------------------------------------------------
+     Un <div class="grid-lines" aria-hidden="true"></div> al principio del
+     body: lineas finas fijas detras de todo. Con .is-local se queda dentro de
+     su contenedor (que debe tener position: relative). */
+  .grid-lines {
+    position: fixed;
+    inset: 0 var(--m);
+    z-index: -1;
+    pointer-events: none;
+    border-inline: 1px solid var(--grid-line);
+    background: repeating-linear-gradient(
+      to right,
+      transparent 0 calc(100% / var(--cols) - 1px),
+      var(--grid-line) calc(100% / var(--cols) - 1px) calc(100% / var(--cols))
+    );
+  }
+  .grid-lines.is-local {
+    position: absolute;
+    z-index: 0;
+  }
+  .ink-block .grid-lines {
+    --grid-line: var(--ink-line);
+  }
+
+  /* --- Rejilla de maqueta (mismas columnas que la reticula) --------------- */
+  .grid-cols {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: 0;
+    padding-inline: var(--m);
+  }
+
+  /* --- Titulares gigantes condensados ------------------------------------- */
+  .display {
+    font-family: var(--font-display);
+    font-size: var(--fs-hero);
+    line-height: 0.8;
+    font-weight: 800;
+    font-stretch: 68%;
+    letter-spacing: -0.02em;
+    text-wrap: initial;
+  }
+
+  /* --- Datos en mono ------------------------------------------------------ */
+  .mono-data {
+    font-family: var(--font-mono);
+    font-size: var(--fs-data);
+    line-height: 1.45;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* --- Cabecera de seccion numerada (00-04) --------------------------------
+     <header class="sec-head"><p class="sec-no">01</p><h2 class="sec-title">
+     ...</h2><p class="sec-aside">...</p></header> */
+  .sec-head {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    align-items: end;
+    border-top: 1px solid var(--text);
+    padding-top: 14px;
+  }
+  .sec-no {
+    grid-column: 1 / 2;
+    align-self: start;
+    padding-left: 10px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: var(--fs-data);
+    font-variant-numeric: tabular-nums;
+  }
+  .sec-title {
+    grid-column: 2 / 10;
+    padding-left: 10px;
+    font-family: var(--font-display);
+    font-size: var(--fs-sec);
+    line-height: 0.78;
+    font-weight: 800;
+    font-stretch: 68%;
+    letter-spacing: -0.02em;
+    text-wrap: initial;
+    overflow-wrap: anywhere;
+  }
+  .sec-aside {
+    grid-column: 10 / 13;
+    padding: 0 10px 8px;
+    font-size: 17px;
+    color: var(--text-muted);
+  }
+
+  /* --- Filas tipograficas a todo el ancho ----------------------------------
+     <ol class="type-rows"><li class="type-row [type-row--open]">
+       <div class="type-row__head"><span class="type-row__i">01</span>
+         <h3 class="type-row__t"><a href>...</a></h3>
+         <span class="type-row__m">...</span></div>
+       <div class="type-row__more"><div class="type-row__body">...</div></div>
+     </li></ol>
+     Cerrada por defecto; se abre con hover o foco dentro. --open (insignia)
+     siempre abierta; en tactil (hover: none) todas abiertas. El enlace del
+     titulo cubre la fila entera. */
+  .type-rows {
+    border-bottom: 1px solid var(--text);
+  }
+  .type-row {
+    position: relative;
+    border-top: 1px solid var(--text);
+  }
+  .type-row__head,
+  .type-row__body {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
+  .type-row__head {
+    align-items: baseline;
+    padding: 14px 0 16px;
+  }
+  .type-row__i {
+    grid-column: 1 / 2;
+    padding-left: 10px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-data);
+  }
+  .type-row__t {
+    grid-column: 2 / 10;
+    padding-left: 10px;
+    font-family: var(--font-display);
+    font-size: var(--fs-row);
+    line-height: 0.9;
+    font-weight: 750;
+    font-stretch: 70%;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+  }
+  .type-row__t a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .type-row__t a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .type-row__m {
+    grid-column: 10 / 13;
+    padding: 0 10px;
+    text-align: right;
+    color: var(--text-muted);
+  }
+  .type-row__more {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  .type-row__more > * {
+    overflow: hidden;
+    min-height: 0;
+  }
+  /* Enlaces dentro del detalle por encima del enlace de fila. */
+  .type-row__more a {
+    position: relative;
+    z-index: 1;
+  }
+
+  .type-row:hover,
+  .type-row:focus-within {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .type-row:hover .type-row__i,
+  .type-row:hover .type-row__m,
+  .type-row:focus-within .type-row__i,
+  .type-row:focus-within .type-row__m {
+    color: var(--on-accent);
+  }
+  .type-row:hover a,
+  .type-row:focus-within a {
+    color: inherit;
+  }
+  .type-row:focus-within :focus-visible {
+    outline-color: var(--on-accent);
+  }
+  .type-row:hover .type-row__more,
+  .type-row:focus-within .type-row__more,
+  .type-row--open .type-row__more {
+    grid-template-rows: 1fr;
+  }
+
+  /* Abierta siempre, con marca de acento a la izquierda. */
+  .type-row--open {
+    box-shadow: inset 6px 0 0 var(--accent);
+  }
+  .type-row--open .type-row__i {
+    color: var(--accent);
+  }
+  .type-row--open:hover,
+  .type-row--open:focus-within {
+    box-shadow: none;
+  }
+
+  @media (hover: none) {
+    .type-row__more {
+      grid-template-rows: 1fr;
+    }
+    .type-row:hover {
+      background: none;
+      color: inherit;
+    }
+    .type-row:hover .type-row__i,
+    .type-row:hover .type-row__m {
+      color: var(--text-muted);
+    }
+  }
+
+  /* --- Bloque en tinta (igual en ambos temas) ----------------------------- */
+  .ink-block {
+    position: relative;
+    background: var(--ink);
+    color: var(--on-ink);
+  }
+  .ink-block .sec-head,
+  .ink-block .type-rows,
+  .ink-block .type-row {
+    border-color: var(--on-ink);
+  }
+  .ink-block .sec-no {
+    color: var(--accent-on-ink);
+  }
+  .ink-block .sec-aside {
+    color: var(--on-ink-muted);
+  }
+  .ink-block :focus-visible {
+    outline-color: var(--on-ink);
+  }
+
+  /* --- Movil -------------------------------------------------------------- */
+  @media (max-width: 760px) {
+    .sec-no,
+    .sec-title,
+    .sec-aside {
+      grid-column: 1 / -1;
+      padding-inline: 8px;
+    }
+    .sec-title {
+      padding-top: 12px;
+    }
+    .sec-aside {
+      padding-top: 16px;
+    }
+    .type-row__head {
+      row-gap: 8px;
+    }
+    .type-row__i {
+      padding-left: 8px;
+    }
+    .type-row__m {
+      grid-column: 2 / -1;
+      padding: 0 8px;
+    }
+    .type-row__t {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      padding: 0 8px;
+    }
+  }
+}

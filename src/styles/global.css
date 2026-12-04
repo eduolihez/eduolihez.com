@@ -98,7 +98,7 @@
   --font-sans: 'Archivo', 'Archivo Fallback', Arial, system-ui, sans-serif;
   --font-serif: 'Archivo', 'Archivo Fallback', Arial, system-ui, sans-serif;
   --font-display: 'Archivo', 'Archivo Fallback', Arial, system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, 'Courier New', monospace;
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, Consolas, 'Courier New', monospace;
 
   /* Ancho maximo del contenido (~1152px) -> clase `max-w-content`. */
   --container-content: 72rem;
@@ -137,13 +137,36 @@
    ascent 878, descent -210, lineGap 0 sobre 1000, ancho medio 0.456 em
    frente a 0.4414 de Arial (904/2048) -> size-adjust 103.31 %. Los titulares
    condensados (font-stretch < 100 %) no tienen equivalente local: ahi el
-   ajuste solo iguala la altura de linea. */
+   ajuste solo iguala la altura de linea (ver la cara condensada abajo). */
 @font-face {
   font-family: 'Archivo Fallback';
   src: local('Arial'), local('ArialMT');
   size-adjust: 103.31%;
   ascent-override: 84.99%;
   descent-override: 20.33%;
+  line-gap-override: 0%;
+  font-stretch: 100%;
+}
+/* Mismo nombre para los titulares condensados (font-stretch < 100 %): el
+   navegador elige esta cara segun el ancho pedido. Arial Narrow mide ~82 %
+   de Arial y Archivo a 68 % ~70 %, de ahi el size-adjust. Sin Arial Narrow
+   (Linux/Android) cae a Arial normal, como antes. */
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial Narrow'), local('ArialNarrow'), local('Helvetica Neue Condensed');
+  font-stretch: 50% 85%;
+  size-adjust: 88%;
+  ascent-override: 96.6%;
+  descent-override: 23.9%;
+  line-gap-override: 0%;
+}
+/* Plex Mono: Courier New tiene el mismo avance (0.6 em); solo se igualan
+   las alturas de linea. */
+@font-face {
+  font-family: 'IBM Plex Mono Fallback';
+  src: local('Courier New'), local('CourierNewPSMT');
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
   line-gap-override: 0%;
 }
 
@@ -198,7 +221,7 @@
     letter-spacing: -0.005em;
   }
 
-  /* UI en la pila del sistema: navegacion, botones y campos. */
+  /* Navegacion, botones y campos heredan Archivo (--font-sans). */
   nav,
   button,
   input,
@@ -308,7 +331,7 @@
     @apply mt-3 max-w-[38rem] text-base leading-relaxed text-text-muted;
   }
 
-  /* Botones rectos de 48 px en la pila del sistema. Primario: tinta invertida
+  /* Botones rectos de 48 px en Archivo. Primario: tinta invertida
      (texto --bg sobre --text, >= 16:1). Secundario: borde tinta de 1 px. Al
      pasar, subrayado; el foco es el global (outline tinta de 3 px). */
   .btn-primary {
@@ -384,7 +407,7 @@
   /* Prompt "cargando" a juego con el >_ del logo y las paginas de error, en
      vez de un spinner que podria ser el de cualquier sitio. */
   .status-prompt {
-    @apply flex items-center justify-center font-mono text-sm font-bold leading-none text-accent;
+    @apply flex items-center justify-center font-mono text-sm leading-none text-accent;
   }
   .status-cursor {
     @apply inline-block h-3.5 w-[7px] shrink-0 bg-accent;

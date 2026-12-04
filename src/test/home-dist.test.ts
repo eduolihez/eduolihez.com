@@ -25,7 +25,7 @@ describeDist('portada de casos (dist)', () => {
     const pos = order.map((a) => html.indexOf(a));
     for (const p of pos) expect(p).toBeGreaterThan(-1);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
-    expect(html).not.toMatch(/data-evt-|E-\d\d|fam-mark/);
+    expect(html).not.toMatch(/data-evt-|E-\d\d|fam\x2dmark/);
   });
 
   it.each(HOMES)('%s: cada caso de portada enlaza a su fuente (max. 5)', (rel) => {

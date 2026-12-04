@@ -180,7 +180,7 @@ export const ui = {
     // Tarea 03: portada de casos.
     'nav.cases': 'Casos',
     'cases.title': 'Casos',
-    'cases.subtitle': 'Trabajo hecho, con su alcance, su resultado y su fuente.',
+    'cases.subtitle': 'Trabajo hecho, con su resultado y una fuente para comprobarlo.',
     'cases.all': 'Ver todos los casos',
     'cases.source': 'Fuente',
     'cases.more': 'Más fuentes ({n})',
@@ -356,7 +356,7 @@ export const ui = {
     // Tarea 03: portada de casos.
     'nav.cases': 'Cases',
     'cases.title': 'Cases',
-    'cases.subtitle': 'Work done, with its scope, its result and its source.',
+    'cases.subtitle': 'Work done, with its result and a source to check it.',
     'cases.all': 'See all cases',
     'cases.source': 'Source',
     'cases.more': 'More sources ({n})',
@@ -532,7 +532,7 @@ export const ui = {
     // Tarea 03: portada de casos.
     'nav.cases': 'Casos',
     'cases.title': 'Casos',
-    'cases.subtitle': 'Feina feta, amb abast, resultat i font.',
+    'cases.subtitle': 'Feina feta, amb el resultat i una font per comprovar-ho.',
     'cases.all': 'Veure tots els casos',
     'cases.source': 'Font',
     'cases.more': 'Més fonts ({n})',

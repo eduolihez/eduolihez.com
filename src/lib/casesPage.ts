@@ -77,9 +77,9 @@ export const casesCopy: Record<Lang, CasesCopy> = {
   es: {
     title: 'Casos | Eduardo Olivares',
     description:
-      'Casos de Eduardo Olivares: puestos, proyectos, premios y certificaciones, cada uno con su alcance, su resultado y una fuente verificable.',
+      'Casos de Eduardo Olivares: puestos, proyectos, premios y certificaciones, cada uno con su resultado y una fuente verificable.',
     h1: 'Casos',
-    lede: 'Cada caso dice qué abarca, qué resultó y dónde comprobarlo.',
+    lede: 'Cada caso explica qué cubre y qué salió, y enlaza la fuente para comprobarlo.',
     kinds: { experience: 'Experiencia', project: 'Proyectos', award: 'Premios', certification: 'Certificaciones' },
     scope: 'Alcance',
     result: 'Resultado',
@@ -90,9 +90,9 @@ export const casesCopy: Record<Lang, CasesCopy> = {
   en: {
     title: 'Cases | Eduardo Olivares',
     description:
-      'Cases by Eduardo Olivares: roles, projects, awards and certifications, each with its scope, its result and a verifiable source.',
+      'Cases by Eduardo Olivares: roles, projects, awards and certifications, each with its result and a verifiable source.',
     h1: 'Cases',
-    lede: 'Each case says what it covers, what came out of it and where to check it.',
+    lede: 'Each case says what it covers and what came out of it, and links the source.',
     kinds: { experience: 'Experience', project: 'Projects', award: 'Awards', certification: 'Certifications' },
     scope: 'Scope',
     result: 'Result',
@@ -103,9 +103,9 @@ export const casesCopy: Record<Lang, CasesCopy> = {
   ca: {
     title: 'Casos | Eduardo Olivares',
     description:
-      "Casos d'Eduardo Olivares: llocs de feina, projectes, premis i certificacions, cadascun amb abast, resultat i una font verificable.",
+      "Casos d'Eduardo Olivares: llocs de feina, projectes, premis i certificacions, cadascun amb el resultat i una font verificable.",
     h1: 'Casos',
-    lede: "Cada cas diu què abasta, quin resultat va donar i on comprovar-ho.",
+    lede: "Cada cas explica què abasta i quin resultat va donar, i enllaça la font per comprovar-ho.",
     kinds: { experience: 'Experiència', project: 'Projectes', award: 'Premis', certification: 'Certificacions' },
     scope: 'Abast',
     result: 'Resultat',

@@ -643,3 +643,38 @@ describe('helpers', () => {
     expect(shortHash('')).toMatch(/^[0-9a-f]{8}$/);
   });
 });
+
+describe('tema persistente (cookie leida por el servidor)', () => {
+  it('sin cookie: sin data-theme y «Sistema» activo', async () => {
+    const html = await (await get('/admin/apps')).text();
+    expect(html).toContain('<html lang="es">');
+    expect(html).toContain('value="system" aria-pressed="true"');
+  });
+  it('con cookie dark: <html data-theme="dark"> en paginas y errores, boton activo', async () => {
+    const html = await (await get('/admin/apps', true, '__Host-theme=dark')).text();
+    expect(html).toContain('<html lang="es" data-theme="dark">');
+    expect(html).toContain('value="dark" aria-pressed="true"');
+    const r404 = await get('/admin/no-existe', true, '__Host-theme=light');
+    expect(r404.status).toBe(404);
+    expect(await r404.text()).toContain('data-theme="light"');
+  });
+  it('cookie manipulada: se ignora (sistema)', async () => {
+    expect(await (await get('/admin/apps', true, '__Host-theme=dark"><script>')).text()).not.toContain('data-theme=');
+  });
+  it('POST /admin/tema: 303 con cookie; sin Origin valido 403; sin Access 401; sin D1 funciona', async () => {
+    const ok = await post('/admin/tema', { tema: 'dark' });
+    expect(ok.status).toBe(303);
+    expect(ok.headers.get('Set-Cookie')).toContain('__Host-theme=dark; HttpOnly; Secure; SameSite=Strict; Path=/');
+    expect((await post('/admin/tema', { tema: 'dark' }, 'https://evil.example')).status).toBe(403);
+    expect((await post('/admin/tema', { tema: 'dark' }, null)).status).toBe(403);
+    const anon = await handleAdmin(new Request(ORIGIN + '/admin/tema', { method: 'POST', headers: { Origin: ORIGIN }, body: new URLSearchParams({ tema: 'dark' }) }), env(), { fetchFn, now: () => NOW });
+    expect(anon.status).toBe(401);
+    const noDb = await handleAdmin(
+      new Request(ORIGIN + '/admin/tema', { method: 'POST', headers: { 'Cf-Access-Jwt-Assertion': token, Origin: ORIGIN }, body: new URLSearchParams({ tema: 'system' }) }),
+      { ...env(), DB: undefined },
+      { fetchFn, now: () => NOW },
+    );
+    expect(noDb.status).toBe(303);
+    expect(noDb.headers.get('Set-Cookie')).toContain('Max-Age=0');
+  });
+});

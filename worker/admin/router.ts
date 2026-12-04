@@ -12,6 +12,7 @@
  *   POST /admin/app/:slug/origins    origenes permitidos
  *   POST /admin/app/:slug/delete     borrar proyecto y sus eventos
  *   POST /admin/mensaje/:id/(estado|destacar|borrar)  acciones del buzon (inbox-page.ts)
+ *   POST /admin/tema                 tema claro|oscuro|sistema (cookie; ver theme.ts)
  *   GET  /admin/_/admin.css          hoja de estilos del panel (?v=hash)
  *   GET  /admin/_/min.css            hoja minima de las paginas 401/403 (unica ruta SIN Access)
  * Cada peticion pasa antes por verifyAccess (Cloudflare Access). Los POST exigen
@@ -32,6 +33,7 @@ import { clearFlashCookie, readFlash } from './flash';
 import type { Flash } from './flash';
 import { CSS_PATH, cssResponse, MIN_CSS_PATH, minCssResponse } from './styles';
 import { detail } from './detail';
+import { applyTheme, readTheme, themeAction } from './theme';
 import { appsList, errorPage, overview } from './pages';
 
 export interface AdminEnv extends AccessEnv, WebStatsEnv {
@@ -43,7 +45,7 @@ export interface AdminDeps {
 }
 
 export async function handleAdmin(request: Request, env: AdminEnv, deps: AdminDeps = {}): Promise<Response> {
-  const res = await route(request, env, deps);
+  const res = await applyTheme(await route(request, env, deps), readTheme(request, new URL(request.url)));
   if (request.method !== 'HEAD') return res;
   return new Response(null, { status: res.status, statusText: res.statusText, headers: res.headers });
 }
@@ -62,6 +64,11 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
   const method = request.method;
   // El metodo se comprueba antes que D1: un PUT es 405 haya o no base de datos.
   if (method !== 'GET' && method !== 'HEAD' && method !== 'POST') return errorPage(405, 'Método no permitido');
+  // El tema no necesita D1: se atiende antes, con el mismo control de Origin.
+  if (path === '/admin/tema' && method === 'POST') {
+    if (!sameOrigin(request, url)) return errorPage(403, 'Prohibido', 'Origen no válido.');
+    return themeAction(request, url, await request.formData());
+  }
   const db = env.DB;
   if (!db) {
     // El resumen sale igual (trafico de Cloudflare + aviso) con estado 503; el resto, pagina de error.
@@ -74,9 +81,7 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
   if (method === 'POST') {
     // Anti CSRF: Access ya autentica por cookie, asi que el Origin debe ser este mismo sitio.
     // Mensaje fijo: no se repite el Origin recibido.
-    const origin = request.headers.get('Origin');
-    const sameOrigin = origin === url.origin || (origin === 'null' && request.headers.get('Sec-Fetch-Site') === 'same-origin');
-    if (!sameOrigin) return errorPage(403, 'Prohibido', 'Origen no válido.');
+    if (!sameOrigin(request, url)) return errorPage(403, 'Prohibido', 'Origen no válido.');
     return post(request, db, url, path, deps, auth.email);
   }
 
@@ -87,6 +92,12 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
   const res = await getPage(db, env, deps, url, path, auth.email, fl.flash, inbox);
   if (fl.present) res.headers.append('Set-Cookie', clearFlashCookie(url));
   return res;
+}
+
+/** Anti CSRF: Origin de este mismo sitio (o `null` con Sec-Fetch-Site same-origin). */
+function sameOrigin(request: Request, url: URL): boolean {
+  const origin = request.headers.get('Origin');
+  return origin === url.origin || (origin === 'null' && request.headers.get('Sec-Fetch-Site') === 'same-origin');
 }
 
 function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, url: URL, path: string, email: string, flash: Flash | null, inbox: number | null): Promise<Response> | Response {

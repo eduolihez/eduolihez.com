@@ -52,7 +52,8 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{color:var(--accent-hover
 .side nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--text-muted);text-decoration:none;font-weight:500;border:1px solid transparent}
 .side nav a:hover{color:var(--text);background:var(--bg-soft)}
 .side nav a[aria-current="page"]{color:var(--bg);background:var(--text);font-weight:700}
-.session{margin:auto 0 0;font:500 12px/1.4 var(--mono);color:var(--text-muted);overflow-wrap:anywhere}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.session{margin:0;font:500 12px/1.4 var(--mono);color:var(--text-muted);overflow-wrap:anywhere}
 .content{padding:32px 32px 64px;max-width:72rem;width:100%}
 .head{border-bottom:1px solid var(--text);padding-bottom:12px;margin-bottom:24px}
 .crumb{margin:0 0 4px;font-size:14px}
@@ -136,6 +137,11 @@ button.button-ghost{background:var(--bg);color:var(--text)}button.button-ghost:h
 a.unread{font-weight:700}
 label.check{flex:none;flex-direction:row;align-items:center;gap:10px;min-height:44px;font-weight:500}
 label.check input{width:20px;min-height:20px;height:20px;margin:0}
+.theme-label{margin:0 0 6px;font:500 12px/1.4 var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+.theme [role="group"]{display:flex}
+.theme button{flex:1;min-height:44px;padding:0 8px;background:var(--bg);color:var(--text-muted);border-color:var(--control-border);font:500 13px/1 var(--sans)}
+.theme button+button{border-left:0}
+.theme button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700}
 @media (max-width:48rem){
 .shell{display:block}
 .side{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;padding:8px 16px;border-right:0;border-bottom:1px solid var(--bg-border);overflow-x:auto}
@@ -143,6 +149,8 @@ label.check input{width:20px;min-height:20px;height:20px;margin:0}
 .side ul{flex-direction:row;flex-wrap:wrap;white-space:nowrap}
 .side nav a{padding:0 10px}
 .session{display:none}
+.side-foot{margin:0;flex:none}
+.theme-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 .content{padding:20px 16px 48px}
 h1{font-size:24px}
 }

@@ -4,6 +4,7 @@
  */
 import { esc } from './components';
 import { cssHref, minCssHref } from './styles';
+import { themeControl } from './theme';
 
 export const CSP =
   "default-src 'none'; style-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
@@ -37,7 +38,7 @@ function badge(n: number | null | undefined): string {
 
 function sidebar(active?: Section, email?: string, inbox?: number | null): string {
   const links = NAV.map((n) => `<li><a href="${n.href}"${n.id === active ? ' aria-current="page"' : ''}>${n.label}${n.id === 'mensajes' ? badge(inbox) : ''}</a></li>`).join('');
-  return `<aside class="side"><a class="brand" href="/admin"><span class="mark" aria-hidden="true">Eo</span><span>Panel</span></a><nav aria-label="Panel"><ul>${links}</ul></nav>${email ? `<p class="session">${esc(email)}</p>` : ''}</aside>`;
+  return `<aside class="side"><a class="brand" href="/admin"><span class="mark" aria-hidden="true">Eo</span><span>Panel</span></a><nav aria-label="Panel"><ul>${links}</ul></nav><div class="side-foot">${themeControl(null)}${email ? `<p class="session">${esc(email)}</p>` : ''}</div></aside>`;
 }
 
 /** Cabecera de contenido: miga opcional (HTML ya escapado), titulo y subtitulo. */

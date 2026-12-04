@@ -13,14 +13,14 @@ export const CSS_PATH = '/admin/_/admin.css';
 /** Subconjunto de tokens de la web que usa el panel (mismos nombres que tokens.css). */
 export const PANEL_TOKENS = {
   light: {
-    '--bg': '#fbf9f4', '--bg-soft': '#f2eee5', '--bg-border': '#d9d3c7', '--control-border': '#7a7266',
-    '--text': '#1a1714', '--text-muted': '#54504a', '--accent': '#8a4f00', '--accent-hover': '#6e3f00',
-    '--oss': '#0b7050', '--warn': '#8f5608', '--danger': '#b3261e', '--selection': '#f3dcb4', '--scrim': 'rgb(26 23 20 / 0.55)',
+    '--bg': '#f0f2f2', '--bg-soft': '#e5e8e9', '--bg-border': '#c9cdd0', '--control-border': '#6e737a',
+    '--text': '#0b0c0e', '--text-muted': '#55595f', '--accent': '#0027ff', '--accent-hover': '#001dbf',
+    '--oss': '#0b7050', '--warn': '#8a5207', '--danger': '#b3261e', '--selection': '#b8c4ff', '--scrim': 'rgb(11 12 14 / 0.55)',
   },
   dark: {
-    '--bg': '#14110e', '--bg-soft': '#1d1914', '--bg-border': '#332d25', '--control-border': '#857b6d',
-    '--text': '#efeae0', '--text-muted': '#b5ada0', '--accent': '#f0b35a', '--accent-hover': '#f6c987',
-    '--oss': '#10b981', '--warn': '#f59e0b', '--danger': '#f87171', '--selection': '#4a3818', '--scrim': 'rgb(5 4 3 / 0.72)',
+    '--bg': '#131518', '--bg-soft': '#1b1e22', '--bg-border': '#2a2d31', '--control-border': '#8a8f96',
+    '--text': '#f0f2f2', '--text-muted': '#a4a9af', '--accent': '#8fa2ff', '--accent-hover': '#b5c2ff',
+    '--oss': '#10b981', '--warn': '#f59e0b', '--danger': '#f87171', '--selection': '#2b3a8c', '--scrim': 'rgb(5 6 7 / 0.72)',
   },
 } as const;
 type TokenName = keyof typeof PANEL_TOKENS.light;

@@ -263,7 +263,8 @@ const labels = {
 
   @media (max-width: 760px) {
     .certs-sec .sec-title {
-      font-size: min(var(--fs-sec), 19vw);
+      /* «Certificaciones» es la palabra mas larga: a 19vw se partia a 390 px. */
+      font-size: min(var(--fs-sec), 16vw);
     }
     #certs-grid :global(.cert-row) {
       row-gap: 8px;

@@ -47,10 +47,7 @@ const t = useTranslations(lang);
               <p class="skill-refs mono-data">
                 <span>{t('skills.evidence')}:</span>
                 {group.refs.map((ref, j) => (
-                  <>
-                    {j > 0 ? ', ' : ' '}
-                    <a href={skillRefHref(ref, lang)}>{ref.label}</a>
-                  </>
+                  <>{j > 0 ? ', ' : ' '}<a href={skillRefHref(ref, lang)}>{ref.label}</a></>
                 ))}
               </p>
             )}

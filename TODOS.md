@@ -1,30 +1,75 @@
 # TODOS
 
-## SEO / Visibilidad IA
+## Sitio
 
-### Caché de servidor para llms-blog.php si se dispara el umbral
+### `worksFor.url` vacío
 
-**What:** Añadir una caché de fichero con TTL corto (5-10 min) a
-`server/llms-blog.php` si el umbral de ~50 peticiones/día no provenientes de un
-bot de IA reconocido (definido en [la wiki](https://github.com/eduolihez/eduolihez.com/wiki/SEO-AI-Visibility-Plan), sección
-Open Questions) se llega a disparar.
-
-**Why:** El archivo regenera el texto íntegro del blog en cada request (consulta
-DB completa + regex de limpieza), sin caché de servidor — solo 1h de
-`Cache-Control` de cliente, que no ayuda al tráfico de crawler. Evita tener que
-tocar el archivo en caliente sin plan si el umbral se cumple.
-
-**Context:** Decisión tomada durante la revisión de `/plan-eng-review` del
-2026-08-23: no tocar el archivo ahora porque el plan de verificación (Approach A
-del documento de diseño) decidió desplegar las 4 piezas de contenido-IA tal cual
-hasta tener evidencia real de si hacen falta. `server/llms-blog.php` ya maneja
-bien el fallo de DB (try/catch → 503 + Retry-After, sin exponer stack trace) —
-esto es puramente una optimización de carga, no un fix de fiabilidad.
+**What:** `SITE.worksFor.url` en `src/config.ts` está vacío, así que el dato estructurado
+`worksFor` (Dagram) sale sin URL.
+**Why:** Una organización sin URL aporta menos al grafo JSON-LD.
+**Pendiente de Edu:** confirmar la URL pública de Dagram que quiere enlazar.
 
 **Effort:** S
 **Priority:** P3
-**Depends on:** Resultado de Approach A en [la wiki](https://github.com/eduolihez/eduolihez.com/wiki/SEO-AI-Visibility-Plan) —
-solo tiene sentido revisar esto si el umbral realmente se dispara.
+**Depends on:** Decisión de Edu.
+
+### Cuatro o tres meses en el puesto de Dagram
+
+**What:** Los textos de `src/data/experience.ts` y `src/config.ts` dicen que pasó a
+Analista de Ciberseguridad «a los cuatro meses», pero las fechas del puesto de
+técnico (ene 2026 a abr 2026) suman tres.
+**Why:** Lo que se afirma tiene que cuadrar con lo que se puede comprobar.
+**Pendiente de Edu:** confirmar cuál es el dato correcto y corregir el otro.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** Dato por confirmar.
+
+### Fuentes TTF estáticas para las imágenes OG
+
+**What:** Las portadas OG (`src/pages/og/[lang].png.ts`) se pasan a PNG con resvg y
+`loadSystemFonts: true`: usan las fuentes que haya en la máquina de build, no Source
+Serif 4 ni JetBrains Mono. Hay que añadir ficheros TTF estáticos y cargarlos en resvg.
+**Why:** Para que la OG se vea igual en cualquier build y coincida con la identidad del sitio.
+
+**Effort:** S
+**Priority:** P3
+**Depends on:** Ninguno.
+
+### Sección compacta de proyectos en la portada
+
+**What:** Decidir si la portada vuelve a llevar una sección compacta de proyectos
+además de los casos destacados.
+**Why:** Decisión abierta tras el rebranding; los proyectos siguen en `/projects/`.
+**Pendiente de Edu:** decidir si hace falta.
+
+**Effort:** M
+**Priority:** P3
+**Depends on:** Decisión de Edu.
+
+### Barra de la cabecera a 320 px
+
+**What:** Revisar la barra de la cabecera con una anchura de 320 px (navegación,
+selector de idioma y tema).
+**Why:** Es el ancho mínimo que se quiere cubrir y no se ha comprobado a mano.
+
+**Effort:** S
+**Priority:** P3
+**Depends on:** Ninguno.
+
+### Capturas del panel
+
+**What:** Hacer las capturas del panel `/admin` (`docs/rebranding/capturas/` solo tiene las OG y la portada del blog)
+con el diseño nuevo.
+**Why:** Sirven para el antes y después y para la documentación.
+**Pendiente de Edu:** el panel está detrás de Cloudflare Access, así que las capturas
+las tiene que hacer él.
+
+**Effort:** S
+**Priority:** P3
+**Depends on:** Ninguno.
+
+## SEO / Visibilidad IA
 
 ### Sesión de diagnóstico para el público técnico SOC
 
@@ -46,61 +91,7 @@ dejó fuera de esa sesión.
 **Priority:** P3
 **Depends on:** Ninguno — puede correr en paralelo a Approach A/B.
 
-## Seguridad
-
-### Validar esquema de URL en el import JSON de backup.php
-
-**What:** `server/admin/backup.php` en modo importación escribe `image_url`,
-`repo_url`, `demo_url`, `store_url`, `credential_url` y `logo_url`
-directamente desde el JSON subido (solo `mb_substr()` de longitud, sin pasar
-por `validate_public_url()`), tanto en modo `add` como `replace`.
-
-**Why:** Adversarial review de `/ship` del 2026-08-25: hoy no es explotable
-porque el frontend público (`safeUrl()` en `src/scripts/shared.ts`) filtra
-estos campos igualmente antes de usarlos como `href`/`src` — pero si algún
-día una vista de `/admin` imprime alguno de estos campos sin pasar por ahí,
-o si se usa el import con un archivo de backup no confiable, deja de estar
-cubierto. Es la única vía de escritura de estos campos que no pasa por la
-validación que sí tienen `project-edit.php`/`cert-edit.php`.
-
-**Context:** El fix natural es llamar a `validate_public_url()` (o saltar la
-fila) por cada campo de URL dentro del `foreach` de proyectos/certificaciones
-del import. No se hizo en la misma sesión que introdujo `validate_public_url()`
-para no seguir ampliando un diff ya grande con cambios en el flujo
-transaccional de una operación destructiva.
-
-**Effort:** S
-**Priority:** P3
-**Depends on:** Ninguno.
-
 ## Completed
-
-### Validar esquema de logo_url / image_url en cert-edit.php y project-edit.php
-Añadida la misma regla que ya usaba `announcement_url` en settings.php —
-consolidada en `server/lib/validate.php` (`validate_public_url()`) para que
-las tres copias no diverjan, con tests de PHPUnit en
-`server/tests/ValidateTest.php`. La revisión de `/ship` encontró un bypass
-real en el check inicial: un valor como `/\evil.example/x` empieza por `/`
-(pasaba la regla), pero los navegadores tratan `\` como `/` al parsear un
-esquema especial (compat heredada de IE, parte del estándar WHATWG URL), así
-que se resuelve como `//evil.example/x` — dominio externo, no ruta interna.
-Corregido bloqueando barra invertida y `//` inicial antes del check de
-esquema; mismo fix aplicado a `safeUrl()` en `src/scripts/shared.ts`
-(afecta también al frontend público). El Red Team de la misma revisión
-encontró una segunda variante del mismo bypass: el parser WHATWG también
-quita tabulador/salto de línea/retorno de carro de *cualquier* posición de
-la URL (no solo de los extremos, que `trim()` ya cubría) antes de
-interpretarla — `/\t/evil.example/x` no tenía `\` literal ni empezaba por
-`//` tal cual, pero el navegador lo reduce a `//evil.example/x` igual que el
-primer caso. Corregido en los mismos dos sitios, con tests para las tres
-variantes (`\t`, `\n`, `\r`).
-**Completed:** pendiente de versión (2026-08-25)
-
-### Confirmación adicional para el modo "replace" de backup.php
-Segundo factor server-side: hay que escribir `BORRAR` en un campo nuevo para
-que el modo "reemplazar" se ejecute; sin eso, ni siquiera se toca el archivo
-subido.
-**Completed:** pendiente de versión (2026-08-25)
 
 ### fetchWithRetry() reintenta más de lo previsto en fallo total
 Arreglado como parte de la extracción a `src/scripts/shared.ts`: un solo
@@ -130,20 +121,3 @@ paso, `initProjects()` dejó de acumular un listener `keydown` en `document`
 en cada re-init (guardado con una variable de módulo).
 **Completed:** pendiente de versión (2026-08-25)
 
-### Extraer el patrón `max(array_column($rows, 'c'))` en server/admin/analytics.php
-Nuevo helper `max_count(array $rows): int`; sustituidas las 13 instancias.
-**Completed:** pendiente de versión (2026-08-25)
-
-### Cobertura de tests para server/llms-blog.php
-Bootstrapeado PHPUnit desde cero (`composer.json`, `phpunit.xml`,
-`server/tests/`) — la iniciativa que este TODO daba por "aparte". Extraída
-`to_plain_text()` (la lógica real de limpieza HTML→texto, y la pieza con más
-superficie de fallo del archivo) a `server/lib/text.php`, con 11 tests que
-cubren string vacía, script/style, bloques→salto de línea, listas,
-entidades, colapso de líneas en blanco y un artículo realista combinado.
-**No** cubre el resto del script (la consulta SQL en sí, el manejo de fallo
-de DB) — eso necesitaría una base de datos de test, fuera de alcance de un
-smoke test. Sin PHP disponible en el entorno de esta sesión para ejecutar la
-suite: revisar corriendo `composer install && composer test` antes de darla
-por buena.
-**Completed:** pendiente de versión (2026-08-25)

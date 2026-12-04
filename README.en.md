@@ -1,5 +1,3 @@
-> **Aviso:** desde diciembre de 2026 la web ya no usa PHP, MySQL ni hosting compartido. Es un sitio estático de Astro servido por un Worker de Cloudflare; ver [DEPLOY.md](DEPLOY.md). Las secciones de este README sobre `server/`, el panel de administración y CDMON describen la versión anterior.
-
 <div align="center">
 
 # eduolihez.com
@@ -9,7 +7,7 @@
 [![Web](https://img.shields.io/badge/web-eduolihez.com-4ade80?style=flat-square)](https://eduolihez.com)
 [![Astro](https://img.shields.io/badge/Astro-7-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![PHP](https://img.shields.io/badge/PHP-8-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
 [![CodeQL](https://github.com/eduolihez/eduolihez.com/actions/workflows/codeql.yml/badge.svg)](https://github.com/eduolihez/eduolihez.com/actions/workflows/codeql.yml)
 [![Tests](https://github.com/eduolihez/eduolihez.com/actions/workflows/test.yml/badge.svg)](https://github.com/eduolihez/eduolihez.com/actions/workflows/test.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
@@ -25,172 +23,152 @@
 This is the source code for **eduolihez.com**, Eduardo Olivares' personal website and
 portfolio, available in English, Spanish and Catalan.
 
-The site is designed around defense in depth, and doubles as a practical demonstration
-of offensive security, server hardening and secure web development. The technical
-decisions behind the architecture are described at
+The site reads like a report: each piece of work is a case with scope, sources and
+outcome, and every claim links to its source. It also doubles as a demonstration of
+hardening and secure web development. The technical decisions are described at
 [eduolihez.com/en/about-this-website](https://eduolihez.com/en/about-this-website/).
 
 ---
 
 ## Index
-1. [Architecture and workflow](#architecture-and-workflow)
+1. [Architecture](#architecture)
 2. [Project structure](#project-structure)
 3. [Hardening](#hardening)
-4. [Admin console and database](#admin-console-and-database)
+4. [Admin console](#admin-console)
 5. [Technical SEO and AI crawling](#technical-seo-and-ai-crawling)
-6. [Installation and deployment](#installation-and-deployment)
+6. [Development and deployment](#development-and-deployment)
 7. [More documentation](#more-documentation)
 8. [License](#license)
 
 ---
 
-## Architecture and workflow
+## Architecture
 
-The project pairs a static site generator with a custom backend for dynamic content:
+Astro builds the static site. A Cloudflare Worker serves those files and handles only
+what a static file cannot do:
 
 ```
-┌─ src/          Astro (Frontend) · Compiles to static HTML ─► dist/ ──► Apache Web Server ┐
-│                                                                                          │
-│                                                                               ┌──────────▼───────┐
-│  fetch /api/*.php  ◄──────────────────────────────────────────────────────────┤  CDMON / Hosting │
-│                                                                               │  Cloudflare / TLS│
-└─ server/       PHP 8 + MySQL (Backend) · Public API + Admin Panel ───────────►└──────────┬───────┘
-                                                                                           │
-                                                                                ┌──────────▼───────┐
-                                                                                │ MySQL / MariaDB  │
-                                                                                └──────────────────┘
+src/  Astro + TypeScript + Tailwind 4  ──►  dist/ (static HTML)
+                                              │
+worker/  Cloudflare Worker (assets in dist/) ◄┘
+  ├─ POST /api/contact   form: validation, Turnstile, Email Routing notice, inbox in D1
+  ├─ POST /api/events    telemetry from the author's own apps (one key per app)
+  ├─ /admin              console behind Cloudflare Access
+  ├─ 301 and 410         old redirects and retired sites
+  └─ daily cron          purges data that expires
+                                              │
+migrations/  schema of the D1 database (eduolihez-admin) ◄┘
 ```
 
-* Frontend: Astro compiles the static pages. In production there is no Node.js runtime
-  overhead; only flat files are served from `dist/`.
-* Backend: a custom, framework-free REST API in PHP 8 talks to MySQL/MariaDB to manage
-  the contact inbox, visit telemetry, blog entries, the certifications list and the
-  projects.
-* Integration: both components are hosted under the same domain, which removes the need
-  for cross-origin CORS rules.
+* Content (posts, projects, certifications, cases) lives in the repository:
+  `src/config.ts`, `src/data/` and `public/data/`. There is no database for public
+  content.
+* D1 only stores what the console needs: the contact inbox, an audit log, and the keys
+  and events of the apps.
+* Every push to `master` is built and published by Workers Builds.
+* The old site (PHP, MySQL, CDMON shared hosting) is retired.
 
 ---
 
 ## Project structure
 
-The repository is modularly structured to enforce separation of concerns:
-
 ```
-├── .github/workflows/   # CI/CD: Static analysis (CodeQL and Semgrep) and tests (Vitest)
-├── database/            # Idempotent MySQL schema and migrations
-│   ├── schema.sql       # Tables, indexes, migration procedures, and initial seed
-│   └── clean.sql        # Table-emptying utility script
-├── public/              # Static assets served directly (PDFs, robots.txt, security.txt)
-├── scripts/             # Auxiliary compilation tools and icon generators
-├── server/              # Backend codebase (PHP)
-│   ├── admin/           # Admin panel (Authentication, edit forms)
-│   ├── api/             # Read-only public API endpoints and telemetry
-│   ├── lib/             # Backend core (bootstrap, upload managers, database client, HTTP helpers)
-│   └── config.example.php # Configuration template (DB, upload limits)
-└── src/                 # Frontend codebase (Astro templates, layouts, components, i18n)
+├── .github/workflows/   # CI: tests (Vitest), CodeQL, versioning and Dependabot
+├── docs/                # Deployment, content, SEO and the rebranding study
+├── migrations/          # D1 migrations (wrangler d1 migrations apply)
+├── public/              # Static files served as-is: _headers, _redirects, robots, CV, PDFs, data/
+├── scripts/             # Deploy, icons and helper checks
+├── seo/                 # Search Console data
+├── src/                 # Frontend: pages, components, data, i18n, styles and tests
+├── worker/              # Cloudflare Worker: contact, telemetry, /admin console
+└── wrangler.jsonc       # Worker configuration
 ```
 
 ---
 
 ## Hardening
 
-The controls in place to close common attack vectors:
+### Public site
+* Content Security Policy: `script-src` is built from SHA-256 hashes computed on every
+  build, with no `'unsafe-inline'`. The declared external exceptions are Turnstile and
+  the Cloudflare Web Analytics beacon.
+* Headers in `public/_headers`: HSTS (1 year, with subdomains), `X-Frame-Options: DENY`,
+  `frame-ancestors 'none'`, and `same-origin` COOP and CORP.
+* No font or script CDNs: typefaces (Source Serif 4 and JetBrains Mono) are served from
+  the site itself.
 
-### Frontend
-* Content Security Policy: `script-src` relies exclusively on SHA-256 hashes generated
-  on every build, with no `'unsafe-inline'`. If an attacker injects a `<script>` tag,
-  the browser refuses to run it.
-* Isolation headers: HSTS active (1 year, with subdomains), `X-Frame-Options: DENY`
-  against clickjacking, and restrictive COOP/CORP directives.
-* Do Not Track: if the browser sends `DNT`, local telemetry is skipped entirely.
-  Statistics IP addresses are salted and hashed with SHA-256 on arrival, and never
-  stored in plain text.
-
-### Backend and injection defenses
-* Real prepared statements: PDO statement emulation is disabled
-  (`ATTR_EMULATE_PREPARES = false`) to prevent charset-based SQL injection breakouts.
-* CSRF protection using session tokens verified in constant time with `hash_equals`.
-* The admin-configured announcement banner accepts Markdown. Strings are fully escaped
-  *before* markdown compilation, which blocks stored XSS.
-* Upload sanitization: uploaded files are validated with `finfo` (real MIME type) and
-  `getimagesize()` (internal structure). The uploads directory has the PHP engine
-  disabled via `.htaccess`, so it cannot execute scripts, and saved files get random
-  alphanumeric names.
+### Worker
+* Contact form: body capped at 16 KB, Turnstile verified server-side, and a limit of 5
+  submissions per minute per IP.
+* Telemetry: each app key is compared by SHA-256 and never stored in clear. Limit of 120
+  requests per minute per IP.
+* `/admin` only answers behind Cloudflare Access.
+* `workers.dev` and preview URLs are off: the site is only reachable through its domain.
 
 ---
 
-## Admin console and database
+## Admin console
 
-* Preventative maintenance: the schema validator in [bootstrap.php](server/lib/bootstrap.php)
-  checks tables and columns when the admin dashboard starts. If a column is missing, for
-  example after deploying a new database property like `badges`, it shows a warning page
-  with guided migration steps instead of failing cryptically.
-* Idempotent schema: [schema.sql](database/schema.sql)
-  can be imported repeatedly on top of active tables without wiping existing records.
+`/admin` is a single-operator console with a command palette (`Ctrl+K`), keyboard
+shortcuts and a persistent light or dark theme. It shows:
+
+* An overview with web traffic (aggregates from the Cloudflare analytics API).
+* The inbox of contact form messages, with click filters and CSV export. They are kept
+  90 days at most.
+* The apps that send telemetry: keys and events.
+* An audit log of the actions taken in the console.
+
+The code is in `worker/admin/` and the schema in `migrations/`.
 
 ---
 
 ## Technical SEO and AI crawling
 
-* Unified JSON-LD graph: the structured data entities (`Person`, `WebSite`, `FAQPage`,
-  `BreadcrumbList`) are unified through interconnected `@id` properties instead of
-  sitting in scattered blocks.
-* Reciprocal hreflang: the multi-language distribution specifies localized alternatives
-  and `x-default` strictly for pages with active translations.
-* AI machine-readable profile: implements the [llmstxt.org](https://llmstxt.org/)
-  specification, generating a plain-text
-  [`/llms.txt`](https://eduolihez.com/llms.txt) summary on each build so AI assistants
-  can index the portfolio cleanly.
-* Crawler control: a custom `robots.txt` explicitly permits indexation by 20+ legitimate
-  AI and search crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, Amazonbot,
-  among others), blocks `/admin/` and `/api/` for all of them, and blocks aggressive SEO
-  scrapers outright (Semrush, Ahrefs, MJ12 and others).
-* Blog citability without JavaScript: blog entries live in MySQL and publish without a
-  rebuild, so a crawler that doesn't run JS would see them empty.
-  [`/llms-blog.txt`](https://eduolihez.com/llms-blog.txt) serves their full text and
-  `/sitemap-posts.xml` lists them, both generated on each request.
+* Single JSON-LD graph: structured data (`Person`, `WebSite`, `FAQPage`,
+  `BreadcrumbList`) is unified with cross-referencing `@id`s instead of scattered
+  blocks.
+* Reciprocal hreflang: the multilingual setup includes cross references and
+  `x-default` only on pages that have a translation.
+* AI crawling: [`/llms.txt`](https://eduolihez.com/llms.txt) is generated on every build,
+  following the [llmstxt.org](https://llmstxt.org/) spec, along with
+  [`/llms-blog.txt`](https://eduolihez.com/llms-blog.txt) with the full text of the blog.
+  Posts are in the HTML, so a crawler that does not run JS can read them.
+* `robots.txt` allows crawling the public content, AI crawlers included, and blocks the
+  API endpoints.
+* Cases: `/en/cases/`, `/casos/` and `/ca/casos/`. The old evidence URLs redirect with
+  a 301.
 
 ---
 
-## Installation and deployment
+## Development and deployment
 
 ### Prerequisites
-* Node.js v20+
-* PHP 8.0+ with PDO enabled
-* MySQL / MariaDB database instance
+* Node.js 22 (the one CI uses).
 
-### Local installation (frontend only)
+### Locally
 ```bash
-# Install dependencies
 npm install
-
-# Run Astro dev server
-npm run dev
+npm run dev        # Astro at http://localhost:4321
 ```
 
-> [!NOTE]
-> The dynamic PHP backend does not run under Astro's dev server (`localhost:4321`), so
-> dynamic sections will show load warnings when you work locally. To test the full
-> integration, use a local stack like XAMPP, Laragon or Docker.
+The home page, cases, blog and pages work under `npm run dev`. The Worker (contact,
+telemetry, console) does not run there: to try it, `npm run build` and `npm run cf:dev`
+(http://localhost:8787).
 
 ### Useful commands
-* `npm run build`: compiles the static frontend to `dist/`.
-* `npm run preview`: launches a local preview server for the compiled site.
-* `npm run icons`: regenerates the site icon set.
-* `npm test`: runs the test suite (Vitest) for the `src/` frontend.
+* `npm run build`: builds the static site into `dist/`.
+* `npm run preview`: local preview of `dist/`.
+* `npm test`: test suite (Vitest), covering `src/` and `worker/`.
+* `npm run cf:dev`: the Worker locally with `wrangler dev`.
+* `npm run cf:deploy`: builds and deploys the Worker (needs `wrangler login`).
+* `npm run icons`: regenerates favicons and icons.
+* `npm run verify`: tests then build, stopping at the first failure.
 
-### Production deployment (CDMON / cPanel)
-1. Build the site locally with `npm run build`.
-2. Upload the **contents** of `dist/` to your server's document root, for example
-   `public_html/`.
-3. Upload the `server/` directory to the same level, so `/api/` and `/admin/` map
-   correctly.
-4. Copy `server/config.example.php` to `server/config.php` and configure your
-   credentials. Keep this file out of Git.
-5. Import [schema.sql](database/schema.sql)
-   into your database using phpMyAdmin.
-6. Open `yourdomain.com/admin/setup.php` to register the primary admin account.
-   **Delete `setup.php` from your server immediately after.**
+### Deployment
+With Workers Builds connected to the repository, every push to `master` runs
+`npm ci && npm run build` and then `npx wrangler deploy`. D1 migrations are applied by
+hand: `npx wrangler d1 migrations apply eduolihez-admin --remote`. Variables, secrets,
+DNS and rollback are in [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) (in Spanish).
 
 ---
 
@@ -202,13 +180,15 @@ international contributors. `SECURITY.md` is the exception, in English:
 
 * [Wiki](https://github.com/eduolihez/eduolihez.com/wiki), the entry point to all the
   documentation, including the AI/SEO visibility plan.
+* [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md), deployment, variables and secrets.
+* [docs/CONTENIDO.md](docs/CONTENIDO.md), where each piece of content lives.
 * [TESTING.md](TESTING.md), test framework, coverage and conventions.
 * [CONTRIBUTING.md](CONTRIBUTING.md), how to report a bug or propose a change.
 * [SECURITY.md](SECURITY.md), vulnerability disclosure policy.
 * [CHANGELOG.md](CHANGELOG.md), version history.
 * [PRODUCT.md](PRODUCT.md), who this site is for and what problem it solves.
-* [DESIGN.md](DESIGN.md), design system (typography, color, spacing, motion).
-* [TODOS.md](TODOS.md), known pending work, with context on why it wasn't done yet.
+* [DESIGN.md](DESIGN.md), the "Informe" design system (typography, color, spacing).
+* [TODOS.md](TODOS.md), known pending work.
 
 ---
 

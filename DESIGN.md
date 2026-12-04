@@ -114,7 +114,7 @@ components:
 
 La web se lee como un informe técnico bien maquetado. Cada trabajo de Edu es un caso con título, alcance, fuentes y resultado, igual que un informe de incidente: se entiende al hojear y cada afirmación lleva su fuente enlazada. Papel cálido en claro, tinta cálida en oscuro, texto en serif y datos en mono. Un solo color con intención: el ámbar del acento.
 
-Densidad media y tono de documento, no de escaparate. La serif (Source Serif 4) lleva titulares y prosa; la mono (JetBrains Mono) escribe solo datos (fechas, cifras, rutas, identificadores); la interfaz (navegación, botones, campos) usa la fuente del sistema. La profundidad es un borde de 1 px o una regla; no hay sombras, degradados ni blur. Las esquinas son rectas. La «tabla periódica de pruebas» anterior (celdas, familias de color, símbolos) queda retirada y sirve de anti-referencia, igual que «Expediente».
+Densidad media y tono de documento, no de escaparate. La serif (Source Serif 4) lleva titulares y prosa; la mono (JetBrains Mono) escribe solo datos (fechas, cifras, rutas, identificadores); la interfaz (navegación, botones, campos) usa la fuente del sistema. La profundidad es un borde de 1 px o una regla; no hay sombras, degradados ni blur. Las esquinas son rectas. Las identidades anteriores («Expediente» y la metáfora de celdas con familias de color y símbolos) están retiradas y sirven de anti-referencia.
 
 La web pública es modo Read en el blog y en los casos, y modo Experience en la portada; los mismos tokens sirven a ambos.
 
@@ -147,7 +147,6 @@ Neutros cálidos (papel, piedra, tinta tostada) y un acento ámbar. Los valores 
 - **Aviso / en desarrollo** (`warn`, `wip`), **open source** (`oss`), **cerrado** (`closed`): etiquetas de estado. Todos por encima de 5:1 sobre papel y piedra en claro, y de 6.8:1 en oscuro.
 - **Tinta invertida** (`--mark`): mismo par que el botón primario (relleno tinta, texto papel, 16.96:1).
 - **Cian** y **violeta**: se publican como utilidades por piezas antiguas; no usarlos en nada nuevo.
-- Las familias `fam-*` y `on-fam` siguen definidas solo para que compilen los bloques de la tabla que retira la tarea 03 (marcados `TEMP 03` en `tokens.css`). No usarlas en nada nuevo.
 
 ### Named Rules
 **Acento único.** Un solo color con intención: el ámbar. Va en texto enlazado y detalles de lectura, nunca como relleno de bloque, botón o fondo de sección. Si algo necesita destacar, se destaca con peso, posición o una regla de tinta.
@@ -234,6 +233,6 @@ Cambios de estado inmediatos o transiciones de 0.15 s. Con `prefers-reduced-moti
 - **Don't** añadir un segundo color de acento ni usar el ámbar como relleno.
 - **Don't** usar mono para titulares, botones o prosa, ni serif a 800 con tracking apretado.
 - **Don't** pasar la prosa de 38rem de ancho.
-- **Don't** volver a la tabla periódica (celdas, familias de color, símbolos de dos letras, E-nn) ni a «Expediente» (gris papel, amarillo marcador, tarjetas con radio).
+- **Don't** volver a las celdas con familias de color y símbolos de dos letras, ni a «Expediente» (gris papel, amarillo marcador, tarjetas con radio).
 - **Don't** usar el borde decorativo (`border`) para delimitar un control: ahí va `control-border`.
 - **Don't** añadir fuentes web nuevas sin medir el peso de la portada (≤200 KB en total, fuentes ≤95 KB).

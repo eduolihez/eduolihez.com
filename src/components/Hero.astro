@@ -1,9 +1,12 @@
 ---
 /**
- * <Hero /> - Portada «Informe»: H1 con el nombre, el rol de config, una frase
- * de promesa, tres cifras calculadas (<Figures />) y dos CTA con jerarquia
- * («Ver un caso» y «Contactar»). CV y LinkedIn van como enlaces de texto; el
- * selector de CV (CvModal) sigue abriendose con [data-cv-open].
+ * <Hero /> - Seccion 00 del rediseno A: nombre gigante asimetrico
+ * («Olivares» desplazado y en acento), rol dentro del h1 (texto real, es el
+ * LCP), ubicacion y puesto actual en mono, entradilla, CTA (CV del idioma,
+ * contacto, LinkedIn y CV en otros idiomas via CvModal) y la Fig. 1.
+ *
+ * El h1 es una subrejilla de la seccion: asi el rol puede ir en la columna
+ * de texto sin salir del encabezado.
  *
  * "Disponible" va oculto por defecto y solo se muestra si en el panel pones
  * open_to_work=1 (lo comprueba el script de abajo via /data/settings.<lang>.json,
@@ -11,48 +14,248 @@
  */
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
-import { SITE, featuredCases } from '../config';
-import type { PostSummary } from '../lib/posts';
-import Figures from './Figures.astro';
+import { SITE } from '../config';
+import { experiences } from '../data/experience';
+import Fig1 from './home/Fig1.astro';
 
 interface Props {
   lang: Lang;
-  posts: readonly PostSummary[];
 }
-const { lang, posts } = Astro.props;
+const { lang } = Astro.props;
 const t = useTranslations(lang);
 // Misma URL (con lang) que Announcement y Contact: getSettings() comparte una
 // sola peticion por URL, y con URLs distintas volverian a ser dos.
 const settingsUrl = `/data/settings.${lang}.json`;
-const firstCase = featuredCases()[0];
-const caseAnchor = firstCase ? `#${firstCase.id}` : '#casos';
+const [first, ...rest] = SITE.name.split(' ');
+const last = rest.join(' ');
+const job = experiences.find((e) => e.current) ?? experiences[0];
 ---
 
-<section id="perfil" class="hero" data-settings={settingsUrl}>
-  <div class="container-page">
-    <div class="hero-inner">
-      <h1 class="hero-h1">{SITE.name}</h1>
-      <p class="hero-role">{t('hero.role')}</p>
-      <p class="hero-lead">{t('hero.lead')} {t('hero.lead.em')}</p>
-      <p class="hero-line">
-        <span>{t('hero.location')}</span>
-        <span id="hero-status" class="hero-status hidden">{t('hero.status')}</span>
-      </p>
-      <Figures lang={lang} posts={posts} />
-      <div class="hero-ctas">
-        <a href={caseAnchor} class="btn-primary">{t('hero.cta.case')}</a>
-        <a href="#contacto" class="btn-ghost">{t('hero.cta.contact')}</a>
-      </div>
-      <p class="hero-links">
-        <a href={SITE.cv[lang]} download>{t('hero.cta.cv')}</a>
-        <button type="button" data-cv-open aria-haspopup="dialog" aria-controls="cv-modal">
-          {t('cv.modal.other')}
-        </button>
-        <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">{t('hero.cta.linkedin')}</a>
-      </p>
-    </div>
+<section id="perfil" class="hero-a grid-cols" data-settings={settingsUrl}>
+  <p class="mono-data hero-idx">00 / {t('nav.about')}</p>
+  <h1 class="hero-name">
+    <span class="l1">{first}</span>
+    <span class="l2">{last}</span>
+    <span class="hero-rol">{t('hero.role')}</span>
+  </h1>
+
+  <div class="hero-meta mono-data">
+    <p>{t('hero.location')}</p>
+    {job && <p>{job.company} · {job.period[lang]}</p>}
+    <p class="hero-status-line">
+      <span id="hero-status" class="hero-status hidden">{t('hero.status')}</span>
+    </p>
   </div>
+
+  <div class="hero-body">
+    <p class="hero-ent">{t('hero.lead')} <em>{t('hero.lead.em')}</em></p>
+    <p class="hero-cta">
+      <a class="hbtn hbtn-solid" href={SITE.cv[lang]} download>
+        {t('hero.cta.cv')} <span aria-hidden="true">↓</span>
+      </a>
+      <a class="hbtn" href="#contacto">{t('hero.cta.contact')}</a>
+      <a class="hbtn" href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">{t('hero.cta.linkedin')}</a>
+    </p>
+    <p class="hero-more">
+      <button type="button" data-cv-open aria-haspopup="dialog" aria-controls="cv-modal">
+        {t('cv.modal.other')}
+      </button>
+    </p>
+  </div>
+
+  <Fig1 lang={lang} />
 </section>
+
+<style>
+  .hero-a {
+    /* Cabecera fija de 56 px + aire del boceto. */
+    padding-top: calc(56px + 28px);
+    grid-template-rows: auto auto auto auto auto;
+    row-gap: 0;
+  }
+  .hero-idx {
+    grid-column: 1 / 4;
+    grid-row: 1;
+    padding: 0 10px;
+    color: var(--text-muted);
+  }
+  .hero-name {
+    grid-column: 1 / -1;
+    grid-row: 2 / 5;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    margin: 0;
+    font-family: var(--font-display);
+    color: var(--text-title);
+  }
+  .l1,
+  .l2 {
+    font-size: var(--fs-hero);
+    line-height: 0.8;
+    font-weight: 800;
+    font-stretch: 68%;
+    letter-spacing: -0.02em;
+  }
+  .l1 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-top: 1vw;
+    margin-left: -0.04em;
+  }
+  .l2 {
+    grid-column: 4 / -1;
+    grid-row: 2;
+    color: var(--accent);
+  }
+  .hero-rol {
+    grid-column: 4 / 11;
+    grid-row: 3;
+    padding: 36px 10px 0;
+    font-family: var(--font-sans);
+    font-size: 18px;
+    line-height: 1.5;
+    font-weight: 500;
+    font-stretch: 100%;
+    letter-spacing: 0;
+    max-width: 46ch;
+    color: var(--text);
+  }
+  .hero-meta {
+    grid-column: 1 / 4;
+    grid-row: 4 / 6;
+    padding: 40px 10px 0;
+    color: var(--text-muted);
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+  .hero-status-line {
+    min-height: 1.45em;
+    margin-top: 12px;
+  }
+  .hero-status:not(.hidden) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+  }
+  .hero-status::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+  }
+  .hero-body {
+    grid-column: 4 / 11;
+    grid-row: 5;
+    padding: 0 10px;
+  }
+  .hero-ent {
+    font-family: var(--font-display);
+    font-size: var(--fs-lead);
+    line-height: 0.98;
+    font-weight: 700;
+    font-stretch: 80%;
+    letter-spacing: -0.015em;
+    margin-top: 18px;
+  }
+  .hero-ent em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 30px;
+  }
+  .hbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 20px;
+    border: 1.5px solid var(--text);
+    background: var(--bg);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+  }
+  .hbtn:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .hbtn-solid {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .hbtn-solid:hover {
+    background: var(--text);
+    border-color: var(--text);
+  }
+  .hero-more {
+    margin-top: 6px;
+  }
+  .hero-more button {
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--text-muted);
+    font-size: 16px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .hero-more button:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 760px) {
+    .hero-a {
+      padding-top: calc(56px + 20px);
+      grid-template-rows: auto auto auto auto auto auto;
+    }
+    .hero-idx {
+      grid-column: 1 / -1;
+      padding: 0 8px;
+    }
+    .hero-name {
+      grid-row: 2 / 6;
+    }
+    .l1 {
+      margin-top: 10px;
+    }
+    .l2 {
+      grid-column: 1 / -1;
+      text-align: right;
+    }
+    .hero-meta {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      padding: 28px 8px 0;
+    }
+    .hero-status-line {
+      margin-top: 4px;
+    }
+    .hero-rol {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      padding: 22px 8px 0;
+    }
+    .hero-body {
+      grid-column: 1 / -1;
+      grid-row: 6;
+      padding: 0 8px;
+    }
+    .hbtn {
+      padding: 0 16px;
+    }
+  }
+</style>
 
 <script>
   import { getSettings } from '../scripts/shared';

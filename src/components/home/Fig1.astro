@@ -1,0 +1,175 @@
+---
+/**
+ * <Fig1 /> - «Fig. 1» del hero: el resultado del caso insignia
+ * (phishing-triage) dibujado como una regla del 0 al 100 % de los 7.822
+ * correos. Relleno: incertidumbre media (14,10 %); contorno: desacuerdo por
+ * desviacion (22,62 %). Cifras verificadas contra el post del caso (ver la
+ * correccion del insignia en config.ts de la rama inmersivo).
+ *
+ * Sin style= en linea (lo prohibe home-dist.test): las anchuras van como
+ * clases en el <style> de abajo. Los textos viven aqui hasta que la tarea 08
+ * los pase a ui.ts.
+ */
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const TXT = {
+  es: {
+    q: '7.822 correos. ¿Cuánto hay que revisar para cazar el 95 % de los errores?',
+    a: 'incertidumbre media · 14,10 %',
+    b: 'desacuerdo por desviación · 22,62 %',
+    unit: '100 % del correo',
+    aria: 'Mirando la incertidumbre media basta revisar el 14,10 % del correo; con el desacuerdo por desviación hace falta el 22,62 %.',
+  },
+  en: {
+    q: '7,822 emails. How much do you need to review to catch 95% of the errors?',
+    a: 'mean uncertainty · 14.10%',
+    b: 'disagreement by deviation · 22.62%',
+    unit: '100% of the mail',
+    aria: 'Looking at mean uncertainty you only need to review 14.10% of the mail; with disagreement by deviation it takes 22.62%.',
+  },
+  ca: {
+    q: '7.822 correus. Quant cal revisar per capturar el 95 % dels errors?',
+    a: 'incertesa mitjana · 14,10 %',
+    b: 'desacord per desviació · 22,62 %',
+    unit: '100 % del correu',
+    aria: "Mirant la incertesa mitjana n'hi ha prou de revisar el 14,10 % del correu; amb el desacord per desviació cal el 22,62 %.",
+  },
+} as const;
+const x = TXT[lang];
+---
+
+<figure class="fig1" aria-labelledby="fig1-cap">
+  <figcaption id="fig1-cap" class="fig1-cap">
+    <span class="mono-data fig1-no">Fig. 1 · phishing-triage</span>
+    <span class="fig1-q">{x.q}</span>
+  </figcaption>
+  <div class="ruler" role="img" aria-label={x.aria}>
+    <div class="ruler-track">
+      <div class="ruler-b"><span class="mono-data">{x.b}</span></div>
+      <div class="ruler-a"><span class="mono-data">{x.a}</span></div>
+    </div>
+    <div class="ruler-scale mono-data" aria-hidden="true">
+      <span>0</span><span class="mid">25</span><span>50</span><span class="mid">75</span><span>{x.unit}</span>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .fig1 {
+    grid-column: 1 / -1;
+    margin-top: 72px;
+    padding: 0 10px 64px;
+    border-top: 1px solid var(--text);
+  }
+  .fig1-cap {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    padding-top: 14px;
+    margin-inline: -10px;
+  }
+  .fig1-no {
+    grid-column: 1 / 4;
+    padding-inline: 10px;
+    color: var(--text-muted);
+  }
+  .fig1-q {
+    grid-column: 4 / 11;
+    padding-inline: 10px;
+    font-family: var(--font-display);
+    font-size: var(--fs-quote);
+    line-height: 1.1;
+    font-weight: 600;
+    font-stretch: 85%;
+  }
+  .ruler {
+    margin-top: 36px;
+  }
+  .ruler-track {
+    position: relative;
+    height: 132px;
+    border-bottom: 2px solid var(--text);
+    background:
+      repeating-linear-gradient(to right, var(--text) 0 1px, transparent 1px 10%) bottom left / 100% 28px no-repeat,
+      repeating-linear-gradient(to right, var(--text-muted) 0 1px, transparent 1px 1%) bottom left / 100% 10px no-repeat;
+  }
+  .ruler-a,
+  .ruler-b {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+  }
+  .ruler-b {
+    width: 22.62%;
+    height: 100%;
+    border: 2px solid var(--accent);
+    border-bottom: 0;
+  }
+  .ruler-a {
+    width: 14.1%;
+    height: 58%;
+    background: var(--accent);
+  }
+  .ruler-a span,
+  .ruler-b span {
+    position: absolute;
+    top: 6px;
+    left: calc(100% + 12px);
+    white-space: nowrap;
+  }
+  .ruler-b span {
+    color: var(--accent);
+  }
+  .ruler-a span {
+    color: var(--text);
+    /* A la derecha del contorno (22,62 / 14,10 de su propia anchura). */
+    left: calc(100% * 22.62 / 14.1 + 12px);
+  }
+  .ruler-scale {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 8px;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 760px) {
+    .fig1 {
+      margin-top: 56px;
+      padding-inline: 8px;
+    }
+    .fig1-cap {
+      margin-inline: -8px;
+    }
+    .fig1-no,
+    .fig1-q {
+      grid-column: 1 / -1;
+      padding-inline: 8px;
+    }
+    .fig1-q {
+      padding-top: 8px;
+      font-size: 24px;
+    }
+    .ruler-track {
+      height: 150px;
+    }
+    .ruler-a span,
+    .ruler-b span {
+      white-space: normal;
+      width: 48vw;
+      background: var(--bg);
+    }
+    .ruler-b span {
+      left: calc(100% + 8px);
+    }
+    .ruler-a span {
+      left: calc(100% * 22.62 / 14.1 + 8px);
+    }
+    .ruler-scale .mid {
+      display: none;
+    }
+  }
+</style>

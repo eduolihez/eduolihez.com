@@ -59,6 +59,15 @@ describe('cases (datos reales)', () => {
     }
   });
 
+  it('proyectos: el resumen en catalan esta traducido (no es el castellano) y ninguno queda con caFromEs', () => {
+    const SAME_OK: string[] = []; // ids de casos cuyo resumen coincide por ser solo nombres propios
+    for (const c of cases.filter((x) => x.kind === 'project')) {
+      if (SAME_OK.includes(c.id)) continue;
+      expect(c.scope.ca, `${c.id}: resumen ca igual a es`).not.toBe(c.scope.es);
+      expect(c.caFromEs, c.id).toBeUndefined();
+    }
+  });
+
   it('ningun texto lleva raya (—) ni E-nn', () => {
     for (const c of cases) {
       const all = JSON.stringify([c.title, c.scope, c.result, c.sources.map((s) => s.label)]);

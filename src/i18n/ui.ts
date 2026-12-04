@@ -467,7 +467,7 @@ export const ui = {
     'palette.theme.system': 'Tema del sistema',
     'palette.cv': 'Descarregar CV',
     'palette.email': 'Escriure per correu',
-    'palette.about': 'Sobre aquest web',
+    'palette.about': 'Sobre aquesta web',
     'theme.toggle': 'Canviar entre tema clar i fosc',
 
     'hero.status': 'Disponible per treballar',

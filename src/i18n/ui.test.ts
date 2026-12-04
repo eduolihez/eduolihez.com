@@ -24,3 +24,27 @@ describe('ui T16', () => {
     },
   );
 });
+
+// Tarea 05: paridad de claves y ninguna traduccion copiada del castellano,
+// salvo nombres propios o palabras que son iguales en ese idioma.
+describe('ui paridad', () => {
+  const SAME_OK: Record<'en' | 'ca', string[]> = {
+    en: ['nav.faq', 'nav.blog', 'hero.cta.linkedin', 'projects.filter.openSource', 'projects.badge.openSource', 'contact.email', 'footer.cookies', 'blog.title'],
+    ca: [
+      'nav.about', 'nav.faq', 'nav.menu', 'nav.language', 'nav.blog', 'nav.main', 'nav.cases',
+      'palette.group.language', 'palette.theme.system', 'hero.cta.contact', 'hero.cta.linkedin',
+      'post.author.profile', 'post.author.contact', 'evt.sheet.company', 'experience.current',
+      'projects.filter.openSource', 'projects.badge.openSource', 'certs.verify', 'contact.email',
+      'consent.title', 'blog.title', 'cases.title',
+    ],
+  };
+  const es = ui.es as Record<string, string>;
+  it.each(['en', 'ca'] as const)('%s tiene todas las claves del castellano', (l) => {
+    const o = ui[l] as Record<string, string>;
+    expect(Object.keys(es).filter((k) => !o[k]?.trim())).toEqual([]);
+  });
+  it.each(['en', 'ca'] as const)('%s no copia el castellano (salvo excepciones)', (l) => {
+    const o = ui[l] as Record<string, string>;
+    expect(Object.keys(es).filter((k) => o[k] === es[k] && !SAME_OK[l].includes(k))).toEqual([]);
+  });
+});

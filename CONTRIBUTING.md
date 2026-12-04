@@ -21,7 +21,7 @@ Respondo en un plazo de 48 horas. Está todo detallado en [`SECURITY.md`](SECURI
 
 Abre una issue con la plantilla de *Fallo en la web*. Lo que más ayuda es la
 **URL exacta** (con el idioma) y, si sabes sacarlos, los errores de la consola
-del navegador. Buena parte de la web se pinta desde una API en PHP, así que un
+del navegador. El formulario de contacto y el panel van por un Worker de Cloudflare, así que un
 error de red en la consola suele señalar el problema directamente.
 
 ## Quieres proponer un cambio
@@ -67,10 +67,10 @@ tag `vX.Y.Z.W` que coincida con [`VERSION`](VERSION). El
 
 ## Levantar el proyecto
 
-Está en el [README](README.md#puesta-en-marcha). Un aviso que ahorra
-confusión: en local **no hay PHP**, así que los proyectos, las certificaciones y
-el blog mostrarán su mensaje de error. Es lo esperado, no un fallo que hayas
-provocado tú.
+Está en el [README](README.md#desarrollo-y-despliegue). Un aviso que ahorra
+confusión: con `npm run dev` no corre el Worker, así que el formulario de contacto y
+el panel no responden en local. Es lo esperado. Para probarlos, `npm run build` y
+`npm run cf:dev`.
 
 ## Licencia
 

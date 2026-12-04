@@ -66,7 +66,6 @@ Posición **compuesta y jerarquizada**. El orden importa: cuando dos decisiones 
 **Pendiente de confirmar por Edu:**
 - ¿Debe seguir el respaldo de Formspree cuando el Worker no responde? Hoy sigue en `Contact.astro` y en la CSP.
 - ¿Qué URL pública de Dagram quiere en `worksFor.url`?
-- ¿Son tres o cuatro los meses en el puesto de técnico de Dagram? Las fechas dicen tres; los textos, cuatro.
 
 ## Brand Commitments
 

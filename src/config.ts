@@ -436,9 +436,9 @@ export const cases: Case[] = [
       'Tallafocs FortiGate i FortiAnalyzer en entorns de client, amb scripts Python per a informes i logs.',
     ),
     L(
-      'Pasé a Analista de Ciberseguridad a los cuatro meses.',
-      'Moved up to Cybersecurity Analyst after four months.',
-      "Vaig passar a Analista de Ciberseguretat als quatre mesos.",
+      'Después pasé a Analista de Ciberseguridad.',
+      'Later moved up to Cybersecurity Analyst.',
+      "Després vaig passar a Analista de Ciberseguretat.",
     ),
   ),
   experienceCase(

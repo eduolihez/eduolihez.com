@@ -7,6 +7,29 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ## [Unreleased]
 
+### Changed
+
+- **Rebranding «Informe».** La identidad pasa de «Expediente» a «Informe»: papel cálido
+  en claro y tinta cálida en oscuro, un solo acento ámbar, Source Serif 4 para el texto,
+  JetBrains Mono para los datos y la fuente del sistema para la interfaz, esquinas rectas
+  y sin sombras. Tema claro u oscuro automático con interruptor manual.
+- **Casos en lugar de la tabla de pruebas.** Se retira la «tabla periódica» (celdas,
+  símbolos de dos letras, códigos E-nn y familias de color). El modelo `cases` de
+  `src/config.ts` la sustituye, con rutas `/casos/`, `/en/cases/` y `/ca/casos/`; las
+  URLs antiguas de evidencias redirigen con 301. Se mantiene la regla de que toda
+  afirmación lleva su fuente enlazada.
+- **Portada** con cifras, «Lo último» y «Para empezar» del blog y casos destacados.
+- **Panel `/admin`:** paleta de comandos (Ctrl+K), atajos de teclado, tema persistente,
+  filtros por clic y exportación a CSV del buzón.
+- **CSP** admite el beacon de Cloudflare Web Analytics (sigue desactivado hasta poner el
+  token).
+- **Documentación** reescrita para el stack real (Astro, Worker de Cloudflare y D1): READMEs
+  en tres idiomas, PRODUCT, DESIGN, TESTING, CONTRIBUTING y TODOS. Se retiran las
+  referencias a PHP, MySQL y CDMON, salvo como historia.
+- Se quitan las claves de traducción de la tabla (`evt.*`, `hero.table.hint`,
+  `hero.evidence.copied`, `hero.title`) y se elimina la cifra de meses de la subida a
+  Analista de Ciberseguridad en el texto de experiencia.
+
 ### Added
 
 - **Política de privacidad** en `/privacy/`, `/en/privacy/` y

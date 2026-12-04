@@ -13,18 +13,6 @@
 **Priority:** P3
 **Depends on:** Decisión de Edu.
 
-### Cuatro o tres meses en el puesto de Dagram
-
-**What:** Los textos de `src/data/experience.ts` y `src/config.ts` dicen que pasó a
-Analista de Ciberseguridad «a los cuatro meses», pero las fechas del puesto de
-técnico (ene 2026 a abr 2026) suman tres.
-**Why:** Lo que se afirma tiene que cuadrar con lo que se puede comprobar.
-**Pendiente de Edu:** confirmar cuál es el dato correcto y corregir el otro.
-
-**Effort:** S
-**Priority:** P2
-**Depends on:** Dato por confirmar.
-
 ### Fuentes TTF estáticas para las imágenes OG
 
 **What:** Las portadas OG (`src/pages/og/[lang].png.ts`) se pasan a PNG con resvg y

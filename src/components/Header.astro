@@ -1,6 +1,7 @@
 ---
 /**
- * Header - Cabecera fija minimalista con navegacion por anclas, selector
+ * Header - Cabecera fija del rediseno A (56 px): nombre, navegacion numerada
+ * por anclas, selector
  * de idioma (ES/EN/CA) y menu movil. El JS va en un script externo procesado
  * por Astro (compatible con la CSP estricta).
  */
@@ -16,6 +17,9 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const base = localeBase(lang);
+// Nombre y primer apellido (como el h1 del hero): cabe en 390 px junto a
+// idioma, tema y menu.
+const brand = SITE.name.split(' ').slice(0, 2).join(' ');
 
 // Menu movil y paleta: todas las secciones.
 // Mismo orden que la portada; el blog apunta a su bloque (#blog), que enlaza
@@ -33,7 +37,10 @@ const nav = [
 // Barra de escritorio: cinco enlaces como maximo. Habilidades y FAQ siguen a
 // un Ctrl+K de distancia (paleta) y en el menu movil.
 const DESKTOP_HIDDEN = new Set([`${base}#habilidades`, `${base}#faq`]);
-const desktopNav = nav.filter((item) => !DESKTOP_HIDDEN.has(item.href));
+// Numero de seccion = orden en la portada (00 es el hero), igual en la
+// barra y en el menu movil aunque la barra omita alguna.
+const numbered = nav.map((item, i) => ({ ...item, n: String(i + 1).padStart(2, '0') }));
+const desktopNav = numbered.filter((item) => !DESKTOP_HIDDEN.has(item.href));
 
 // Enlaces de idioma (a la home de cada idioma).
 const langLinks: { code: Lang; href: string }[] = [
@@ -42,49 +49,24 @@ const langLinks: { code: Lang; href: string }[] = [
   { code: 'ca', href: '/ca/' },
 ];
 
-const flagSvgs = {
-  es: `<svg class="h-3 w-4 rounded-xs" viewBox="0 0 750 500" aria-hidden="true" fill="none"><rect width="750" height="500" fill="#c60b1e"/><rect y="125" width="750" height="250" fill="#f1bf00"/></svg>`,
-  en: `<svg class="h-3 w-4 rounded-xs" viewBox="0 0 60 30" aria-hidden="true" fill="none"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg>`,
-  ca: `<svg class="h-3 w-4 rounded-xs" viewBox="0 0 9 6" aria-hidden="true" fill="none"><rect width="9" height="6" fill="#FCDD09"/><rect y="0.67" width="9" height="0.67" fill="#DA121A"/><rect y="2" width="9" height="0.67" fill="#DA121A"/><rect y="3.33" width="9" height="0.67" fill="#DA121A"/><rect y="4.67" width="9" height="0.67" fill="#DA121A"/></svg>`,
-};
 ---
 
-<header
-  class="fixed inset-x-0 top-0 z-50 border-b border-bg-border bg-bg"
->
+<header class="top fixed inset-x-0 top-0 z-50">
   <!-- Aviso opcional, controlado desde /admin -> Ajustes. Va DENTRO de la
        cabecera fija: si estuviera fuera, la cabecera lo taparia al estar
        posicionada sobre el. Cuando no hay aviso, no ocupa nada. -->
   <Announcement lang={lang} />
 
-  <nav
-    class="container-page flex h-16 items-center gap-3 lg:gap-5"
-    aria-label={t('nav.main')}
-  >
-    <a
-      href={base}
-      class="brand inline-flex min-h-11 shrink-0 items-center gap-2.5 font-display text-base font-bold tracking-[-0.01em] text-text-title no-underline sm:gap-3"
-      aria-label={`${SITE.shortName}, ${t('nav.about')}`}
-    >
-      <span
-        class="grid h-10 w-10 place-items-center bg-text text-[19px] font-extrabold tracking-[-0.04em] text-bg"
-        aria-hidden="true">Eo</span
-      >
-      {SITE.shortName}
-    </a>
+  <nav class="top-bar grid-cols" aria-label={t('nav.main')}>
+    <a href={base} class="top-name" aria-label={`${SITE.shortName}, ${t('nav.about')}`}>{brand}</a>
 
-    {/* lg (1024px), no md (768px): a 768px el logo + 7 enlaces + icono de
-        GitHub + selector de idioma no caben con margen -- se midio el
-        selector de idioma desaparecer del todo en esa franja (ver auditoria
-        visual). lg da holgura real en vez de quedar al filo. */}
-    <ul class="ml-auto hidden items-center gap-1 lg:flex">
+    {/* lg (1024px): por debajo no caben los enlaces + idioma + tema. */}
+    <ul class="top-nav hidden lg:flex">
       {
         desktopNav.map((item) => (
           <li>
-            <a
-              href={item.href}
-              class="inline-flex min-h-11 items-center px-3 text-sm font-medium text-text-muted underline-offset-4 transition-colors hover:text-text hover:underline"
-            >
+            <a href={item.href}>
+              <span class="n" aria-hidden="true">{item.n}</span>
               {item.label}
             </a>
           </li>
@@ -92,7 +74,7 @@ const flagSvgs = {
       }
     </ul>
 
-    <div class="ml-auto flex items-center gap-1.5 lg:ml-0 lg:gap-2">
+    <div class="top-tools flex items-center">
       <!-- Selector de idioma: disclosure (boton aria-expanded + lista de enlaces
            normales) hasta lg; desde lg la misma lista se ve fija como segmentos
            ES/EN/CA y el boton se oculta. Un solo juego de enlaces hreflang. -->
@@ -100,21 +82,17 @@ const flagSvgs = {
         <button
           id="lang-toggle"
           type="button"
-          class="bar-btn inline-flex gap-2 px-2.5 py-1.5 font-mono text-xs font-medium lg:hidden"
+          class="bar-btn inline-flex gap-2 px-2.5 font-mono text-sm lg:hidden"
           aria-expanded="false"
           aria-controls="lang-menu"
           aria-label={`${t('nav.language')}: ${lang.toUpperCase()}`}
         >
-          <span class="hidden shrink-0 select-none items-center sm:flex" set:html={flagSvgs[lang]} />
           <span>{lang.toUpperCase()}</span>
-          <svg class="h-3 w-3 text-text-faint" viewBox="0 0 24 24" aria-hidden="true"
+          <svg class="h-3 w-3" viewBox="0 0 24 24" aria-hidden="true"
             ><path fill="currentColor" d="m7 10 5 5 5-5Z"></path></svg
           >
         </button>
-        <ul
-          id="lang-menu"
-          class="absolute right-0 mt-2 hidden min-w-[10rem] border border-bg-border bg-bg-card p-1 lg:static lg:mt-0 lg:flex lg:min-w-0 lg:p-0"
-        >
+        <ul id="lang-menu" class="lang-list absolute right-0 mt-2 hidden min-w-[10rem] lg:static lg:mt-0 lg:flex lg:min-w-0">
           {
             langLinks.map((l) => (
               <li>
@@ -123,12 +101,9 @@ const flagSvgs = {
                   hreflang={l.code}
                   lang={l.code}
                   aria-current={l.code === lang ? 'true' : undefined}
-                  class={`lang-seg flex min-h-11 items-center px-3 py-2 text-sm no-underline transition-colors lg:min-w-11 lg:justify-center lg:p-0 ${
-                    l.code === lang ? 'bg-text text-bg' : 'text-text-muted hover:bg-bg-soft hover:text-text'
-                  }`}
+                  class="lang-seg"
                 >
-                  <span class="flex shrink-0 select-none items-center lg:hidden" set:html={flagSvgs[l.code]} />
-                  <span class="ml-2 font-mono text-xs font-medium lg:ml-0">{l.code.toUpperCase()}</span>
+                  <span class="font-mono text-sm">{l.code.toUpperCase()}</span>
                   <span class="ml-2 lg:sr-only">{languages[l.code]}</span>
                 </a>
               </li>
@@ -141,11 +116,11 @@ const flagSvgs = {
       <button
         type="button"
         data-palette-open
-        class="bar-btn hidden p-2 sm:inline-flex"
+        class="bar-btn hidden sm:inline-flex"
         aria-label={t('palette.open')}
         aria-keyshortcuts="Control+K Meta+K"
       >
-        <Icon name="search" class="h-3.5 w-3.5" />
+        <Icon name="search" class="h-4 w-4" />
       </button>
 
       <!-- Tema claro/oscuro: por defecto sigue al sistema; al pulsar se guarda. -->
@@ -153,7 +128,7 @@ const flagSvgs = {
         type="button"
         data-theme-toggle
         aria-pressed="false"
-        class="bar-btn inline-flex p-2"
+        class="bar-btn inline-flex"
         aria-label={t('theme.toggle')}
         title={t('theme.toggle')}
       >
@@ -178,45 +153,159 @@ const flagSvgs = {
   </nav>
 
   <!-- Menu movil -->
-  <div id="mobile-menu" class="hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-bg-border bg-bg lg:hidden">
+  <div id="mobile-menu" class="mobile-menu hidden max-h-[calc(100dvh-3.5rem)] overflow-y-auto lg:hidden">
     <nav aria-label={t('nav.mobile')}>
-    <ul class="container-page py-3">
-      {
-        nav.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              class="mobile-link flex min-h-12 items-center border-b border-bg-border px-3 text-base font-semibold text-text no-underline transition-colors hover:bg-bg-soft"
-            >
-              {item.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+      <ul>
+        {
+          numbered.map((item) => (
+            <li>
+              <a href={item.href} class="mobile-link">
+                <span class="n" aria-hidden="true">{item.n}</span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </nav>
   </div>
 </header>
 
 <style>
-  /* Misma estetica para el atajo, el tema, el idioma y el menu: cuadro
-     recto de 44 px con borde de 1 px (objetivo tactil >= 44 px siempre). */
+  /* Cabecera del boceto A: 56 px, linea de tinta abajo, fondo casi opaco.
+     El scroll-padding-top global (4rem + 16 px) ya cubre esta altura. */
+  .top {
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--text);
+  }
+  .top-bar {
+    align-items: center;
+    height: 56px;
+    font-size: 16px;
+  }
+  .top-name {
+    grid-column: 1 / 4;
+    padding-left: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 85%;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    color: var(--text-title);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .top-nav {
+    grid-column: 4 / 10;
+    gap: 24px;
+  }
+  .top-nav a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    min-height: 44px;
+    padding-top: 12px;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .top-nav a:hover {
+    color: var(--accent);
+  }
+  .n {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .top-tools {
+    grid-column: 10 / 13;
+    justify-self: end;
+    gap: 4px;
+    padding-right: 6px;
+  }
+
+  /* Botones cuadrados de 44 px (objetivo tactil), sin marco: el boceto es
+     tipografico; el foco visible lo pone el estilo global. */
   .bar-btn {
     align-items: center;
     justify-content: center;
-    border-radius: 0;
     min-height: 2.75rem;
     min-width: 2.75rem;
-    border: 1px solid var(--color-bg-border);
+    border: 1px solid transparent;
+    border-radius: 0;
     background: transparent;
-    color: var(--color-text);
-    transition:
-      border-color 0.15s ease,
-      background-color 0.15s ease;
+    color: var(--text);
   }
   .bar-btn:hover {
-    border-color: var(--color-text);
-    background: var(--color-bg-soft);
+    border-color: var(--text);
+  }
+
+  .lang-list {
+    background: var(--bg);
+    border: 1px solid var(--text);
+  }
+  .lang-seg {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .lang-seg:hover {
+    color: var(--accent);
+  }
+  .lang-seg[aria-current='true'] {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .mobile-menu {
+    border-top: 1px solid var(--text);
+    background: var(--bg);
+  }
+  .mobile-menu ul {
+    padding: 8px var(--m) 16px;
+  }
+  .mobile-link {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-height: 48px;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--grid-line);
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    font-stretch: 80%;
+    text-decoration: none;
+  }
+  .mobile-link:hover {
+    color: var(--accent);
+  }
+
+  @media (min-width: 1024px) {
+    .lang-list {
+      border: 0;
+      background: transparent;
+    }
+    .lang-seg {
+      justify-content: center;
+      min-width: 44px;
+      padding: 0;
+    }
+  }
+  @media (max-width: 760px) {
+    .top-name {
+      grid-column: 1 / 3;
+      padding-left: 8px;
+    }
+    .top-tools {
+      grid-column: 3 / 5;
+      padding-right: 0;
+    }
   }
 </style>
 

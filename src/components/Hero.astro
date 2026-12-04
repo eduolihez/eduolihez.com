@@ -26,8 +26,9 @@ const t = useTranslations(lang);
 // Misma URL (con lang) que Announcement y Contact: getSettings() comparte una
 // sola peticion por URL, y con URLs distintas volverian a ser dos.
 const settingsUrl = `/data/settings.${lang}.json`;
-const [first, ...rest] = SITE.name.split(' ');
-const last = rest.join(' ');
+// Nombre y primer apellido, como en el boceto (el nombre completo va en el
+// JSON-LD): con el segundo apellido la linea 2 desborda a 390 px.
+const [first, last] = SITE.name.split(' ');
 const job = experiences.find((e) => e.current) ?? experiences[0];
 ---
 

@@ -95,9 +95,9 @@
      Mono 400 solo para datos. Serif, display y sans apuntan a Archivo para
      que las clases font-serif/font-display/font-sans existentes sigan
      funcionando. Fuentes de portada: Archivo 88 KB + Plex Mono 14 KB. */
-  --font-sans: 'Archivo', 'Arial Narrow', Arial, system-ui, sans-serif;
-  --font-serif: 'Archivo', 'Arial Narrow', Arial, system-ui, sans-serif;
-  --font-display: 'Archivo', 'Arial Narrow', Arial, system-ui, sans-serif;
+  --font-sans: 'Archivo', 'Archivo Fallback', Arial, system-ui, sans-serif;
+  --font-serif: 'Archivo', 'Archivo Fallback', Arial, system-ui, sans-serif;
+  --font-display: 'Archivo', 'Archivo Fallback', Arial, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, 'Courier New', monospace;
 
   /* Ancho maximo del contenido (~1152px) -> clase `max-w-content`. */
@@ -127,6 +127,24 @@
       opacity: 0.4;
     }
   }
+}
+
+/* --- Fallback de Archivo con metricas ajustadas (menos CLS) ---
+   size-adjust iguala el ancho medio y ascent/descent-override la altura de
+   linea, asi el texto pintado con Arial ocupa casi lo mismo que cuando llega
+   el woff2 (font-display: swap). Metricas leidas con @capsizecss/unpack de
+   src/assets/fonts/archivo-latin-wdth-normal.woff2 (instancia por defecto):
+   ascent 878, descent -210, lineGap 0 sobre 1000, ancho medio 0.456 em
+   frente a 0.4414 de Arial (904/2048) -> size-adjust 103.31 %. Los titulares
+   condensados (font-stretch < 100 %) no tienen equivalente local: ahi el
+   ajuste solo iguala la altura de linea. */
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 103.31%;
+  ascent-override: 84.99%;
+  descent-override: 20.33%;
+  line-gap-override: 0%;
 }
 
 /* --- Fuentes locales: SOLO subconjunto latin (las tildes de ES/CA y la

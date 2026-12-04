@@ -41,7 +41,7 @@ export const socProfile: Record<Lang, SocProfile> = {
     kicker: 'Perfil / SOC',
     h1: 'Analista SOC en Barcelona y Badalona',
     answer:
-      'Soy Eduardo Olivares, analista de ciberseguridad en un SOC de Barcelona (Dagram) y vivo en Badalona. Hago triaje de alertas en Trend Micro Vision One, investigo incidentes de correo, identidad y endpoint, y automatizo los informes de seguridad con Python. Estoy certificado por Trend Micro, Fortinet y Microsoft.',
+      'Soy Eduardo Olivares, analista de ciberseguridad en un SOC de Barcelona (Dagram) y vivo en Badalona. Hago triaje de alertas en Trend Micro Vision One, investigo incidentes de correo, identidad y endpoint, y automatizo los informes de seguridad con Python. Estoy certificado por TrendAI, Fortinet y Microsoft.',
     sections: [
       {
         h: 'Qué hago en el SOC',
@@ -55,7 +55,7 @@ export const socProfile: Record<Lang, SocProfile> = {
       {
         h: 'Con qué herramientas',
         items: [
-          'Trend Micro Vision One: Security Operations, Cloud Security, Identity Security, Email & Collaboration Security, Threat Intelligence y AI Security.',
+          'TrendAI Vision One: Security Operations, Cloud Security, Identity Security, Email & Collaboration Security, Threat Intelligence y AI Security.',
           'Fortinet: FortiGate y FortiAnalyzer.',
           'Python para automatización y análisis; Active Directory y Windows Server.',
         ],
@@ -102,7 +102,7 @@ export const socProfile: Record<Lang, SocProfile> = {
     kicker: 'Profile / SOC',
     h1: 'SOC Analyst in Barcelona and Badalona',
     answer:
-      'I am Eduardo Olivares, a cybersecurity analyst in a SOC in Barcelona (Dagram), and I live in Badalona. I triage alerts in Trend Micro Vision One, investigate email, identity and endpoint incidents, and automate security reporting with Python. I hold certifications from Trend Micro, Fortinet and Microsoft.',
+      'I am Eduardo Olivares, a cybersecurity analyst in a SOC in Barcelona (Dagram), and I live in Badalona. I triage alerts in Trend Micro Vision One, investigate email, identity and endpoint incidents, and automate security reporting with Python. I hold certifications from TrendAI, Fortinet and Microsoft.',
     sections: [
       {
         h: 'What I do in the SOC',
@@ -116,7 +116,7 @@ export const socProfile: Record<Lang, SocProfile> = {
       {
         h: 'Tools',
         items: [
-          'Trend Micro Vision One: Security Operations, Cloud Security, Identity Security, Email & Collaboration Security, Threat Intelligence and AI Security.',
+          'TrendAI Vision One: Security Operations, Cloud Security, Identity Security, Email & Collaboration Security, Threat Intelligence and AI Security.',
           'Fortinet: FortiGate and FortiAnalyzer.',
           'Python for automation and analysis; Active Directory and Windows Server.',
         ],
@@ -163,7 +163,7 @@ export const socProfile: Record<Lang, SocProfile> = {
     kicker: 'Perfil / SOC',
     h1: 'Analista SOC a Barcelona i Badalona',
     answer:
-      'Sóc l\'Eduardo Olivares, analista de ciberseguretat en un SOC de Barcelona (Dagram) i visc a Badalona. Faig triatge d\'alertes a Trend Micro Vision One, investigo incidents de correu, identitat i endpoint, i automatitzo els informes de seguretat amb Python. Estic certificat per Trend Micro, Fortinet i Microsoft.',
+      'Sóc l\'Eduardo Olivares, analista de ciberseguretat en un SOC de Barcelona (Dagram) i visc a Badalona. Faig triatge d\'alertes a Trend Micro Vision One, investigo incidents de correu, identitat i endpoint, i automatitzo els informes de seguretat amb Python. Estic certificat per TrendAI, Fortinet i Microsoft.',
     sections: [
       {
         h: 'Què faig al SOC',
@@ -177,7 +177,7 @@ export const socProfile: Record<Lang, SocProfile> = {
       {
         h: 'Amb quines eines',
         items: [
-          'Trend Micro Vision One: Security Operations, Cloud Security, Identity Security, Email & Collaboration Security, Threat Intelligence i AI Security.',
+          'TrendAI Vision One: Security Operations, Cloud Security, Identity Security, Email & Collaboration Security, Threat Intelligence i AI Security.',
           'Fortinet: FortiGate i FortiAnalyzer.',
           'Python per a automatització i anàlisi; Active Directory i Windows Server.',
         ],

@@ -9,9 +9,9 @@ describe('ui T16', () => {
     const es = useTranslations('es')('hero.role');
     const en = useTranslations('en')('hero.role');
     const ca = useTranslations('ca')('hero.role');
-    expect(es).toContain('Analista SOC');
-    expect(ca).toContain('Seguretat de la IA');
-    expect(en).toContain('SOC Analyst');
+    expect(es).toBe('Analista SOC · Cloud Security e IAM · Seguridad de la IA y red teaming de LLM');
+    expect(ca).toBe('Analista SOC · Cloud Security i IAM · Seguretat de la IA i red teaming de LLM');
+    expect(en).toBe('SOC Analyst · Cloud Security & IAM · AI Security & LLM Red Teaming');
   });
 
   it.each(['post.author.title', 'post.author.body', 'post.author.profile', 'post.author.contact'])(

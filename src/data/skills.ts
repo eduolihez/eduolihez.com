@@ -6,7 +6,7 @@
  */
 import type { Localized } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
-import { caseIndexHref } from '../config';
+import { caseHref } from '../config';
 
 export interface SkillGroup {
   category: Localized;
@@ -26,7 +26,7 @@ export type SkillRef =
 
 /** Enlace final de un respaldo, segun el idioma (las paginas sin version CA caen a ES). */
 export function skillRefHref(ref: SkillRef, lang: Lang): string {
-  if (ref.kind === 'case') return caseIndexHref(ref.id, lang);
+  if (ref.kind === 'case') return caseHref(ref.id, lang);
   if (ref.kind === 'repo') return `https://github.com/eduolihez/${ref.repo}`;
   return lang === 'en' && ref.enPath ? ref.enPath : ref.path;
 }

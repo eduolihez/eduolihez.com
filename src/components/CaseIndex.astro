@@ -1,12 +1,11 @@
 ---
 /**
  * <CaseIndex /> - Indice de todos los casos agrupados por tipo (h2 por grupo,
- * misma <CaseCard /> que la portada, ancla #id por caso). Hoy se sirve en las
- * rutas antiguas de evidencias (CASES_INDEX_PATHS); la tarea 04 lo mueve.
+ * misma <CaseCard /> que la portada, ancla #id por caso). Se sirve en CASES_PATHS.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import type { Lang } from '../i18n/ui';
-import { CASES_INDEX_PATHS } from '../config';
+import { CASES_PATHS } from '../config';
 import { caseGroups, casesCopy } from '../lib/casesPage';
 import CaseCard from './CaseCard.astro';
 
@@ -14,7 +13,7 @@ interface Props {
   lang: Lang;
   paths?: Record<Lang, string>;
 }
-const { lang, paths = CASES_INDEX_PATHS } = Astro.props;
+const { lang, paths = CASES_PATHS } = Astro.props;
 const c = casesCopy[lang];
 const groups = caseGroups(lang);
 const home = lang === 'es' ? '/' : `/${lang}/`;

@@ -7,7 +7,7 @@
  */
 import type { Lang } from '../i18n/ui';
 import { useTranslations } from '../i18n/utils';
-import { CASES_INDEX_PATHS } from '../config';
+import { CASES_PATHS } from '../config';
 import { fetchAllPostSummaries } from '../lib/posts';
 import Hero from './Hero.astro';
 import BlogPreview from './BlogPreview.astro';
@@ -34,7 +34,7 @@ const posts = await fetchAllPostSummaries(lang);
   <div class="container-page">
     <div class="home-sec-head">
       <h2 id="casos-title">{t('cases.title')}</h2>
-      <a href={CASES_INDEX_PATHS[lang]} class="text-link">{t('cases.all')}</a>
+      <a href={CASES_PATHS[lang]} class="text-link">{t('cases.all')}</a>
     </div>
     <CaseList lang={lang} />
   </div>

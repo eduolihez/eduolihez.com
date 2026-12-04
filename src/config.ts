@@ -278,17 +278,6 @@ export interface Case {
 /** Rutas del indice de casos por idioma. Las fichas se enlazan con #id. */
 export const CASES_PATHS: Record<Lang, string> = { es: '/casos/', en: '/en/cases/', ca: '/ca/casos/' };
 
-/**
- * Rutas donde se sirve HOY el indice de casos (las antiguas de evidencias).
- * Temporal: la tarea 04 mueve las paginas a CASES_PATHS y deja esto en desuso.
- */
-export const CASES_INDEX_PATHS: Record<Lang, string> = { es: '/evidencias/', en: '/en/evidence/', ca: '/ca/evidencies/' };
-
-/** Enlace a un caso en el indice que existe hoy (ver CASES_INDEX_PATHS). */
-export function caseIndexHref(id: string, lang: Lang): string {
-  return `${CASES_INDEX_PATHS[lang]}#${id}`;
-}
-
 const L = (es: string, en: string, ca: string): Localized => ({ es, en, ca });
 const srcKind = (href: string): CaseSource['kind'] => (href.startsWith('https://') ? 'credential' : 'file');
 const sameAll = (s: string): Localized => ({ es: s, en: s, ca: s });

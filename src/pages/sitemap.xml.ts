@@ -103,17 +103,17 @@ const translatedGroups: { paths: Record<'es' | 'en' | 'ca', string>; lastmod: st
     ]),
   },
   {
-    // "Evidencias".
+    // "Casos".
     paths: {
-      es: '/evidencias/',
-      en: '/en/evidence/',
-      ca: '/ca/evidencies/',
+      es: '/casos/',
+      en: '/en/cases/',
+      ca: '/ca/casos/',
     },
     lastmod: gitLastMod([
-      'src/pages/evidencias.astro',
-      'src/pages/en/evidence.astro',
-      'src/pages/ca/evidencies.astro',
-      'src/components/EvidenceIndex.astro',
+      'src/pages/casos.astro',
+      'src/pages/en/cases.astro',
+      'src/pages/ca/casos.astro',
+      'src/components/CaseIndex.astro',
       'src/config.ts',
     ]),
   },

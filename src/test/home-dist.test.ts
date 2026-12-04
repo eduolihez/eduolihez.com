@@ -8,7 +8,7 @@ import { featuredCases } from '../config';
  * local y falla en CI sin build (ver dist.ts).
  */
 const HOMES = ['index.html', 'en/index.html', 'ca/index.html'];
-const INDEXES = ['evidencias/index.html', 'en/evidence/index.html', 'ca/evidencies/index.html'];
+const INDEXES = ['casos/index.html', 'en/cases/index.html', 'ca/casos/index.html'];
 
 function visibleText(html: string): string {
   const body = html.slice(html.indexOf('<body'));

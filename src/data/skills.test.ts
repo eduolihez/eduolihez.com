@@ -35,7 +35,7 @@ describe('skill refs (respaldo de cada grupo)', () => {
     for (const g of skillGroups) for (const u of g.unbacked ?? []) expect(g.items).toContain(u);
   });
   it('builds hrefs per language', () => {
-    expect(skillRefHref({ kind: 'case', id: 'fortinet-nse', label: 'x' }, 'en')).toBe('/en/evidence/#fortinet-nse');
+    expect(skillRefHref({ kind: 'case', id: 'fortinet-nse', label: 'x' }, 'en')).toBe('/en/cases/#fortinet-nse');
     expect(skillRefHref({ kind: 'repo', repo: 'r', label: 'x' }, 'es')).toBe('https://github.com/eduolihez/r');
     const page = { kind: 'page', path: '/a/', enPath: '/en/a/', label: 'x' } as const;
     expect(skillRefHref(page, 'en')).toBe('/en/a/');

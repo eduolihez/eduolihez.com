@@ -25,6 +25,19 @@ describe('GET /sitemap.xml', () => {
     expect(body).toContain('hreflang="x-default"');
   });
 
+  it('lista las rutas nuevas de casos con hreflang y no las de evidencias', async () => {
+    const body = await GET({} as APIContext).text();
+    const es = body.indexOf('<loc>https://eduolihez.com/casos/</loc>');
+    expect(es).toBeGreaterThan(-1);
+    const entry = body.slice(es, es + 600);
+    expect(entry).toContain('hreflang="es" href="https://eduolihez.com/casos/"');
+    expect(entry).toContain('hreflang="en" href="https://eduolihez.com/en/cases/"');
+    expect(entry).toContain('hreflang="ca" href="https://eduolihez.com/ca/casos/"');
+    expect(body).toContain('<loc>https://eduolihez.com/en/cases/</loc>');
+    expect(body).toContain('<loc>https://eduolihez.com/ca/casos/</loc>');
+    expect(body).not.toMatch(/evidencias|\/evidence|evidencies/);
+  });
+
   it('declara los tres indices del blog con hreflang es/en/ca/x-default reciprocos', async () => {
     const body = await GET({} as APIContext).text();
     for (const loc of ['/blog/', '/en/blog/', '/ca/blog/']) {

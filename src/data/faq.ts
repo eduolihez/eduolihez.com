@@ -82,9 +82,9 @@ export const faqItems: FaqItem[] = [
       ca: 'Què estudia Eduardo Olivares i cap a on vol evolucionar?',
     },
     answer: {
-      es: 'Está terminando el ciclo superior de Administración de Sistemas Informáticos en Red con itinerario de Ciberseguridad (previsto para 2027) en el Col·legi Cultural, y después planea estudiar Ingeniería Informática. A largo plazo quiere especializarse en seguridad cloud e IAM, con la seguridad de la IA presente en ambas, y llegar a liderar un equipo de seguridad.',
-      en: 'He is finishing an Associate Degree in Network Systems Administration with a Cybersecurity track (expected 2027) at Col·legi Cultural, and then plans to study Computer Engineering. Long term, he wants to specialize in cloud security and IAM, with AI security running through both, and eventually lead a security team.',
-      ca: "Està acabant el cicle superior d'Administració de Sistemes Informàtics en Xarxa amb itinerari de Ciberseguretat (previst per al 2027) al Col·legi Cultural, i després planeja estudiar Enginyeria Informàtica. A llarg termini vol especialitzar-se en seguretat cloud i IAM, amb la seguretat de la IA present en totes dues, i arribar a liderar un equip de seguretat.",
+      es: 'Está terminando el ciclo superior de Administración de Sistemas Informáticos en Red con itinerario de Ciberseguridad (previsto para 2027) en el Col·legi Cultural, y después planea estudiar Ingeniería Informática. A largo plazo quiere especializarse en seguridad cloud e IAM, sin perder de vista la seguridad de la IA, y llegar a liderar un equipo de seguridad.',
+      en: 'He is finishing an Associate Degree in Network Systems Administration with a Cybersecurity track (expected 2027) at Col·legi Cultural, and then plans to study Computer Engineering. Long term, he wants to specialize in cloud security and IAM, while keeping up with AI security, and eventually lead a security team.',
+      ca: "Està acabant el cicle superior d'Administració de Sistemes Informàtics en Xarxa amb itinerari de Ciberseguretat (previst per al 2027) al Col·legi Cultural, i després planeja estudiar Enginyeria Informàtica. A llarg termini vol especialitzar-se en seguretat cloud i IAM, sense perdre de vista la seguretat de la IA, i arribar a liderar un equip de seguretat.",
     },
   },
   {

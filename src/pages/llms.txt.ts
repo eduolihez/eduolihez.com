@@ -83,8 +83,8 @@ export const GET: APIRoute = () => {
 
 > ${SITE.jobTitle}. Analista de ciberseguridad en ${loc.region} (${loc.countryName}),
 > especializado en seguridad cloud, gestión de identidades y accesos (IAM) y seguridad
-> del correo y la colaboración, con la seguridad de la IA y el red teaming de
-> chatbots LLM como línea transversal. Trabaja en un SOC con Trend Micro Vision One
+> del correo y la colaboración. También trabaja en seguridad de la IA (red teaming
+> de chatbots LLM). Trabaja en un SOC con Trend Micro Vision One
 > y automatiza informes de seguridad con Python.
 
 Este archivo resume, en texto plano y sin marcado, la información pública de
@@ -119,8 +119,7 @@ ${softwareIndex}
 
 ${SITE.name} is a cybersecurity analyst in ${loc.region}, Spain (he lives in
 ${loc.city}). His professional focus is cloud security, identity and access
-management (IAM) and email and collaboration security, with AI security running
-through all of it: he built llm-chatbot-pentest, an open-source tool for autonomous
+management (IAM) and email and collaboration security. He also works on AI security: he built llm-chatbot-pentest, an open-source tool for autonomous
 red teaming of LLM chatbots mapped to the OWASP Top 10 for LLM Applications. At ${SITE.worksFor.name} he
 triages Trend Micro Vision One alerts, supports IAM work (onboarding, offboarding
 and access reviews), runs the phishing simulation and security awareness program,

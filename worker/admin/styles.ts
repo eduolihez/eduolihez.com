@@ -1,26 +1,43 @@
 /**
  * styles.ts - CSS del panel, servido como asset propio en /admin/_/admin.css
  * (CSP style-src 'self': nada de <style> ni style= en el HTML).
- * Paleta copiada de src/styles/tokens.css (claro y oscuro por prefers-color-scheme;
- * el Worker no lee ese fichero). Pila tipografica del sistema: Inter y
- * JetBrains Mono no se sirven desde el Worker.
+ * Paleta: los MISMOS tokens (nombre y valor) que src/styles/tokens.css, claro y
+ * oscuro. El Worker no lee ese fichero; styles.test.ts falla si un valor de
+ * PANEL_TOKENS deja de coincidir con el de la web. Tema: <html data-theme> lo
+ * pinta el servidor (cookie, ver theme.ts); sin atributo manda el sistema.
+ * Pila tipografica del sistema: el panel no pide fuentes externas.
  */
 
 export const CSS_PATH = '/admin/_/admin.css';
 
-export const ADMIN_CSS = `:root{
---bg:#ffffff;--bg-soft:#f1f3f6;--border:#cdd2da;--control-border:#6b7584;
---text:#12161c;--text-muted:#454d5a;--accent:#1f3faf;--accent-hover:#17308a;
---ok:#0b7050;--warn:#8f5608;--danger:#b3261e;--chart:#1f3faf;--selection:#cfdcff;
---sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
---mono:ui-monospace,"SFMono-Regular","Cascadia Mono",Consolas,monospace;
-color-scheme:light}
-@media (prefers-color-scheme:dark){:root{
---bg:#0c0f14;--bg-soft:#121720;--border:#262e3b;--control-border:#6b778a;
---text:#eef1f5;--text-muted:#a6b0be;--accent:#9db4ff;--accent-hover:#c0cfff;
---ok:#10b981;--warn:#f59e0b;--danger:#f87171;--chart:#9db4ff;--selection:#2b3f78;
-color-scheme:dark}}
-*,*::before,*::after{box-sizing:border-box}
+/** Subconjunto de tokens de la web que usa el panel (mismos nombres que tokens.css). */
+export const PANEL_TOKENS = {
+  light: {
+    '--bg': '#fbf9f4', '--bg-soft': '#f2eee5', '--bg-border': '#d9d3c7', '--control-border': '#7a7266',
+    '--text': '#1a1714', '--text-muted': '#54504a', '--accent': '#8a4f00', '--accent-hover': '#6e3f00',
+    '--oss': '#0b7050', '--warn': '#8f5608', '--danger': '#b3261e', '--selection': '#f3dcb4',
+  },
+  dark: {
+    '--bg': '#14110e', '--bg-soft': '#1d1914', '--bg-border': '#332d25', '--control-border': '#857b6d',
+    '--text': '#efeae0', '--text-muted': '#b5ada0', '--accent': '#f0b35a', '--accent-hover': '#f6c987',
+    '--oss': '#10b981', '--warn': '#f59e0b', '--danger': '#f87171', '--selection': '#4a3818',
+  },
+} as const;
+type TokenName = keyof typeof PANEL_TOKENS.light;
+
+const FONTS = '--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SFMono-Regular","Cascadia Mono",Consolas,monospace';
+
+/** Bloques :root claro, oscuro explicito y oscuro del sistema (sin eleccion) con los tokens `names`. */
+export function themeCss(names: readonly TokenName[]): string {
+  const decl = (t: Record<TokenName, string>) => names.map((n) => `${n}:${t[n]}`).join(';');
+  const dark = `${decl(PANEL_TOKENS.dark)};color-scheme:dark`;
+  return `:root{${decl(PANEL_TOKENS.light)};${FONTS};color-scheme:light}
+:root[data-theme="dark"]{${dark}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${dark}}}
+`;
+}
+
+export const ADMIN_CSS = `${themeCss(Object.keys(PANEL_TOKENS.light) as TokenName[])}*,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--sans)}
 ::selection{background:var(--selection)}
@@ -28,7 +45,7 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{color:var(--accent-hover
 :focus-visible{outline:3px solid var(--text);outline-offset:2px}
 .skip{position:absolute;left:-999px;top:0}.skip:focus{left:8px;top:8px;z-index:2;background:var(--bg);padding:10px 14px;border:1px solid var(--text)}
 .shell{display:grid;grid-template-columns:15rem minmax(0,1fr);min-height:100vh}
-.side{border-right:1px solid var(--border);padding:16px 12px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh}
+.side{border-right:1px solid var(--bg-border);padding:16px 12px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh}
 .brand{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--text);text-decoration:none;font-weight:700}
 .brand .mark{display:inline-grid;place-items:center;width:40px;height:40px;background:var(--text);color:var(--bg);font-weight:800;font-size:19px;letter-spacing:-.04em}
 .side ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
@@ -49,20 +66,20 @@ p{margin:0 0 12px}
 .muted{color:var(--text-muted);font-size:14px}
 code,pre,.mono{font-family:var(--mono);font-size:13px}
 pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:40rem}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));border-top:1px solid var(--border);border-left:1px solid var(--border)}
-.stat{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:14px 16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));border-top:1px solid var(--bg-border);border-left:1px solid var(--bg-border)}
+.stat{border-right:1px solid var(--bg-border);border-bottom:1px solid var(--bg-border);padding:14px 16px}
 .stat b{display:block;font:600 24px/1.2 var(--mono);font-variant-numeric:tabular-nums}
 .stat span{color:var(--text-muted);font-size:13px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:24px;margin-top:24px}
-.panel{border:1px solid var(--border);padding:16px}
+.panel{border:1px solid var(--bg-border);padding:16px}
 .gap{margin-top:16px}
-.chart{margin:0;border:1px solid var(--border);padding:12px 12px 8px}
+.chart{margin:0;border:1px solid var(--bg-border);padding:12px 12px 8px}
 .chart svg{display:block;width:100%;height:96px}
-.chart rect{fill:var(--chart)}
+.chart rect{fill:var(--accent)}
 .chart figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font:500 12px/1.4 var(--mono);color:var(--text-muted);font-variant-numeric:tabular-nums}
-.table{overflow-x:auto;border:1px solid var(--border)}
+.table{overflow-x:auto;border:1px solid var(--bg-border)}
 table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--bg-border);vertical-align:top}
 thead th{font:500 12px/1.2 var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--text);white-space:nowrap}
 tbody tr:last-child td{border-bottom:0}
 tbody tr:hover{background:var(--bg-soft)}
@@ -71,15 +88,15 @@ td.num{font-size:14px}
 td pre{min-width:16rem}
 .date{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .slug{display:block;color:var(--text-muted);font:500 12px/1.4 var(--mono)}
-.tag{display:inline-block;border:1px solid var(--border);padding:2px 6px;font:500 12px/1.4 var(--mono);color:var(--text-muted)}
-.tag-ok{border-color:var(--ok);color:var(--ok)}.tag-warn{border-color:var(--warn);color:var(--warn)}
+.tag{display:inline-block;border:1px solid var(--bg-border);padding:2px 6px;font:500 12px/1.4 var(--mono);color:var(--text-muted)}
+.tag-ok{border-color:var(--oss);color:var(--oss)}.tag-warn{border-color:var(--warn);color:var(--warn)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:16px 0 0}
 .links a:not(.button){display:inline-flex;align-items:center;min-height:44px}
 a.button,a.button-ghost{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1px solid var(--text);font:700 15px/1 var(--sans);text-decoration:none}
 a.button{background:var(--text);color:var(--bg)}a.button:hover{color:var(--bg);text-decoration:underline;text-underline-offset:4px}
 a.button-ghost{color:var(--text)}a.button-ghost:hover{background:var(--bg-soft);color:var(--text)}
-.filters{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;border:1px solid var(--border);padding:16px}
+.filters{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;border:1px solid var(--bg-border);padding:16px}
 .filters label{flex:1 1 12rem}
 .filter-actions{display:flex;gap:8px;flex:none}
 .empty{border:1px dashed var(--control-border);padding:24px 16px;margin:0;color:var(--text-muted)}
@@ -88,11 +105,11 @@ tbody th{text-align:left;font-weight:400}
 .pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
 .pager a,.pager .off{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--text);font-weight:700;text-decoration:none}
 .pager a:hover{background:var(--bg-soft)}
-.pager .off{border-color:var(--border);color:var(--text-muted);font-weight:500}
+.pager .off{border-color:var(--bg-border);color:var(--text-muted);font-weight:500}
 .pager .pos{font:500 13px/1.4 var(--mono);color:var(--text-muted)}
 details{margin-top:6px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-size:13px}
 a[aria-current="true"]{font-weight:700;text-decoration-thickness:2px}
-.ok,.warn,.error{border:1px solid var(--border);border-left:4px solid var(--ok);background:var(--bg-soft);padding:12px 16px;margin-bottom:16px}
+.ok,.warn,.error{border:1px solid var(--bg-border);border-left:4px solid var(--oss);background:var(--bg-soft);padding:12px 16px;margin-bottom:16px}
 .warn{border-left-color:var(--warn)}.error{border-left-color:var(--danger)}
 .ok p:last-child,.warn p:last-child{margin:0}
 .key{border:1px solid var(--text);padding:16px;margin-bottom:16px}
@@ -111,17 +128,17 @@ button.danger{background:var(--danger);border-color:var(--danger);color:var(--bg
 button.button-ghost{background:var(--bg);color:var(--text)}button.button-ghost:hover{background:var(--bg-soft)}
 .count{margin-left:auto;padding:0 6px;border:1px solid currentColor;font:600 12px/18px var(--mono);font-variant-numeric:tabular-nums}
 .row-actions{display:flex;flex-wrap:wrap;gap:8px}
-.meta-list{display:grid;grid-template-columns:8rem minmax(0,1fr);margin:0;border-top:1px solid var(--border)}
-.meta-list dt,.meta-list dd{margin:0;padding:10px 0;border-bottom:1px solid var(--border)}
+.meta-list{display:grid;grid-template-columns:8rem minmax(0,1fr);margin:0;border-top:1px solid var(--bg-border)}
+.meta-list dt,.meta-list dd{margin:0;padding:10px 0;border-bottom:1px solid var(--bg-border)}
 .meta-list dt{font:500 12px/1.6 var(--mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
 .meta-list dd{overflow-wrap:anywhere}
-.msg-body{white-space:pre-wrap;overflow-wrap:anywhere;max-width:44rem;border:1px solid var(--border);padding:16px;font-size:15px;line-height:1.6}
+.msg-body{white-space:pre-wrap;overflow-wrap:anywhere;max-width:44rem;border:1px solid var(--bg-border);padding:16px;font-size:15px;line-height:1.6}
 a.unread{font-weight:700}
 label.check{flex:none;flex-direction:row;align-items:center;gap:10px;min-height:44px;font-weight:500}
 label.check input{width:20px;min-height:20px;height:20px;margin:0}
 @media (max-width:48rem){
 .shell{display:block}
-.side{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;padding:8px 16px;border-right:0;border-bottom:1px solid var(--border);overflow-x:auto}
+.side{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;padding:8px 16px;border-right:0;border-bottom:1px solid var(--bg-border);overflow-x:auto}
 .side nav{flex:1}
 .side ul{flex-direction:row;flex-wrap:wrap;white-space:nowrap}
 .side nav a{padding:0 10px}
@@ -165,9 +182,7 @@ export function cssResponse(): Response {
  * tipografia; nada del panel ni ningun dato.
  */
 export const MIN_CSS_PATH = '/admin/_/min.css';
-export const MIN_CSS = `:root{--bg:#ffffff;--text:#12161c;--text-muted:#454d5a;--accent:#1f3faf;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SFMono-Regular","Cascadia Mono",Consolas,monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0c0f14;--text:#eef1f5;--text-muted:#a6b0be;--accent:#9db4ff;color-scheme:dark}}
-*,*::before,*::after{box-sizing:border-box}
+export const MIN_CSS = `${themeCss(['--bg', '--text', '--text-muted', '--accent'])}*,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--sans)}
 a{color:var(--accent);text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--text);outline-offset:2px}

@@ -70,7 +70,7 @@ export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL
 <label><span>Tipo</span><input name="tipo" value="${esc(f.tipo ?? '')}" maxlength="60" autocomplete="off" placeholder="install"></label>
 <label><span>Desde</span><input type="date" name="desde" value="${esc(f.desde ?? '')}"></label>
 <label><span>Hasta</span><input type="date" name="hasta" value="${esc(f.hasta ?? '')}"></label>
-<div class="filter-actions"><button>Filtrar</button>${filtered ? `<a class="button-ghost" href="${esc(base)}#eventos">Quitar filtros</a>` : ''}</div></form>`;
+<div class="filter-actions"><button>Filtrar</button>${filtered ? `<a class="button-ghost" href="${esc(base)}#eventos">Limpiar filtros</a>` : ''}</div></form>`;
   const warn = f.warnings.map((w) => notice('warn', `<p>${esc(w)}</p>`)).join('');
   const shown = total > MAX_PAGES * PAGE_SIZE ? `<p class="muted">Solo se pueden recorrer los ${fmt(MAX_PAGES * PAGE_SIZE)} más recientes; acota con fechas para ver los anteriores.</p>` : '';
   const list = events.length
@@ -81,7 +81,7 @@ export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL
         `Eventos, página ${current} de ${pages}`,
         true,
       )
-    : `<p class="empty">${filtered ? `Ningún evento coincide con los filtros. <a href="${esc(base)}#eventos">Quitar filtros</a>` : 'Este proyecto todavía no ha enviado eventos.'}</p>`;
+    : `<p class="empty">${filtered ? `Ningún evento coincide con los filtros. <a href="${esc(base)}#eventos">Limpiar filtros</a>` : 'Este proyecto todavía no ha enviado eventos.'}</p>`;
   const summary = `<p class="muted gap">${fmt(total)} ${total === 1 ? 'evento' : 'eventos'}${filtered ? ' con los filtros actuales' : ''}${pages > 1 ? ` · página ${fmt(current)} de ${fmt(pages)}` : ''}</p>`;
   const eventsBody = `${warn}${form}${summary}${shown}${list}${pager(current, pages, (n) => base + eventsQuery(f, n) + '#eventos')}`;
 

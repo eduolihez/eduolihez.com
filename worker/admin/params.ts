@@ -95,9 +95,18 @@ export function parseListFilters(sp: URLSearchParams): ListFilters {
   return { q: q || null, clave: c === 'activa' || c === 'sin' ? c : null };
 }
 
+/** Query string (con `?` o vacia) de la lista de proyectos. */
+export function listQuery(f: ListFilters): string {
+  const sp = new URLSearchParams();
+  if (f.q) sp.set('q', f.q);
+  if (f.clave) sp.set('clave', f.clave);
+  const s = sp.toString();
+  return s ? `?${s}` : '';
+}
+
 /** Auditoria: 50 filas por pagina (mismo tope de paginas que los eventos). */
 export const AUDIT_PAGE_SIZE = 50;
-const SLUG_FILTER_RE = /^[a-z0-9][a-z0-9-]{1,39}$/;
+export const SLUG_FILTER_RE = /^[a-z0-9][a-z0-9-]{1,39}$/;
 
 export interface AuditFilters {
   /** Solo acciones conocidas (quien llama valida con isAuditAction). */

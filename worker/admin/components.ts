@@ -59,6 +59,14 @@ export function keyTag(slug: string, hasKey: number | boolean, webSlug: string):
   return hasKey ? '<span class="tag tag-ok">activa</span>' : '<span class="tag tag-warn">sin generar</span>';
 }
 
+/**
+ * Enlace que filtra la vista por el valor de la celda (`inner`, HTML ya escapado).
+ * `href` ya validado por quien llama; con `current`, aria-current marca el filtro activo.
+ */
+export function filterLink(href: string, inner: string, current = false): string {
+  return `<a class="filter" href="${esc(href)}"${current ? ' aria-current="true"' : ''}>${inner}</a>`;
+}
+
 /** Seccion con titulo h2 (texto) y ancla opcional. */
 export function section(title: string, body: string, id = ''): string {
   return `<section${id ? ` id="${esc(id)}"` : ''}><h2>${esc(title)}</h2>${body}</section>`;

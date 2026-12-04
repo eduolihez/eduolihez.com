@@ -348,7 +348,7 @@ describe('lista de proyectos (GET /admin/apps)', () => {
     const both = await textOf('/admin/apps?q=o&clave=sin');
     expect(slugsIn(both.html)).toEqual(['otra']);
     expect(both.html).toContain('<option value="sin" selected>');
-    expect(both.html).toContain('Quitar filtros');
+    expect(both.html).toContain('Limpiar filtros');
     // Valor de clave desconocido: se ignora y salen todas.
     expect(slugsIn((await textOf('/admin/apps?clave=%27%20OR%201%3D1')).html)).toHaveLength(3);
   });

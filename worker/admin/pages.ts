@@ -3,10 +3,10 @@
  */
 import { type D1Like, nowSec, WEB_SLUG } from '../db';
 import { fetchWebStats, type WebStatsResult } from '../webstats';
-import { bars, esc, flashBlock, fmt, fmtBytes, fmtDate, keyTag, notice, section, stat, table } from './components';
+import { bars, esc, filterLink, flashBlock, fmt, fmtBytes, fmtDate, keyTag, notice, section, stat, table } from './components';
 import type { Flash } from './flash';
 import { header, page } from './layout';
-import { parseListFilters } from './params';
+import { listQuery, parseListFilters } from './params';
 import { contactMessagesSince } from './inbox';
 import { contactCounts, listApps, originCount, type TypeCount } from './queries';
 import type { AdminDeps, AdminEnv } from './router';
@@ -79,7 +79,7 @@ export async function appsList(db: D1Like, deps: AdminDeps, sp: URLSearchParams,
       fmt(a.c7),
       fmt(a.c30),
       `<span class="date">${fmtDate(a.last_at)}</span>`,
-      keyTag(a.slug, a.has_key, WEB_SLUG),
+      a.slug === WEB_SLUG ? keyTag(a.slug, a.has_key, WEB_SLUG) : filterLink(`/admin/apps${listQuery({ q: f.q, clave: a.has_key ? 'activa' : 'sin' })}`, keyTag(a.slug, a.has_key, WEB_SLUG), (f.clave === 'activa') === Boolean(a.has_key) && f.clave !== null),
       a.slug === WEB_SLUG ? '—' : fmt(n),
     ];
   });
@@ -87,7 +87,7 @@ export async function appsList(db: D1Like, deps: AdminDeps, sp: URLSearchParams,
   const form = `<form method="get" action="/admin/apps" class="filters" role="search" aria-label="Filtrar proyectos">
 <label><span>Buscar por slug o nombre</span><input type="search" name="q" value="${esc(f.q ?? '')}" maxlength="60" autocomplete="off"></label>
 <label><span>Clave</span><select name="clave">${opt('', 'Todas')}${opt('activa', 'Activa')}${opt('sin', 'Sin generar')}</select></label>
-<div class="filter-actions"><button>Filtrar</button>${filtered ? '<a class="button-ghost" href="/admin/apps">Quitar filtros</a>' : ''}</div></form>`;
+<div class="filter-actions"><button>Filtrar</button>${filtered ? '<a class="button-ghost" href="/admin/apps">Limpiar filtros</a>' : ''}</div></form>`;
   const cols = [
     { label: 'Proyecto' },
     { label: '24 h', num: true },
@@ -99,7 +99,7 @@ export async function appsList(db: D1Like, deps: AdminDeps, sp: URLSearchParams,
   ];
   const list = rows.length
     ? table(cols, rows, '', filtered ? 'Proyectos que coinciden con el filtro' : 'Todos los proyectos', true)
-    : `<p class="empty">${filtered ? 'Ningún proyecto coincide con el filtro. <a href="/admin/apps">Quitar filtros</a>' : 'Todavía no hay proyectos. Crea el primero abajo.'}</p>`;
+    : `<p class="empty">${filtered ? 'Ningún proyecto coincide con el filtro. <a href="/admin/apps">Limpiar filtros</a>' : 'Todavía no hay proyectos. Crea el primero abajo.'}</p>`;
   const count = `${fmt(apps.length)} ${apps.length === 1 ? 'proyecto' : 'proyectos'}${filtered ? ' con el filtro actual' : ''}`;
   return page(
     'Proyectos',

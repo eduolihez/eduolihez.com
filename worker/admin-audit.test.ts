@@ -175,14 +175,14 @@ describe('pantalla de auditoria (GET /admin/auditoria)', () => {
     const byAction = await (await get('/admin/auditoria?accion=app.create')).text();
     expect(rowsIn(byAction)).toBe(3);
     expect(byAction).toContain('<option value="app.create" selected>');
-    expect(byAction).toContain('Quitar filtros');
+    expect(byAction).toContain('Limpiar filtros');
     const byProject = await (await get('/admin/auditoria?proyecto=otra')).text();
     expect(rowsIn(byProject)).toBe(5);
     const both = await (await get('/admin/auditoria?accion=app.key_rotate&proyecto=viva')).text();
     expect(both).toContain('href="/admin/auditoria?accion=app.key_rotate&amp;proyecto=viva&amp;pagina=2"');
     const junk = await (await get("/admin/auditoria?accion=drop'&proyecto=../x")).text();
     expect(rowsIn(junk)).toBe(50);
-    expect(junk).not.toContain('Quitar filtros');
+    expect(junk).not.toContain('Limpiar filtros');
     const none = await (await get('/admin/auditoria?proyecto=nadie')).text();
     expect(none).toContain('Ninguna acción coincide con los filtros');
   });

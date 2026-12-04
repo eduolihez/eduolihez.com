@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { AUDIT_PAGE_SIZE, auditQuery, escapeLike, eventRange, eventsQuery, MAX_PAGES, pageCount, parseDay, parseEventFilters, parseAuditFilters, parseListFilters, parsePage } from './params';
+import { AUDIT_PAGE_SIZE, auditQuery, escapeLike, eventRange, eventsQuery, MAX_PAGES, pageCount, parseDay, parseEventFilters, parseAuditFilters, listQuery, parseListFilters, parsePage, SLUG_FILTER_RE } from './params';
 
 const sp = (s: string) => new URLSearchParams(s);
 
@@ -70,5 +70,20 @@ describe('filtros de auditoria', () => {
     expect(auditQuery({ accion: null, proyecto: null })).toBe('');
     expect(auditQuery({ accion: 'app.create', proyecto: null }, 1)).toBe('?accion=app.create');
     expect(auditQuery({ accion: 'app.create', proyecto: 'x1' }, 3)).toBe('?accion=app.create&proyecto=x1&pagina=3');
+  });
+});
+
+describe('filtros por clic: query de proyectos y slug', () => {
+  it('listQuery conserva q y clave, codificados; vacio sin filtros', () => {
+    expect(listQuery({ q: null, clave: null })).toBe('');
+    expect(listQuery({ q: null, clave: 'activa' })).toBe('?clave=activa');
+    expect(listQuery({ q: 'a b&c', clave: 'sin' })).toBe('?q=a+b%26c&clave=sin');
+  });
+  it('listQuery de lo que devuelve parseListFilters ignora lo inyectado', () => {
+    expect(listQuery(parseListFilters(new URLSearchParams('clave=x"><script>&q=%20')))).toBe('');
+  });
+  it('SLUG_FILTER_RE: solo slugs validos llevan enlace de filtro', () => {
+    expect(SLUG_FILTER_RE.test('mi-proyecto')).toBe(true);
+    for (const s of ['a', '-x', 'Mayus', 'con espacio', 'x"><', 'a'.repeat(41)]) expect(SLUG_FILTER_RE.test(s), s).toBe(false);
   });
 });

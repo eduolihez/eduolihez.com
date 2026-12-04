@@ -12,7 +12,7 @@
 import { type D1Like, isMissingTable } from '../db';
 import { MESSAGE_RETENTION_DAYS } from '../retention';
 import { recordAudit } from './audit';
-import { esc, flashBlock, fmt, fmtDate, notice, pager, section, table } from './components';
+import { esc, filterLink, flashBlock, fmt, fmtDate, notice, pager, section, table } from './components';
 import { redirect, type Flash } from './flash';
 import { header, page } from './layout';
 import { errorPage } from './pages';
@@ -66,7 +66,7 @@ export async function messagesPage(db: D1Like, url: URL, email: string, flash: F
   const form = `<form method="get" action="${BASE}" class="filters" aria-label="Filtrar mensajes">
 <label><span>Estado</span><select name="estado">${ESTADOS.map(opt).join('')}</select></label>
 <label class="check"><input type="checkbox" name="destacados" value="1"${f.destacados ? ' checked' : ''}><span>Solo destacados</span></label>
-<div class="filter-actions"><button>Filtrar</button>${filtered ? `<a class="button-ghost" href="${BASE}">Quitar filtros</a>` : ''}</div></form>`;
+<div class="filter-actions"><button>Filtrar</button>${filtered ? `<a class="button-ghost" href="${BASE}">Limpiar filtros</a>` : ''}</div></form>`;
   const list = rows.length
     ? table(
         [{ label: 'Fecha' }, { label: 'De' }, { label: 'Asunto y extracto' }, { label: 'Estado' }],
@@ -74,13 +74,15 @@ export async function messagesPage(db: D1Like, url: URL, email: string, flash: F
           `<span class="date">${fmtDate(r.created_at)}</span>`,
           `<a href="${msgPath(r.id)}"${r.status === 'new' ? ' class="unread"' : ''}>${esc(r.name)}</a><span class="slug">${esc(r.email)}</span>`,
           `${r.subject ? `<b>${esc(r.subject)}</b> ` : ''}<span class="muted">${esc(r.preview.replace(/\s+/g, ' '))}${r.preview.length >= 120 ? '…' : ''}</span>`,
-          `${statusTag(r.status)}${starMark(r.starred)}`,
+          `${filterLink(BASE + messagesQuery({ estado: r.status, destacados: f.destacados }), statusTag(r.status), f.estado === r.status)}${
+            r.starred ? ` ${filterLink(BASE + messagesQuery({ estado: f.estado, destacados: true }), starMark(1).trim(), f.destacados)}` : ''
+          }`,
         ]),
         '',
         `Mensajes, página ${current} de ${pages}`,
         true,
       )
-    : `<p class="empty">${filtered ? `Ningún mensaje coincide con los filtros. <a href="${BASE}">Quitar filtros</a>` : 'No hay mensajes en la bandeja de entrada.'}</p>`;
+    : `<p class="empty">${filtered ? `Ningún mensaje coincide con los filtros. <a href="${BASE}">Limpiar filtros</a>` : 'No hay mensajes en la bandeja de entrada.'}</p>`;
   const shown = total > MAX_PAGES * MESSAGE_PAGE_SIZE ? `<p class="muted">Solo se pueden recorrer los ${fmt(MAX_PAGES * MESSAGE_PAGE_SIZE)} más recientes.</p>` : '';
   const summary = `<p class="muted gap">${fmt(total)} ${total === 1 ? 'mensaje' : 'mensajes'}${filtered ? ' con los filtros actuales' : ''}${pages > 1 ? ` · página ${fmt(current)} de ${fmt(pages)}` : ''} · se borran a los ${MESSAGE_RETENTION_DAYS} días</p>`;
   return page(

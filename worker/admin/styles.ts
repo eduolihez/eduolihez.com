@@ -128,6 +128,7 @@ button.danger{background:var(--danger);border-color:var(--danger);color:var(--bg
 .danger-zone{border-color:var(--danger)}
 button.button-ghost{background:var(--bg);color:var(--text)}button.button-ghost:hover{background:var(--bg-soft)}
 .count{margin-left:auto;padding:0 6px;border:1px solid currentColor;font:600 12px/18px var(--mono);font-variant-numeric:tabular-nums}
+a.filter{text-decoration:none}a.filter:hover .tag,a.filter[aria-current="true"] .tag{border-color:currentColor;color:var(--text)}a.filter[aria-current="true"] .tag{background:var(--bg-soft)}
 .row-actions{display:flex;flex-wrap:wrap;gap:8px}
 .meta-list{display:grid;grid-template-columns:8rem minmax(0,1fr);margin:0;border-top:1px solid var(--bg-border)}
 .meta-list dt,.meta-list dd{margin:0;padding:10px 0;border-bottom:1px solid var(--bg-border)}

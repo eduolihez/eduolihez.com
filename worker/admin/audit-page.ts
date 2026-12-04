@@ -5,11 +5,11 @@
  * (migracion 0002 sin aplicar) sale un aviso y el resto del panel sigue igual.
  */
 import { type D1Like, isMissingTable } from '../db';
-import { AUDIT_ACTIONS, AUDIT_RETENTION_DAYS, type AuditAction, countAudit, listAudit } from './audit';
-import { esc, flashBlock, fmt, fmtDate, notice, pager, table } from './components';
+import { AUDIT_ACTIONS, AUDIT_RETENTION_DAYS, type AuditAction, countAudit, isAuditAction, listAudit } from './audit';
+import { esc, filterLink, flashBlock, fmt, fmtDate, notice, pager, table } from './components';
 import { redirect, type Flash } from './flash';
 import { header, page } from './layout';
-import { AUDIT_PAGE_SIZE, auditQuery, MAX_PAGES, pageCount, parseAuditFilters } from './params';
+import { AUDIT_PAGE_SIZE, auditQuery, MAX_PAGES, pageCount, parseAuditFilters, SLUG_FILTER_RE } from './params';
 
 const BASE = '/admin/auditoria';
 export const MISSING_TABLE_MSG = 'La auditoría aún no está activada: falta aplicar la migración 0002.';
@@ -61,10 +61,17 @@ const actionCell = (a: string) => {
   return `<span class="tag${a === 'app.delete' || a === 'message.delete' ? ' tag-warn' : ''}">${esc(label)}</span>`;
 };
 
-const projectCell = (slug: string | null, exists: number) => {
+/** Slug enlazado al detalle (si existe) y enlace «filtrar» que acota la auditoria a ese proyecto. */
+const projectCell = (slug: string | null, exists: number, f: { accion: string | null; proyecto: string | null }) => {
   if (!slug) return '<span class="muted">—</span>';
-  return exists ? `<a href="/admin/app/${esc(slug)}"><code>${esc(slug)}</code></a>` : `<code>${esc(slug)}</code> <span class="muted">(borrado)</span>`;
+  const name = exists ? `<a href="/admin/app/${esc(slug)}"><code>${esc(slug)}</code></a>` : `<code>${esc(slug)}</code> <span class="muted">(borrado)</span>`;
+  if (!SLUG_FILTER_RE.test(slug)) return name;
+  return `${name} ${filterLink(BASE + auditQuery({ accion: f.accion, proyecto: slug }), `filtrar<span class="sr-only"> por ${esc(slug)}</span>`, f.proyecto === slug)}`;
 };
+
+/** Accion conocida: la etiqueta filtra la auditoria por esa accion (conserva el proyecto). */
+const actionLink = (a: string, f: { accion: string | null; proyecto: string | null }) =>
+  isAuditAction(a) ? filterLink(BASE + auditQuery({ accion: a, proyecto: f.proyecto }), actionCell(a), f.accion === a) : actionCell(a);
 
 export async function auditPage(db: D1Like, url: URL, email: string, flash: Flash | null = null, inbox: number | null = null): Promise<Response> {
   const f = parseAuditFilters(url.searchParams, AUDIT_ACTIONS);
@@ -90,16 +97,16 @@ export async function auditPage(db: D1Like, url: URL, email: string, flash: Flas
   const form = `<form method="get" action="${BASE}" class="filters" aria-label="Filtrar auditoría">
 <label><span>Acción</span><select name="accion">${opt('', 'Todas')}${AUDIT_ACTIONS.map((a) => opt(a, ACTION_LABELS[a])).join('')}</select></label>
 <label><span>Proyecto (slug)</span><input name="proyecto" value="${esc(f.proyecto ?? '')}" maxlength="40" autocomplete="off" placeholder="mi-proyecto"></label>
-<div class="filter-actions"><button>Filtrar</button>${filtered ? `<a class="button-ghost" href="${BASE}">Quitar filtros</a>` : ''}</div></form>`;
+<div class="filter-actions"><button>Filtrar</button>${filtered ? `<a class="button-ghost" href="${BASE}">Limpiar filtros</a>` : ''}</div></form>`;
   const list = rows.length
     ? table(
         [{ label: 'Fecha' }, { label: 'Actor' }, { label: 'Acción' }, { label: 'Proyecto' }, { label: 'Detalle' }],
-        rows.map((r) => [`<span class="date">${fmtDate(r.at)}</span>`, esc(r.actor), actionCell(r.action), projectCell(r.app_slug, r.app_exists), auditDetail(r.action, r.detail)]),
+        rows.map((r) => [`<span class="date">${fmtDate(r.at)}</span>`, esc(r.actor), actionLink(r.action, f), projectCell(r.app_slug, r.app_exists, f), auditDetail(r.action, r.detail)]),
         '',
         `Auditoría, página ${current} de ${pages}`,
         true,
       )
-    : `<p class="empty">${filtered ? `Ninguna acción coincide con los filtros. <a href="${BASE}">Quitar filtros</a>` : 'Todavía no hay acciones registradas. Aparecerán al crear, rotar, cambiar orígenes o borrar un proyecto, y al gestionar un mensaje.'}</p>`;
+    : `<p class="empty">${filtered ? `Ninguna acción coincide con los filtros. <a href="${BASE}">Limpiar filtros</a>` : 'Todavía no hay acciones registradas. Aparecerán al crear, rotar, cambiar orígenes o borrar un proyecto, y al gestionar un mensaje.'}</p>`;
   const shown = total > MAX_PAGES * AUDIT_PAGE_SIZE ? `<p class="muted">Solo se pueden recorrer las ${fmt(MAX_PAGES * AUDIT_PAGE_SIZE)} más recientes; filtra para ver las anteriores.</p>` : '';
   const summary = `<p class="muted gap">${plural(total, 'acción', 'acciones')}${filtered ? ' con los filtros actuales' : ''}${pages > 1 ? ` · página ${fmt(current)} de ${fmt(pages)}` : ''} · se conservan ${fmt(AUDIT_RETENTION_DAYS)} días</p>`;
   return page(

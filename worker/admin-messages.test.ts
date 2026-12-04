@@ -273,3 +273,30 @@ describe('resumen: tarjeta de mensajes', () => {
     expect(html).not.toContain('href="/admin/mensajes?estado=todos"');
   });
 });
+
+describe('filtros por clic', () => {
+  it('mensajes: el estado y el destacado filtran; «Limpiar filtros» con filtro activo', async () => {
+    addMsg({ status: 'read', starred: 1 });
+    const { html } = await get('/admin/mensajes');
+    expect(html).toContain('<a class="filter" href="/admin/mensajes?estado=read"><span class="tag">leído</span></a>');
+    expect(html).toContain('<a class="filter" href="/admin/mensajes?destacados=1"><span class="tag tag-warn">destacado</span></a>');
+    const f = await get('/admin/mensajes?estado=read');
+    expect(f.html).toContain('href="/admin/mensajes?estado=read" aria-current="true"');
+    expect(f.html).toContain('>Limpiar filtros</a>');
+  });
+  it('auditoria: la accion y el proyecto filtran, conservando el otro filtro', async () => {
+    db.raw.prepare("INSERT INTO admin_audit (at, actor, action, app_slug, detail) VALUES (?, 'x@y.z', 'app.create', 'demo', NULL)").run(T);
+    const { html } = await get('/admin/auditoria');
+    expect(html).toContain('href="/admin/auditoria?accion=app.create"');
+    expect(html).toContain('href="/admin/auditoria?proyecto=demo"');
+    const f = await get('/admin/auditoria?proyecto=demo');
+    expect(f.html).toContain('href="/admin/auditoria?accion=app.create&amp;proyecto=demo"');
+    expect(f.html).toContain('>Limpiar filtros</a>');
+  });
+  it('proyectos: la clave filtra la lista', async () => {
+    db.raw.prepare("INSERT INTO apps (slug, display_name, created_at) VALUES ('demo', 'Demo', ?)").run(T);
+    const { html } = await get('/admin/apps');
+    expect(html).toContain('<a class="filter" href="/admin/apps?clave=sin"><span class="tag tag-warn">sin generar</span></a>');
+    expect((await get('/admin/apps?clave=sin')).html).toContain('>Limpiar filtros</a>');
+  });
+});

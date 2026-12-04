@@ -44,7 +44,7 @@ describe('tokens del panel = tokens de la web', () => {
 
 describe('CSS del panel', () => {
   const hexes = (s: string) => new Set((s.match(/#[0-9a-f]{6}\b/gi) ?? []).map((h) => h.toLowerCase()));
-  const allowed = new Set([...Object.values(PANEL_TOKENS.light), ...Object.values(PANEL_TOKENS.dark)]);
+  const allowed = new Set<string>([...Object.values(PANEL_TOKENS.light), ...Object.values(PANEL_TOKENS.dark)]);
   it.each([
     ['admin.css', ADMIN_CSS],
     ['min.css', MIN_CSS],

@@ -58,6 +58,16 @@ export async function listMessages(db: D1Like, q: MessageQuery, limit: number, o
   return results;
 }
 
+/** Exportacion: mensajes completos con los mismos filtros, del mas reciente, como mucho `limit`. */
+export async function exportMessages(db: D1Like, q: MessageQuery, limit: number): Promise<MessageRow[]> {
+  const w = where(q);
+  const { results } = await db
+    .prepare(`SELECT id, created_at, name, email, subject, message, lang, status, starred FROM contact_messages${w.sql} ORDER BY created_at DESC, id DESC LIMIT ?`)
+    .bind(...w.params, limit)
+    .all<MessageRow>();
+  return results;
+}
+
 export function getMessage(db: D1Like, id: number): Promise<MessageRow | null> {
   return db.prepare('SELECT id, created_at, name, email, subject, message, lang, status, starred FROM contact_messages WHERE id = ?').bind(id).first<MessageRow>();
 }

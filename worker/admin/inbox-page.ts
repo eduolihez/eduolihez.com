@@ -84,7 +84,8 @@ export async function messagesPage(db: D1Like, url: URL, email: string, flash: F
       )
     : `<p class="empty">${filtered ? `Ningún mensaje coincide con los filtros. <a href="${BASE}">Limpiar filtros</a>` : 'No hay mensajes en la bandeja de entrada.'}</p>`;
   const shown = total > MAX_PAGES * MESSAGE_PAGE_SIZE ? `<p class="muted">Solo se pueden recorrer los ${fmt(MAX_PAGES * MESSAGE_PAGE_SIZE)} más recientes.</p>` : '';
-  const summary = `<p class="muted gap">${fmt(total)} ${total === 1 ? 'mensaje' : 'mensajes'}${filtered ? ' con los filtros actuales' : ''}${pages > 1 ? ` · página ${fmt(current)} de ${fmt(pages)}` : ''} · se borran a los ${MESSAGE_RETENTION_DAYS} días</p>`;
+  const exportLink = total ? ` · <a href="${esc(`/admin/mensajes.csv${messagesQuery(f)}`)}" download>Exportar CSV</a>` : '';
+  const summary = `<p class="muted gap">${fmt(total)} ${total === 1 ? 'mensaje' : 'mensajes'}${filtered ? ' con los filtros actuales' : ''}${pages > 1 ? ` · página ${fmt(current)} de ${fmt(pages)}` : ''} · se borran a los ${MESSAGE_RETENTION_DAYS} días${exportLink}</p>`;
   return page(
     'Mensajes',
     `${header('Mensajes', 'Formulario de contacto')}${flashBlock(flash)}

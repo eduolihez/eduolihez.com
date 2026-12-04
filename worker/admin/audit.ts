@@ -7,7 +7,7 @@
 import { type D1Like, isMissingTable, nowSec } from '../db';
 import { AUDIT_RETENTION_DAYS } from '../retention';
 
-/** Las de mensajes solo guardan el id y el cambio: nunca el contenido ni el email. */
+/** Las de mensajes solo guardan el id y el cambio (la exportacion, filas y filtros): nunca el contenido ni el email. */
 export const AUDIT_ACTIONS = [
   'app.create',
   'app.key_rotate',
@@ -17,6 +17,7 @@ export const AUDIT_ACTIONS = [
   'message.star',
   'message.archive',
   'message.delete',
+  'message.export',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export const isAuditAction = (v: string | null): v is AuditAction => (AUDIT_ACTIONS as readonly string[]).includes(v ?? '');

@@ -6,6 +6,7 @@
  *   GET  /admin/app/:slug            detalle de un proyecto
  *   GET  /admin/auditoria            registro de acciones (?accion=, ?proyecto=, ?pagina=)
  *   GET  /admin/mensajes             buzon del formulario (?estado=, ?destacados=1, ?pagina=)
+ *   GET  /admin/mensajes.csv         exporta el buzon con los filtros (ver csv.ts)
  *   GET  /admin/mensaje/:id          detalle de un mensaje (no lo marca leido)
  *   POST /admin/apps                 crear proyecto (303 al detalle; clave UNA vez)
  *   POST /admin/app/:slug/key        rotar clave (303 al detalle; clave UNA vez)
@@ -33,6 +34,7 @@ import { clearFlashCookie, readFlash } from './flash';
 import type { Flash } from './flash';
 import { CSS_PATH, cssResponse, MIN_CSS_PATH, minCssResponse } from './styles';
 import { detail } from './detail';
+import { CSV_PATH, messagesCsv } from './csv';
 import { applyTheme, readTheme, themeAction } from './theme';
 import { appsList, errorPage, overview } from './pages';
 
@@ -85,6 +87,8 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
     return post(request, db, url, path, deps, auth.email);
   }
 
+  // Descarga: no consume el flash ni cuenta nuevos. HEAD no registra en la auditoria.
+  if (path === CSV_PATH) return messagesCsv(db, url, deps, auth.email, method === 'GET');
   // Solo un GET consume el flash; HEAD lo deja para el GET de verdad.
   const fl = method === 'GET' ? readFlash(request, url) : { present: false, flash: null };
   // Contador de nuevos de la barra lateral: una consulta, null si la tabla 0003 no existe.

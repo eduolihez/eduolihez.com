@@ -300,3 +300,54 @@ describe('filtros por clic', () => {
     expect((await get('/admin/apps?clave=sin')).html).toContain('>Limpiar filtros</a>');
   });
 });
+
+describe('GET /admin/mensajes.csv', () => {
+  const csv = async (path: string, method = 'GET') => {
+    const res = await handleAdmin(req(path, method), env(), deps);
+    // text() quita el BOM al decodificar: se lee a mano para comprobarlo.
+    const text = new TextDecoder('utf-8', { ignoreBOM: true }).decode(await res.arrayBuffer());
+    return { res, text };
+  };
+  it('cabeceras, filtros, escapado y registro en la auditoria sin datos personales', async () => {
+    addMsg({ name: '=HYPERLINK("http://x","y")', message: 'linea 1\nlinea "2"', status: 'new' });
+    addMsg({ name: 'Bea', status: 'archived' });
+    const { res, text } = await csv('/admin/mensajes.csv?pagina=3');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe('text/csv; charset=utf-8');
+    expect(res.headers.get('Content-Disposition')).toBe('attachment; filename="mensajes-2026-12-02.csv"');
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(res.headers.get('Content-Security-Policy')).toBeNull();
+    expect(text.startsWith('\uFEFF"id","fecha_utc","nombre"')).toBe(true);
+    expect(text).toContain(`"'=HYPERLINK(""http://x"",""y"")"`);
+    expect(text).toContain('"linea 1\nlinea ""2"""');
+    expect(text).not.toContain('Bea');
+    const a = audit();
+    expect(a).toHaveLength(1);
+    expect(a[0]).toMatchObject({ actor: EMAIL, action: 'message.export', app_slug: null });
+    expect(JSON.parse(a[0].detail!)).toEqual({ rows: 1, estado: 'entrada', destacados: 0 });
+    expect(a[0].detail).not.toMatch(/HYPERLINK|ana@example/);
+    expect((await get('/admin/auditoria')).html).toContain('Buzón exportado');
+  });
+  it('estado=todos incluye archivados; vacio: solo cabecera', async () => {
+    expect((await csv('/admin/mensajes.csv')).text).toBe('\uFEFF"id","fecha_utc","nombre","email","asunto","mensaje","idioma","estado","destacado"\r\n');
+    addMsg({ name: 'Bea', status: 'archived' });
+    expect((await csv('/admin/mensajes.csv?estado=todos')).text).toContain('"Bea"');
+  });
+  it('limite de filas', async () => {
+    const { CSV_MAX_ROWS } = await import('./admin/csv');
+    const ins = db.raw.prepare("INSERT INTO contact_messages (created_at, name, email, subject, message, lang, status, starred) VALUES (?, 'n', 'e@x.y', '', 'm', 'es', 'new', 0)");
+    for (let i = 0; i < CSV_MAX_ROWS + 3; i++) ins.run(T - i);
+    const { text } = await csv('/admin/mensajes.csv');
+    expect(text.split('\r\n').length - 2).toBe(CSV_MAX_ROWS);
+  });
+  it('HEAD no registra; sin Access 401; no consume el flash; enlace en la lista', async () => {
+    addMsg({ starred: 1 });
+    const h = await csv('/admin/mensajes.csv', 'HEAD');
+    expect(h.res.headers.get('Content-Type')).toBe('text/csv; charset=utf-8');
+    expect(audit()).toHaveLength(0);
+    expect((await handleAdmin(new Request(ORIGIN + '/admin/mensajes.csv'), env(), deps)).status).toBe(401);
+    const withFlash = await handleAdmin(req('/admin/mensajes.csv', 'GET', { Cookie: '__Host-flash=abc' }), env(), deps);
+    expect(withFlash.headers.get('Set-Cookie')).toBeNull();
+    expect((await get('/admin/mensajes?destacados=1&estado=todos')).html).toContain('href="/admin/mensajes.csv?estado=todos&amp;destacados=1" download>Exportar CSV</a>');
+  });
+});

@@ -153,6 +153,17 @@ describe('builders con datos sinteticos', () => {
     expect(c.result.es).not.toMatch(/\d{4}/);
   });
 
+  it('certCase: «verificable» solo con insignia concreta, no con el perfil de Credly', () => {
+    const badge = certCase('x', 1, {}, [{ ...cert, credential_url: 'https://www.credly.com/badges/0b1c2d3e-0000-4000-8000-000000000000' }] as never);
+    expect(badge.sources[0].label.es).toMatch(/verificable/i);
+    expect(badge.result.es).toMatch(/verificable/);
+    const profile = certCase('x', 1, {}, [{ ...cert, credential_url: 'https://www.credly.com/users/eduardo-olivares' }] as never);
+    expect(profile.sources[0].label).toEqual({ es: 'Ver perfil en Credly', en: 'View Credly profile', ca: 'Veure el perfil de Credly' });
+    expect(JSON.stringify(profile)).not.toMatch(/verificable|verifiable/i);
+    const none = certCase('x', 1, {}, [{ ...cert, credential_url: '' }] as never);
+    expect(JSON.stringify(none)).not.toMatch(/verificable|verifiable/i);
+  });
+
   it('projectCase cae al resumen en espanol si no hay en/ca y marca caFromEs; si hay, no', () => {
     const solo = projectCase('x', 1, L, {}, { es: [proj], en: [], ca: [] });
     expect(solo.scope).toEqual({ es: 'sum', en: 'sum', ca: 'sum' });

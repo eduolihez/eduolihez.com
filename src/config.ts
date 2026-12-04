@@ -310,6 +310,9 @@ export function certCase(
   const c = list.find((x) => x.id === certId);
   if (!c) throw new Error(`certifications.json: falta la id ${certId}`);
   const web = c.credential_url.startsWith('https://');
+  // «Verificable» solo si la URL apunta a una insignia concreta, no al perfil de Credly.
+  const isCredlyProfile = /^https:\/\/(www\.)?credly\.com\/users\//.test(c.credential_url);
+  const verifiable = web && !isCredlyProfile;
   const when = c.issue_date ? { es: ` en ${c.issue_date}`, en: ` in ${c.issue_date}`, ca: ` el ${c.issue_date}` } : { es: '', en: '', ca: '' };
   return {
     id,
@@ -321,16 +324,18 @@ export function certCase(
       `Certificació de ${c.issuer}.`,
     ),
     result: L(
-      `Emitida por ${c.issuer}${when.es}; ${web ? 'verificable en línea' : 'certificado en PDF'}.`,
-      `Issued by ${c.issuer}${when.en}; ${web ? 'verifiable online' : 'certificate as PDF'}.`,
-      `Emesa per ${c.issuer}${when.ca}; ${web ? 'verificable en línia' : 'certificat en PDF'}.`,
+      `Emitida por ${c.issuer}${when.es}; ${verifiable ? 'verificable en línea' : web || !c.credential_url ? 'emisor en línea' : 'certificado en PDF'}.`,
+      `Issued by ${c.issuer}${when.en}; ${verifiable ? 'verifiable online' : web || !c.credential_url ? 'issuer online' : 'certificate as PDF'}.`,
+      `Emesa per ${c.issuer}${when.ca}; ${verifiable ? 'verificable en línia' : web || !c.credential_url ? 'emissor en línia' : 'certificat en PDF'}.`,
     ),
     ...(c.issue_date ? { year: c.issue_date } : {}),
     issuer: c.issuer,
     sources: [
       {
-        label: web
+        label: verifiable
           ? L('Credencial verificable', 'Verifiable credential', 'Credencial verificable')
+          : web || !c.credential_url
+          ? L('Ver perfil en Credly', 'View Credly profile', 'Veure el perfil de Credly')
           : L('Certificado (PDF)', 'Certificate (PDF)', 'Certificat (PDF)'),
         href: c.credential_url,
         kind: srcKind(c.credential_url),

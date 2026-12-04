@@ -17,7 +17,7 @@ import type { AdminDeps } from './router';
 
 export const CSV_PATH = '/admin/mensajes.csv';
 export const CSV_MAX_ROWS = 5000;
-const FORMULA_RE = /^[=+\-@\t\r]/;
+const FORMULA_RE = /^\s*[=+\-@\t\r＝＋－＠]/;
 
 /** Un campo CSV: anti formulas y siempre entre comillas (las internas, dobladas). */
 export function csvField(v: unknown): string {

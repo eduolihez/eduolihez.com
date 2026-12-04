@@ -91,7 +91,12 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
   }
 
   // Descarga: no consume el flash ni cuenta nuevos. HEAD no registra en la auditoria.
-  if (path === CSV_PATH) return messagesCsv(db, url, deps, auth.email, method === 'GET');
+  // La descarga escribe auditoria: solo navegacion propia (same-origin) o directa (none).
+  if (path === CSV_PATH) {
+    const site = request.headers.get('Sec-Fetch-Site');
+    if (site !== null && site !== 'same-origin' && site !== 'none') return errorPage(403, 'Prohibido', 'Origen no válido.');
+    return messagesCsv(db, url, deps, auth.email, method === 'GET');
+  }
   // Solo un GET consume el flash; HEAD lo deja para el GET de verdad.
   const fl = method === 'GET' ? readFlash(request, url) : { present: false, flash: null };
   // Contador de nuevos de la barra lateral: una consulta, null si la tabla 0003 no existe.

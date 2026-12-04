@@ -340,6 +340,16 @@ describe('GET /admin/mensajes.csv', () => {
     const { text } = await csv('/admin/mensajes.csv');
     expect(text.split('\r\n').length - 2).toBe(CSV_MAX_ROWS);
   });
+  it('Sec-Fetch-Site cruzado: 403 y sin auditoria; same-origin, none o ausente: 200', async () => {
+    for (const site of ['cross-site', 'same-site']) {
+      const r = await handleAdmin(req('/admin/mensajes.csv', 'GET', { 'Sec-Fetch-Site': site }), env(), deps);
+      expect(r.status).toBe(403);
+    }
+    expect(audit()).toHaveLength(0);
+    for (const site of ['same-origin', 'none']) {
+      expect((await handleAdmin(req('/admin/mensajes.csv', 'GET', { 'Sec-Fetch-Site': site }), env(), deps)).status).toBe(200);
+    }
+  });
   it('HEAD no registra; sin Access 401; no consume el flash; enlace en la lista', async () => {
     addMsg({ starred: 1 });
     const h = await csv('/admin/mensajes.csv', 'HEAD');

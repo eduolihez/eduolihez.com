@@ -46,11 +46,11 @@ const order = [lang, ...(['es', 'en', 'ca'] as Lang[]).filter((l) => l !== lang)
                 download
                 hreflang={l}
                 lang={l}
-                class={`${i === 0 ? 'btn-primary' : 'btn-ghost'} w-full text-sm flex items-center justify-center gap-2`}
+                class={`${i === 0 ? 'btn-primary flex-wrap py-2' : 'btn-ghost'} w-full text-sm flex items-center justify-center gap-x-2`}
               >
                 <Icon name="download" class="h-4 w-4 shrink-0" />
                 <span>{NAMES[l]} · PDF</span>
-                {i === 0 && <span class="text-xs opacity-80">({t('cv.modal.current')})</span>}
+                {i === 0 && <span class="w-full text-center text-xs font-normal leading-none opacity-80">{t('cv.modal.current')}</span>}
               </a>
             </li>
           ))

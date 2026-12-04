@@ -898,6 +898,11 @@
   margin-left: -1px;
 }
 @media (max-width: 639px) {
+  /* El grupo del CV (enlace + idiomas) no cabe en media fila a 320 px: fila propia. */
+  .hero-acts > .hero-cv,
+  .hero-acts > :last-child {
+    grid-column: 1 / -1;
+  }
   /* "Descarregar CV" + icono cabe en media fila a 360 px. */
   .hero-acts > * {
     padding-inline: 0.75rem;

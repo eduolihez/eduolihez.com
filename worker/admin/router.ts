@@ -1,5 +1,5 @@
 /**
- * router.ts - Entrada del panel /admin (HTML renderizado en el Worker, sin JS).
+ * router.ts - Entrada del panel /admin (HTML renderizado en el Worker; JS solo como mejora).
  * ---------------------------------------------------------------------------
  *   GET  /admin                      resumen: trafico de la web + proyectos
  *   GET  /admin/apps                 lista de proyectos (?q=, ?clave=activa|sin)
@@ -15,6 +15,7 @@
  *   POST /admin/mensaje/:id/(estado|destacar|borrar)  acciones del buzon (inbox-page.ts)
  *   POST /admin/tema                 tema claro|oscuro|sistema (cookie; ver theme.ts)
  *   GET  /admin/_/admin.css          hoja de estilos del panel (?v=hash)
+ *   GET  /admin/_/admin.js           paleta Ctrl+K y atajos (?v=hash; ver script.ts)
  *   GET  /admin/_/min.css            hoja minima de las paginas 401/403 (unica ruta SIN Access)
  * Cada peticion pasa antes por verifyAccess (Cloudflare Access). Los POST exigen
  * Origin de este mismo sitio (anti CSRF). Todo texto dinamico va escapado.
@@ -34,6 +35,7 @@ import { clearFlashCookie, readFlash } from './flash';
 import type { Flash } from './flash';
 import { CSS_PATH, cssResponse, MIN_CSS_PATH, minCssResponse } from './styles';
 import { detail } from './detail';
+import { JS_PATH, jsResponse } from './script';
 import { CSV_PATH, messagesCsv } from './csv';
 import { applyTheme, readTheme, themeAction } from './theme';
 import { appsList, errorPage, overview } from './pages';
@@ -62,6 +64,7 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
   if (!auth.ok) return errorPage(auth.status, 'Acceso denegado', esc(auth.reason), true);
   // El CSS va tras Access como el resto, pero no necesita D1 ni consume el flash.
   if (url.pathname === CSS_PATH && (request.method === 'GET' || request.method === 'HEAD')) return cssResponse();
+  if (url.pathname === JS_PATH && (request.method === 'GET' || request.method === 'HEAD')) return jsResponse();
   const path = url.pathname.replace(/\/+$/, '') || '/admin';
   const method = request.method;
   // El metodo se comprueba antes que D1: un PUT es 405 haya o no base de datos.

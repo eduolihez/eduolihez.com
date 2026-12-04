@@ -215,7 +215,7 @@ describe('flash (POST 303 a GET)', () => {
   });
 });
 
-const CSP_EXACT = "default-src 'none'; style-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+const CSP_EXACT = "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 const noInlineStyle = (html: string) => {
   expect(html).not.toMatch(/\sstyle\s*=/i);
   expect(html).not.toMatch(/<style[\s>]/i);

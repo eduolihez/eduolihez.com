@@ -171,3 +171,8 @@ public/projects/phishlab/assets/telemetry.config.json
 
 # Migraciones de D1 (panel de admin): si se versionan.
 !migrations/*.sql
+
+# Estado de agente (local)
+.claude/flujo/
+.claude/orquestar/
+HANDOFF.md

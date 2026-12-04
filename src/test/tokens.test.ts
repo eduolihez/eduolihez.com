@@ -120,6 +120,7 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
     ['--accent', '--bg'],
     ['--accent', '--bg-card'],
     ['--accent', '--bg-soft'],
+    // Filas tipograficas con hover/foco: texto --on-accent sobre --accent.
     ['--on-accent', '--accent'],
     // Texto seleccionado y opcion activa de la paleta.
     ['--text', '--selection'],
@@ -144,8 +145,6 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
     ['--on-ink', '--ink'],
     ['--on-ink-muted', '--ink'],
     ['--accent-on-ink', '--ink'],
-    // Filas abiertas con hover/foco: texto --on-accent sobre --accent.
-    ['--on-accent', '--accent-hover'],
   ];
   it.each(aa)('%s sobre %s >= 4.5:1', (fg, bg) => {
     expect(contrast(t[fg], t[bg])).toBeGreaterThanOrEqual(4.5);

@@ -202,7 +202,8 @@
     min-height: 0;
   }
   /* Enlaces dentro del detalle por encima del enlace de fila. */
-  .type-row__more a {
+  .type-row__more a,
+  .type-row__more summary {
     position: relative;
     z-index: 1;
   }
@@ -219,7 +220,8 @@
     color: var(--on-accent);
   }
   .type-row:hover a,
-  .type-row:focus-within a {
+  .type-row:focus-within a,
+  .type-row:is(:hover, :focus-within) .type-row__more * {
     color: inherit;
   }
   .type-row:focus-within :focus-visible {
@@ -227,7 +229,8 @@
   }
   .type-row:hover .type-row__more,
   .type-row:focus-within .type-row__more,
-  .type-row--open .type-row__more {
+  .type-row--open .type-row__more,
+  .type-row:target .type-row__more {
     grid-template-rows: 1fr;
   }
 

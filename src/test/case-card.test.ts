@@ -69,3 +69,21 @@ describe('CaseList', () => {
     }
   });
 });
+
+describe('Filas tipograficas (boceto A)', () => {
+  it('portada: insignia primero, siempre abierta y numerada con la seccion', async () => {
+    const html = await render(CaseList, { lang: 'es', n: '02' });
+    const first = html.indexOf('<article ');
+    expect(html.slice(first, first + 200)).toMatch(/id="phishing-triage" class="case-card type-row type-row--open"/);
+    expect(html.match(/type-row--open/g)).toHaveLength(1);
+    expect(html).toContain('>02.1<');
+    expect(html).toContain('14,10');
+    expect(html).toContain('22,62');
+  });
+
+  it('el titulo enlaza a la primera fuente y avisa de pestana nueva', async () => {
+    const html = await render(CaseCard, { row: caseRow(synth('tres'), 'es'), lang: 'es', n: '01' });
+    expect(html).toMatch(/<h3 class="type-row__t">\s*<a href="https:\/\/github\.com\/x\/tres" target="_blank"[^>]*>\s*Titulo tres[\s\S]*?sr-only/);
+    expect(html).not.toContain('type-row--open');
+  });
+});

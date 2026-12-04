@@ -506,9 +506,9 @@ export const cases: Case[] = [
     'phishing-triage',
     10,
     L(
-      'Probado con 7.822 correos reales: el desacuerdo entre clasificadores pierde contra una señal más simple.',
-      'Tested on 7,822 real emails: classifier disagreement loses to a simpler signal.',
-      'Provat amb 7.822 correus reals: el desacord entre classificadors perd contra un senyal més senzill.',
+      'Para cazar el 95 % de los errores basta revisar el 14,10 % del correo, mirando la incertidumbre media. Con el desacuerdo por desviación hace falta el 22,62 %.',
+      'To catch 95% of the errors you only need to review 14.10% of the mail, looking at mean uncertainty. With disagreement by deviation it takes 22.62%.',
+      "Per capturar el 95 % dels errors n'hi ha prou de revisar el 14,10 % del correu, mirant la incertesa mitjana. Amb el desacord per desviació cal el 22,62 %.",
     ),
     { featured: true },
   ),

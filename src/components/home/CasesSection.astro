@@ -1,0 +1,67 @@
+---
+/**
+ * <CasesSection /> - Seccion «Casos» de la portada (#casos), boceto A: cabecera
+ * numerada (el numero coincide con el de la navegacion), filas tipograficas a
+ * todo el ancho (<CaseList />, insignia primero y abierto) y enlace al indice
+ * completo. Sin JS.
+ */
+import type { Lang } from '../../i18n/ui';
+import { useTranslations } from '../../i18n/utils';
+import { CASES_PATHS } from '../../config';
+import CaseList from '../CaseList.astro';
+
+interface Props {
+  lang: Lang;
+  /** Numero de seccion (el de la navegacion). */
+  n?: string;
+}
+const { lang, n = '02' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section id="casos" class="cases-sec" aria-labelledby="casos-title">
+  <header class="sec-head">
+    <p class="sec-no">{n}</p>
+    <h2 id="casos-title" class="sec-title">{t('cases.title')}</h2>
+    <p class="sec-aside">{t('cases.subtitle')}</p>
+  </header>
+  <div class="cases-sec__rows">
+    <CaseList lang={lang} n={n} />
+  </div>
+  <p class="cases-sec__more mono-data"><a href={CASES_PATHS[lang]}>{t('cases.all')}</a></p>
+</section>
+
+<style>
+  .cases-sec {
+    position: relative;
+    padding: clamp(64px, 8vw, 120px) var(--m) 40px;
+    scroll-margin-top: 56px;
+  }
+  .sec-head {
+    margin-bottom: 0;
+  }
+  .cases-sec__rows {
+    margin-top: clamp(32px, 4vw, 56px);
+  }
+  .cases-sec__more {
+    padding: 28px 10px 0;
+    text-align: right;
+  }
+  .cases-sec__more a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .cases-sec__more a:hover {
+    color: var(--accent);
+  }
+  @media (max-width: 760px) {
+    .cases-sec__more {
+      padding-inline: 8px;
+      text-align: left;
+    }
+  }
+</style>

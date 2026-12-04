@@ -8,6 +8,7 @@ import type { Lang } from '../i18n/ui';
 import { CASES_PATHS } from '../config';
 import { caseGroups, casesCopy } from '../lib/casesPage';
 import CaseCard from './CaseCard.astro';
+import { FLAGSHIP_CASE } from '../lib/casesPage';
 
 interface Props {
   lang: Lang;
@@ -41,13 +42,13 @@ const home = lang === 'es' ? '/' : `/${lang}/`;
             <h2 id={`grupo-${g.kind}`} class="case-group-title">
               {g.heading}
             </h2>
-            <ul class="case-list">
-              {g.rows.map((row) => (
+            <ol class="type-rows case-list">
+              {g.rows.map((row, i) => (
                 <li>
-                  <CaseCard row={row} lang={lang} />
+                  <CaseCard row={row} lang={lang} n={String(i + 1).padStart(2, '0')} open={row.id === FLAGSHIP_CASE} />
                 </li>
               ))}
-            </ul>
+            </ol>
           </section>
         ))
       }

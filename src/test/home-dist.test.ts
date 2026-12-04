@@ -54,4 +54,13 @@ describeDist('portada de casos (dist)', () => {
     expect(html.match(/<h2[^>]*class="case-group-title"/g)!.length).toBeGreaterThanOrEqual(3);
     expect(html).toContain('id="dewi-app"');
   });
+
+  it.each(HOMES)('%s: cada href="#x" tiene su id en la pagina', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+    const anchors = [...new Set([...html.matchAll(/\shref="#([^"]+)"/g)].map((m) => m[1]))];
+    expect(anchors.length).toBeGreaterThan(0);
+    const missing = anchors.filter((a) => !ids.has(a));
+    expect(missing).toEqual([]);
+  });
 });

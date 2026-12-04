@@ -122,6 +122,7 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
     ['--accent', '--bg-soft'],
     // Filas tipograficas con hover/foco: texto --on-accent sobre --accent.
     ['--on-accent', '--accent'],
+    ['--on-accent', '--accent-hover'],
     // Texto seleccionado y opcion activa de la paleta.
     ['--text', '--selection'],
     ['--text-title', '--accent-soft'],

@@ -19,10 +19,16 @@ interface Props {
 }
 const { lang, n = '03' } = Astro.props;
 const t = useTranslations(lang);
+// Solo repos https:// absolutos: safeUrl admite rutas y mailto:, y new URL()
+// lanzaria con un repo relativo (tumbaria el build).
+const httpsRepo = (u: unknown) => {
+  const v = safeUrl(u);
+  return v && /^https:\/\//i.test(v) ? v : '';
+};
 const items = (await fetchProjectSummaries(lang))
-  .filter((p) => p.title && safeUrl(p.repo_url))
+  .filter((p) => p.title && httpsRepo(p.repo_url))
   .map((p) => {
-    const repo = safeUrl(p.repo_url) as string;
+    const repo = httpsRepo(p.repo_url);
     const url = new URL(repo);
     return {
       title: p.title as string,

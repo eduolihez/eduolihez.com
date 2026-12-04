@@ -95,6 +95,10 @@
      Mono 400 solo para datos. Serif, display y sans apuntan a Archivo para
      que las clases font-serif/font-display/font-sans existentes sigan
      funcionando. Fuentes de portada: Archivo 88 KB + Plex Mono 14 KB. */
+  /* Altura de la cabecera fija: 56 px de barra + el aviso de /admin cuando
+     esta visible (Announcement.astro mide --ann-h; 44 px hasta entonces). */
+  --header-h: 56px;
+  --ann-h: 44px;
   --font-sans: 'Archivo', 'Archivo Fallback', Arial, system-ui, sans-serif;
   --font-serif: 'Archivo', 'Archivo Fallback', Arial, system-ui, sans-serif;
   --font-display: 'Archivo', 'Archivo Fallback', Arial, system-ui, sans-serif;
@@ -197,11 +201,15 @@
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+:root:has(.ann-band:not(.hidden)) {
+  --header-h: calc(56px + var(--ann-h));
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    /* Cabecera fija (4rem) + 16 px: un salto a #ancla no queda debajo. */
-    scroll-padding-top: calc(4rem + 16px);
+    /* Cabecera fija (--header-h, crece con el aviso) + 24 px: un salto a #ancla no queda debajo. */
+    scroll-padding-top: calc(var(--header-h) + 24px);
     -webkit-text-size-adjust: 100%;
   }
 

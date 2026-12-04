@@ -91,7 +91,7 @@ const ext = (href: string) => (isExt(href) ? { target: '_blank', rel: 'noopener 
   /* En la capa components (como rediseno.css): el hover de .type-row gana. */
   @layer components {
     .case-card {
-      scroll-margin-top: calc(56px + 16px);
+      scroll-margin-top: calc(var(--header-h) + 16px);
     }
     .case-card:target {
       outline: 2px solid var(--accent);

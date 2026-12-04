@@ -133,6 +133,11 @@ const settingsUrl = `/data/settings.${lang}.json`;
         }
 
         box.classList.remove('hidden');
+        // Altura real del aviso para --header-h (hero, scroll-margin).
+        const root = document.documentElement;
+        const sync = () => root.style.setProperty('--ann-h', `${box.offsetHeight}px`);
+        sync();
+        new ResizeObserver(sync).observe(box);
       })
       .catch(() => {
         /* silencioso: un aviso que no carga no debe romper nada */

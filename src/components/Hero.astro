@@ -70,7 +70,7 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
 <style>
   .hero-a {
     /* Cabecera fija de 56 px + aire del boceto. */
-    padding-top: calc(56px + 28px);
+    padding-top: calc(var(--header-h) + 28px);
     grid-template-rows: auto auto auto auto auto;
     row-gap: 0;
   }
@@ -217,7 +217,7 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
 
   @media (max-width: 760px) {
     .hero-a {
-      padding-top: calc(56px + 20px);
+      padding-top: calc(var(--header-h) + 20px);
       grid-template-rows: auto auto auto auto auto auto;
     }
     .hero-idx {

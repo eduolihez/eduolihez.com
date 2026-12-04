@@ -13,13 +13,13 @@ describe('skillGroups', () => {
 
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { evidence } from '../config';
+import { cases } from '../config';
 import { skillRefHref } from './skills';
 
-describe('skill refs (mapa de evidencias)', () => {
+describe('skill refs (respaldo de cada grupo)', () => {
   const refs = skillGroups.flatMap((g) => g.refs ?? []);
-  it('every evidence ref points at a real E-nn', () => {
-    for (const r of refs) if (r.kind === 'evidence') expect(evidence.map((e) => e.id)).toContain(r.id);
+  it('every case ref points at a real case id', () => {
+    for (const r of refs) if (r.kind === 'case') expect(cases.map((c) => c.id)).toContain(r.id);
   });
   it('every page ref exists in src/pages or public', () => {
     for (const r of refs) {
@@ -35,7 +35,7 @@ describe('skill refs (mapa de evidencias)', () => {
     for (const g of skillGroups) for (const u of g.unbacked ?? []) expect(g.items).toContain(u);
   });
   it('builds hrefs per language', () => {
-    expect(skillRefHref({ kind: 'evidence', id: 'E-03', label: 'x' }, 'en')).toBe('/en/evidence/#e-03');
+    expect(skillRefHref({ kind: 'case', id: 'fortinet-nse', label: 'x' }, 'en')).toBe('/en/evidence/#fortinet-nse');
     expect(skillRefHref({ kind: 'repo', repo: 'r', label: 'x' }, 'es')).toBe('https://github.com/eduolihez/r');
     const page = { kind: 'page', path: '/a/', enPath: '/en/a/', label: 'x' } as const;
     expect(skillRefHref(page, 'en')).toBe('/en/a/');

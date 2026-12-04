@@ -231,277 +231,15 @@ export function api(path: string): string {
   return `${base}${clean}`;
 }
 
-/** Familias de la tabla de pruebas (cada una con su color --fam-*). */
-export const EVIDENCE_FAMILIES = ['experience', 'certification', 'project', 'tool'] as const;
-export type EvidenceFamily = (typeof EVIDENCE_FAMILIES)[number];
-
-/**
- * Anclas de seccion de la portada a las que puede apuntar una celda (las
- * mismas en ES/EN/CA). Un `#ancla` fuera de esta lista seria un enlace roto.
- */
-export const EVIDENCE_ANCHORS = ['perfil', 'experiencia', 'habilidades', 'proyectos', 'certificaciones', 'contacto'] as const;
-
-/** Fuente verificable que respalda una afirmacion (una celda de la tabla). */
-export interface Evidence {
-  id: string;
-  /** `anchor`: enlace interno (#seccion o ruta local a una pagina del sitio). */
-  kind: 'credential' | 'file' | 'repo' | 'anchor';
-  label: string;
-  href: string;
-  year?: string;
-  family: EvidenceFamily;
-  /** Simbolo de la celda: 2 letras, unico y sin parecidos (I/l, O/0). */
-  symbol: string;
-  /** Nombre por idioma cuando cambia (puestos); si no, se usa `label`. */
-  name?: Localized;
-  /** Emisor de la credencial, empresa del puesto u organizador del premio. */
-  issuer?: string;
-  /**
-   * Nombre corto de la celda de la tabla (<= 24 caracteres, 2 lineas como
-   * mucho). Solo visual: /evidencias, la ficha y el aria-label usan `label`/`name`.
-   * Sin `short`, la celda usa el nombre completo (ver `cellName`).
-   */
-  short?: string | Localized;
-}
-
 type CertRecord = (typeof certificationsData)[number];
 type ProjectRecord = (typeof projectsData)[number];
 
-function certById(id: number): CertRecord {
-  const c = certificationsData.find((x) => x.id === id);
-  if (!c) throw new Error(`certifications.json: falta la id ${id}`);
-  return c;
-}
-
-function projectById(id: number): ProjectRecord {
-  const p = projectsData.find((x) => x.id === id);
-  if (!p) throw new Error(`projects.es.json: falta la id ${id}`);
-  return p;
-}
-
-const credKind = (href: string): Evidence['kind'] => (href.startsWith('https://') ? 'credential' : 'file');
-
-/** Certificacion de public/data/certifications.json (nombre, emisor, ano y enlace tal cual). */
-function certEvidence(id: string, symbol: string, certId: number, short?: string): Evidence {
-  const c = certById(certId);
-  return {
-    id,
-    kind: credKind(c.credential_url),
-    label: c.name,
-    href: c.credential_url,
-    ...(c.issue_date ? { year: c.issue_date } : {}),
-    family: 'certification',
-    symbol,
-    issuer: c.issuer,
-    ...(short ? { short } : {}),
-  };
-}
-
-/** Puesto de src/data/experience.ts: la fuente es la seccion Experiencia. */
-function experienceEvidence(id: string, symbol: string, index: number, short?: Localized): Evidence {
-  const x = experiences[index];
-  if (!x) throw new Error(`experience.ts: falta el puesto ${index}`);
-  return {
-    id,
-    kind: 'anchor',
-    label: `${x.role.es} · ${x.company}`,
-    href: '#experiencia',
-    year: x.startDateISO.slice(0, 4),
-    family: 'experience',
-    symbol,
-    name: x.role,
-    issuer: x.company,
-    ...(short ? { short } : {}),
-  };
-}
-
-/** Proyecto de public/data/projects.es.json con repositorio publico. */
-function projectEvidence(id: string, symbol: string, projectId: number): Evidence {
-  const p = projectById(projectId);
-  if (!p.repo_url) throw new Error(`projects.es.json: ${p.title} no tiene repositorio`);
-  return { id, kind: 'repo', label: p.title, href: p.repo_url, family: 'project', symbol };
-}
-
-/** Herramienta: el nombre es el de src/data/skills.ts (lo comprueba el test). */
-function toolEvidence(id: string, symbol: string, label: string, short?: string): Evidence {
-  return { id, kind: 'anchor', label, href: '#habilidades', family: 'tool', symbol, ...(short ? { short } : {}) };
-}
-
 const dewiAward = SITE.awards[0];
 
-/**
- * Celdas de la tabla de pruebas de la portada. E-01..E-04 son permalinks ya
- * publicados (#e-01): conservan id, etiqueta y enlace. Las nuevas van de E-05
- * en adelante y no se renumeran. Los datos salen de sus fuentes (experience.ts,
- * certifications.json, projects.es.json, awards); `year` solo si consta.
- * El orden de pintado lo da `tableOrder` (puesto actual primero).
- * Lo comprueba src/test/evidence.test.ts.
- */
-export const evidence: Evidence[] = [
-  {
-    id: 'E-01',
-    kind: 'credential',
-    label: 'Microsoft Azure AI Fundamentals',
-    href: 'https://www.credly.com/badges/3010ded8-d149-438c-b041-0da42fc58d09',
-    year: '2026',
-    family: 'certification',
-    symbol: 'Az',
-    issuer: certById(2).issuer,
-    short: 'Azure AI Fundamentals',
-  },
-  {
-    id: 'E-02',
-    kind: 'credential',
-    label: 'Fortinet NSE',
-    href: 'https://www.credly.com/users/eduolihez',
-    year: '2026',
-    family: 'certification',
-    symbol: 'Fn',
-    issuer: certById(1).issuer,
-  },
-  {
-    id: 'E-03',
-    kind: 'file',
-    label: 'Trend Vision One Platform Advanced',
-    href: '/certificaciones/TrendAI/TrendAI%20Vision%20One%20Platform%20Advanced.pdf',
-    year: '2026',
-    family: 'certification',
-    symbol: 'Va',
-    issuer: certById(3).issuer,
-    short: 'Trend Vision One Advanced',
-  },
-  {
-    id: 'E-04',
-    kind: 'file',
-    label: 'TryHackMe Pre-Security',
-    href: '/certificaciones/THM-R3JSJHVXSI.pdf',
-    year: '2023',
-    family: 'certification',
-    symbol: 'Th',
-    issuer: certById(4).issuer,
-  },
-  experienceEvidence('E-05', 'An', 0),
-  experienceEvidence('E-06', 'Tc', 1, {
-    es: 'Técnico N1/N2 · Dagram',
-    en: 'Technician L1/L2 · Dagram',
-    ca: 'Tècnic N1/N2 · Dagram',
-  }),
-  experienceEvidence('E-07', 'Lt', 2, {
-    es: 'Técnico IT · Laietània',
-    en: 'IT Technician · Laietània',
-    ca: 'Tècnic IT · Laietània',
-  }),
-  certEvidence('E-08', 'Fg', 34, 'FortiGate 7.6 Operator'),
-  certEvidence('E-09', 'Vi', 25, 'Vision One Identity'),
-  certEvidence('E-10', 'Cb', 11, 'First Certificate (B2)'),
-  {
-    ...projectEvidence('E-11', 'Dw', 2),
-    year: dewiAward.year,
-    issuer: dewiAward.name.replace(/^.*?(Hackathon .+)$/, '$1'),
-  },
-  projectEvidence('E-12', 'Cr', 8),
-  projectEvidence('E-13', 'Lp', 16),
-  projectEvidence('E-14', 'Pt', 10),
-  projectEvidence('E-15', 'Kv', 9),
-  projectEvidence('E-16', 'Bt', 7),
-  toolEvidence('E-17', 'Tv', 'Trend Micro Vision One'),
-  toolEvidence('E-18', 'Fa', 'Fortinet (FortiGate/FortiAnalyzer)', 'FortiGate/FortiAnalyzer'),
-  toolEvidence('E-19', 'Py', 'Python'),
-  toolEvidence('E-20', 'Ad', 'Active Directory'),
-];
-
-/**
- * Orden de pintado: por id ascendente (E-01..E-20), para que la tabla se lea
- * en orden. No reordena la lista original.
- */
-export function tableOrder(list: readonly Evidence[]): Evidence[] {
-  return [...list].sort((a, b) => a.id.localeCompare(b.id));
-}
-
-/** Celda ancha de la tabla: el puesto actual, caiga donde caiga en el orden. */
-export const WIDE_EVIDENCE_ID = 'E-05';
-
-/** Nombre completo en un idioma: `name` localizado (puestos, con empresa) o `label`. */
-export function fullName(e: Evidence, lang: Lang): string {
-  if (!e.name) return e.label;
-  const n = pick(e.name, lang);
-  return e.family === 'experience' && e.issuer ? `${n} · ${e.issuer}` : n;
-}
-
-/** Nombre que pinta la celda: `short` si lo hay; si no, el nombre completo. */
-export function cellName(e: Evidence, lang: Lang): string {
-  if (!e.short) return fullName(e, lang);
-  return typeof e.short === 'string' ? e.short : pick(e.short, lang);
-}
-
-/**
- * Nombre accesible de la celda: "E-nn, nombre completo[, ano]" sin simbolo.
- * Si el nombre corto visible no esta dentro del completo, se anade (WCAG 2.5.3:
- * el nombre visible debe formar parte del accesible).
- */
-export function cellAriaLabel(e: Evidence, lang: Lang): string {
-  const full = fullName(e, lang);
-  const short = cellName(e, lang);
-  const name = full.includes(short) ? full : `${short} (${full})`;
-  return [e.id, name, e.year].filter(Boolean).join(', ');
-}
-
-/** Clave de parecido de un simbolo: I, l y 1 cuentan igual; O y 0 tambien. */
-export function symbolKey(symbol: string): string {
-  return symbol.toLowerCase().replace(/[il1|]/g, 'l').replace(/[o0]/g, 'o');
-}
-
-/**
- * Valida una lista de evidencias. Devuelve los errores (vacio = valida).
- * `fileExists` recibe la ruta local ya decodificada (sin `%20`): un archivo de
- * /public o una pagina del sitio (`/apps/x/`), segun quien llame.
- */
-export function validateEvidence(
-  list: readonly Evidence[],
-  fileExists: (path: string) => boolean,
-): string[] {
-  const errors: string[] = [];
-  const seen = new Set<string>();
-  const symbols = new Map<string, string>();
-  for (const e of list) {
-    if (!/^E-\d\d$/.test(e.id)) errors.push(`${e.id}: id con formato invalido`);
-    if (seen.has(e.id)) errors.push(`${e.id}: id duplicado`);
-    seen.add(e.id);
-    if (!e.label) errors.push(`${e.id}: falta label`);
-    if (!(EVIDENCE_FAMILIES as readonly string[]).includes(e.family)) {
-      errors.push(`${e.id}: familia invalida ${e.family}`);
-    }
-    if (!/^[A-Z][a-z]$/.test(e.symbol ?? '')) {
-      errors.push(`${e.id}: simbolo invalido ${e.symbol}`);
-    } else {
-      const key = symbolKey(e.symbol);
-      const other = symbols.get(key);
-      if (other) errors.push(`${e.id}: simbolo ${e.symbol} repetido o parecido al de ${other}`);
-      else symbols.set(key, e.id);
-    }
-    if (!e.href) {
-      errors.push(`${e.id}: falta href`);
-    } else if (e.href.startsWith('#')) {
-      if (e.kind !== 'anchor') errors.push(`${e.id}: un #ancla debe ser kind anchor`);
-      if (!(EVIDENCE_ANCHORS as readonly string[]).includes(e.href.slice(1))) {
-        errors.push(`${e.id}: ancla desconocida ${e.href}`);
-      }
-    } else if (e.href.startsWith('/')) {
-      if (!fileExists(decodeURIComponent(e.href))) errors.push(`${e.id}: no existe ${e.href}`);
-    } else if (!e.href.startsWith('https://')) {
-      errors.push(`${e.id}: href externo debe ser https`);
-    } else if (e.kind === 'anchor') {
-      errors.push(`${e.id}: kind anchor no puede ser externo`);
-    }
-  }
-  return errors;
-}
-
 /* ---------------------------------------------------------------------------
- * Casos (sustituyen a `evidence` en la tarea 03; hasta entonces conviven).
- * Un caso se entiende sin abrirlo (titulo, alcance, resultado) y lleva al menos
- * una fuente enlazada. Los datos salen de las mismas fuentes que `evidence`
- * (experience.ts, certifications.json, projects.*.json, awards): no se duplican.
+ * Casos. Un caso se entiende sin abrirlo (titulo, alcance, resultado) y lleva
+ * al menos una fuente enlazada. Los datos salen de sus fuentes (experience.ts,
+ * certifications.json, projects.*.json, awards): no se duplican.
  * Lo comprueba src/test/cases.test.ts.
  * ------------------------------------------------------------------------- */
 
@@ -539,6 +277,17 @@ export interface Case {
 
 /** Rutas del indice de casos por idioma. Las fichas se enlazan con #id. */
 export const CASES_PATHS: Record<Lang, string> = { es: '/casos/', en: '/en/cases/', ca: '/ca/casos/' };
+
+/**
+ * Rutas donde se sirve HOY el indice de casos (las antiguas de evidencias).
+ * Temporal: la tarea 04 mueve las paginas a CASES_PATHS y deja esto en desuso.
+ */
+export const CASES_INDEX_PATHS: Record<Lang, string> = { es: '/evidencias/', en: '/en/evidence/', ca: '/ca/evidencies/' };
+
+/** Enlace a un caso en el indice que existe hoy (ver CASES_INDEX_PATHS). */
+export function caseIndexHref(id: string, lang: Lang): string {
+  return `${CASES_INDEX_PATHS[lang]}#${id}`;
+}
 
 const L = (es: string, en: string, ca: string): Localized => ({ es, en, ca });
 const srcKind = (href: string): CaseSource['kind'] => (href.startsWith('https://') ? 'credential' : 'file');
@@ -825,4 +574,48 @@ export function caseCounts(
     projects: projectsData.filter((p) => p.repo_url).length,
     posts: published.length,
   };
+}
+
+/**
+ * «Para empezar» de la portada: tres lecturas guia por idioma (slugs del
+ * snapshot). ES son las que mas trafico traen en Search Console; CA, sus
+ * equivalentes; EN solo tiene la de KQL y `startHere` completa con las mas
+ * recientes. Lo comprueba src/test/start-here.test.ts (los slugs existen).
+ */
+export const START_HERE: Record<Lang, readonly string[]> = {
+  es: [
+    'certificaciones-para-empezar-como-analista-soc',
+    'he-hecho-clic-en-un-phishing-que-hacer-ahora',
+    'kql-para-analistas-soc-consultas-base-defender',
+  ],
+  en: ['kql-for-soc-analysts-base-queries-in-defender'],
+  ca: [
+    'certificacions-per-comencar-com-a-analista-soc-quines-valen-la-pena',
+    'he-fet-clic-a-un-phishing-que-fer-ara-mateix',
+    'kql-per-a-analistes-soc-consultes-base-a-defender',
+  ],
+};
+
+/**
+ * Resuelve las lecturas guia: primero los slugs elegidos que existan; si no
+ * llegan a `n`, completa con los posts mas recientes, sin repetir y sin el
+ * que ya sale como «Lo ultimo» (`latestSlug`).
+ */
+export function startHere<T extends { slug: string; published_at: string }>(
+  slugs: readonly string[],
+  posts: readonly T[],
+  latestSlug?: string,
+  n = 3,
+): T[] {
+  const picked: T[] = [];
+  for (const s of slugs) {
+    const p = posts.find((x) => x.slug === s);
+    if (p && !picked.includes(p)) picked.push(p);
+  }
+  const recent = [...posts].sort((a, b) => (a.published_at < b.published_at ? 1 : -1));
+  for (const p of recent) {
+    if (picked.length >= n) break;
+    if (p.slug !== latestSlug && !picked.includes(p)) picked.push(p);
+  }
+  return picked.slice(0, n);
 }

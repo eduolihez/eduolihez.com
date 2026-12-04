@@ -11,7 +11,6 @@ import {
   certCase,
   experienceCase,
   projectCase,
-  evidence,
   CASE_KINDS,
   type Case,
 } from '../config';
@@ -33,8 +32,7 @@ describe('cases (datos reales)', () => {
     }
   });
 
-  it('cubre las 16 evidencias que no son herramientas', () => {
-    expect(cases).toHaveLength(evidence.filter((e) => e.family !== 'tool').length);
+  it('cubre los 16 casos (puestos, certificaciones, proyectos y premio)', () => {
     expect(cases).toHaveLength(16);
   });
 

@@ -1,23 +1,29 @@
 /**
- * Comprueba que las URLs externas de la tabla de pruebas (src/config.ts:
- * evidence) responden. Lista las que devuelven 4xx/5xx o fallan de red. Sale
- * con codigo 1 si hay alguna. NO forma parte de build ni de verify (depende de
- * la red).
+ * Comprueba que las URLs externas de los casos (src/config.ts: cases) responden:
+ * credenciales y repositorios. Lista las que devuelven 4xx/5xx o fallan de red.
+ * Sale con codigo 1 si hay alguna. NO forma parte de build ni de verify
+ * (depende de la red).
  *
- * Lee `evidence` real (no el texto de config.ts): muchas celdas se generan
- * desde certifications.json y projects.es.json. config.ts se empaqueta con
- * esbuild (devDependency directa) y se importa en memoria.
+ * Lee `cases` real (no el texto de config.ts): muchos casos se generan desde
+ * certifications.json y projects.es.json. config.ts se empaqueta con esbuild
+ * (devDependency directa) y se importa en memoria. LinkedIn y las paginas de
+ * demo quedan fuera: LinkedIn responde 999 a los clientes automaticos.
  */
 import { join } from 'node:path';
 import { build } from 'esbuild';
 
-/** URLs https unicas de una lista de evidencias, en orden. */
-export function evidenceUrls(list) {
-  return [...new Set(list.map((e) => e.href).filter((h) => typeof h === 'string' && h.startsWith('https://')))];
+/** URLs https unicas de las fuentes credential/repo de una lista de casos, en orden. */
+export function caseUrls(list) {
+  const hrefs = (list ?? []).flatMap((c) =>
+    (c?.sources ?? [])
+      .filter((s) => s && (s.kind === 'credential' || s.kind === 'repo'))
+      .map((s) => s.href),
+  );
+  return [...new Set(hrefs.filter((h) => typeof h === 'string' && h.startsWith('https://')))];
 }
 
-/** Carga `evidence` de src/config.ts empaquetandolo con esbuild. */
-export async function loadEvidence(root = process.cwd()) {
+/** Carga `cases` de src/config.ts empaquetandolo con esbuild. */
+export async function loadCases(root = process.cwd()) {
   const out = await build({
     entryPoints: [join(root, 'src', 'config.ts')],
     bundle: true,
@@ -28,7 +34,7 @@ export async function loadEvidence(root = process.cwd()) {
   });
   const code = out.outputFiles[0].text;
   const mod = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
-  return mod.evidence;
+  return mod.cases;
 }
 
 /** Devuelve 'ok' o el motivo del fallo (HEAD y, si no lo soporta, GET). */
@@ -43,7 +49,7 @@ export async function check(url, fetchFn = fetch) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('check-credential-links.mjs')) {
-  const urls = evidenceUrls(await loadEvidence());
+  const urls = caseUrls(await loadCases());
   let bad = 0;
   for (const url of urls) {
     const r = await check(url);

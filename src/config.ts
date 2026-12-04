@@ -23,7 +23,7 @@ export const SITE = {
   // lleva el jobTitle corto por idioma (jobTitleByLang en seo-graph.ts) y
   // "Cybersecurity Analyst" sale de los datos estructurados via knowsAbout.
   jobTitle:
-    'Cybersecurity Analyst · SOC · Cloud Security & IAM · Email & Collaboration Security · AI Security & LLM Red Teaming',
+    'SOC Analyst · Cloud Security & IAM · AI Security & LLM Red Teaming',
 
   /**
    * Ubicacion. Alimenta el SEO local (que te encuentren buscando
@@ -123,25 +123,25 @@ export const SITE = {
   // van delante a proposito (es el orden en que las leen Schema.org y llms.txt).
   // `year` es opcional: solo se pone cuando se conoce con certeza (no se inventa).
   credentials: [
-    { name: 'Trend Micro Vision One Cloud Security Foundation', issuer: 'Trend Micro', year: '2024' },
-    { name: 'Trend Micro Vision One Identity Security Foundation', issuer: 'Trend Micro', year: '2024' },
+    { name: 'TrendAI Vision One Cloud Security Foundation', issuer: 'TrendAI', year: '2026' },
+    { name: 'TrendAI Vision One Identity Security Foundation', issuer: 'TrendAI', year: '2026' },
     {
-      name: 'Trend Micro Vision One Email & Collaboration Security Foundation',
-      issuer: 'Trend Micro',
-      year: '2024',
+      name: 'TrendAI Vision One Email & Collaboration Security Foundation',
+      issuer: 'TrendAI',
+      year: '2026',
     },
     {
-      name: 'Trend Micro Vision One Security Operations (SecOps) Foundation',
-      issuer: 'Trend Micro',
-      year: '2024',
+      name: 'TrendAI Vision One Security Operations (SecOps) Foundation',
+      issuer: 'TrendAI',
+      year: '2026',
     },
     {
-      name: 'Trend Micro Vision One Platform — Advanced',
-      issuer: 'Trend Micro',
-      year: '2024',
+      name: 'TrendAI Vision One Platform — Advanced',
+      issuer: 'TrendAI',
+      year: '2026',
     },
-    { name: 'Trend Micro Vision One AI Security Foundation', issuer: 'Trend Micro' },
-    { name: 'Trend Micro Vision One Threat Intelligence Foundation', issuer: 'Trend Micro' },
+    { name: 'TrendAI Vision One AI Security Foundation', issuer: 'TrendAI' },
+    { name: 'TrendAI Vision One Threat Intelligence Foundation', issuer: 'TrendAI' },
     { name: 'Fortinet NSE 3 Certified in Cybersecurity', issuer: 'Fortinet', year: '2026' },
     { name: 'Fortinet Certified Associate Cybersecurity', issuer: 'Fortinet' },
     { name: 'Fortinet FortiGate 7.6 Operator', issuer: 'Fortinet', year: '2026' },
@@ -355,7 +355,7 @@ export const evidence: Evidence[] = [
     kind: 'file',
     label: 'Trend Vision One Platform Advanced',
     href: '/certificaciones/TrendAI/TrendAI%20Vision%20One%20Platform%20Advanced.pdf',
-    year: '2024',
+    year: '2026',
     family: 'certification',
     symbol: 'Va',
     issuer: certById(3).issuer,

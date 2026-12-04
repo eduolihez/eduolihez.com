@@ -139,7 +139,7 @@ describe('nombres de celda (short)', () => {
     // short contenido en el completo: solo el completo.
     expect(cellAriaLabel(byId('E-08'), 'es')).toMatch(/^E-08, Fortinet FortiGate 7\.6 Operator(, \d{4})?$/);
     expect(cellAriaLabel(byId('E-03'), 'es')).toBe(
-      'E-03, Trend Vision One Advanced (Trend Vision One Platform Advanced), 2024',
+      'E-03, Trend Vision One Advanced (Trend Vision One Platform Advanced), 2026',
     );
     expect(cellAriaLabel({ ...ok, short: 'Equis' }, 'es')).toBe('E-01, Equis (x)');
   });

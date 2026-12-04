@@ -126,7 +126,7 @@ export const softwareEntries: SoftwareEntry[] = [
   },
   {
     id: 'password-centinel',
-    name: 'Password Centinel',
+    name: 'Password Sentinel',
     kind: 'app',
     path: '/apps/password-centinel/',
     category: 'BrowserApplication',

@@ -246,14 +246,14 @@ export const apps: AppData[] = [
 
   {
     id: 'password-centinel',
-    name: 'Password Centinel',
+    name: 'Password Sentinel',
     tagline: {
       es: 'Gestor de contraseñas 100% local: cifrado, TOTP y comprobación de filtraciones',
       en: 'A fully local password manager: encryption, TOTP and breach checking',
     },
     description: {
-      es: 'Password Centinel es un gestor de contraseñas que vive enteramente en tu navegador: sin cuenta, sin nube, sin backend propio. Vault cifrado con AES-256-GCM, TOTP/2FA integrado, comprobación de filtraciones vía Have I Been Pwned con k-anonimato, análisis de fortaleza, generador de passphrases e importación CSV desde otros gestores.',
-      en: 'Password Centinel is a password manager that lives entirely in your browser: no account, no cloud, no first-party backend. AES-256-GCM encrypted vault, built-in TOTP/2FA, breach checking via Have I Been Pwned using k-anonymity, strength analysis, a passphrase generator, and CSV import from other password managers.',
+      es: 'Password Sentinel es un gestor de contraseñas que vive enteramente en tu navegador: sin cuenta, sin nube, sin backend propio. Vault cifrado con AES-256-GCM, TOTP/2FA integrado, comprobación de filtraciones vía Have I Been Pwned con k-anonimato, análisis de fortaleza, generador de passphrases e importación CSV desde otros gestores.',
+      en: 'Password Sentinel is a password manager that lives entirely in your browser: no account, no cloud, no first-party backend. AES-256-GCM encrypted vault, built-in TOTP/2FA, breach checking via Have I Been Pwned using k-anonymity, strength analysis, a passphrase generator, and CSV import from other password managers.',
     },
     features: [
       {
@@ -330,8 +330,8 @@ export const apps: AppData[] = [
     ],
     privacy: {
       intro: {
-        es: 'Password Centinel es 100% local. No envía tus contraseñas, tu vault ni ningún dato personal a ningún sitio. Solo reporta un evento anónimo de instalación/actualización (versión y navegador) a un endpoint propio para saber cuánta gente usa la extensión.',
-        en: 'Password Centinel is 100% local. It never sends your passwords, vault or personal data anywhere. It only reports a single anonymous install/update event (version and browser) to a first-party endpoint to gauge usage.',
+        es: 'Password Sentinel es 100% local. No envía tus contraseñas, tu vault ni ningún dato personal a ningún sitio. Solo reporta un evento anónimo de instalación/actualización (versión y navegador) a un endpoint propio para saber cuánta gente usa la extensión.',
+        en: 'Password Sentinel is 100% local. It never sends your passwords, vault or personal data anywhere. It only reports a single anonymous install/update event (version and browser) to a first-party endpoint to gauge usage.',
       },
       points: [
         {
@@ -400,8 +400,8 @@ export const apps: AppData[] = [
       {
         question: { es: '¿Es de pago?', en: 'Is it paid?' },
         answer: {
-          es: 'No. Password Centinel es completamente gratuito.',
-          en: 'No. Password Centinel is completely free.',
+          es: 'No. Password Sentinel es completamente gratuito.',
+          en: 'No. Password Sentinel is completely free.',
         },
       },
       {

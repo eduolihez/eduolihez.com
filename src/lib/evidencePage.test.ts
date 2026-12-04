@@ -21,7 +21,7 @@ describe('evidencePage', () => {
     expect(evidenceRows([{ ...base, issuer: 'Org' }])[0].issuer).toBe('Org');
   });
   it('resolves issuer from credentials or falls back to first word', () => {
-    expect(issuerOf('Trend Micro Vision One AI Security Foundation')).toBe('Trend Micro');
+    expect(issuerOf('TrendAI Vision One AI Security Foundation')).toBe('TrendAI');
     expect(issuerOf('Zzz unknown thing')).toBe('Zzz');
     expect(issuerOf('')).toBe('');
   });

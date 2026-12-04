@@ -63,7 +63,7 @@ export const socProfile: Record<Lang, SocProfile> = {
       {
         h: 'Certificaciones',
         items: [
-          'Siete certificaciones Trend Micro Vision One (Cloud, Identity, Email & Collaboration, SecOps, Threat Intelligence, AI Security y Platform Advanced).',
+          'Siete certificaciones TrendAI Vision One (Cloud, Identity, Email & Collaboration, SecOps, Threat Intelligence, AI Security y Platform Advanced).',
           'Fortinet NSE 3, Fortinet Certified Associate Cybersecurity y FortiGate 7.6 Operator.',
           'Microsoft Azure AI Fundamentals.',
           'La lista completa y verificable está en la sección de certificaciones de la portada.',
@@ -82,7 +82,7 @@ export const socProfile: Record<Lang, SocProfile> = {
       },
       {
         q: '¿Qué formación tienes?',
-        a: 'Estudio el ciclo superior de Administración de Sistemas Informáticos en Red (itinerario Ciberseguridad) en el Col·legi Cultural, y tengo las certificaciones de Trend Micro, Fortinet y Microsoft que se listan arriba.',
+        a: 'Estudio el ciclo superior de Administración de Sistemas Informáticos en Red (itinerario Ciberseguridad) en el Col·legi Cultural, y tengo las certificaciones de TrendAI, Fortinet y Microsoft que se listan arriba.',
       },
       {
         q: '¿Cómo contacto contigo?',
@@ -124,7 +124,7 @@ export const socProfile: Record<Lang, SocProfile> = {
       {
         h: 'Certifications',
         items: [
-          'Seven Trend Micro Vision One certifications (Cloud, Identity, Email & Collaboration, SecOps, Threat Intelligence, AI Security and Platform Advanced).',
+          'Seven TrendAI Vision One certifications (Cloud, Identity, Email & Collaboration, SecOps, Threat Intelligence, AI Security and Platform Advanced).',
           'Fortinet NSE 3, Fortinet Certified Associate Cybersecurity and FortiGate 7.6 Operator.',
           'Microsoft Azure AI Fundamentals.',
           'The full, verifiable list is in the certifications section of the home page.',
@@ -143,7 +143,7 @@ export const socProfile: Record<Lang, SocProfile> = {
       },
       {
         q: 'What is your background?',
-        a: 'I am studying the higher-level Network Systems Administration programme (cybersecurity track) at Col·legi Cultural, and I hold the Trend Micro, Fortinet and Microsoft certifications listed above.',
+        a: 'I am studying the higher-level Network Systems Administration programme (cybersecurity track) at Col·legi Cultural, and I hold the TrendAI, Fortinet and Microsoft certifications listed above.',
       },
       {
         q: 'How can I contact you?',
@@ -185,7 +185,7 @@ export const socProfile: Record<Lang, SocProfile> = {
       {
         h: 'Certificacions',
         items: [
-          'Set certificacions Trend Micro Vision One (Cloud, Identity, Email & Collaboration, SecOps, Threat Intelligence, AI Security i Platform Advanced).',
+          'Set certificacions TrendAI Vision One (Cloud, Identity, Email & Collaboration, SecOps, Threat Intelligence, AI Security i Platform Advanced).',
           'Fortinet NSE 3, Fortinet Certified Associate Cybersecurity i FortiGate 7.6 Operator.',
           'Microsoft Azure AI Fundamentals.',
           'La llista completa i verificable és a la secció de certificacions de la portada.',
@@ -204,7 +204,7 @@ export const socProfile: Record<Lang, SocProfile> = {
       },
       {
         q: 'Quina formació tens?',
-        a: 'Estudio el cicle superior d\'Administració de Sistemes Informàtics en Xarxa (itinerari Ciberseguretat) al Col·legi Cultural, i tinc les certificacions de Trend Micro, Fortinet i Microsoft que es llisten a dalt.',
+        a: 'Estudio el cicle superior d\'Administració de Sistemes Informàtics en Xarxa (itinerari Ciberseguretat) al Col·legi Cultural, i tinc les certificacions de TrendAI, Fortinet i Microsoft que es llisten a dalt.',
       },
       {
         q: 'Com puc contactar amb tu?',

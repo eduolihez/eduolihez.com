@@ -53,7 +53,7 @@ export const ui = {
 
     'hero.status': 'Disponible para trabajar',
     // Mismo titular que LinkedIn (sin la ciudad, que va en hero.location).
-    'hero.role': 'Analista de Ciberseguridad · SOC · Cloud Security e IAM · Seguridad de correo y colaboración · Seguridad de la IA y red teaming de LLM',
+    'hero.role': 'Analista SOC · Cloud Security e IAM · Seguridad de la IA y red teaming de LLM',
     'hero.location': 'Badalona, Barcelona (España)',
     'hero.cta.contact': 'Contactar',
     'hero.cta.cv': 'Descargar CV',
@@ -245,7 +245,7 @@ export const ui = {
     'theme.toggle': 'Switch between light and dark theme',
 
     'hero.status': 'Open to work',
-    'hero.role': 'Cybersecurity Analyst · SOC · Cloud Security & IAM · Email & Collaboration Security · AI Security & LLM Red Teaming',
+    'hero.role': 'SOC Analyst · Cloud Security & IAM · AI Security & LLM Red Teaming',
     'hero.location': 'Badalona, Barcelona (Spain)',
     'hero.cta.contact': 'Get in touch',
     'hero.cta.cv': 'Download CV',
@@ -435,7 +435,7 @@ export const ui = {
     'theme.toggle': 'Canviar entre tema clar i fosc',
 
     'hero.status': 'Disponible per treballar',
-    'hero.role': 'Analista de Ciberseguretat · SOC · Cloud Security i IAM · Seguretat del correu i la col·laboració · Seguretat de la IA i red teaming de LLM',
+    'hero.role': 'Analista SOC · Cloud Security i IAM · Seguretat de la IA i red teaming de LLM',
     'hero.location': 'Badalona, Barcelona (Espanya)',
     'hero.cta.contact': 'Contactar',
     'hero.cta.cv': 'Descarregar CV',

@@ -4,8 +4,9 @@
  * tres acciones (contacto, CV, LinkedIn) y debajo la tabla de pruebas
  * (<EvidenceTable />). Funciona sin JS y sin PHP.
  *
- * "Disponible" se oculta si en el panel pones open_to_work=0 (lo comprueba
- * el script de abajo via /data/settings.<lang>.json, sin recompilar). Vive,
+ * "Disponible" va oculto por defecto y solo se muestra si en el panel pones
+ * open_to_work=1 (lo comprueba el script de abajo via /data/settings.<lang>.json,
+ * sin recompilar). Vive,
  * con la ubicacion, al pie de la tabla (slot "foot"), en una linea de altura
  * fija para que ocultarlo no mueva nada (CLS).
  */
@@ -52,7 +53,7 @@ const settingsUrl = `/data/settings.${lang}.json`;
     <EvidenceTable lang={lang}>
       <p class="hero-line" slot="foot">
         <span>{t('hero.location')}</span>
-        <span id="hero-status" class="hero-status">{t('hero.status')}</span>
+        <span id="hero-status" class="hero-status hidden">{t('hero.status')}</span>
       </p>
     </EvidenceTable>
   </div>
@@ -61,8 +62,8 @@ const settingsUrl = `/data/settings.${lang}.json`;
 <script>
   import { getSettings } from '../scripts/shared';
 
-  // Oculta "Disponible" si en el panel open_to_work=0. Si la API falla se
-  // deja visible (disponible por defecto).
+  // Muestra "Disponible" solo si en el panel open_to_work=1. Si la API falla
+  // se queda oculto.
   function initAvailability() {
     const section = document.getElementById('perfil');
     const status = document.getElementById('hero-status');
@@ -71,10 +72,10 @@ const settingsUrl = `/data/settings.${lang}.json`;
 
     getSettings(url)
       .then((data) => {
-        const closed = data && String((data as { open_to_work?: unknown }).open_to_work) === '0';
-        status.classList.toggle('hidden', Boolean(closed));
+        const open = data && String((data as { open_to_work?: unknown }).open_to_work) === '1';
+        status.classList.toggle('hidden', !open);
       })
-      .catch(() => status.classList.remove('hidden'));
+      .catch(() => status.classList.add('hidden'));
   }
 
   initAvailability();

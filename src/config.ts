@@ -544,36 +544,54 @@ const L = (es: string, en: string, ca: string): Localized => ({ es, en, ca });
 const srcKind = (href: string): CaseSource['kind'] => (href.startsWith('https://') ? 'credential' : 'file');
 const sameAll = (s: string): Localized => ({ es: s, en: s, ca: s });
 
-const cvSource: CaseSource = {
-  label: L('Currículum (PDF)', 'Résumé (PDF)', 'Currículum (PDF)'),
-  href: SITE.cv.es,
-  kind: 'file',
-};
+/** Un CV por idioma (public/cv); solo los que SITE.cv declara. */
+const cvSources: CaseSource[] = (['es', 'en', 'ca'] as const)
+  .filter((l) => SITE.cv[l])
+  .map((l) => ({
+    label: {
+      es: `Currículum (PDF, ${{ es: 'castellano', en: 'inglés', ca: 'catalán' }[l]})`,
+      en: `Résumé (PDF, ${{ es: 'Spanish', en: 'English', ca: 'Catalan' }[l]})`,
+      ca: `Currículum (PDF, ${{ es: 'castellà', en: 'anglès', ca: 'català' }[l]})`,
+    },
+    href: SITE.cv[l],
+    kind: 'file' as const,
+  }));
 const linkedinSource: CaseSource = {
   label: L('Perfil de LinkedIn', 'LinkedIn profile', 'Perfil de LinkedIn'),
   href: SITE.social.linkedin,
   kind: 'page',
 };
 
-function certCase(
+/** Alcance y resultado salen solo de name, issuer, category e issue_date del JSON. */
+export function certCase(
   id: string,
   certId: number,
-  scope: Localized,
-  result: Localized,
   extra: Partial<Case> = {},
+  list: readonly CertRecord[] = certificationsData,
 ): Case {
-  const c = certById(certId);
+  const c = list.find((x) => x.id === certId);
+  if (!c) throw new Error(`certifications.json: falta la id ${certId}`);
+  const web = c.credential_url.startsWith('https://');
+  const when = c.issue_date ? { es: ` en ${c.issue_date}`, en: ` in ${c.issue_date}`, ca: ` el ${c.issue_date}` } : { es: '', en: '', ca: '' };
   return {
     id,
     kind: 'certification',
     title: sameAll(c.name),
-    scope,
-    result,
+    scope: L(
+      `Certificación de ${c.issuer}, categoría ${c.category}.`,
+      `${c.issuer} certification, category ${c.category}.`,
+      `Certificació de ${c.issuer}, categoria ${c.category}.`,
+    ),
+    result: L(
+      `Emitida por ${c.issuer}${when.es}; ${web ? 'verificable en línea' : 'certificado en archivo'}.`,
+      `Issued by ${c.issuer}${when.en}; ${web ? 'verifiable online' : 'certificate on file'}.`,
+      `Emesa per ${c.issuer}${when.ca}; ${web ? 'verificable en línia' : 'certificat en fitxer'}.`,
+    ),
     ...(c.issue_date ? { year: c.issue_date } : {}),
     issuer: c.issuer,
     sources: [
       {
-        label: c.credential_url.startsWith('https://')
+        label: web
           ? L('Credencial verificable', 'Verifiable credential', 'Credencial verificable')
           : L('Certificado (archivo)', 'Certificate (file)', 'Certificat (fitxer)'),
         href: c.credential_url,
@@ -585,18 +603,19 @@ function certCase(
   };
 }
 
-function experienceCase(
+export function experienceCase(
   id: string,
   index: number,
   scope: Localized,
   result: Localized,
   extra: Partial<Case> = {},
+  list: readonly (typeof experiences)[number][] = experiences,
 ): Case {
-  const x = experiences[index];
+  const x = list[index];
   if (!x) throw new Error(`experience.ts: falta el puesto ${index}`);
   const start = x.startDateISO.slice(0, 4);
   const end = x.endDateISO?.slice(0, 4);
-  const sources: CaseSource[] = [cvSource, linkedinSource];
+  const sources: CaseSource[] = [...cvSources, linkedinSource];
   if (x.link) sources.unshift({ label: x.link.label, href: x.link.url, kind: 'repo' });
   const title: Localized = {
     es: `${x.role.es} · ${x.company}`,
@@ -617,16 +636,22 @@ function experienceCase(
   };
 }
 
-function projectCase(
+export function projectCase(
   id: string,
   projectId: number,
   result: Localized,
   extra: Partial<Case> = {},
+  data: { es: readonly ProjectRecord[]; en: readonly { id: number; summary: string }[]; ca: readonly { id: number; summary: string }[] } = {
+    es: projectsData,
+    en: projectsEn,
+    ca: projectsCa,
+  },
 ): Case {
-  const p = projectById(projectId);
+  const p = data.es.find((x) => x.id === projectId);
+  if (!p) throw new Error(`projects.es.json: falta la id ${projectId}`);
   if (!p.repo_url) throw new Error(`projects.es.json: ${p.title} no tiene repositorio`);
-  const en = projectsEn.find((x) => x.id === projectId);
-  const ca = projectsCa.find((x) => x.id === projectId);
+  const en = data.en.find((x) => x.id === projectId);
+  const ca = data.ca.find((x) => x.id === projectId);
   const scope: Localized = { es: p.summary, en: en?.summary ?? p.summary, ca: ca?.summary ?? p.summary };
   const sources: CaseSource[] = [
     { label: L('Repositorio en GitHub', 'GitHub repository', 'Repositori a GitHub'), href: p.repo_url, kind: 'repo' },
@@ -647,9 +672,7 @@ function projectCase(
   };
 }
 
-const dewiYear = SITE.awards[0].year;
-
-/** Contenido sustantivo de E-01..E-16 (las herramientas E-17..E-20 viven en skills). */
+/** Puestos, certificaciones, proyectos y premio del sitio, con datos de sus fuentes. */
 export const cases: Case[] = [
   experienceCase(
     'dagram-analista-ciberseguridad',
@@ -694,104 +717,13 @@ export const cases: Case[] = [
       "La majoria d'incidències resoltes en menys de 24 hores.",
     ),
   ),
-  certCase(
-    'azure-ai-fundamentals',
-    2,
-    L(
-      'Conceptos de IA y aprendizaje automático y servicios de Azure AI.',
-      'AI and machine learning concepts and Azure AI services.',
-      "Conceptes d'IA i aprenentatge automàtic i serveis d'Azure AI.",
-    ),
-    L(
-      'Insignia de Microsoft verificable en Credly.',
-      'Microsoft badge verifiable on Credly.',
-      'Insígnia de Microsoft verificable a Credly.',
-    ),
-  ),
-  certCase(
-    'fortinet-nse',
-    1,
-    L(
-      'Programa de certificación en seguridad de red de Fortinet.',
-      'Fortinet network security certification program.',
-      'Programa de certificació en seguretat de xarxa de Fortinet.',
-    ),
-    L(
-      'Insignias de Fortinet verificables en mi perfil público de Credly.',
-      'Fortinet badges verifiable on my public Credly profile.',
-      'Insígnies de Fortinet verificables al meu perfil públic de Credly.',
-    ),
-  ),
-  certCase(
-    'trend-vision-one-platform-advanced',
-    3,
-    L(
-      'Uso avanzado de la plataforma Vision One (XDR) de TrendAI.',
-      'Advanced use of the TrendAI Vision One (XDR) platform.',
-      "Ús avançat de la plataforma Vision One (XDR) de TrendAI.",
-    ),
-    L(
-      'Certificado de TrendAI en PDF; es la plataforma que uso a diario en el SOC.',
-      'TrendAI certificate as a PDF; the platform I use daily in the SOC.',
-      "Certificat de TrendAI en PDF; és la plataforma que faig servir cada dia al SOC.",
-    ),
-  ),
-  certCase(
-    'tryhackme-pre-security',
-    4,
-    L(
-      'Ruta de introducción a la ciberseguridad de TryHackMe.',
-      'TryHackMe introductory cybersecurity path.',
-      "Ruta d'introducció a la ciberseguretat de TryHackMe.",
-    ),
-    L(
-      'Certificado de TryHackMe en PDF, emitido en 2023.',
-      'TryHackMe certificate as a PDF, issued in 2023.',
-      'Certificat de TryHackMe en PDF, emès el 2023.',
-    ),
-  ),
-  certCase(
-    'fortigate-7-6-operator',
-    34,
-    L(
-      'Operación de firewalls FortiGate 7.6.',
-      'Operating FortiGate 7.6 firewalls.',
-      'Operació de tallafocs FortiGate 7.6.',
-    ),
-    L(
-      'Insignia de Fortinet verificable en Credly.',
-      'Fortinet badge verifiable on Credly.',
-      'Insígnia de Fortinet verificable a Credly.',
-    ),
-  ),
-  certCase(
-    'vision-one-identity-security',
-    25,
-    L(
-      'Seguridad de identidades en la plataforma Vision One.',
-      'Identity security on the Vision One platform.',
-      "Seguretat d'identitats a la plataforma Vision One.",
-    ),
-    L(
-      'Certificado de TrendAI en PDF.',
-      'TrendAI certificate as a PDF.',
-      'Certificat de TrendAI en PDF.',
-    ),
-  ),
-  certCase(
-    'cambridge-first-b2',
-    11,
-    L(
-      'Inglés de nivel B2 del marco europeo.',
-      'English at CEFR level B2.',
-      "Anglès de nivell B2 del marc europeu.",
-    ),
-    L(
-      'Certificado de Cambridge English (imagen), emitido en 2025.',
-      'Cambridge English certificate (image), issued in 2025.',
-      'Certificat de Cambridge English (imatge), emès el 2025.',
-    ),
-  ),
+  certCase('azure-ai-fundamentals', 2),
+  certCase('fortinet-nse', 1),
+  certCase('trend-vision-one-platform-advanced', 3),
+  certCase('tryhackme-pre-security', 4),
+  certCase('fortigate-7-6-operator', 34),
+  certCase('vision-one-identity-security', 25),
+  certCase('cambridge-first-b2', 11),
   projectCase(
     'dewi-app',
     2,
@@ -802,8 +734,8 @@ export const cases: Case[] = [
     ),
     {
       kind: 'award',
-      year: dewiYear,
-      issuer: 'Hackathon TecnoCampus',
+      year: dewiAward.year,
+      issuer: dewiAward.name.replace(/^.*?(Hackathon .+)$/, '$1'),
       featured: true,
     },
   ),
@@ -811,9 +743,9 @@ export const cases: Case[] = [
     'crem-report-generator',
     8,
     L(
-      'Genera el informe mensual de seguridad que antes se hacía a mano.',
-      'Generates the monthly security report that used to be built by hand.',
-      "Genera l'informe mensual de seguretat que abans es feia a mà.",
+      'Enriquece los CVE con NVD, CISA KEV y EPSS y los muestra en un dashboard de escritorio.',
+      'Enriches CVEs with NVD, CISA KEV and EPSS and shows them in a desktop dashboard.',
+      'Enriqueix els CVE amb NVD, CISA KEV i EPSS i els mostra en un dashboard d’escriptori.',
     ),
     { featured: true },
   ),
@@ -879,8 +811,11 @@ export interface CaseCounts {
 }
 
 /** Cifras de la portada, calculadas de los datos reales. `now` solo para tests. */
-export function caseCounts(now: Date = new Date()): CaseCounts {
-  const published = (postsEs as { published_at?: string }[]).filter((p) => {
+export function caseCounts(
+  now: Date = new Date(),
+  posts: readonly { published_at?: string }[] = postsEs,
+): CaseCounts {
+  const published = posts.filter((p) => {
     if (!p.published_at) return false;
     const t = Date.parse(p.published_at.replace(' ', 'T') + 'Z');
     return Number.isFinite(t) && t <= now.getTime();

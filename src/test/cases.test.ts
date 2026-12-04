@@ -8,6 +8,9 @@ import {
   featuredCases,
   caseHref,
   caseCounts,
+  certCase,
+  experienceCase,
+  projectCase,
   evidence,
   CASE_KINDS,
   type Case,
@@ -121,5 +124,50 @@ describe('helpers', () => {
       posts: posts.length,
     });
     expect(caseCounts(new Date('2000-01-01T00:00:00Z')).posts).toBe(0);
+  });
+});
+
+describe('builders con datos sinteticos', () => {
+  const L = { es: 'x', en: 'x', ca: 'x' };
+  const cert = { id: 1, name: 'N', issuer: 'I', issue_date: '2026', credential_url: 'https://a.b/c', logo_url: null, category: 'Cat' };
+  const proj = { id: 1, title: 'P', summary: 'sum', repo_url: 'https://github.com/x/p', demo_url: null, stack: ['A'] } as never;
+
+  it('experienceCase y projectCase lanzan si falta el dato', () => {
+    expect(() => experienceCase('x', 99, L, L)).toThrow(/falta el puesto/);
+    expect(() => projectCase('x', 9999, L)).toThrow(/falta la id/);
+    expect(() => projectCase('x', 1, L, {}, { es: [{ ...(proj as object), repo_url: null } as never], en: [], ca: [] })).toThrow(/no tiene repositorio/);
+    expect(() => certCase('x', 9999)).toThrow(/falta la id/);
+  });
+
+  it('certCase sin issue_date no inventa ano y usa fichero si no es https', () => {
+    const c = certCase('x', 1, {}, [{ ...cert, issue_date: '', credential_url: '/certificaciones/a.pdf' }] as never);
+    expect(c.year).toBeUndefined();
+    expect(c.sources[0].kind).toBe('file');
+    expect(c.result.es).not.toMatch(/\d{4}/);
+  });
+
+  it('projectCase cae al resumen en espanol si no hay en/ca y marca caFromEs; si hay, no', () => {
+    const solo = projectCase('x', 1, L, {}, { es: [proj], en: [], ca: [] });
+    expect(solo.scope).toEqual({ es: 'sum', en: 'sum', ca: 'sum' });
+    expect(solo.caFromEs).toBe(true);
+    const con = projectCase('x', 1, L, {}, {
+      es: [proj],
+      en: [{ id: 1, summary: 'sum en' }],
+      ca: [{ id: 1, summary: 'sum ca' }],
+    });
+    expect(con.scope).toEqual({ es: 'sum', en: 'sum en', ca: 'sum ca' });
+    expect(con.caFromEs).toBeUndefined();
+  });
+
+  it('caseCounts ignora posts sin published_at, con fecha no valida o futuros', () => {
+    const now = new Date('2026-06-01T00:00:00Z');
+    const posts = [
+      { published_at: '2026-01-01 10:00:00' },
+      { published_at: '' },
+      {},
+      { published_at: 'no es fecha' },
+      { published_at: '2027-01-01 00:00:00' },
+    ];
+    expect(caseCounts(now, posts).posts).toBe(1);
   });
 });

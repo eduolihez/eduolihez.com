@@ -18,8 +18,10 @@ import CertRow from './CertRow.astro';
 
 interface Props {
   lang: Lang;
+  /** Numero de seccion (el de la navegacion). */
+  n?: string;
 }
-const { lang } = Astro.props;
+const { lang, n = '04' } = Astro.props;
 const t = useTranslations(lang);
 
 const apiUrl = '/data/certifications.json';
@@ -37,77 +39,74 @@ const FEATURED = 8;
 
 const pick = <T,>(es: T, ca: T, en: T): T => (lang === 'es' ? es : lang === 'ca' ? ca : en);
 
+// Rotulo de la cifra (la tarea 08 lo pasa a ui.ts).
+const countLabel = pick('credenciales y cursos', 'credencials i cursos', 'credentials and courses');
+
 const labels = {
   loading: t('certs.loading'),
   error: t('certs.error'),
   empty: t('certs.empty'),
-  countLabel: t('certs.count.label'),
+  countLabel,
   verify: t('certs.verify'),
   newTab: t('cases.newTab'),
 };
 ---
 
-<section id="certificaciones" class="border-b border-bg-border py-14 sm:py-16">
-  <div class="container-page">
-    <div class="sec-head">
-      <h2 class="section-title">{t('certs.title')}</h2>
-      <p class="section-subtitle">{t('certs.subtitle')}</p>
-      <p class="mt-3 text-sm text-text-muted">
-        <span id="certs-counter" class="font-mono font-semibold tabular-nums text-text" data-target="0">{ssrCerts.length}</span>
-        {labels.countLabel}
-      </p>
-    </div>
 
-    <StatusPanel
-      id="certs-status"
-      class="mb-6 hidden"
-      loadingText={t('certs.loading')}
-      retryText={t('status.retry')}
-    />
+<section id="certificaciones" class="certs-sec" aria-labelledby="certificaciones-title">
+  <header class="sec-head">
+    <p class="sec-no">{n}</p>
+    <h2 id="certificaciones-title" class="sec-title">{t('certs.title')}</h2>
+    <p class="sec-aside">
+      {t('certs.subtitle')}
+      <span class="certs-count mono-data">
+        <span id="certs-counter" class="certs-count__n" data-target="0">{ssrCerts.length}</span>
+        {countLabel}
+      </span>
+    </p>
+  </header>
 
-    {!ssrCerts.length && (
-      <noscript><p class="status-panel mb-6 border-dashed">{t('certs.empty')}</p></noscript>
-    )}
+  <StatusPanel
+    id="certs-status"
+    class="certs-status hidden"
+    loadingText={t('certs.loading')}
+    retryText={t('status.retry')}
+  />
 
-    <!-- Lista densa: los destacados (orden de la API) arriba, el resto plegado. -->
-    <div class="certs-body">
-      <div
-        id="certs-grid"
-        class="border-t border-bg-border bg-bg-card"
-        data-api={apiUrl}
-        data-labels={JSON.stringify(labels)}
-      >
-        {ssrCerts.slice(0, FEATURED).map((c) => <CertRow cert={c} newTab={labels.newTab} />)}
-        {
-          ssrCerts.length > FEATURED && (
-            <details class="certs-more">
-              <summary class="certs-more-summary">
-                {pick('Ver todas', 'Veure-les totes', 'Show all')} ({ssrCerts.length})
-              </summary>
-              {ssrCerts.slice(FEATURED).map((c) => <CertRow cert={c} newTab={labels.newTab} />)}
-            </details>
-          )
-        }
-      </div>
-    </div>
+  {!ssrCerts.length && (
+    <noscript><p class="status-panel certs-status border-dashed">{t('certs.empty')}</p></noscript>
+  )}
 
-    <div id="certs-load-more-container" class="mt-6 hidden justify-center">
-      <button id="certs-load-more-btn" type="button" class="btn-ghost min-h-11 cursor-pointer">
-        <span>{pick('Ver todas', 'Veure-les totes', 'Show all')}</span>
-      </button>
-    </div>
-
-    <div class="mt-8 flex justify-center">
-      <a
-        href="https://www.credly.com/users/eduolihez"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="project-link"
-      >
-        {t('certs.credly')}
-      </a>
+  <!-- Filas a todo el ancho: los destacados (orden de la API) arriba, el resto plegado.
+       initCerts() las repinta con makeCertRow() (mismo marcado): por eso los
+       estilos de fila van con :global bajo #certs-grid. -->
+  <div class="certs-body">
+    <div id="certs-grid" data-api={apiUrl} data-labels={JSON.stringify(labels)}>
+      {ssrCerts.slice(0, FEATURED).map((c) => <CertRow cert={c} newTab={labels.newTab} />)}
+      {
+        ssrCerts.length > FEATURED && (
+          <details class="certs-more">
+            <summary class="certs-more-summary mono-data">
+              {pick('Ver todas', 'Veure-les totes', 'Show all')} ({ssrCerts.length})
+            </summary>
+            {ssrCerts.slice(FEATURED).map((c) => <CertRow cert={c} newTab={labels.newTab} />)}
+          </details>
+        )
+      }
     </div>
   </div>
+
+  <div id="certs-load-more-container" class="certs-load hidden">
+    <button id="certs-load-more-btn" type="button" class="certs-load__btn mono-data">
+      <span>{pick('Ver todas', 'Veure-les totes', 'Show all')}</span>
+    </button>
+  </div>
+
+  <p class="certs-credly mono-data">
+    <a href="https://www.credly.com/users/eduolihez" target="_blank" rel="noopener noreferrer">
+      {t('certs.credly')}<span class="sr-only"> {t('cases.newTab')}</span>
+    </a>
+  </p>
 </section>
 
 <script>
@@ -115,3 +114,174 @@ const labels = {
   initCerts();
   document.addEventListener('astro:page-load', initCerts);
 </script>
+
+<style>
+  .certs-sec {
+    position: relative;
+    padding: clamp(64px, 8vw, 120px) var(--m) 40px;
+    scroll-margin-top: 56px;
+  }
+  .certs-sec .sec-title {
+    font-size: min(var(--fs-sec), 160px);
+  }
+  .certs-count {
+    display: block;
+    margin-top: 10px;
+    color: var(--text);
+  }
+  .certs-count__n {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .certs-status {
+    margin-top: 24px;
+  }
+  .certs-body {
+    margin-top: clamp(32px, 4vw, 56px);
+    border-bottom: 1px solid var(--text);
+  }
+
+  /* --- Fila: monograma en mono, nombre en grande, emisor y ano a la derecha. */
+  #certs-grid :global(.cert-row) {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    align-items: baseline;
+    min-height: 0;
+    padding: 14px 0 16px;
+    border-top: 1px solid var(--text);
+    border-bottom: 0;
+    color: var(--text);
+    text-decoration: none;
+  }
+  #certs-grid :global(.cert-row > .min-w-0) {
+    display: contents;
+  }
+  #certs-grid :global(.cert-badge) {
+    grid-column: 1 / 2;
+    width: auto;
+    height: auto;
+    padding-left: 10px;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: var(--fs-data);
+    letter-spacing: 0;
+    justify-content: flex-start;
+  }
+  #certs-grid :global(.cert-name) {
+    grid-column: 2 / 10;
+    grid-row: 1;
+    display: block;
+    padding-left: 10px;
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.2vw, 34px);
+    line-height: 1;
+    font-weight: 700;
+    font-stretch: 72%;
+    letter-spacing: -0.005em;
+    color: inherit;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+  #certs-grid :global(.cert-meta) {
+    grid-column: 10 / 13;
+    grid-row: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px 12px;
+    margin: 0;
+    padding: 0 10px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-data);
+    color: var(--text-muted);
+    text-align: right;
+  }
+  #certs-grid :global(.cert-issuer) {
+    padding: 0;
+    border: 0;
+    font-size: inherit;
+    color: inherit;
+    white-space: normal;
+  }
+  #certs-grid :global(.cert-year) {
+    font-size: inherit;
+    color: inherit;
+  }
+  #certs-grid :global(a.cert-row:hover),
+  #certs-grid :global(a.cert-row:focus-visible) {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  #certs-grid :global(a.cert-row:hover .cert-name),
+  #certs-grid :global(a.cert-row:hover .cert-meta),
+  #certs-grid :global(a.cert-row:hover .cert-badge),
+  #certs-grid :global(a.cert-row:focus-visible .cert-name),
+  #certs-grid :global(a.cert-row:focus-visible .cert-meta),
+  #certs-grid :global(a.cert-row:focus-visible .cert-badge) {
+    color: var(--on-accent);
+  }
+  #certs-grid :global(a.cert-row:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+  #certs-grid :global(.certs-more-summary) {
+    justify-content: flex-start;
+    padding: 0 10px;
+    border-top: 1px solid var(--text);
+    border-bottom: 0;
+    font-size: 15px;
+    color: var(--accent);
+  }
+
+  .certs-load {
+    justify-content: flex-start;
+    margin-top: 0;
+  }
+  .certs-load__btn,
+  .certs-credly a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 15px;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .certs-credly {
+    margin-top: 18px;
+    text-align: right;
+  }
+  .certs-credly a:hover,
+  .certs-load__btn:hover {
+    color: var(--text);
+  }
+
+  @media (max-width: 760px) {
+    .certs-sec .sec-title {
+      font-size: min(var(--fs-sec), 19vw);
+    }
+    #certs-grid :global(.cert-row) {
+      row-gap: 8px;
+    }
+    #certs-grid :global(.cert-badge) {
+      padding-left: 8px;
+    }
+    #certs-grid :global(.cert-meta) {
+      grid-column: 2 / -1;
+      padding: 0 8px;
+    }
+    #certs-grid :global(.cert-name) {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      padding: 0 8px;
+    }
+    .certs-credly {
+      text-align: left;
+    }
+  }
+</style>

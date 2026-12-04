@@ -27,6 +27,7 @@ const brand = SITE.name.split(' ').slice(0, 2).join(' ');
 const nav = [
   { href: `${base}#blog`, label: t('nav.blog') },
   { href: `${base}#casos`, label: t('nav.cases') },
+  { href: `${base}#proyectos`, label: t('nav.projects') },
   { href: `${base}#experiencia`, label: t('nav.experience') },
   { href: `${base}#certificaciones`, label: t('nav.certifications') },
   { href: `${base}#habilidades`, label: t('nav.skills') },
@@ -34,11 +35,12 @@ const nav = [
   { href: `${base}#contacto`, label: t('nav.contact') },
 ];
 
-// Barra de escritorio: cinco enlaces como maximo. Habilidades y FAQ siguen a
-// un Ctrl+K de distancia (paleta) y en el menu movil.
-const DESKTOP_HIDDEN = new Set([`${base}#habilidades`, `${base}#faq`]);
-// Numero de seccion = orden en la portada (00 es el hero), igual en la
-// barra y en el menu movil aunque la barra omita alguna.
+// Barra de escritorio: cinco enlaces como maximo (las ocho no caben a 1024
+// ni a 1440). Proyectos, Habilidades y FAQ siguen a un Ctrl+K de distancia
+// (paleta) y en el menu movil. La barra va sin numeros para no saltarselos.
+const DESKTOP_HIDDEN = new Set([`${base}#proyectos`, `${base}#habilidades`, `${base}#faq`]);
+// Numero de seccion = orden en la portada (00 es el hero), el mismo que el
+// .sec-no de cada seccion: 01 Blog ... 08 Contacto.
 const numbered = nav.map((item, i) => ({ ...item, n: String(i + 1).padStart(2, '0') }));
 const desktopNav = numbered.filter((item) => !DESKTOP_HIDDEN.has(item.href));
 
@@ -65,10 +67,7 @@ const langLinks: { code: Lang; href: string }[] = [
       {
         desktopNav.map((item) => (
           <li>
-            <a href={item.href}>
-              <span class="n" aria-hidden="true">{item.n}</span>
-              {item.label}
-            </a>
+            <a href={item.href}>{item.label}</a>
           </li>
         ))
       }

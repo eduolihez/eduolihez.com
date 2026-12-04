@@ -14,8 +14,10 @@ import { safeUrl } from '../scripts/shared';
 
 interface Props {
   lang: Lang;
+  /** Numero de seccion (el de la navegacion). */
+  n?: string;
 }
-const { lang } = Astro.props;
+const { lang, n = '03' } = Astro.props;
 const t = useTranslations(lang);
 const items = (await fetchProjectSummaries(lang))
   .filter((p) => p.title && safeUrl(p.repo_url))
@@ -33,6 +35,7 @@ const items = (await fetchProjectSummaries(lang))
 
 <section id="proyectos" class="code-sec" aria-labelledby="proyectos-title">
   <header class="code-head">
+    <p class="sec-no">{n}</p>
     <h2 id="proyectos-title" class="code-title">{t('projects.title')}</h2>
     <p class="code-sub">{t('projects.subtitle')}</p>
   </header>

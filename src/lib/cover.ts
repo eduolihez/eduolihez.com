@@ -24,7 +24,7 @@ const PAD = 64;
 // en Node durante el build, fuera del navegador, asi que no hay CSS del que
 // leer var(--color-*).
 const COLORS = {
-  bg: '#0c0f14',
+  bg: '#14110e',
   bgCard: '#121720',
   border: '#262e3b',
   textTitle: '#eef1f5',

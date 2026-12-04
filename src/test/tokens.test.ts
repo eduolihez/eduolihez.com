@@ -81,20 +81,23 @@ describe('tokens.css: bloques', () => {
   it('claro y oscuro declaran el mismo conjunto de tokens', () => {
     expect(Object.keys(darkAttr).sort()).toEqual(Object.keys(light).sort());
   });
-  it('incluye los tokens de marcador, tinta y familias de la tabla', () => {
-    for (const k of [
-      '--mark',
-      '--mark-soft',
-      '--on-mark',
-      '--ink',
-      '--fam-exp',
-      '--fam-cert',
-      '--fam-proj',
-      '--fam-tool',
-      '--on-fam',
-    ]) {
+  it('incluye los tokens de marcador, tinta y estados', () => {
+    for (const k of ['--mark', '--mark-soft', '--on-mark', '--ink', '--danger', '--warn', '--oss', '--wip', '--closed']) {
       expect(light[k], k).toBeDefined();
     }
+  });
+  it('paleta A «Informe»: papel calido y acento ambar en claro', () => {
+    expect(light['--bg']).toBe('#fbf9f4');
+    expect(light['--accent']).toBe('#8a4f00');
+    expect(darkAttr['--accent']).toBe('#f0b35a');
+  });
+  // TEMP 03: las familias de la tabla siguen definidas hasta que la tarea 03
+  // retire los bloques que las usan; entonces se borra este test y sus pares.
+  it('TEMP 03: conserva --fam-* y --on-fam como alias', () => {
+    for (const k of ['--fam-exp', '--fam-cert', '--fam-proj', '--fam-tool', '--on-fam']) {
+      expect(light[k], k).toBeDefined();
+    }
+    expect(css).toMatch(/TEMP 03/);
   });
   it('--ink es la misma tinta en ambos temas', () => {
     expect(darkAttr['--ink']).toBe(light['--ink']);
@@ -124,7 +127,23 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
     // Texto seleccionado y opcion activa de la paleta.
     ['--text', '--selection'],
     ['--text-title', '--accent-soft'],
-    // Celdas de la tabla: texto blanco sobre cada familia.
+    ['--accent', '--accent-soft'],
+    ['--accent-hover', '--bg'],
+    ['--accent-hover', '--bg-soft'],
+    // Estados (errores, avisos, etiquetas de proyecto).
+    ['--danger', '--bg'],
+    ['--danger', '--bg-soft'],
+    ['--warn', '--bg'],
+    ['--warn', '--bg-soft'],
+    ['--oss', '--bg'],
+    ['--oss', '--bg-soft'],
+    ['--wip', '--bg'],
+    ['--wip', '--bg-soft'],
+    ['--closed', '--bg'],
+    ['--closed', '--bg-soft'],
+    // Marcador (tinta invertida) sobre su fondo suave.
+    ['--text', '--mark-soft'],
+    // TEMP 03: celdas de la tabla, texto blanco sobre cada familia.
     ['--on-fam', '--fam-exp'],
     ['--on-fam', '--fam-cert'],
     ['--on-fam', '--fam-proj'],

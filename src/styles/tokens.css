@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Tokens de diseno "Tabla periodica de pruebas". Una sola fuente de verdad
-   para el tema claro y el oscuro.
+   Tokens de diseno, direccion A «Informe». Una sola fuente de verdad para el
+   tema claro y el oscuro.
 
    Resolucion del tema (por orden):
      1. <html data-theme="light|dark">  -> eleccion explicita (public/theme-init.js
@@ -8,47 +8,48 @@
      2. Sin atributo                    -> prefers-color-scheme del sistema.
    Por defecto manda el sistema; el boton solo guarda una eleccion si se pulsa.
 
-   Mundo: fondo blanco frio / tinta casi negra, bordes de 1 px, sin sombras
-   difusas ni degradados. Las cuatro familias (--fam-*) son el relleno de las
-   celdas de la tabla, siempre con texto --on-fam (>= 4.5:1).
+   Mundo: papel calido / tinta casi negra calida, un solo acento ambar, bordes
+   de 1 px, esquinas rectas, sin sombras ni degradados.
 
-   Contraste (lo comprueba src/test/tokens.test.ts): texto, acento y apagados
-   >= 4.5:1 sobre --bg, --bg-soft y --bg-card; --on-fam sobre cada familia
-   >= 4.5:1; --on-mark sobre --mark >= 7:1.
-   --mark ya no es amarillo: queda como relleno de tinta invertida (el mismo
-   par que el boton primario) porque aun lo usan Hero, Experience,
-   ProjectLanding, Announcement y projects.ts.
+   Contraste (lo comprueba src/test/tokens.test.ts): texto, acento, apagados y
+   estados >= 4.5:1 sobre --bg, --bg-soft y --bg-card; --on-accent sobre
+   --accent >= 4.5:1; --on-mark sobre --mark >= 7:1; --control-border >= 3:1.
+   --mark es tinta invertida (mismo par que el boton primario); aun lo usan
+   Hero, Experience, ProjectLanding, Announcement y projects.ts.
    --ink es la tinta fija de las bandas de portada (igual en ambos temas).
+   --fam-* y --on-fam ya no son parte del sistema: alias TEMP 03 hasta que la
+   tarea 03 retire la tabla.
    --shadow-card y --glow quedan a cero: la profundidad es un borde de 1 px.
    Se publican como utilidades de Tailwind en global.css (@theme inline).
    ========================================================================== */
 
 :root {
-  --bg: #ffffff;
-  --bg-soft: #f1f3f6;
-  --bg-card: #ffffff;
-  --bg-border: #cdd2da;
-  --bg-border-hover: #aab1bd;
-  --control-border: #6b7584;
+  --bg: #fbf9f4;
+  --bg-soft: #f2eee5;
+  --bg-card: #fbf9f4;
+  --bg-border: #d9d3c7;
+  --bg-border-hover: #bdb5a6;
+  --control-border: #7a7266;
 
-  --text: #12161c;
-  --text-title: #12161c;
-  --text-muted: #454d5a;
-  --text-faint: #5b6472;
+  --text: #1a1714;
+  --text-title: #1a1714;
+  --text-muted: #54504a;
+  --text-faint: #6b655c;
 
-  --accent: #1f3faf;
-  --accent-hover: #17308a;
-  --accent-soft: #e6ebfa;
+  --accent: #8a4f00;
+  --accent-hover: #6e3f00;
+  --accent-soft: #f5e6cc;
   --on-accent: #ffffff;
 
-  --mark: #12161c;
-  --mark-hover: #2a313c;
-  --mark-soft: #f1f3f6;
-  --on-mark: #ffffff;
+  --mark: #1a1714;
+  --mark-hover: #35302a;
+  --mark-soft: #f2eee5;
+  --on-mark: #fbf9f4;
 
-  --ink: #12161c;
-  --on-ink: #ffffff;
+  --ink: #1a1714;
+  --on-ink: #fbf9f4;
 
+  /* TEMP 03: familias de la tabla, fuera del sistema; se borran en la tarea 03. */
   --fam-exp: #1f3faf;
   --fam-cert: #0b6b63;
   --fam-proj: #9a4b0a;
@@ -64,42 +65,43 @@
   --wip: #8f5608;
   --closed: #1b5cc0;
 
-  --scrim: rgb(18 22 28 / 0.55);
-  --grid-line: rgb(18 22 28 / 0.055);
+  --scrim: rgb(26 23 20 / 0.55);
+  --grid-line: rgb(26 23 20 / 0.055);
   --glow: transparent;
   --shadow-card: none;
-  --selection: #cfdcff;
+  --selection: #f3dcb4;
 
   color-scheme: light;
 }
 
 /* --- Oscuro --------------------------------------------------------------- */
 :root[data-theme='dark'] {
-  --bg: #0c0f14;
-  --bg-soft: #121720;
-  --bg-card: #0c0f14;
-  --bg-border: #262e3b;
-  --bg-border-hover: #3a4456;
-  --control-border: #6b778a;
+  --bg: #14110e;
+  --bg-soft: #1d1914;
+  --bg-card: #14110e;
+  --bg-border: #332d25;
+  --bg-border-hover: #4a4237;
+  --control-border: #857b6d;
 
-  --text: #eef1f5;
-  --text-title: #eef1f5;
-  --text-muted: #a6b0be;
-  --text-faint: #8a95a5;
+  --text: #efeae0;
+  --text-title: #efeae0;
+  --text-muted: #b5ada0;
+  --text-faint: #9a9184;
 
-  --accent: #9db4ff;
-  --accent-hover: #c0cfff;
-  --accent-soft: #18234a;
-  --on-accent: #0c0f14;
+  --accent: #f0b35a;
+  --accent-hover: #f6c987;
+  --accent-soft: #3a2a12;
+  --on-accent: #14110e;
 
-  --mark: #eef1f5;
+  --mark: #efeae0;
   --mark-hover: #ffffff;
-  --mark-soft: #121720;
-  --on-mark: #0c0f14;
+  --mark-soft: #1d1914;
+  --on-mark: #14110e;
 
-  --ink: #12161c;
-  --on-ink: #ffffff;
+  --ink: #1a1714;
+  --on-ink: #fbf9f4;
 
+  /* TEMP 03: familias de la tabla, fuera del sistema; se borran en la tarea 03. */
   --fam-exp: #2f52d6;
   --fam-cert: #0e7a70;
   --fam-proj: #a8530a;
@@ -115,11 +117,11 @@
   --wip: #f59e0b;
   --closed: #60a5fa;
 
-  --scrim: rgb(3 5 8 / 0.72);
-  --grid-line: rgb(238 241 245 / 0.045);
+  --scrim: rgb(5 4 3 / 0.72);
+  --grid-line: rgb(239 234 224 / 0.045);
   --glow: transparent;
   --shadow-card: none;
-  --selection: #2b3f78;
+  --selection: #4a3818;
 
   color-scheme: dark;
 }
@@ -130,31 +132,32 @@
    tokens falla si los dos bloques oscuros dejan de ser identicos. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0c0f14;
-    --bg-soft: #121720;
-    --bg-card: #0c0f14;
-    --bg-border: #262e3b;
-    --bg-border-hover: #3a4456;
-    --control-border: #6b778a;
+    --bg: #14110e;
+    --bg-soft: #1d1914;
+    --bg-card: #14110e;
+    --bg-border: #332d25;
+    --bg-border-hover: #4a4237;
+    --control-border: #857b6d;
 
-    --text: #eef1f5;
-    --text-title: #eef1f5;
-    --text-muted: #a6b0be;
-    --text-faint: #8a95a5;
+    --text: #efeae0;
+    --text-title: #efeae0;
+    --text-muted: #b5ada0;
+    --text-faint: #9a9184;
 
-    --accent: #9db4ff;
-    --accent-hover: #c0cfff;
-    --accent-soft: #18234a;
-    --on-accent: #0c0f14;
+    --accent: #f0b35a;
+    --accent-hover: #f6c987;
+    --accent-soft: #3a2a12;
+    --on-accent: #14110e;
 
-    --mark: #eef1f5;
+    --mark: #efeae0;
     --mark-hover: #ffffff;
-    --mark-soft: #121720;
-    --on-mark: #0c0f14;
+    --mark-soft: #1d1914;
+    --on-mark: #14110e;
 
-    --ink: #12161c;
-    --on-ink: #ffffff;
+    --ink: #1a1714;
+    --on-ink: #fbf9f4;
 
+    /* TEMP 03: familias de la tabla, fuera del sistema; se borran en la tarea 03. */
     --fam-exp: #2f52d6;
     --fam-cert: #0e7a70;
     --fam-proj: #a8530a;
@@ -170,11 +173,11 @@
     --wip: #f59e0b;
     --closed: #60a5fa;
 
-    --scrim: rgb(3 5 8 / 0.72);
-    --grid-line: rgb(238 241 245 / 0.045);
+    --scrim: rgb(5 4 3 / 0.72);
+    --grid-line: rgb(239 234 224 / 0.045);
     --glow: transparent;
     --shadow-card: none;
-    --selection: #2b3f78;
+    --selection: #4a3818;
 
     color-scheme: dark;
   }

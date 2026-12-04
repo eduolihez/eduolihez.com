@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Estilos globales — estetica minimalista, tema oscuro.
+   Estilos globales — direccion A «Informe»: papel calido, serif de texto,
+   mono para datos, un acento ambar, plano.
    Tailwind aporta el grueso de los estilos (clases utilitarias en los .astro).
    Aqui: tema (@theme), fuentes (solo subset latino), base, reveal on scroll,
    modal e impresion.
@@ -72,22 +73,20 @@
 }
 
 @theme {
-  /* "Tabla periodica de pruebas": tinta casi negra sobre blanco frio, el
-     acento azul solo para enlaces y las cuatro familias (--fam-*) solo como
-     relleno de celdas. Los fallos usan --color-danger, nunca el acento. */
+  /* Direccion A «Informe»: tinta calida sobre papel, un solo acento ambar
+     (enlaces y foco de lectura). Los fallos usan --color-danger, nunca el
+     acento. Sin sombras ni degradados.
 
-  /* --- Tipografia ----------------------------------------------------- */
-  /* Dos familias web. Schibsted Grotesk se descarto para titulares: con ella
-     los woff2 latin del home sumaban ~132 KB (> 120 KB de presupuesto), asi
-     que los titulares usan Inter con mas peso y tracking negativo (ver h1-h3
-     en @layer base). Las pilas "Fallback" son las @font-face de abajo con
-     metricas ajustadas para que el cambio de fuente no mueva el layout. */
-  --font-sans: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+     --- Tipografia -----------------------------------------------------
+     Serif de texto (Source Serif 4, solo latin) para titulares y prosa;
+     JetBrains Mono solo para datos. La UI (nav, botones, campos) va en la
+     pila del sistema: Inter se retiro para que las fuentes de la portada no
+     pasen de ~95 KB (serif 51 KB + mono 40 KB). Las pilas "Fallback" son las
+     @font-face de abajo con metricas ajustadas (sin CLS al llegar el woff2). */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4 Fallback', Georgia, 'Times New Roman', serif;
+  --font-display: 'Source Serif 4 Variable', 'Source Serif 4 Fallback', Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* Se retira el serif cursivo: la variable se conserva (el marcado aun la
-     usa) pero apunta a la pila de titulares. */
-  --font-serif: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   /* Ancho maximo del contenido (~1152px) -> clase `max-w-content`. */
   --container-content: 72rem;
@@ -121,15 +120,16 @@
 /* --- Fallbacks locales con metricas de la fuente real (sin CLS) ---
    size-adjust iguala el ancho medio y ascent/descent-override la altura de
    linea, asi el texto pintado con la fuente del sistema ocupa lo mismo que
-   cuando llega el woff2 (font-display: swap). Metricas de hhea/OS2 de los
-   propios woff2: Inter 1984/-494 sobre 2048, JetBrains Mono 1020/-300 sobre
+   cuando llega el woff2 (font-display: swap). Metricas leidas de los propios
+   ficheros con @capsizecss/unpack: Source Serif 4 1036/-335 sobre 1000, ancho
+   medio 0.479 em frente a 0.446 de Georgia; JetBrains Mono 1020/-300 sobre
    1000 (monoespaciada, ancho 0.602 em frente a 0.600 de Courier New). */
 @font-face {
-  font-family: 'Inter Fallback';
-  src: local('Arial'), local('ArialMT');
-  size-adjust: 107.12%;
-  ascent-override: 90.44%;
-  descent-override: 22.52%;
+  font-family: 'Source Serif 4 Fallback';
+  src: local('Georgia');
+  size-adjust: 107.45%;
+  ascent-override: 96.42%;
+  descent-override: 31.18%;
   line-gap-override: 0%;
 }
 @font-face {
@@ -141,30 +141,32 @@
   line-gap-override: 0%;
 }
 
-/* --- Fuentes self-hosted: SOLO subconjuntos latin y latin-ext (B3) ---
+/* --- Fuentes self-hosted: SOLO subconjuntos latin (y latin-ext en la mono) ---
    Declaramos las @font-face a mano para no arrastrar cirilico/griego/vietnamita.
    El navegador solo descarga el archivo cuyo unicode-range usa la pagina. */
+/* Serif: solo latin (las tildes de ES/CA estan en latin). La cursiva se
+   descarga solo si la pagina pinta texto en cursiva; no se precarga. */
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Source Serif 4 Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+  font-weight: 200 900;
+  src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2')
     format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Inter';
-  font-style: normal;
+  font-family: 'Source Serif 4 Variable';
+  font-style: italic;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2')
+  font-weight: 200 900;
+  src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2')
     format('woff2-variations');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'JetBrains Mono';
@@ -197,28 +199,33 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Titulares: Inter 800 y apretada (suelo de tracking -0.04em). El mono
-     queda solo para metadato (IDs de evidencia, fechas, cifras). */
+  /* Titulares: serif seminegrita con tracking casi neutro (la serif no
+     necesita apretarse). El mono queda solo para datos (fechas, cifras). */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.035em;
+    font-weight: 600;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   h3 {
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.005em;
   }
-  /* El cuerpo de un articulo se lee mejor en sans. */
-  .prose h2,
-  .prose h3 {
+
+  /* UI en la pila del sistema: navegacion, botones y campos. */
+  nav,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  kbd {
     font-family: var(--font-sans);
   }
 
   body {
-    @apply bg-bg text-text font-sans antialiased;
+    @apply bg-bg text-text font-serif antialiased;
     text-rendering: optimizeLegibility;
     caret-color: var(--accent);
   }
@@ -310,24 +317,24 @@
 
   /* Encabezados de seccion. */
   .section-title {
-    @apply font-display text-2xl font-extrabold tracking-tight text-text-title sm:text-3xl;
+    @apply font-display text-2xl font-semibold tracking-tight text-text-title sm:text-3xl;
   }
   .section-subtitle {
-    @apply mt-3 max-w-2xl text-[15px] leading-relaxed text-text-muted;
+    @apply mt-3 max-w-[38rem] text-base leading-relaxed text-text-muted;
   }
 
-  /* Botones rectos de 48 px. Primario: tinta invertida (texto --bg sobre
-     --text, >= 16:1). Secundario: borde tinta de 1 px. Al pasar, subrayado;
-     el foco es el global (outline tinta de 3 px). */
+  /* Botones rectos de 48 px en la pila del sistema. Primario: tinta invertida
+     (texto --bg sobre --text, >= 16:1). Secundario: borde tinta de 1 px. Al
+     pasar, subrayado; el foco es el global (outline tinta de 3 px). */
   .btn-primary {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-none border
-           border-text bg-text px-5 text-[15px] font-bold text-bg underline-offset-4
+           border-text bg-text px-5 font-sans text-[15px] font-semibold text-bg underline-offset-4
            hover:underline;
   }
 
   .btn-ghost {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-none border
-           border-text bg-transparent px-5 text-[15px] font-bold text-text
+           border-text bg-transparent px-5 font-sans text-[15px] font-semibold text-text
            underline-offset-4 transition-colors hover:bg-bg-soft hover:underline;
   }
 
@@ -1640,8 +1647,8 @@ a.post-row:hover .post-row-title {
   margin-bottom: 0.875rem;
   font-size: 1.625rem;
   line-height: 1.25;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--color-text-title);
   scroll-margin-top: 5rem;
 }
@@ -1650,7 +1657,7 @@ a.post-row:hover .post-row-title {
   margin-bottom: 0.625rem;
   font-size: 1.25rem;
   line-height: 1.35;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--color-text-title);
 }
 .prose h4 {
@@ -2516,14 +2523,15 @@ a.post-row:hover .post-row-title {
   padding-top: 1.25rem;
   border-top: 1px solid var(--color-bg-border);
   font-size: 1.5rem;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 .prose h2:first-child {
   margin-top: 0;
 }
 .prose h3 {
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  letter-spacing: -0.005em;
 }
 .prose blockquote {
   border-left-color: var(--color-text);

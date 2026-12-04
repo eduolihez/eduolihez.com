@@ -12,8 +12,8 @@ export const THEME_STORAGE_KEY = 'theme';
 
 /** Mismos valores que --color-bg en tokens.css (barra del navegador movil). */
 const THEME_COLOR: Record<EffectiveTheme, string> = {
-  light: '#ffffff',
-  dark: '#0c0f14',
+  light: '#fbf9f4',
+  dark: '#14110e',
 };
 
 export function getStoredTheme(): ThemePreference {

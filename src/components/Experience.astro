@@ -25,7 +25,9 @@ const t = useTranslations(lang);
 // Rotulos propios del bloque (la tarea 08 los pasa a ui.ts).
 const say = <T,>(es: T, ca: T, en: T): T => (lang === 'es' ? es : lang === 'ca' ? ca : en);
 const total = caseCounts().certifications;
-const credentials = SITE.credentials;
+// Sin raya en el texto visible (test de dist): «Platform — Advanced» se pinta
+// con guion, como en certifications.json.
+const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\s*—\s*/g, ' - ') }));
 ---
 
 <section id="experiencia" class="ink-block tray-sec" aria-labelledby="experiencia-title">

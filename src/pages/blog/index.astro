@@ -65,14 +65,9 @@ const blogIndex = {
   breadcrumbName="Blog"
   blogIndex={blogIndex}
 >
-  <section class="border-b border-bg-border bg-bg-soft py-20 sm:py-28">
+  <section class="py-20 sm:py-28">
     <div class="container-page">
-      <a
-        href="/"
-        class="group mb-8 inline-flex min-h-11 items-center gap-2 font-mono text-xs text-text-muted transition hover:text-accent"
-      >
-        <span class="transition-transform group-hover:-translate-x-1">&larr;</span> Volver al inicio
-      </a>
+      <a href="/" class="back-link">Volver al inicio</a>
 
       <div class="reveal mb-12 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -81,7 +76,7 @@ const blogIndex = {
         </div>
         <a
           href="/blog/rss.xml"
-          class="inline-flex min-h-11 items-center px-1 font-mono text-xs text-text-muted underline decoration-bg-border underline-offset-4 transition hover:text-accent hover:decoration-accent"
+          class="inline-flex min-h-11 items-center px-1 text-sm text-text-muted underline decoration-bg-border underline-offset-4 transition hover:text-accent hover:decoration-accent"
         >
           RSS
         </a>

@@ -44,6 +44,8 @@ const t = {
     statusClosed: 'Código privado',
     platformChrome: 'Chrome / Chromium',
     platformFirefox: 'Firefox',
+    iconAlt: 'Icono de',
+    shotAlt: 'Captura de',
   },
   en: {
     permissions: 'Permissions and why they are requested',
@@ -62,6 +64,8 @@ const t = {
     statusClosed: 'Private code',
     platformChrome: 'Chrome / Chromium',
     platformFirefox: 'Firefox',
+    iconAlt: 'Icon for',
+    shotAlt: 'Screenshot of',
   },
   ca: {
     permissions: 'Permisos i per què es demanen',
@@ -80,6 +84,8 @@ const t = {
     statusClosed: 'Codi privat',
     platformChrome: 'Chrome / Chromium',
     platformFirefox: 'Firefox',
+    iconAlt: 'Icona de',
+    shotAlt: 'Captura de',
   },
 }[lang];
 
@@ -115,7 +121,7 @@ const moreScreenshots = app.screenshots.slice(1);
         <p class="page-lede">{pick(app.tagline, lang)}</p>
 
         <div class="app-meta">
-          <img src={app.iconPath} alt={`Icono de ${app.name}`} width="40" height="40" class="app-icon" />
+          <img src={app.iconPath} alt={`${t.iconAlt} ${app.name}`} width="40" height="40" class="app-icon" />
           <span class={`app-status ${statusClass}`}>{statusLabel}</span>
           <span>{t.platformChrome}</span>
           <span>{t.platformFirefox}</span>
@@ -145,7 +151,7 @@ const moreScreenshots = app.screenshots.slice(1);
           heroScreenshot ? (
             <img
               src={heroScreenshot}
-              alt={`Captura de ${app.name}`}
+              alt={`${t.shotAlt} ${app.name}`}
               width="1280"
               height="800"
               loading="eager"
@@ -220,7 +226,7 @@ const moreScreenshots = app.screenshots.slice(1);
           {moreScreenshots.map((src) => (
             <img
               src={src}
-              alt={`Captura de ${app.name}`}
+              alt={`${t.shotAlt} ${app.name}`}
               width="1280"
               height="800"
               loading="lazy"

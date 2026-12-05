@@ -35,7 +35,7 @@ const apiUrl = api('/api/post.php');
 >
   <article
     id="post-detail-wrapper"
-    class="border-b border-bg-border bg-bg-soft py-20 sm:py-28"
+    class="py-20 sm:py-28"
     data-api={apiUrl}
     data-lang={lang}
     data-site={SITE.shortName}
@@ -59,7 +59,7 @@ const apiUrl = api('/api/post.php');
         <header class="mb-8">
           <div class="post-head-meta mb-3">
             <time id="post-date" class="font-mono text-xs text-text-muted"></time>
-            <span id="post-read" class="hidden text-xs text-text-muted"></span>
+            <span id="post-read" class="meta-num hidden text-xs text-text-muted"></span>
             <span
               class="text-xs uppercase text-text-muted"
               >EN</span

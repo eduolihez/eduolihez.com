@@ -157,7 +157,7 @@ const itemList = {
         {
           projects.map((p) => (
             <li 
-              class="reveal flex flex-col border-t border-bg-border pt-6 pb-4 project-card-item"
+              class="reveal flex flex-col pt-6 pb-4 project-card-item"
               data-badges={p.badges.join(',')}
             >
               <div class="mb-3 flex items-baseline justify-between gap-3">
@@ -209,7 +209,7 @@ const itemList = {
               <p class="mb-5 text-sm leading-relaxed text-text-muted">{p.summary}</p>
               <ul class="mt-auto flex flex-wrap gap-1.5">
                 {p.stack.map((s) => (
-                  <li class="rounded-sm border border-bg-border bg-bg-soft/20 px-1.5 py-0.5 text-xs text-text-muted">
+                  <li class="pr-2 text-xs text-text-muted">
                     {s}
                   </li>
                 ))}

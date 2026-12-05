@@ -17,6 +17,7 @@ describe('AppPage y ProjectLanding: copy propio en catalan', () => {
     const html = await render(AppPage, { app, lang: 'ca', backHref: '/ca/', backLabel: 'Torna' });
     expect(html).toContain('Com funciona');
     expect(html).not.toContain('Cómo funciona');
+    expect(html).not.toContain('Icono de');
   });
 
   it('AppPage en es y en conserva su copy', async () => {
@@ -28,5 +29,9 @@ describe('AppPage y ProjectLanding: copy propio en catalan', () => {
     const html = await render(ProjectLanding, { app, lang: 'ca', moreHref: '/ca/', moreLabel: 'Més' });
     expect(html).toContain('Primers passos');
     expect(html).not.toContain('Primeros pasos');
+    expect(html).toContain('Et resulta útil?');
+    expect(html).not.toContain('¿Te está');
+    expect(html).toContain('alt="Icona de ');
+    expect(html).not.toContain('Icono de');
   });
 });

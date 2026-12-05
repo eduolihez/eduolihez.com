@@ -1861,16 +1861,11 @@ a.post-row:hover .post-row-title {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  margin-bottom: 1.5rem;
-  font-size: 0.875rem;
+  margin-bottom: 2.5rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--color-text-muted);
-  text-decoration: underline;
-  text-decoration-color: var(--color-bg-border-hover);
-}
-.back-link:hover {
-  color: var(--color-text-title);
-  text-decoration-color: currentColor;
+  text-decoration: none;
 }
 .page-title {
   font-weight: 800;
@@ -2497,8 +2492,7 @@ a.post-row:hover .post-row-title {
   overflow-wrap: break-word;
 }
 .page-title,
-h1.section-title,
-.error-page__title {
+h1.section-title {
   margin-bottom: 0.25em;
   font-size: clamp(64px, 9vw, 150px);
 }
@@ -2522,14 +2516,9 @@ h2.section-title,
   margin-bottom: 1rem;
   font-size: clamp(32px, 3.4vw, 52px);
 }
-/* Las cabeceras de seccion interiores usan .sec-head: el h2 ocupa la fila. */
-.sec-head > .section-title {
-  grid-column: 1 / -1;
-}
 @media (max-width: 760px) {
   .page-title,
-  h1.section-title,
-  .error-page__title {
+  h1.section-title {
     font-size: 15vw;
   }
   .post-title {
@@ -2546,11 +2535,6 @@ h2.section-title,
   font-size: clamp(19px, 1.5vw, 23px);
   line-height: 1.5;
   color: var(--text-muted);
-}
-.back-link {
-  margin-bottom: 2.5rem;
-  font-size: 1rem;
-  text-decoration: none;
 }
 .back-link:hover {
   color: var(--accent);
@@ -2669,6 +2653,7 @@ h2.section-title,
   max-width: 56rem;
 }
 .error-page__title {
+  margin-bottom: 0.25em;
   font-size: clamp(56px, 7vw, 116px);
 }
 @media (max-width: 760px) {

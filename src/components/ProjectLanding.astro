@@ -38,6 +38,8 @@ const t = {
     credit: 'Hecho por',
     creditLink: 'Eduardo Olivares',
     otherProjects: 'Ver más proyectos',
+    enjoying: '¿Te está siendo útil?',
+    iconAlt: 'Icono de',
   },
   en: {
     installed: 'Installed and ready',
@@ -51,6 +53,8 @@ const t = {
     credit: 'Made by',
     creditLink: 'Eduardo Olivares',
     otherProjects: 'See more projects',
+    enjoying: 'Enjoying it so far?',
+    iconAlt: 'Icon for',
   },
   ca: {
     installed: 'Instal·lat i a punt',
@@ -64,6 +68,8 @@ const t = {
     credit: 'Fet per',
     creditLink: 'Eduardo Olivares',
     otherProjects: 'Mira més projectes',
+    enjoying: 'Et resulta útil?',
+    iconAlt: 'Icona de',
   },
 }[lang];
 
@@ -73,7 +79,7 @@ const topFeatures = app.features.slice(0, 3);
 <section class="pt-24 pb-14 sm:pt-28 sm:pb-20">
   <div class="container-page">
     <div class="app-meta app-meta--top">
-      <img src={app.iconPath} alt={`Icono de ${app.name}`} width="40" height="40" class="app-icon" />
+      <img src={app.iconPath} alt={`${t.iconAlt} ${app.name}`} width="40" height="40" class="app-icon" />
       <span class="app-status app-status--ok">
         <Icon name="check" class="h-4 w-4" /> {t.installed}
       </span>
@@ -129,7 +135,7 @@ const topFeatures = app.features.slice(0, 3);
   <div class="container-page">
     <div class="sec-head">
       <h2 class="section-title">
-        {lang === 'en' ? 'Enjoying it so far?' : '¿Te está siendo útil?'}
+        {t.enjoying}
       </h2>
     </div>
 

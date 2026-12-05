@@ -1,6 +1,6 @@
 ---
 name: eduolihez.com
-description: Informe. Cada trabajo es un caso con título, alcance, fuentes y resultado. Papel cálido o tinta cálida, serif de texto, mono para datos, un solo acento ámbar; bordes de 1 px, esquinas rectas, sin sombras ni degradados.
+description: Informe. Cada trabajo es un caso con título, alcance, fuentes y resultado. Papel cálido o tinta cálida, Archivo para todo el texto, IBM Plex Mono para datos, un solo acento azul; bordes de 1 px, esquinas rectas, sin sombras ni degradados.
 colors:
   bg: "#fbf9f4"
   bg-soft: "#f2eee5"
@@ -10,11 +10,11 @@ colors:
   ink-text: "#1a1714"
   text-muted: "#54504a"
   text-faint: "#6b655c"
-  accent: "#8a4f00"
-  accent-hover: "#6e3f00"
-  accent-soft: "#f5e6cc"
-  on-accent: "#ffffff"
-  selection: "#f3dcb4"
+  accent: "#0027ff"
+  accent-hover: "#001dbf"
+  accent-soft: "#dce2ff"
+  on-accent: "#f0f2f2"
+  selection: "#b8c4ff"
   danger: "#b3261e"
   warn: "#8f5608"
   oss: "#0b7050"
@@ -27,11 +27,11 @@ colors:
   ink-text-dark: "#efeae0"
   text-muted-dark: "#b5ada0"
   text-faint-dark: "#9a9184"
-  accent-dark: "#f0b35a"
-  accent-hover-dark: "#f6c987"
-  accent-soft-dark: "#3a2a12"
-  on-accent-dark: "#14110e"
-  selection-dark: "#4a3818"
+  accent-dark: "#8fa2ff"
+  accent-hover-dark: "#b5c2ff"
+  accent-soft-dark: "#1c2452"
+  on-accent-dark: "#0b0c0e"
+  selection-dark: "#2b3a8c"
   danger-dark: "#f87171"
   warn-dark: "#f59e0b"
   oss-dark: "#10b981"
@@ -39,25 +39,25 @@ colors:
   ink-band: "#1a1714"
 typography:
   display:
-    fontFamily: "Source Serif 4 Variable, Source Serif 4 Fallback, Georgia, serif"
+    fontFamily: "Archivo Variable, Archivo Fallback, Arial, sans-serif"
     fontSize: "3.75rem"
     fontWeight: 600
     lineHeight: 1.05
     letterSpacing: "-0.015em"
   headline:
-    fontFamily: "Source Serif 4 Variable, Source Serif 4 Fallback, Georgia, serif"
+    fontFamily: "Archivo Variable, Archivo Fallback, Arial, sans-serif"
     fontSize: "1.875rem"
     fontWeight: 600
     lineHeight: 1.15
     letterSpacing: "-0.015em"
   title:
-    fontFamily: "Source Serif 4 Variable, Source Serif 4 Fallback, Georgia, serif"
+    fontFamily: "Archivo Variable, Archivo Fallback, Arial, sans-serif"
     fontSize: "1.1875rem"
     fontWeight: 600
     lineHeight: 1.25
     letterSpacing: "-0.005em"
   body:
-    fontFamily: "Source Serif 4 Variable, Source Serif 4 Fallback, Georgia, serif"
+    fontFamily: "Archivo Variable, Archivo Fallback, Arial, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.7
@@ -67,7 +67,7 @@ typography:
     fontWeight: 600
     lineHeight: 1.2
   label-mono:
-    fontFamily: "JetBrains Mono, JetBrains Mono Fallback, ui-monospace, monospace"
+    fontFamily: "IBM Plex Mono, IBM Plex Mono Fallback, ui-monospace, monospace"
     fontSize: "0.75rem"
     fontWeight: 500
     lineHeight: 1
@@ -114,23 +114,23 @@ components:
 
 La web se lee como un informe técnico bien maquetado. Cada trabajo de Edu es un caso con título, alcance, fuentes y resultado, igual que un informe de incidente: se entiende al hojear y cada afirmación lleva su fuente enlazada. Papel cálido en claro, tinta cálida en oscuro, texto en serif y datos en mono. Un solo color con intención: el ámbar del acento.
 
-Densidad media y tono de documento, no de escaparate. La serif (Source Serif 4) lleva titulares y prosa; la mono (JetBrains Mono) escribe solo datos (fechas, cifras, rutas, identificadores); la interfaz (navegación, botones, campos) usa la fuente del sistema. La profundidad es un borde de 1 px o una regla; no hay sombras, degradados ni blur. Las esquinas son rectas. Las identidades anteriores («Expediente» y la metáfora de celdas con familias de color y símbolos) están retiradas y sirven de anti-referencia.
+Densidad media y tono de documento, no de escaparate. Archivo (variable, condensada en titulares) lleva titulares y prosa; la mono (IBM Plex Mono) escribe solo datos (fechas, cifras, rutas, identificadores); la interfaz (navegación, botones, campos) usa la fuente del sistema. La profundidad es un borde de 1 px o una regla; no hay sombras, degradados ni blur. Las esquinas son rectas. Las identidades anteriores («Expediente» y la metáfora de celdas con familias de color y símbolos) están retiradas y sirven de anti-referencia.
 
 La web pública es modo Read en el blog y en los casos, y modo Experience en la portada; los mismos tokens sirven a ambos.
 
 **Key Characteristics:**
-- Un acento ámbar, solo para enlaces de texto y detalles de lectura. Nunca como relleno de bloque.
+- Un acento azul (#0027ff en claro, #8fa2ff en oscuro), solo para enlaces de texto y detalles de lectura. Nunca como relleno de bloque.
 - Tinta (`--text`) como color de acción: botón primario, foco, estado activo.
-- Serif para leer, mono para datos, sistema para controles.
+- Archivo para leer, mono para datos, sistema para controles.
 - Bordes de 1 px, radio 0 (2 px solo en insignias y en la paleta).
 - Claro por defecto, oscuro automático con `prefers-color-scheme` e interruptor manual; mismos nombres de token en los dos.
 
 ## Colors
 
-Neutros cálidos (papel, piedra, tinta tostada) y un acento ámbar. Los valores oscuros están en el frontmatter con sufijo `-dark`. Las ratios las comprueba `src/test/tokens.test.ts`.
+Neutros cálidos (papel, piedra, tinta tostada) y un acento azul. Los valores oscuros están en el frontmatter con sufijo `-dark`. Las ratios las comprueba `src/test/tokens.test.ts`.
 
 ### Primary
-- **Ámbar** (`accent`, `accent-dark`): enlaces de texto corrido (con subrayado), cursor de carga, opción activa de la paleta sobre `accent-soft`. Claro #8a4f00 sobre papel 6.24:1 (5.67:1 sobre `bg-soft`); oscuro #f0b35a sobre #14110e 10.12:1. Hover más profundo en claro (#6e3f00, 8.41:1) y más claro en oscuro (#f6c987, 12.20:1).
+- **Azul** (`accent`, `accent-dark`): enlaces de texto corrido (con subrayado), cursor de carga, opción activa de la paleta sobre `accent-soft`. Claro #0027ff, oscuro #8fa2ff; hover más profundo en claro (#001dbf) y más claro en oscuro (#b5c2ff). Las ratios las mide `src/test/tokens.test.ts`.
 
 ### Neutral
 - **Papel** (`bg` #fbf9f4) y **tinta noche** (`bg-dark` #14110e): fondo de página y de tarjetas. **Piedra** (`bg-soft`, `bg-soft-dark`): hover de filas, botón ghost al pasar, fondos de apoyo.
@@ -140,7 +140,7 @@ Neutros cálidos (papel, piedra, tinta tostada) y un acento ámbar. Los valores 
 - **Borde** (`border`) y **borde hover**: reglas de 1 px. Decorativos (1.42:1 claro, 1.38:1 oscuro); no delimitan controles.
 - **Borde de control** (`control-border`): campos y paleta, el único borde que delimita un control. 4.51:1 claro, 4.53:1 oscuro (WCAG 1.4.11 pide 3:1).
 - **Banda de tinta** (`ink-band` #1a1714, fija en ambos temas): franja de aviso; en oscuro lleva borde de 1 px arriba y abajo.
-- **Selección** (`selection`): ámbar pálido en claro, tostado en oscuro; el texto sobre ella queda a 13.35:1 y 9.37:1.
+- **Selección** (`selection`): azul pálido en claro (#b8c4ff), azul oscuro en oscuro (#2b3a8c).
 
 ### Estado
 - **Peligro** (`danger`): errores. 6.21:1 claro, 6.80:1 oscuro. Los fallos usan siempre este token, nunca el acento.
@@ -149,19 +149,19 @@ Neutros cálidos (papel, piedra, tinta tostada) y un acento ámbar. Los valores 
 - **Cian** y **violeta**: se publican como utilidades por piezas antiguas; no usarlos en nada nuevo.
 
 ### Named Rules
-**Acento único.** Un solo color con intención: el ámbar. Va en texto enlazado y detalles de lectura, nunca como relleno de bloque, botón o fondo de sección. Si algo necesita destacar, se destaca con peso, posición o una regla de tinta.
+**Acento único.** Un solo color con intención: el azul. Va en texto enlazado y detalles de lectura, nunca como relleno de bloque, botón o fondo de sección. Si algo necesita destacar, se destaca con peso, posición o una regla de tinta.
 
-**La acción es tinta.** Botón primario `--text` con texto `--bg`, foco con contorno `--text`. El ámbar se reserva a enlaces.
+**La acción es tinta.** Botón primario `--text` con texto `--bg`, foco con contorno `--text`. El azul se reserva a enlaces.
 
 **Par medido.** Cualquier color nuevo se mide antes: texto a 4.5:1 o más sobre `bg` y `bg-soft`, en claro y en oscuro; bordes de control a 3:1. Lo comprueba `src/test/tokens.test.ts`.
 
 ## Typography
 
-**Texto (titulares y prosa):** Source Serif 4 Variable (200 a 900, solo subconjunto latin, autoalojada) con fallback ajustado en métricas (`Source Serif 4 Fallback` sobre Georgia). Es la única fuente precargada.
-**Datos:** JetBrains Mono variable con fallback ajustado (sobre Courier New). Sin precarga; se descarga solo si la página pinta texto en mono.
-**Interfaz:** pila del sistema (`system-ui`, Segoe UI, Roboto…) para navegación, botones, campos y `kbd`. Inter se retiró para dejar las fuentes de la portada por debajo de 95 KB (serif 50.9 KB + mono 39.5 KB).
+**Texto (titulares y prosa):** Archivo variable (ejes de peso y de anchura, solo subconjunto latin, autoalojada) con fallback ajustado en métricas. Titulares condensados (anchura 62 a 72 %, peso 800) y texto a anchura 100 %.
+**Datos:** IBM Plex Mono 400 con fallback ajustado. Sin precarga; se descarga solo si la página pinta texto en mono.
+**Interfaz:** pila del sistema (`system-ui`, Segoe UI, Roboto…) para navegación, botones, campos y `kbd`. Las fuentes de la portada suman unos 102 KB (Archivo 88 KB + Plex Mono 14 KB).
 
-**Character:** una serif de texto sobria, a 600 en titulares con tracking casi neutro, que se lee como un informe y no como un cartel; la mono pone el dato.
+**Character:** una sans condensada y firme en titulares, a anchura normal en el texto; la mono pone el dato.
 
 ### Hierarchy
 - **Display** (600, `clamp(2.25rem, 5vw, 3.75rem)`, -0.015em): titular de portada.
@@ -169,14 +169,14 @@ Neutros cálidos (papel, piedra, tinta tostada) y un acento ámbar. Los valores 
 - **Title** (600, 1.1875rem, -0.005em): títulos de entrada y de caso en listados.
 - **Body** (400, 1.0625rem, 1.7): prosa de artículos y documentos; 1rem en subtítulos de sección.
 - **UI** (sistema, 15px, 600): botones; navegación a 14px 500.
-- **Label** (JetBrains Mono 500, 0.75rem, tabular): fechas, cifras, rutas, etiquetas de tabla.
+- **Label** (IBM Plex Mono 400, 0.75rem, tabular): fechas, cifras, rutas, etiquetas de tabla.
 
 ### Named Rules
 **Mono solo para datos.** El mono escribe fechas, cifras, rutas e identificadores, con `tabular-nums`. Nunca titulares, botones ni prosa.
 
 **Texto ancho legible 38rem.** Prosa, documentos y subtítulos de sección no pasan de 38rem (unos 65 a 70 caracteres).
 
-**Peso con mesura.** La jerarquía se hace con tamaño y peso 600/400; nada de 800 en serif ni tracking apretado.
+**Peso con mesura.** La jerarquía se hace con tamaño y peso 600/400; nada de 800 fuera de los titulares condensados.
 
 ## Layout
 
@@ -206,13 +206,13 @@ Esquinas rectas: radio 0 en botones, campos, filas, paneles de estado, modales y
 - Foco global: contorno de tinta de 3 px con separación de 2 px (`--on-ink` sobre bandas de tinta).
 
 ### Enlaces
-Texto corrido: ámbar, subrayado de 1 px con offset 0.25em; hover más profundo y subrayado de 2 px. Navegación y filas: sin subrayado hasta pasar el ratón.
+Texto corrido: azul, subrayado de 1 px con offset 0.25em; hover más profundo y subrayado de 2 px. Navegación y filas: sin subrayado hasta pasar el ratón.
 
 ### Cabecera y pie
 Cabecera fija de 4rem, fondo `bg`, borde inferior de 1 px, navegación en fuente del sistema. Pie con borde superior de tinta de 1 px; datos (localización, correo, año) en mono 0.75rem.
 
 ### Prose
-Columna de 38rem, serif 1.0625rem con interlineado 1.7. Cada `h2` abre con regla de 1 px y 1.25rem de aire (1.5rem, 600); `h3` a 600. Citas con borde izquierdo de tinta, tablas con regla de tinta arriba y hover de fila `bg-soft`. Código en mono.
+Columna de 38rem, Archivo 1.0625rem con interlineado 1.7. Cada `h2` abre con regla de 1 px y 1.25rem de aire (1.5rem, 600); `h3` a 600. Citas con borde izquierdo de tinta, tablas con regla de tinta arriba y hover de fila `bg-soft`. Código en mono.
 
 ### Motion
 Cambios de estado inmediatos o transiciones de 0.15 s. Con `prefers-reduced-motion: reduce` toda animación o transición baja a 0.001 ms y el desplazamiento suave se desactiva.
@@ -221,17 +221,17 @@ Cambios de estado inmediatos o transiciones de 0.15 s. Con `prefers-reduced-moti
 
 ### Do:
 - **Do** enlazar la fuente de cada afirmación (la regla que sobrevive al rediseño).
-- **Do** usar tinta (`--text`) para acciones, foco y estado activo, y el ámbar solo para enlaces de texto.
+- **Do** usar tinta (`--text`) para acciones, foco y estado activo, y el azul solo para enlaces de texto.
 - **Do** separar con una regla de 1 px; cerrar bloques de lectura con una regla de tinta.
-- **Do** poner el dato en mono con `tabular-nums`, la lectura en serif y los controles en la fuente del sistema.
+- **Do** poner el dato en mono con `tabular-nums`, la lectura en Archivo y los controles en la fuente del sistema.
 - **Do** mantener 44 px de objetivo táctil (48 px en botones de acción) y foco de contorno de 3 px.
 - **Do** probar cada cambio en claro y en oscuro con los mismos nombres de token.
 
 ### Don't:
 - **Don't** usar sombras con desenfoque, degradados, blur ni halo de color.
 - **Don't** redondear esquinas (radio 0; 2 px solo donde ya existe).
-- **Don't** añadir un segundo color de acento ni usar el ámbar como relleno.
-- **Don't** usar mono para titulares, botones o prosa, ni serif a 800 con tracking apretado.
+- **Don't** añadir un segundo color de acento ni usar el azul como relleno.
+- **Don't** usar mono para titulares, botones o prosa, ni condensada a 800 fuera de los titulares.
 - **Don't** pasar la prosa de 38rem de ancho.
 - **Don't** volver a las celdas con familias de color y símbolos de dos letras, ni a «Expediente» (gris papel, amarillo marcador, tarjetas con radio).
 - **Don't** usar el borde decorativo (`border`) para delimitar un control: ahí va `control-border`.

@@ -2173,15 +2173,6 @@ a.cert-row:hover .cert-name {
    Hero claro de una columna, cifras en mono, bloque de blog y casos en filas
    de 1 px. Sin color por tipo (solo etiqueta de texto), radio 0, sin sombras.
    Una sola animacion: ninguna. */
-.hero {
-  padding-top: 5.5rem;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid var(--color-bg-border);
-}
-.hero-inner {
-  max-width: 38rem;
-}
-
 .hero-status {
   font-weight: 600;
   color: var(--color-text);

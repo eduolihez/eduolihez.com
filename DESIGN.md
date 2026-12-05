@@ -1,32 +1,32 @@
 ---
 name: eduolihez.com
-description: Informe. Cada trabajo es un caso con título, alcance, fuentes y resultado. Papel cálido o tinta cálida, Archivo para todo el texto, IBM Plex Mono para datos, un solo acento azul; bordes de 1 px, esquinas rectas, sin sombras ni degradados.
+description: Informe. Cada trabajo es un caso con título, alcance, fuentes y resultado. Papel gris frío o tinta casi negra, Archivo para todo el texto, IBM Plex Mono para datos, un solo acento azul; bordes de 1 px, esquinas rectas, sin sombras ni degradados.
 colors:
-  bg: "#fbf9f4"
-  bg-soft: "#f2eee5"
-  border: "#d9d3c7"
-  border-hover: "#bdb5a6"
-  control-border: "#7a7266"
-  ink-text: "#1a1714"
-  text-muted: "#54504a"
-  text-faint: "#6b655c"
+  bg: "#f0f2f2"
+  bg-soft: "#e5e8e9"
+  border: "#c9cdd0"
+  border-hover: "#a4a9af"
+  control-border: "#6e737a"
+  ink-text: "#0b0c0e"
+  text-muted: "#55595f"
+  text-faint: "#5c6167"
   accent: "#0027ff"
   accent-hover: "#001dbf"
   accent-soft: "#dce2ff"
   on-accent: "#f0f2f2"
   selection: "#b8c4ff"
   danger: "#b3261e"
-  warn: "#8f5608"
+  warn: "#8a5207"
   oss: "#0b7050"
   closed: "#1b5cc0"
-  bg-dark: "#14110e"
-  bg-soft-dark: "#1d1914"
-  border-dark: "#332d25"
-  border-hover-dark: "#4a4237"
-  control-border-dark: "#857b6d"
-  ink-text-dark: "#efeae0"
-  text-muted-dark: "#b5ada0"
-  text-faint-dark: "#9a9184"
+  bg-dark: "#131518"
+  bg-soft-dark: "#1b1e22"
+  border-dark: "#2a2d31"
+  border-hover-dark: "#3a3e44"
+  control-border-dark: "#8a8f96"
+  ink-text-dark: "#f0f2f2"
+  text-muted-dark: "#a4a9af"
+  text-faint-dark: "#9399a0"
   accent-dark: "#8fa2ff"
   accent-hover-dark: "#b5c2ff"
   accent-soft-dark: "#1c2452"
@@ -36,7 +36,8 @@ colors:
   warn-dark: "#f59e0b"
   oss-dark: "#10b981"
   closed-dark: "#60a5fa"
-  ink-band: "#1a1714"
+  ink-band: "#0b0c0e"
+  ink-edge: "#6b7078"
 typography:
   display:
     fontFamily: "Archivo Variable, Archivo Fallback, Arial, sans-serif"
@@ -112,7 +113,7 @@ components:
 
 **Creative North Star: «Informe»**
 
-La web se lee como un informe técnico bien maquetado. Cada trabajo de Edu es un caso con título, alcance, fuentes y resultado, igual que un informe de incidente: se entiende al hojear y cada afirmación lleva su fuente enlazada. Papel cálido en claro, tinta cálida en oscuro, texto en serif y datos en mono. Un solo color con intención: el ámbar del acento.
+La web se lee como un informe técnico bien maquetado. Cada trabajo de Edu es un caso con título, alcance, fuentes y resultado, igual que un informe de incidente: se entiende al hojear y cada afirmación lleva su fuente enlazada. Papel gris frío en claro, tinta casi negra en oscuro, texto en Archivo y datos en mono. Un solo color con intención: el azul del acento.
 
 Densidad media y tono de documento, no de escaparate. Archivo (variable, condensada en titulares) lleva titulares y prosa; la mono (IBM Plex Mono) escribe solo datos (fechas, cifras, rutas, identificadores); la interfaz (navegación, botones, campos) usa la fuente del sistema. La profundidad es un borde de 1 px o una regla; no hay sombras, degradados ni blur. Las esquinas son rectas. Las identidades anteriores («Expediente» y la metáfora de celdas con familias de color y símbolos) están retiradas y sirven de anti-referencia.
 
@@ -127,25 +128,25 @@ La web pública es modo Read en el blog y en los casos, y modo Experience en la 
 
 ## Colors
 
-Neutros cálidos (papel, piedra, tinta tostada) y un acento azul. Los valores oscuros están en el frontmatter con sufijo `-dark`. Las ratios las comprueba `src/test/tokens.test.ts`.
+Neutros fríos (papel gris, piedra, tinta casi negra) y un acento azul. Los valores oscuros están en el frontmatter con sufijo `-dark`. Las ratios las comprueba `src/test/tokens.test.ts`.
 
 ### Primary
-- **Azul** (`accent`, `accent-dark`): enlaces de texto corrido (con subrayado), cursor de carga, opción activa de la paleta sobre `accent-soft`. Claro #0027ff, oscuro #8fa2ff; hover más profundo en claro (#001dbf) y más claro en oscuro (#b5c2ff). Las ratios las mide `src/test/tokens.test.ts`.
+- **Azul** (`accent`, `accent-dark`): enlaces de texto corrido (con subrayado), cursor de carga, opción activa de la paleta sobre `accent-soft`. Claro #0027ff (6.83:1 sobre el fondo), oscuro #8fa2ff (7.65:1); hover más profundo en claro (#001dbf) y más claro en oscuro (#b5c2ff). Las ratios las mide `src/test/tokens.test.ts`.
 
 ### Neutral
-- **Papel** (`bg` #fbf9f4) y **tinta noche** (`bg-dark` #14110e): fondo de página y de tarjetas. **Piedra** (`bg-soft`, `bg-soft-dark`): hover de filas, botón ghost al pasar, fondos de apoyo.
-- **Tinta** (`ink-text` #1a1714 claro, #efeae0 oscuro): texto, titulares, relleno del botón primario, anillo de foco. 16.96:1 y 15.69:1 sobre el fondo.
-- **Texto apagado** (`text-muted`): metadatos, subtítulos, párrafos secundarios. 7.61:1 claro, 8.47:1 oscuro.
-- **Texto tenue** (`text-faint`): pie, iconos secundarios. 5.48:1 claro, 6.05:1 oscuro (4.98:1 y 5.62:1 sobre `bg-soft`).
-- **Borde** (`border`) y **borde hover**: reglas de 1 px. Decorativos (1.42:1 claro, 1.38:1 oscuro); no delimitan controles.
-- **Borde de control** (`control-border`): campos y paleta, el único borde que delimita un control. 4.51:1 claro, 4.53:1 oscuro (WCAG 1.4.11 pide 3:1).
-- **Banda de tinta** (`ink-band` #1a1714, fija en ambos temas): franja de aviso; en oscuro lleva borde de 1 px arriba y abajo.
+- **Papel** (`bg` #f0f2f2) y **tinta noche** (`bg-dark` #131518): fondo de página y de tarjetas. **Piedra** (`bg-soft`, `bg-soft-dark`): hover de filas, botón ghost al pasar, fondos de apoyo.
+- **Tinta** (`ink-text` #0b0c0e claro, #f0f2f2 oscuro): texto, titulares, relleno del botón primario, anillo de foco. 17.41:1 y 16.28:1 sobre el fondo.
+- **Texto apagado** (`text-muted`): metadatos, subtítulos, párrafos secundarios. 6.27:1 claro, 7.73:1 oscuro.
+- **Texto tenue** (`text-faint`): pie, iconos secundarios. 5.56:1 claro, 6.36:1 oscuro (5.07:1 y 5.82:1 sobre `bg-soft`).
+- **Borde** (`border`) y **borde hover**: reglas de 1 px. Decorativos (1.42:1 claro, 1.32:1 oscuro); no delimitan controles.
+- **Borde de control** (`control-border`): campos y paleta, el único borde que delimita un control. 4.25:1 claro, 5.62:1 oscuro (WCAG 1.4.11 pide 3:1).
+- **Banda de tinta** (`ink-band` #0b0c0e, fija en ambos temas): bloque de experiencia y franja de aviso; en oscuro lleva borde `ink-edge` #6b7078 de 1 px (3.67:1 sobre el fondo oscuro).
 - **Selección** (`selection`): azul pálido en claro (#b8c4ff), azul oscuro en oscuro (#2b3a8c).
 
 ### Estado
-- **Peligro** (`danger`): errores. 6.21:1 claro, 6.80:1 oscuro. Los fallos usan siempre este token, nunca el acento.
-- **Aviso / en desarrollo** (`warn`, `wip`), **open source** (`oss`), **cerrado** (`closed`): etiquetas de estado. Todos por encima de 5:1 sobre papel y piedra en claro, y de 6.8:1 en oscuro.
-- **Tinta invertida** (`--mark`): mismo par que el botón primario (relleno tinta, texto papel, 16.96:1).
+- **Peligro** (`danger`): errores. 5.82:1 claro, 6.61:1 oscuro. Los fallos usan siempre este token, nunca el acento.
+- **Aviso / en desarrollo** (`warn`, `wip`), **open source** (`oss`), **cerrado** (`closed`): etiquetas de estado. En claro, ≥5.4:1 sobre papel y ≥4.95:1 sobre piedra; en oscuro, ≥6.5:1 sobre ambos.
+- **Tinta invertida** (`--mark`): mismo par que el botón primario (relleno tinta, texto papel, 17.41:1).
 - **Cian** y **violeta**: se publican como utilidades por piezas antiguas; no usarlos en nada nuevo.
 
 ### Named Rules

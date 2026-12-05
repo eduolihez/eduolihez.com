@@ -306,7 +306,7 @@
   }
 
   @supports (animation-timeline: view()) {
-    header.sec-head,
+    main section > header.sec-head:not(:has(h1)),
     .type-rows > li {
       animation-name: rise-in;
       animation-duration: 1ms; /* la duracion la marca el scroll */

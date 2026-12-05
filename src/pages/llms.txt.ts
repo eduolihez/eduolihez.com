@@ -228,8 +228,8 @@ Respuestas cortas a lo que se suele preguntar, para que no haya que deducirlas:
 
 ## Proyectos
 
-El portfolio completo, con descripciones y enlaces a repositorios, se publica y
-actualiza de forma dinámica en ${SITE.domain}/#proyectos.
+El portfolio completo, con descripciones y enlaces a repositorios, está en
+${SITE.domain}/#proyectos. La lista se genera al compilar la web.
 
 Índice de todos ellos: ${SITE.domain}/projects/
 

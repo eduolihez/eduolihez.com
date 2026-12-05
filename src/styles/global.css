@@ -1711,6 +1711,13 @@ a.post-row:hover .post-row-title {
   flex: none;
   white-space: nowrap;
 }
+/* En escritorio caben: que envuelvan en vez de quedar cortadas. */
+@media (min-width: 761px) {
+  #blog-filters {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
 
 /* T3 - Secciones de la portada. Bloque sin @layer: gana a las utilidades de
    Tailwind que aun pintan projects.ts y certifications.ts. Filas de 1 px,
@@ -2112,8 +2119,7 @@ a.post-row:hover .post-row-title {
 }
 .app-steps {
   display: grid;
-  border-top: 1px solid var(--color-bg-border);
-  border-left: 1px solid var(--color-bg-border);
+  gap: 1.5rem 2.5rem;
 }
 @media (min-width: 640px) {
   .app-steps {
@@ -2121,9 +2127,6 @@ a.post-row:hover .post-row-title {
   }
 }
 .app-steps > li {
-  padding: 1rem 1.25rem 1.25rem;
-  border-right: 1px solid var(--color-bg-border);
-  border-bottom: 1px solid var(--color-bg-border);
   font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--color-text-muted);

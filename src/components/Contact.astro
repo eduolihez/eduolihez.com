@@ -18,6 +18,8 @@ const t = useTranslations(lang);
 const apiUrl = '/api/contact';
 const settingsUrl = `/data/settings.${lang}.json`;
 const turnstileKey = SITE.turnstileSiteKey;
+// Corte permitido solo tras la «@» (nunca a mitad de palabra en 390 px).
+const [mailUser, mailDomain] = SITE.social.email.split('@');
 const messages = {
   sending: t('contact.sending'),
   send: t('contact.send'),
@@ -37,7 +39,7 @@ const messages = {
   </header>
 
   <p class="ct-sub">{t('contact.subtitle')}</p>
-  <p class="ct-mail"><a href={`mailto:${SITE.social.email}`}>{SITE.social.email}</a></p>
+  <p class="ct-mail"><a href={`mailto:${SITE.social.email}`}>{mailUser}@<wbr />{mailDomain}</a></p>
   <ul class="ct-links">
     <li><a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
     <li><a href={SITE.social.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
@@ -345,6 +347,11 @@ const messages = {
   .ct-mail {
     padding-top: 40px;
   }
+  /* Hueco del widget de Turnstile (300x65) reservado: se inyecta tarde y
+     empujaba el boton y el pie (CLS). */
+  .cf-turnstile {
+    min-height: 65px;
+  }
   .ct-mail a {
     display: block;
     padding-bottom: 1vw;
@@ -356,7 +363,7 @@ const messages = {
     letter-spacing: -0.025em;
     color: var(--accent);
     text-decoration: none;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .ct-mail a:hover {
     color: var(--text);

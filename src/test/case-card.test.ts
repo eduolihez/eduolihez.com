@@ -89,4 +89,19 @@ describe('Filas tipograficas (boceto A)', () => {
     expect(html).toMatch(/<h3 class="type-row__t">\s*<a href="https:\/\/github\.com\/x\/tres" target="_blank"[^>]*>\s*Titulo tres[\s\S]*?sr-only/);
     expect(html).not.toContain('type-row--open');
   });
+
+  it('accesibilidad: el enlace repetido del detalle no recibe foco y no hay h3 enfocable', async () => {
+    const html = await render(CaseCard, { row: caseRow(synth('cuatro'), 'es'), lang: 'es' });
+    expect(html).toMatch(/<p class="case-src">\s*<a [^>]*tabindex="-1"/);
+    expect(html).not.toMatch(/<h3[^>]*tabindex/);
+    expect(html).not.toContain('type-row--plain');
+  });
+
+  it('sin fuentes: titulo en texto, sin foco artificial y detalle siempre visible (--plain)', async () => {
+    const row = { ...caseRow(synth('cinco'), 'es'), sources: [] };
+    const html = await render(CaseCard, { row, lang: 'es' });
+    expect(html).toContain('type-row--plain');
+    expect(html).not.toContain('tabindex');
+    expect(html).not.toContain('case-src');
+  });
 });

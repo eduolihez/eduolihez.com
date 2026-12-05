@@ -26,9 +26,9 @@ const isExt = (href: string) => href.startsWith('https://');
 const ext = (href: string) => (isExt(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 ---
 
-<article id={row.id} class:list={['case-card type-row', { 'type-row--open': open }]} data-kind={row.kind}>
+<article id={row.id} class:list={['case-card type-row', { 'type-row--open': open, 'type-row--plain': !open && !first }]} data-kind={row.kind}>
   <div class="type-row__head">
-    <h3 class="type-row__t" tabindex={first ? undefined : 0}>
+    <h3 class="type-row__t">
       {
         first ? (
           <a href={first.href} {...ext(first.href)}>
@@ -53,7 +53,7 @@ const ext = (href: string) => (isExt(href) ? { target: '_blank', rel: 'noopener 
         {
           first && (
             <p class="case-src">
-              <a href={first.href} {...ext(first.href)}>
+              <a href={first.href} {...ext(first.href)} tabindex="-1">
                 {t('cases.source')}: {first.label}
                 <span class="sr-only"> - {row.title}</span>
                 {isExt(first.href) && <span class="sr-only"> {t('cases.newTab')}</span>}

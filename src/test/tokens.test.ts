@@ -140,6 +140,9 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
     ['--wip', '--bg-soft'],
     ['--closed', '--bg'],
     ['--closed', '--bg-soft'],
+    // Cian de etiquetas: tambien sobre el fondo suave (antes 4,35:1).
+    ['--cyan', '--bg'],
+    ['--cyan', '--bg-soft'],
     // Marcador (tinta invertida) sobre su fondo suave.
     ['--text', '--mark-soft'],
     // Bloque en tinta (trayectoria): texto, gris y acento sobre --ink.

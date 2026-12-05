@@ -57,7 +57,7 @@ const langLinks: { code: Lang; href: string }[] = [
   <Announcement lang={lang} />
 
   <nav class="top-bar grid-cols" aria-label={t('nav.main')}>
-    <a href={base} class="top-name" aria-label={`${SITE.shortName}, ${t('nav.about')}`}>{brand}</a>
+    <a href={base} class="top-name" aria-label={`${brand}, ${t('nav.about')}`}>{brand}</a>
 
     {/* lg (1024px): por debajo no caben los enlaces + idioma + tema. */}
     <ul class="top-nav hidden lg:flex">

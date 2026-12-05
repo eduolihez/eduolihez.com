@@ -201,6 +201,10 @@
   .type-row--open:focus-within {
     box-shadow: none;
   }
+  /* Fila sin enlace (nada que enfocar): detalle siempre visible, sin marca. */
+  .type-row--plain .type-row__more {
+    grid-template-rows: 1fr;
+  }
 
   @media (hover: none) {
     .type-row__more {
@@ -224,8 +228,14 @@
   .ink-block .type-row {
     border-color: var(--ink-line);
   }
-  .ink-block .sec-aside {
+  .ink-block .sec-aside,
+  .ink-block .type-row__m {
     color: var(--on-ink-muted);
+  }
+  @media (hover: none) {
+    .ink-block .type-row:hover .type-row__m {
+      color: var(--on-ink-muted);
+    }
   }
   .ink-block :focus-visible {
     outline-color: var(--on-ink);

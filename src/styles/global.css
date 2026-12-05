@@ -2661,3 +2661,18 @@ h2.section-title,
 .case-group-title {
   margin-bottom: 1.5rem;
 }
+/* Errores: el titular no pasa bajo la cabecera fija ni se come la pantalla. */
+.error-page {
+  padding-top: calc(var(--header-h, 64px) + 3rem);
+}
+.error-page__body {
+  max-width: 56rem;
+}
+.error-page__title {
+  font-size: clamp(56px, 7vw, 116px);
+}
+@media (max-width: 760px) {
+  .error-page__title {
+    font-size: 15vw;
+  }
+}

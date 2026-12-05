@@ -210,6 +210,31 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
     color: var(--accent);
   }
 
+  /* Entrada (keyframes en rediseno.css). El h1 es el LCP: ni opacidad ni
+     desplazamiento de su caja; solo «Olivares» se descubre con clip-path. */
+  @media (prefers-reduced-motion: no-preference) {
+    .l2 {
+      animation-name: wipe-in;
+      animation-duration: 700ms;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+      animation-delay: 80ms;
+      animation-fill-mode: both;
+    }
+    .hero-meta,
+    .hero-body {
+      animation-name: rise-in;
+      animation-duration: 600ms;
+      animation-timing-function: ease-out;
+      animation-delay: 280ms;
+      animation-fill-mode: both;
+    }
+    .hbtn,
+    .hero-more button {
+      transition-property: background-color, border-color, color;
+      transition-duration: 150ms;
+    }
+  }
+
   @media (max-width: 760px) {
     .hero-a {
       padding-top: calc(var(--header-h) + 28px);

@@ -92,16 +92,49 @@ const x = TXT[lang];
     left: 0;
     bottom: 0;
   }
+  /* Relleno y contorno en ::before: asi se pueden «llenar» con scaleX sin
+     deformar las etiquetas (hijas) ni mover nada (CLS). */
   .ruler-b {
     width: 22.62%;
     height: 100%;
-    border: 2px solid var(--accent);
-    border-bottom: 0;
   }
   .ruler-a {
     width: 14.1%;
     height: 58%;
+  }
+  .ruler-a::before,
+  .ruler-b::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform-origin: left;
+  }
+  .ruler-b::before {
+    border: 2px solid var(--accent);
+    border-bottom: 0;
+  }
+  .ruler-a::before {
     background: var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .ruler-a::before,
+      .ruler-b::before {
+        animation-name: grow-x;
+        animation-duration: 1ms;
+        animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+        animation-fill-mode: both;
+        animation-timeline: --ruler;
+        animation-range-start: entry 40%;
+        animation-range-end: cover 45%;
+      }
+      .ruler-a::before {
+        animation-range-start: entry 60%;
+      }
+      .ruler-track {
+        view-timeline-name: --ruler;
+      }
+    }
   }
   .ruler-a span,
   .ruler-b span {

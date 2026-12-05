@@ -265,3 +265,56 @@
     }
   }
 }
+
+/* --- Movimiento (tarea 07) ---------------------------------------------------
+   Solo CSS y solo transform/opacity/clip-path. Todo dentro de
+   prefers-reduced-motion: no-preference, asi que con «reduce» no hay nada que
+   anular. Los revelados por scroll van ademas en @supports: sin soporte de
+   animation-timeline el contenido se ve siempre, sin JS. SIEMPRE longhands:
+   el shorthand `animation` junto a animation-timeline lo fusiona el
+   minificador y Chrome descarta la declaracion. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Filas: cambio de color y apertura del detalle breves. */
+  .type-row,
+  .type-row__m,
+  .type-row a {
+    transition-property: background-color, color, box-shadow;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+  }
+  .type-row__more {
+    transition-property: grid-template-rows;
+    transition-duration: 220ms;
+    transition-timing-function: ease-out;
+  }
+
+  @supports (animation-timeline: view()) {
+    header.sec-head,
+    .type-rows > li {
+      animation-name: rise-in;
+      animation-duration: 1ms; /* la duracion la marca el scroll */
+      animation-timing-function: ease-out;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range-start: entry 0%;
+      animation-range-end: entry 70%;
+    }
+  }
+}

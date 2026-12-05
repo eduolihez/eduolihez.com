@@ -63,7 +63,25 @@ const t = {
     platformChrome: 'Chrome / Chromium',
     platformFirefox: 'Firefox',
   },
-}[lang === 'ca' ? 'es' : lang];
+  ca: {
+    permissions: 'Permisos i per què es demanen',
+    privacy: 'Privadesa i seguretat',
+    features: 'Què inclou',
+    howItWorks: 'Com funciona',
+    faq: 'Preguntes freqüents',
+    screenshots: 'Més captures',
+    mockupBefore: 'Abans',
+    mockupAfter: 'Després',
+    chrome: 'Chrome Web Store',
+    firefox: 'Firefox Add-ons',
+    notPublished: 'Encara no publicada a la botiga',
+    statusOss: 'Open Source',
+    statusWip: 'En desenvolupament',
+    statusClosed: 'Codi privat',
+    platformChrome: 'Chrome / Chromium',
+    platformFirefox: 'Firefox',
+  },
+}[lang];
 
 const statusLabel = { oss: t.statusOss, wip: t.statusWip, closed: t.statusClosed }[app.status];
 const statusClass = {

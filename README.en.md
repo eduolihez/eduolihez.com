@@ -94,7 +94,7 @@ migrations/  schema of the D1 database (eduolihez-admin) ◄┘
   the Cloudflare Web Analytics beacon.
 * Headers in `public/_headers`: HSTS (1 year, with subdomains), `X-Frame-Options: DENY`,
   `frame-ancestors 'none'`, and `same-origin` COOP and CORP.
-* No font or script CDNs: typefaces (Source Serif 4 and JetBrains Mono) are served from
+* No font or script CDNs: typefaces (Archivo (variable, condensed in headings) and IBM Plex Mono) are served from
   the site itself.
 
 ### Worker

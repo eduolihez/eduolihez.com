@@ -8,7 +8,7 @@
  * alternativa habitual (una imagen de IA "de portada", genérica y fotografica)
  * es justo lo que DESIGN.md prohibe: "ningun efecto simula ser algo que el
  * sitio no es". Esta tarjeta usa solo lo que el sistema de diseno ya define
- * -- tono, hairline, serif/JetBrains Mono, un unico ambar -- para que la
+ * -- tono, hairline, Archivo/IBM Plex Mono, un unico acento azul -- para que la
  * portada sea una extension del sitio, no un elemento pegado encima.
  *
  * Logica de ajuste de linea separada en wrapText() a proposito: es la unica

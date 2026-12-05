@@ -14,8 +14,8 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
   Cloudflare (Web Analytics); el resto de la política no cambia.
 
 - **Rebranding «Informe».** La identidad pasa de «Expediente» a «Informe»: papel cálido
-  en claro y tinta cálida en oscuro, un solo acento ámbar, Source Serif 4 para el texto,
-  JetBrains Mono para los datos y la fuente del sistema para la interfaz, esquinas rectas
+  en claro y tinta cálida en oscuro, un solo acento azul (#0027FF en claro, #8FA2FF en oscuro), Archivo (variable, condensada en titulares) para el texto,
+  IBM Plex Mono para los datos y la fuente del sistema para la interfaz, esquinas rectas
   y sin sombras. Tema claro u oscuro automático con interruptor manual.
 - **Casos en lugar de la tabla de pruebas.** Se retira la «tabla periódica» (celdas,
   símbolos de dos letras, códigos E-nn y familias de color). El modelo `cases` de

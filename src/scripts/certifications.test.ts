@@ -46,6 +46,11 @@ const sampleCert = {
   issue_date: '2026-01',
 };
 
+// Avance fijo (no runAllTimers): el contador animado reprograma requestAnimationFrame
+// mientras dura la animacion; con la maquina cargada runAllTimers podia dar
+// 10000 vueltas. Los reintentos de fetchWithRetry suman ~2,4 s.
+const SETTLE_MS = 5000;
+
 describe('initCerts()', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -279,7 +284,7 @@ describe('initCerts()', () => {
       setupGrid();
       vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network down')));
       initCerts();
-      await vi.runAllTimersAsync();
+      await vi.advanceTimersByTimeAsync(SETTLE_MS);
 
       const status = document.getElementById('certs-status') as HTMLElement;
       expect(status.getAttribute('data-state')).toBe('error');
@@ -414,14 +419,14 @@ describe('initCerts()', () => {
       // fetchWithRetry llama a fetch varias veces antes de agotarse.
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
       initCerts();
-      await vi.runAllTimersAsync();
+      await vi.advanceTimersByTimeAsync(SETTLE_MS);
 
       const status = document.getElementById('certs-status') as HTMLElement;
       expect(status.getAttribute('data-state')).toBe('error');
 
       vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({ ok: true, json: () => Promise.resolve([sampleCert]) }));
       status.querySelector<HTMLButtonElement>('.status-retry')?.click();
-      await vi.runAllTimersAsync();
+      await vi.advanceTimersByTimeAsync(SETTLE_MS);
 
       expect(status.getAttribute('data-state')).not.toBe('error');
     } finally {

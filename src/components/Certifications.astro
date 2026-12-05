@@ -38,10 +38,7 @@ const total = caseCounts().certifications;
 // en <details> pero SIEMPRE en el HTML estatico (SEO).
 const FEATURED = 8;
 
-const pick = <T,>(es: T, ca: T, en: T): T => (lang === 'es' ? es : lang === 'ca' ? ca : en);
-
-// Rotulo de la cifra (la tarea 08 lo pasa a ui.ts).
-const countLabel = pick('credenciales y cursos', 'credencials i cursos', 'credentials and courses');
+const countLabel = t('certs.countLabel');
 
 const labels = {
   loading: t('certs.loading'),
@@ -86,7 +83,7 @@ const labels = {
         ssrCerts.length > FEATURED && (
           <details class="certs-more">
             <summary class="certs-more-summary">
-              {pick('Ver todas', 'Veure totes', 'Show all')} ({ssrCerts.length})
+              {t('certs.showAll')} ({ssrCerts.length})
             </summary>
             {ssrCerts.slice(FEATURED).map((c) => <CertRow cert={c} newTab={labels.newTab} />)}
           </details>
@@ -97,7 +94,7 @@ const labels = {
 
   <div id="certs-load-more-container" class="certs-load hidden">
     <button id="certs-load-more-btn" type="button" class="certs-load__btn">
-      <span>{pick('Ver todas', 'Veure totes', 'Show all')}</span>
+      <span>{t('certs.showAll')}</span>
     </button>
   </div>
 

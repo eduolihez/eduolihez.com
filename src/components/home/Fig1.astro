@@ -7,40 +7,24 @@
  * correccion del insignia en config.ts de la rama inmersivo).
  *
  * Sin style= en linea (lo prohibe home-dist.test): las anchuras van como
- * clases en el <style> de abajo. Los textos viven aqui hasta que la tarea 08
- * los pase a ui.ts.
+ * clases en el <style> de abajo. Los textos viven en ui.ts (`fig1.*`).
  */
 import type { Lang } from '../../i18n/ui';
+import { useTranslations } from '../../i18n/utils';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 
-const TXT = {
-  es: {
-    q: '7.822 correos. ¿Cuánto hay que revisar para cazar el 95 % de los errores?',
-    a: 'incertidumbre media · 14,10 %',
-    b: 'desacuerdo por desviación · 22,62 %',
-    unit: '100 % del correo',
-    aria: 'Mirando la incertidumbre media basta revisar el 14,10 % del correo; con el desacuerdo por desviación hace falta el 22,62 %.',
-  },
-  en: {
-    q: '7,822 emails. How much do you need to review to catch 95% of the errors?',
-    a: 'mean uncertainty · 14.10%',
-    b: 'disagreement by deviation · 22.62%',
-    unit: '100% of the mail',
-    aria: 'Looking at mean uncertainty you only need to review 14.10% of the mail; with disagreement by deviation it takes 22.62%.',
-  },
-  ca: {
-    q: '7.822 correus. Quant cal revisar per capturar el 95 % dels errors?',
-    a: 'incertesa mitjana · 14,10 %',
-    b: 'desacord per desviació · 22,62 %',
-    unit: '100 % del correu',
-    aria: "Mirant la incertesa mitjana n'hi ha prou de revisar el 14,10 % del correu; amb el desacord per desviació cal el 22,62 %.",
-  },
-} as const;
-const x = TXT[lang];
+const t = useTranslations(lang);
+const x = {
+  q: t('fig1.q'),
+  a: t('fig1.a'),
+  b: t('fig1.b'),
+  unit: t('fig1.unit'),
+  aria: t('fig1.aria'),
+};
 ---
 
 <figure class="fig1" aria-labelledby="fig1-cap">

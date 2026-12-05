@@ -50,7 +50,7 @@ const shown = (p: PostSummary) => iso(p).split('-').reverse().join('.');
           <li class:list={['post', { 'post--lead': lead }]}>
             <p class="post-d mono-data">
               <span class="post-k">{label}</span> · <time datetime={iso(post)}>{shown(post)}</time>
-              {post.read_minutes ? ` · ${post.read_minutes} min` : ''}
+              {post.read_minutes ? ` · ${t('blog.minutes').replace('{n}', String(post.read_minutes))}` : ''}
             </p>
             <h3 class="post-t">
               <a href={`${postBase}${encodeURIComponent(post.slug)}/`}>{post.title}</a>

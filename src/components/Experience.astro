@@ -20,8 +20,6 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-// Rotulos propios del bloque (la tarea 08 los pasa a ui.ts).
-const say = <T,>(es: T, ca: T, en: T): T => (lang === 'es' ? es : lang === 'ca' ? ca : en);
 const total = caseCounts().certifications;
 // Sin raya en el texto visible (test de dist): «Platform — Advanced» se pinta
 // con guion, como en certifications.json.
@@ -73,9 +71,9 @@ const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\
     <aside class="tray-certs" aria-labelledby="tray-certs-title">
       <h3 id="tray-certs-title" class="tray-certs__t">
         <span class="tray-certs__n">{total}</span>
-        {say('credenciales y cursos', 'credencials i cursos', 'credentials and courses')}
+        {t('certs.countLabel')}
       </h3>
-      <p class="tray-certs__k">{say('Las de más peso', 'Les de més pes', 'The ones that weigh most')}</p>
+      <p class="tray-certs__k">{t('certs.top')}</p>
       <ul class="tray-certs__l">
         {
           credentials.map((c) => (
@@ -87,7 +85,7 @@ const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\
         }
       </ul>
       <p class="tray-certs__more">
-        <a href="#certificaciones">{say(`Ver las ${total}`, `Veure-les totes (${total})`, `See all ${total}`)}</a>
+        <a href="#certificaciones">{t('certs.seeN').replace('{n}', String(total))}</a>
       </p>
     </aside>
   </div>

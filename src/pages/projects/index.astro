@@ -138,14 +138,9 @@ const itemList = {
   withFaq={false}
   breadcrumbName="Proyectos"
 >
-  <section class="py-20 sm:py-28 border-b border-bg-border">
+  <section class="py-20 sm:py-28">
     <div class="container-page max-w-4xl">
-      <a
-        href="/"
-        class="group mb-8 inline-flex min-h-11 items-center gap-2 font-mono text-xs text-text-muted transition hover:text-accent"
-      >
-        <span class="transition-transform group-hover:-translate-x-1">&larr;</span> Volver al inicio
-      </a>
+      <a href="/" class="back-link">Volver al inicio</a>
 
       <div class="reveal mb-14">
         <h1 class="page-title">
@@ -176,7 +171,7 @@ const itemList = {
                     {p.href.startsWith('http') && <span aria-hidden="true"> &#8599;</span>}
                   </a>
                 </h2>
-                <span class="shrink-0 font-mono text-xs text-text-faint">{p.lang}</span>
+                <span class="shrink-0 text-xs text-text-faint">{p.lang}</span>
               </div>
               
               {p.badges && p.badges.length > 0 && (
@@ -214,7 +209,7 @@ const itemList = {
               <p class="mb-5 text-sm leading-relaxed text-text-muted">{p.summary}</p>
               <ul class="mt-auto flex flex-wrap gap-1.5">
                 {p.stack.map((s) => (
-                  <li class="rounded-sm border border-bg-border bg-bg-soft/20 px-1.5 py-0.5 font-mono text-xs text-text-muted">
+                  <li class="rounded-sm border border-bg-border bg-bg-soft/20 px-1.5 py-0.5 text-xs text-text-muted">
                     {s}
                   </li>
                 ))}

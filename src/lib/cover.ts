@@ -27,11 +27,11 @@ const SERIF = "'Source Serif 4',Georgia,'Times New Roman',serif";
 
 const COLORS = {
   bg: '#131518',
-  bgCard: '#1d1914',
-  border: '#332d25',
-  textTitle: '#efeae0',
-  textMuted: '#b5ada0',
-  accent: '#f0b35a',
+  bgCard: '#1b1e22',
+  border: '#2a2d31',
+  textTitle: '#f0f2f2',
+  textMuted: '#a4a9af',
+  accent: '#8fa2ff',
 };
 
 /**

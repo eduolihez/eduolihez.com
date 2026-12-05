@@ -48,7 +48,7 @@ const brand = SITE.name.split(' ').slice(0, 2).join(' ');
 ---
 
 <footer class="foot">
-  <div class="foot-main grid-cols">
+  <div class="foot-main layout-grid">
     <!-- Marca y contacto -->
     <div class="foot-id">
       <a href={base} class="foot-name">{brand}</a>
@@ -101,7 +101,7 @@ const brand = SITE.name.split(' ').slice(0, 2).join(' ');
   </div>
 
   <!-- Barra final -->
-  <div class="foot-bar grid-cols">
+  <div class="foot-bar layout-grid">
     <p class="foot-legal">
       <span>&copy; {year} {SITE.shortName}</span>
       <a href={aboutPath} class="foot-link">{t('footer.aboutSite')}</a>

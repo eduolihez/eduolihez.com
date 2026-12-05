@@ -3,7 +3,7 @@
    (.claude/bocetos/a). Colores y fuentes salen de tokens.css / global.css;
    aqui solo maqueta y tipografia:
      - escala fluida (--fs-*), publicada en Tailwind como text-hero, text-sec...
-     - rejilla de maqueta (12 columnas, 4 en movil, sin lineas visibles): .grid-cols
+     - rejilla de maqueta (12 columnas, 4 en movil, sin lineas visibles): .layout-grid
      - cabecera de seccion: .sec-head / .sec-title / .sec-aside
      - titulares gigantes condensados: .display
      - datos en mono: .mono-data
@@ -15,7 +15,7 @@
 
 :root {
   /* Margen lateral, columnas de la rejilla y aire entre secciones. */
-  --m: clamp(16px, 2.5vw, 40px);
+  --page-margin: clamp(16px, 2.5vw, 40px);
   --sec-pad: clamp(112px, 13vw, 208px);
   --cols: 12;
 
@@ -46,11 +46,11 @@
 
 @layer components {
   /* --- Rejilla de maqueta  --------------- */
-  .grid-cols {
+  .layout-grid {
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     column-gap: 0;
-    padding-inline: var(--m);
+    padding-inline: var(--page-margin);
   }
 
   /* --- Titulares gigantes condensados ------------------------------------- */

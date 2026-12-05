@@ -16,8 +16,8 @@
    estados >= 4.5:1 sobre --bg, --bg-soft y --bg-card; --on-accent sobre
    --accent >= 4.5:1; --on-mark sobre --mark >= 7:1; --control-border >= 3:1; --ink-edge (borde del bloque en tinta) >= 3:1 sobre --bg.
    --ink / --on-ink / --on-ink-muted / --on-ink-soft / --accent-on-ink pintan el bloque en
-   tinta (iguales en ambos temas). --grid-line es el color de la reticula
-   visible (.grid-lines, rediseno.css): decorativa, sin requisito de contraste.
+   tinta (iguales en ambos temas). --grid-line es el color de los filetes
+   (cabecera, pie): decorativo, sin requisito de contraste.
    Se publican como utilidades de Tailwind en global.css (@theme inline).
    ========================================================================== */
 

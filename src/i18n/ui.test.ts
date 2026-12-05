@@ -29,12 +29,12 @@ describe('ui T16', () => {
 // salvo nombres propios o palabras que son iguales en ese idioma.
 describe('ui paridad', () => {
   const SAME_OK: Record<'en' | 'ca', string[]> = {
-    en: ['nav.faq', 'nav.blog', 'hero.cta.linkedin', 'projects.filter.openSource', 'projects.badge.openSource', 'contact.email', 'footer.cookies', 'blog.title', 'blog.minutes'],
+    en: ['nav.faq', 'nav.blog', 'hero.cta.linkedin', 'contact.email', 'footer.cookies', 'blog.title', 'blog.minutes'],
     ca: [
       'nav.about', 'nav.faq', 'nav.menu', 'nav.language', 'nav.blog', 'nav.main', 'nav.cases',
       'palette.group.language', 'palette.theme.system', 'hero.cta.contact', 'hero.cta.linkedin',
       'post.author.profile', 'post.author.contact', 'experience.current',
-      'projects.filter.openSource', 'projects.badge.openSource', 'certs.verify', 'contact.email',
+      'contact.email',
       'consent.title', 'blog.title', 'blog.minutes', 'cases.title',
     ],
   };

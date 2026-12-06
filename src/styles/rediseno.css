@@ -169,22 +169,22 @@
     z-index: 1;
   }
 
+  /* Hover/foco sobrio, tinta sobre papel: fondo gris muy claro (--bg-soft,
+     el test de tokens ya exige >= 4.5:1 de texto, apagado y acento sobre
+     el) y el titulo subrayado en tinta. El azul queda para enlaces y foco. */
   .type-row:hover,
   .type-row:focus-within {
-    background: var(--accent);
-    color: var(--on-accent);
+    background: var(--bg-soft);
   }
-  .type-row:hover .type-row__m,
-  .type-row:focus-within .type-row__m {
-    color: var(--on-accent);
+  .type-row__t a {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: max(2px, 0.03em);
+    text-underline-offset: 0.1em;
   }
-  .type-row:hover a,
-  .type-row:focus-within a,
-  .type-row:is(:hover, :focus-within) .type-row__more * {
-    color: inherit;
-  }
-  .type-row:focus-within :focus-visible {
-    outline-color: var(--on-accent);
+  .type-row:hover .type-row__t a,
+  .type-row:focus-within .type-row__t a {
+    text-decoration-color: currentColor;
   }
   .type-row:hover .type-row__more,
   .type-row:focus-within .type-row__more,
@@ -197,10 +197,6 @@
   .type-row--open {
     box-shadow: inset 6px 0 0 var(--accent);
   }
-  .type-row--open:hover,
-  .type-row--open:focus-within {
-    box-shadow: none;
-  }
   /* Fila sin enlace (nada que enfocar): detalle siempre visible, sin marca. */
   .type-row--plain .type-row__more {
     grid-template-rows: 1fr;
@@ -212,10 +208,9 @@
     }
     .type-row:hover {
       background: none;
-      color: inherit;
     }
-    .type-row:hover .type-row__m {
-      color: var(--text-muted);
+    .type-row:not(:focus-within):hover .type-row__t a {
+      text-decoration-color: transparent;
     }
   }
 
@@ -232,12 +227,18 @@
   .ink-block .type-row__m {
     color: var(--on-ink-muted);
   }
+  /* Dentro de la tinta el gris claro de --bg-soft seria ilegible: un velo
+     de --on-ink al 7 % sobre --ink. */
+  .ink-block .type-row:is(:hover, :focus-within) {
+    background: color-mix(in srgb, var(--on-ink) 7%, var(--ink));
+  }
   @media (hover: none) {
-    .ink-block .type-row:hover .type-row__m {
-      color: var(--on-ink-muted);
+    .ink-block .type-row:hover {
+      background: none;
     }
   }
-  .ink-block :focus-visible {
+  .ink-block :focus-visible,
+  .ink-block .type-row:focus-within :focus-visible {
     outline-color: var(--on-ink);
   }
 
@@ -290,7 +291,7 @@
   .type-row,
   .type-row__m,
   .type-row a {
-    transition-property: background-color, color, box-shadow;
+    transition-property: background-color, color, box-shadow, text-decoration-color;
     transition-duration: 160ms;
     transition-timing-function: ease-out;
   }

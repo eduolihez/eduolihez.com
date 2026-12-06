@@ -207,18 +207,17 @@ const labels = {
     font-size: inherit;
     color: inherit;
   }
+  /* Hover/foco como las filas de casos: gris muy claro y nombre subrayado
+     en tinta, sin relleno azul. */
   #certs-grid :global(a.cert-row:hover),
   #certs-grid :global(a.cert-row:focus-visible) {
-    background: var(--accent);
-    color: var(--on-accent);
+    background: var(--bg-soft);
   }
   #certs-grid :global(a.cert-row:hover .cert-name),
-  #certs-grid :global(a.cert-row:hover .cert-meta),
-  #certs-grid :global(a.cert-row:hover .cert-badge),
-  #certs-grid :global(a.cert-row:focus-visible .cert-name),
-  #certs-grid :global(a.cert-row:focus-visible .cert-meta),
-  #certs-grid :global(a.cert-row:focus-visible .cert-badge) {
-    color: var(--on-accent);
+  #certs-grid :global(a.cert-row:focus-visible .cert-name) {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.12em;
   }
   #certs-grid :global(a.cert-row:focus-visible) {
     outline: 2px solid var(--text);

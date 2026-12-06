@@ -180,7 +180,7 @@ kbd{display:inline-block;padding:0 5px;font-size:13px;line-height:1.4;background
 .tb-start:focus-visible,.side nav a:focus-visible{outline-offset:-2px}
 .start__menu{position:fixed;left:6px;bottom:54px;z-index:21;width:min(360px,calc(100vw - 12px));max-height:calc(100vh - 64px);overflow:auto;background:var(--face);border:1px solid var(--line-strong);border-radius:8px;box-shadow:var(--shadow)}
 .start__head{display:flex;flex-direction:column;padding:10px 14px;border-bottom:1px solid var(--line);font-size:15px}
-.start__head .mono{color:var(--muted)}
+.start__head .mono{color:var(--muted)}.start__head .brand{color:var(--text);font-weight:600;text-decoration:none}.start__head .brand:hover{text-decoration:underline}
 .start__list{padding:4px 6px 10px}
 .start__h,.theme-label{margin:10px 8px 2px;font-size:14px;font-weight:600;color:var(--muted)}
 .start__list ul{list-style:none;margin:0;padding:0}
@@ -229,7 +229,7 @@ body.modal-open{overflow:hidden}
 .filters>*{flex:1 1 140px}
 .links{justify-content:flex-start}
 .win__status>span:last-child{margin-left:0}.win__status>span+span{border-left:0}
-.tb-start b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.tb-start__l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .tb-tasks a{font-size:0;gap:0}.tb-tasks a .count{font-size:13px;margin-left:4px}
 .tb-tasks li{padding:0 10px}
 td pre{min-width:12rem}

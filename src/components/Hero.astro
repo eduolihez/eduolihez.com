@@ -1,9 +1,9 @@
 ---
 /**
- * <Hero /> - Seccion 00 del rediseno A: nombre gigante asimetrico
- * («Olivares» desplazado y en acento), rol dentro del h1 (texto real, es el
- * LCP), ubicacion y puesto actual, entradilla, CTA (CV del idioma,
- * contacto, LinkedIn y CV en otros idiomas via CvModal) y la Fig. 1.
+ * <Hero /> - Seccion 00, estilo fotografico: nombre enorme en negro, rol
+ * dentro del h1, retrato en B/N a sangre a la derecha (debajo del nombre en
+ * movil), entradilla, CTA (CV del idioma, contacto y CV en otros idiomas via
+ * CvModal), ubicacion y puesto actual, y la Fig. 1.
  *
  * El h1 es una subrejilla de la seccion: asi el rol puede ir en la columna
  * de texto sin salir del encabezado.
@@ -39,12 +39,15 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
     <span class="hero-rol">{t('hero.role')}</span>
   </h1>
 
-  <div class="hero-meta">
-    <p>{t('hero.location')}</p>
-    {job && <p>{job.company} · {job.period[lang]}</p>}
-    <p class="hero-status-line">
-      <span id="hero-status" class="hero-status hidden">{t('hero.status')}</span>
-    </p>
+  <div class="hero-photo">
+    <img
+      src={SITE.avatar}
+      width="800"
+      height="800"
+      alt={SITE.name.split(' ').slice(0, 2).join(' ')}
+      fetchpriority="high"
+      decoding="async"
+    />
   </div>
 
   <div class="hero-body">
@@ -54,7 +57,6 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
         {t('hero.cta.cv')} <span aria-hidden="true">↓</span>
       </a>
       <a class="hbtn" href="#contacto">{t('hero.cta.contact')}</a>
-      <a class="hbtn" href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">{t('hero.cta.linkedin')}</a>
     </p>
     <p class="hero-more">
       <button type="button" data-cv-open aria-haspopup="dialog" aria-controls="cv-modal">
@@ -63,72 +65,187 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
     </p>
   </div>
 
+  <div class="hero-meta">
+    <p>{t('hero.location')}{job && <> · {job.company} · {job.period[lang]}</>}</p>
+    <p class="hero-status-line">
+      <span id="hero-status" class="hero-status hidden">{t('hero.status')}</span>
+    </p>
+  </div>
+
   <Fig1 lang={lang} />
 </section>
 
 <style>
+  /* Primer pliegue fotografico: nombre enorme a la izquierda y retrato en
+     B/N a sangre a la derecha (arriba bajo la cabecera, derecha y abajo del
+     pliegue). Filas: 1-2 nombre, 3 rol, 4 entradilla y CTA, 5 datos, 6 Fig. 1.
+     El nombre nunca pisa la foto: en oscuro la foto va sobre un bloque claro
+     y un nombre claro encima no se leeria. */
   .hero-a {
-    /* Cabecera fija de 56 px + aire del boceto. */
-    padding-top: calc(var(--header-h) + 40px);
-    grid-template-rows: auto auto auto auto;
+    --hero-top: 48px;
+    padding-top: calc(var(--header-h) + var(--hero-top));
+    grid-template-rows: auto auto auto auto 1fr auto;
     row-gap: 0;
   }
   .hero-name {
-    grid-column: 1 / -1;
+    grid-column: 1 / 7;
     grid-row: 1 / 4;
     display: grid;
     grid-template-columns: subgrid;
     grid-template-rows: subgrid;
+    position: relative;
+    z-index: 1;
     margin: 0;
     font-family: var(--font-display);
     color: var(--text-title);
   }
   .l1,
   .l2 {
-    font-size: var(--fs-hero);
+    grid-column: 1 / -1;
+    font-size: min(12.6vw, 23svh);
     line-height: 0.8;
     font-weight: 800;
-    font-stretch: 68%;
-    letter-spacing: -0.02em;
+    font-stretch: 62%;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
   }
   .l1 {
-    grid-column: 1 / -1;
     grid-row: 1;
-    margin-top: 1vw;
+    margin-top: clamp(8px, 4svh, 56px);
     margin-left: -0.04em;
   }
   .l2 {
-    grid-column: 4 / -1;
     grid-row: 2;
-    color: var(--accent);
   }
   .hero-rol {
-    grid-column: 4 / 11;
+    grid-column: 1 / -1;
     grid-row: 3;
     padding: 36px 10px 0;
     font-family: var(--font-sans);
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1.5;
     font-weight: 500;
     font-stretch: 100%;
     letter-spacing: 0;
-    max-width: 46ch;
+    max-width: 44ch;
+    color: var(--text-muted);
+  }
+
+  /* Retrato: 800x800 con fondo blanco. Caja limitada a 1000 px en los dos
+     ejes (object-fit: cover nunca lo escala por encima de 1,25x). En claro,
+     multiply funde el blanco con el papel; en oscuro se apoya en un bloque
+     claro que sangra hasta el borde, como una copia en papel. */
+  .hero-photo {
+    grid-column: 7 / -1;
+    grid-row: 1 / 6;
+    margin-top: calc(-1 * var(--hero-top));
+    margin-right: calc(-1 * var(--page-margin));
+    height: clamp(560px, calc(100svh - var(--header-h)), 1000px);
+    max-width: 1000px;
+    justify-self: end;
+    width: calc(100% + var(--page-margin));
+    background: var(--bg);
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .hero-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    filter: grayscale(1) contrast(1.06);
+    mix-blend-mode: multiply;
+  }
+  :global(:root[data-theme='dark']) .hero-photo {
+    background: #e5e8e9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .hero-photo {
+      background: #e5e8e9;
+    }
+  }
+
+  .hero-body {
+    grid-column: 1 / 7;
+    grid-row: 4;
+    padding: 0 10px;
+  }
+  .hero-ent {
+    font-family: var(--font-sans);
+    font-size: clamp(22px, 2.1vw, 32px);
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    max-width: 30ch;
+    margin-top: 12px;
+    color: var(--text-title);
+  }
+  .hero-ent em {
+    font-style: normal;
+  }
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .hbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1.5px solid var(--text);
+    background: var(--bg);
     color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .hbtn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .hbtn-solid {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .hbtn-solid:hover {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+  .hero-more {
+    margin-top: 6px;
+  }
+  .hero-more button {
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--text-muted);
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .hero-more button:hover {
+    color: var(--accent);
   }
   .hero-meta {
-    grid-column: 1 / 4;
-    grid-row: 3 / 5;
-    padding: 40px 10px 0;
+    grid-column: 1 / 7;
+    grid-row: 5;
+    align-self: end;
+    padding: 40px 10px 24px;
     font-size: 15px;
     line-height: 1.5;
     color: var(--text-muted);
-    display: grid;
-    gap: 4px;
-    align-content: start;
   }
   .hero-status-line {
     min-height: 1.45em;
-    margin-top: 12px;
+    margin-top: 4px;
   }
   .hero-status:not(.hidden) {
     display: inline-flex;
@@ -142,90 +259,19 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
     height: 10px;
     background: var(--accent);
   }
-  .hero-body {
-    grid-column: 4 / 11;
-    grid-row: 4;
-    padding: 0 10px;
-  }
-  .hero-ent {
-    font-family: var(--font-display);
-    font-size: var(--fs-lead);
-    line-height: 0.98;
-    font-weight: 700;
-    font-stretch: 80%;
-    letter-spacing: -0.015em;
-    margin-top: 18px;
-  }
-  .hero-ent em {
-    font-style: normal;
-    color: var(--accent);
-  }
-  .hero-cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 30px;
-  }
-  .hbtn {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 48px;
-    padding: 0 20px;
-    border: 1.5px solid var(--text);
-    background: var(--bg);
-    color: var(--text);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 17px;
-  }
-  .hbtn:hover {
-    background: var(--text);
-    color: var(--bg);
-  }
-  .hbtn-solid {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-  }
-  .hbtn-solid:hover {
-    background: var(--text);
-    border-color: var(--text);
-  }
-  .hero-more {
-    margin-top: 6px;
-  }
-  .hero-more button {
-    min-height: 44px;
-    padding: 0;
-    background: none;
-    border: 0;
-    color: var(--text-muted);
-    font-size: 16px;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    cursor: pointer;
-  }
-  .hero-more button:hover {
-    color: var(--accent);
+  .hero-a > :global(.fig1) {
+    grid-row: 6;
   }
 
-  /* Entrada (keyframes en rediseno.css). El h1 es el LCP: ni opacidad ni
-     desplazamiento de su caja; solo «Olivares» se descubre con clip-path. */
+  /* Entrada (keyframes en rediseno.css). Ni el h1 ni la foto se animan: son
+     los candidatos a LCP. Solo suben la entradilla y los datos. */
   @media (prefers-reduced-motion: no-preference) {
-    .l2 {
-      animation-name: wipe-in;
-      animation-duration: 700ms;
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-      animation-delay: 80ms;
-      animation-fill-mode: both;
-    }
     .hero-meta,
     .hero-body {
       animation-name: rise-in;
       animation-duration: 600ms;
       animation-timing-function: ease-out;
-      animation-delay: 280ms;
+      animation-delay: 120ms;
       animation-fill-mode: both;
     }
     .hbtn,
@@ -235,31 +281,33 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
     }
   }
 
+  /* Movil: nombre arriba, retrato a sangre debajo (no se pisan) y el resto. */
   @media (max-width: 760px) {
     .hero-a {
-      padding-top: calc(var(--header-h) + 28px);
-      grid-template-rows: auto auto auto auto auto;
+      --hero-top: 24px;
+      grid-template-rows: auto auto auto auto auto auto auto;
     }
     .hero-name {
+      grid-column: 1 / -1;
       grid-row: 1 / 5;
     }
-    .l1 {
-      margin-top: 10px;
-    }
+    .l1,
     .l2 {
-      grid-column: 1 / -1;
-      text-align: right;
+      font-size: 25vw;
     }
-    .hero-meta {
+    .l1 {
+      margin-top: 0;
+    }
+    .hero-photo {
       grid-column: 1 / -1;
       grid-row: 3;
-      padding: 32px 8px 0;
-    }
-    .hero-status-line {
-      margin-top: 4px;
+      margin: 20px calc(-1 * var(--page-margin)) 0;
+      width: auto;
+      max-width: none;
+      justify-self: stretch;
+      height: min(100vw, 52svh);
     }
     .hero-rol {
-      grid-column: 1 / -1;
       grid-row: 4;
       padding: 22px 8px 0;
     }
@@ -267,6 +315,14 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
       grid-column: 1 / -1;
       grid-row: 5;
       padding: 0 8px;
+    }
+    .hero-meta {
+      grid-column: 1 / -1;
+      grid-row: 6;
+      padding: 28px 8px 0;
+    }
+    .hero-a > :global(.fig1) {
+      grid-row: 7;
     }
     .hbtn {
       padding: 0 16px;

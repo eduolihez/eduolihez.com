@@ -106,7 +106,7 @@ pre{margin:0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;max-widt
 .chart svg{display:block;width:100%;height:140px}
 .chart rect{fill:var(--chart)}.chart rect:hover{fill:var(--text)}
 .chart figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-.table{overflow:auto;max-height:70vh;background:var(--field);border:1px solid var(--line);border-radius:6px}
+.table{position:relative;overflow:auto;max-height:70vh;background:var(--field);border:1px solid var(--line);border-radius:6px}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px}
 caption{text-align:left;caption-side:bottom}
 th,td{text-align:left;padding:5px 10px;vertical-align:top;border-bottom:1px solid var(--line);line-height:1.4}

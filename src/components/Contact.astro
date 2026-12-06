@@ -361,12 +361,19 @@ const messages = {
     font-weight: 800;
     font-stretch: 64%;
     letter-spacing: -0.025em;
-    color: var(--accent);
-    text-decoration: none;
+    /* Tinta, como el nombre del hero; el azul solo en un subrayado fino
+       que engorda al pasar o enfocar. */
+    color: var(--text);
+    text-decoration-line: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: max(2px, 0.025em);
+    text-underline-offset: 0.06em;
+    text-decoration-skip-ink: auto;
     overflow-wrap: break-word;
   }
-  .ct-mail a:hover {
-    color: var(--text);
+  .ct-mail a:hover,
+  .ct-mail a:focus-visible {
+    text-decoration-thickness: max(4px, 0.06em);
   }
   .ct-links {
     display: flex;

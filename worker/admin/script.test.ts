@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CSP, header, page } from './layout';
 import { ADMIN_JS, jsHref, jsResponse } from './script';
 
@@ -385,17 +385,58 @@ describe('gestor de ventanas (jsdom)', () => {
     key('ArrowLeft', { altKey: true }, b);
     key('ArrowUp', { altKey: true }, b);
     expect([w('acerca').style.left, w('acerca').style.top]).toEqual(['0px', '40px']);
+    // En un campo, Esc, Alt+flechas y Ctrl+M son del campo: no se capturan
     const inp = $('in-acerca');
     inp.focus();
-    key('Escape', {}, inp);
+    expect(key('Escape', {}, inp)).toBe(true);
+    expect(key('ArrowRight', { altKey: true }, inp)).toBe(true);
+    expect(key('m', { ctrlKey: true }, inp)).toBe(true);
     expect(w('acerca').hidden).toBe(false);
-    key('m', { ctrlKey: true }, inp);
+    expect([w('acerca').style.left, w('acerca').style.top]).toEqual(['0px', '40px']);
+    key('m', { ctrlKey: true }, b);
     expect(w('acerca').hidden).toBe(true);
     tab('acerca')!.click();
     b.focus();
     key('Escape', {}, b);
     expect(w('acerca').hidden).toBe(true);
     expect(tab('acerca')).toBeNull();
+  });
+
+  it('Esc no cierra la ventana principal (es la pagina); Ctrl+M si la minimiza', () => {
+    const link = w('w-principal').querySelector<HTMLButtonElement>('[data-act="max"]')!;
+    link.focus();
+    expect(key('Escape', {}, link)).toBe(true);
+    expect(w('w-principal').hidden).toBe(false);
+    expect(tab('w-principal')).not.toBeNull();
+    key('m', { ctrlKey: true }, link);
+    expect(w('w-principal').hidden).toBe(true);
+    expect(w('w-principal').classList.contains('is-min')).toBe(true);
+  });
+
+  it('F6 solo se intercepta con dos o mas ventanas visibles', () => {
+    btn('acerca', 'close').click();
+    btn('proyectos', 'close').click();
+    const main = w('w-principal');
+    main.focus();
+    expect(key('F6', {}, main)).toBe(true);
+    expect(document.activeElement).toBe(main);
+  });
+
+  it('resize: recoloca sin recrear las pestañas ni mover el foco', async () => {
+    localStorage.setItem(WKEY, JSON.stringify({ v: 1, w: { acerca: { x: 9000, y: 10 } } }));
+    await mountWm();
+    const t0 = tab('proyectos')!;
+    t0.focus();
+    vi.useFakeTimers();
+    try {
+      window.dispatchEvent(new Event('resize'));
+      vi.advanceTimersByTime(200);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(tab('proyectos')).toBe(t0);
+    expect(document.activeElement).toBe(t0);
+    expect(w('acerca').style.left).toBe(`${innerWidth - 80}px`);
   });
 
   it('F6 pasa a la siguiente ventana visible; Alt+I abre y cierra Inicio; Esc lo cierra y devuelve el foco', () => {

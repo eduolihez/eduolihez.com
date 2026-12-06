@@ -13,7 +13,8 @@
  * arrastre por la barra de titulo, clic = al frente, minimizar a la barra de
  * tareas, maximizar, cerrar y reabrir desde Inicio. Teclado, con el foco dentro
  * de una ventana: Tab la trae al frente, Alt+flechas la mueve (Mayus: 50 px),
- * Esc la cierra, Ctrl+M la minimiza, F6 pasa a la siguiente. Solo toca el CSSOM
+ * Esc la cierra (solo las secundarias), Ctrl+M la minimiza, F6 pasa a la
+ * siguiente (si hay dos o mas); en un campo de texto esas teclas son del campo. Solo toca el CSSOM
  * (style.left/top/width/height/zIndex), que style-src 'self' permite.
  * Estado por tipo de pagina en localStorage («admin-ventanas:<ruta>»),
  * versionado y validado: si no cuadra, se borra y se empieza de cero.
@@ -407,16 +408,18 @@ d.addEventListener('keydown', function (e) {
   if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyI') { e.preventDefault(); toggleStart(); return; }
   if (start && start.open && k === 'Escape') { e.preventDefault(); closeStart(true); return; }
   var w = on && t && t.closest ? t.closest('#main .win') : null;
-  if (w) {
+  /* Con el foco en un campo, las teclas son del campo (Alt+flechas, Ctrl+M y Esc no se capturan). */
+  if (w && !typing(t)) {
     if (e.altKey && !e.ctrlKey && !e.metaKey && /^Arrow(Left|Right|Up|Down)$/.test(k)) {
       e.preventDefault(); /* evita Alt+flecha = atras / adelante del navegador */
       if (!st(w).max) move(w, k, e.shiftKey);
       return;
     }
-    if (k === 'Escape' && !typing(t)) { e.preventDefault(); closeWin(w); return; }
+    /* Esc solo cierra ventanas secundarias: la principal es la pagina (se puede minimizar, no cerrar con una tecla). */
+    if (k === 'Escape' && w !== mainWin && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); closeWin(w); return; }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (k === 'm' || k === 'M')) { e.preventDefault(); minimize(w); return; }
   }
-  if (on && k === 'F6') { e.preventDefault(); cycle(e.shiftKey ? -1 : 1, w); return; }
+  if (on && k === 'F6' && wins.filter(function (o) { return !o.hidden; }).length > 1) { e.preventDefault(); cycle(e.shiftKey ? -1 : 1, w); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || typing(t) || !enabled()) { gAt = 0; return; }
   if (k === '?') { e.preventDefault(); gAt = 0; show('keys'); return; }
   if (gAt && Date.now() - gAt < SEQ_MS && Object.prototype.hasOwnProperty.call(GO, k)) { e.preventDefault(); gAt = 0; go(GO[k]); return; }
@@ -443,9 +446,16 @@ if (toggle) {
 live.className = 'sr-only'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite');
 body.appendChild(live);
 buildStartWins();
+var laid = false;
 function layout() {
   var was = on;
   on = wm();
+  /* Mismo modo (p. ej. resize): solo recolocar; ni se recrean pestañas ni se mueve el foco. */
+  if (laid && was === on) {
+    if (on) wins.forEach(function (w) { if (!w.hidden) place(w); });
+    return;
+  }
+  laid = true;
   root.classList.toggle('wm', on);
   if (startWins) startWins.forEach(function (el) { el.hidden = !on; });
   each('#main .win__btns', function (g) { g.hidden = !on; });

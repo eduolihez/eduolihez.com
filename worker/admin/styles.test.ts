@@ -16,19 +16,20 @@ export function ratio(a: string, b: string): number {
 /** Texto (>=4,5:1): primer plano sobre cada fondo en el que aparece. */
 const TEXT: [string, string[]][] = [
   ['--text', ['--face', '--field', '--head', '--status', '--sel', '--zebra', '--task', '--tab-on', '--ctl-bg', '--ctl-hover']],
-  ['--muted', ['--face', '--field', '--head', '--status', '--zebra', '--task', '--ctl-bg']],
+  ['--muted', ['--face', '--field', '--head', '--status', '--zebra', '--task', '--ctl-bg', '--sel']],
   ['--link', ['--face', '--field', '--sel', '--zebra', '--status']],
   ['--on-accent', ['--accent']],
   ['--bar-text', ['--bar']],
   ['--desk-text', ['--desk']],
-  ['--ok', ['--face', '--field', '--zebra']],
+  ['--ok', ['--face', '--field', '--zebra', '--sel']],
   ['--warn', ['--face', '--field', '--zebra', '--sel']],
-  ['--danger', ['--face', '--field', '--ctl-bg', '--ctl-hover']],
+  ['--danger', ['--face', '--field', '--ctl-bg', '--ctl-hover', '--zebra']],
 ];
 /** Componentes no textuales (>=3:1): bordes de control y foco sobre sus fondos. */
 const UI: [string, string[]][] = [
   ['--ctl', ['--face', '--field', '--ctl-bg', '--status']],
-  ['--focus', ['--face', '--field', '--sel', '--task', '--tab-on']],
+  ['--focus', ['--face', '--field', '--sel', '--task', '--tab-on', '--status', '--head', '--ctl-bg']],
+  ['--accent', ['--tab-on']],
   ['--desk-focus', ['--desk']],
   ['--chart', ['--field']],
 ];
@@ -50,9 +51,14 @@ describe('tokens del panel', () => {
   it('claro y oscuro declaran los mismos tokens', () => {
     expect(Object.keys(PANEL_TOKENS.dark)).toEqual(Object.keys(PANEL_TOKENS.light));
   });
-  it('los colores son hex de 6 cifras (salvo sombra y velo)', () => {
+  // Translucidos a proposito (se mezclan con el fondo que tengan debajo): velo, sombra y realces de hover/seleccion.
+  const OVERLAY = new Set(['--btn-hover', '--icon-hover', '--icon-sel', '--icon-sel-line']);
+  it('los colores son hex de 6 cifras (salvo sombra, velo y realces translucidos)', () => {
     for (const t of [PANEL_TOKENS.light, PANEL_TOKENS.dark] as Tokens[])
-      for (const [k, v] of Object.entries(t)) if (k !== '--shadow' && k !== '--scrim') expect(v, k).toMatch(/^#[0-9a-f]{6}$/);
+      for (const [k, v] of Object.entries(t)) {
+        if (k === '--shadow' || k === '--scrim') continue;
+        expect(v, k).toMatch(OVERLAY.has(k) ? /^rgb\(\d{1,3} \d{1,3} \d{1,3} \/ \.\d+\)$/ : /^#[0-9a-f]{6}$/);
+      }
   });
 });
 
@@ -65,6 +71,14 @@ describe('CSS del panel', () => {
   ])('%s: ningun color fuera de los tokens (la paleta fria antigua no vuelve)', (_n, sheet) => {
     for (const h of hexes(sheet)) expect(allowed.has(h), h).toBe(true);
     expect(sheet).not.toContain('#1f3faf');
+  });
+  it.each([
+    ['admin.css', ADMIN_CSS],
+    ['min.css', MIN_CSS],
+  ])('%s: ningun rgb()/rgba()/hsl()/hsla() fuera de la declaracion de tokens', (_n, sheet) => {
+    const rules = sheet.replace(/--[a-z0-9_-]+:[^;}]+/gi, '');
+    if (sheet === ADMIN_CSS) expect(rules).toContain('.wbtn:hover{background:var(--btn-hover)');
+    expect(rules).not.toMatch(/(^|[^a-z-])(rgba?|hsla?)[(]/i);
   });
   it.each([
     ['admin.css', ADMIN_CSS],

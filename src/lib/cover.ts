@@ -26,11 +26,11 @@ const PAD = 64;
 const SERIF = "'Source Serif 4',Georgia,'Times New Roman',serif";
 
 const COLORS = {
-  bg: '#131518',
-  bgCard: '#1b1e22',
-  border: '#2a2d31',
-  textTitle: '#f0f2f2',
-  textMuted: '#a4a9af',
+  bg: '#121212',
+  bgCard: '#1c1c1c',
+  border: '#2c2c2c',
+  textTitle: '#f2f2f2',
+  textMuted: '#a6a6a6',
   accent: '#8fa2ff',
 };
 

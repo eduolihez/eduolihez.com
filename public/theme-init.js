@@ -21,5 +21,5 @@
     }
   }
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'dark' ? '#131518' : '#f0f2f2');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#121212' : '#ffffff');
 })();

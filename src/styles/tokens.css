@@ -8,9 +8,9 @@
      2. Sin atributo                    -> prefers-color-scheme del sistema.
    Por defecto manda el sistema; el boton solo guarda una eleccion si se pulsa.
 
-   Mundo: papel gris frio / tinta casi negra, un solo acento azul electrico
-   (#0027ff en claro; en oscuro y sobre tinta, el mismo azul aclarado #8fa2ff
-   para pasar 4.5:1), gris para lo secundario, lineas de 1 px, sin sombras.
+   Mundo fotografico: papel blanco / tinta casi negra, grises neutros y un
+   solo acento azul (#1631e0 en claro; en oscuro y sobre tinta, el azul
+   aclarado #8fa2ff para pasar 4.5:1), lineas de 1 px, sin sombras.
 
    Contraste (lo comprueba src/test/tokens.test.ts): texto, acento, apagados y
    estados >= 4.5:1 sobre --bg, --bg-soft y --bg-card; --on-accent sobre
@@ -22,35 +22,35 @@
    ========================================================================== */
 
 :root {
-  --bg: #f0f2f2;
-  --bg-soft: #e5e8e9;
-  --bg-card: #f0f2f2;
-  --bg-border: #c9cdd0;
-  --bg-border-hover: #a4a9af;
-  --control-border: #6e737a;
+  --bg: #ffffff;
+  --bg-soft: #f2f2f2;
+  --bg-card: #ffffff;
+  --bg-border: #d4d4d4;
+  --bg-border-hover: #a6a6a6;
+  --control-border: #6e6e6e;
 
-  --text: #0b0c0e;
-  --text-title: #0b0c0e;
-  --text-muted: #55595f;
-  --text-faint: #5c6167;
+  --text: #0d0d0d;
+  --text-title: #0d0d0d;
+  --text-muted: #555555;
+  --text-faint: #5e5e5e;
 
-  --accent: #0027ff;
-  --accent-hover: #001dbf;
-  --accent-soft: #dce2ff;
-  --on-accent: #f0f2f2;
+  --accent: #1631e0;
+  --accent-hover: #1026b0;
+  --accent-soft: #e3e7fd;
+  --on-accent: #ffffff;
 
-  --mark: #0b0c0e;
-  --mark-hover: #2a2d31;
-  --mark-soft: #e5e8e9;
-  --on-mark: #f0f2f2;
+  --mark: #0d0d0d;
+  --mark-hover: #2b2b2b;
+  --mark-soft: #f2f2f2;
+  --on-mark: #ffffff;
 
-  --ink: #0b0c0e;
-  --on-ink: #f0f2f2;
-  --on-ink-muted: #a4a9af;
-  --on-ink-soft: #d9dcde;
+  --ink: #0d0d0d;
+  --on-ink: #f2f2f2;
+  --on-ink-muted: #a6a6a6;
+  --on-ink-soft: #dcdcdc;
   --accent-on-ink: #8fa2ff;
-  --ink-line: #3a3e44;
-  --ink-edge: #6b7078;
+  --ink-line: #3a3a3a;
+  --ink-edge: #6e6e6e;
 
   --cyan: #0b6680;
   --violet: #6d44d8;
@@ -61,46 +61,46 @@
   --wip: #8a5207;
   --closed: #1b5cc0;
 
-  --scrim: rgb(11 12 14 / 0.55);
-  --grid-line: #c9cdd0;
+  --scrim: rgb(13 13 13 / 0.55);
+  --grid-line: #d4d4d4;
   --glow: transparent;
   --shadow-card: none;
-  --selection: #b8c4ff;
+  --selection: #c5cdfa;
 
   color-scheme: light;
 }
 
 /* --- Oscuro --------------------------------------------------------------- */
 :root[data-theme='dark'] {
-  --bg: #131518;
-  --bg-soft: #1b1e22;
-  --bg-card: #131518;
-  --bg-border: #2a2d31;
-  --bg-border-hover: #3a3e44;
-  --control-border: #8a8f96;
+  --bg: #121212;
+  --bg-soft: #1c1c1c;
+  --bg-card: #121212;
+  --bg-border: #2c2c2c;
+  --bg-border-hover: #3c3c3c;
+  --control-border: #8c8c8c;
 
-  --text: #f0f2f2;
-  --text-title: #f0f2f2;
-  --text-muted: #a4a9af;
-  --text-faint: #9399a0;
+  --text: #f2f2f2;
+  --text-title: #f2f2f2;
+  --text-muted: #a6a6a6;
+  --text-faint: #969696;
 
   --accent: #8fa2ff;
   --accent-hover: #b5c2ff;
   --accent-soft: #1c2452;
-  --on-accent: #0b0c0e;
+  --on-accent: #0d0d0d;
 
-  --mark: #f0f2f2;
+  --mark: #f2f2f2;
   --mark-hover: #ffffff;
-  --mark-soft: #1b1e22;
-  --on-mark: #0b0c0e;
+  --mark-soft: #1c1c1c;
+  --on-mark: #0d0d0d;
 
-  --ink: #0b0c0e;
-  --on-ink: #f0f2f2;
-  --on-ink-muted: #a4a9af;
-  --on-ink-soft: #d9dcde;
+  --ink: #0d0d0d;
+  --on-ink: #f2f2f2;
+  --on-ink-muted: #a6a6a6;
+  --on-ink-soft: #dcdcdc;
   --accent-on-ink: #8fa2ff;
-  --ink-line: #3a3e44;
-  --ink-edge: #6b7078;
+  --ink-line: #3a3a3a;
+  --ink-edge: #6e6e6e;
 
   --cyan: #22d3ee;
   --violet: #a78bfa;
@@ -111,8 +111,8 @@
   --wip: #f59e0b;
   --closed: #60a5fa;
 
-  --scrim: rgb(5 6 7 / 0.72);
-  --grid-line: #24272b;
+  --scrim: rgb(5 5 5 / 0.72);
+  --grid-line: #262626;
   --glow: transparent;
   --shadow-card: none;
   --selection: #2b3a8c;
@@ -126,35 +126,35 @@
    tokens falla si los dos bloques oscuros dejan de ser identicos. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #131518;
-    --bg-soft: #1b1e22;
-    --bg-card: #131518;
-    --bg-border: #2a2d31;
-    --bg-border-hover: #3a3e44;
-    --control-border: #8a8f96;
+    --bg: #121212;
+    --bg-soft: #1c1c1c;
+    --bg-card: #121212;
+    --bg-border: #2c2c2c;
+    --bg-border-hover: #3c3c3c;
+    --control-border: #8c8c8c;
 
-    --text: #f0f2f2;
-    --text-title: #f0f2f2;
-    --text-muted: #a4a9af;
-    --text-faint: #9399a0;
+    --text: #f2f2f2;
+    --text-title: #f2f2f2;
+    --text-muted: #a6a6a6;
+    --text-faint: #969696;
 
     --accent: #8fa2ff;
     --accent-hover: #b5c2ff;
     --accent-soft: #1c2452;
-    --on-accent: #0b0c0e;
+    --on-accent: #0d0d0d;
 
-    --mark: #f0f2f2;
+    --mark: #f2f2f2;
     --mark-hover: #ffffff;
-    --mark-soft: #1b1e22;
-    --on-mark: #0b0c0e;
+    --mark-soft: #1c1c1c;
+    --on-mark: #0d0d0d;
 
-    --ink: #0b0c0e;
-    --on-ink: #f0f2f2;
-    --on-ink-muted: #a4a9af;
-    --on-ink-soft: #d9dcde;
+    --ink: #0d0d0d;
+    --on-ink: #f2f2f2;
+    --on-ink-muted: #a6a6a6;
+    --on-ink-soft: #dcdcdc;
     --accent-on-ink: #8fa2ff;
-    --ink-line: #3a3e44;
-    --ink-edge: #6b7078;
+    --ink-line: #3a3a3a;
+    --ink-edge: #6e6e6e;
 
     --cyan: #22d3ee;
     --violet: #a78bfa;
@@ -165,8 +165,8 @@
     --wip: #f59e0b;
     --closed: #60a5fa;
 
-    --scrim: rgb(5 6 7 / 0.72);
-    --grid-line: #24272b;
+    --scrim: rgb(5 5 5 / 0.72);
+    --grid-line: #262626;
     --glow: transparent;
     --shadow-card: none;
     --selection: #2b3a8c;

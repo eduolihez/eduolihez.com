@@ -86,10 +86,10 @@ describe('tokens.css: bloques', () => {
       expect(light[k], k).toBeDefined();
     }
   });
-  it('rediseno A «Editorial monocromo»: papel frio y un solo acento azul', () => {
-    expect(light['--bg']).toBe('#f0f2f2');
-    expect(light['--text']).toBe('#0b0c0e');
-    expect(light['--accent']).toBe('#0027ff');
+  it('estilo fotografico: papel blanco y un solo acento azul', () => {
+    expect(light['--bg']).toBe('#ffffff');
+    expect(light['--text']).toBe('#0d0d0d');
+    expect(light['--accent']).toBe('#1631e0');
     // En oscuro, el mismo azul aclarado (el del bloque en tinta del boceto).
     expect(darkAttr['--accent']).toBe('#8fa2ff');
     expect(darkAttr['--accent']).toBe(light['--accent-on-ink']);

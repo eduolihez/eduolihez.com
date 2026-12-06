@@ -292,7 +292,7 @@ html.wm #main>.win{left:116px;top:16px;width:min(960px,calc(100% - 140px))}
 html.wm #main:has(>.wins__side)>.win{width:min(800px,calc(60% - 120px))}
 html.wm .wins__side>.win{right:16px;top:16px;width:min(520px,calc(40% - 40px));max-height:calc(100% - 32px)}
 html.wm .wins__side>.win+.win{top:auto;bottom:16px;max-height:calc(50% - 24px)}
-html.wm .win.is-max{left:0!important;top:0!important;width:100%!important;height:100%!important;max-height:none;border-radius:0;box-shadow:none}
+html.wm .win.is-max{left:0!important;top:0!important;width:100%!important;height:100%!important;max-height:none!important;border-radius:0;box-shadow:none}
 html.wm .win.is-max .win__bar,html.wm .win.is-max .win__status{border-radius:0}
 html.wm .win.drag{opacity:.94}
 html.wm .win.drag .win__bar{cursor:grabbing}

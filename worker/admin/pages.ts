@@ -5,7 +5,7 @@ import { type D1Like, nowSec, WEB_SLUG } from '../db';
 import { fetchWebStats, type WebStatsResult } from '../webstats';
 import { bars, esc, filterLink, flashBlock, fmt, fmtBytes, fmtDate, keyTag, notice, section, stat, table } from './components';
 import type { Flash } from './flash';
-import { header, page } from './layout';
+import { header, icon, page } from './layout';
 import { listQuery, parseListFilters } from './params';
 import { contactMessagesSince } from './inbox';
 import { contactCounts, listApps, originCount, type TypeCount } from './queries';
@@ -13,8 +13,14 @@ import type { AdminDeps, AdminEnv } from './router';
 
 /** Pagina de error con su codigo HTTP. `msg` es HTML ya escapado por quien llama. */
 export function errorPage(status: number, title: string, msg = '', bare = false): Response {
-  return page(title, `${header(title, `Error ${status}`)}${msg ? `<p>${msg}</p>` : ''}`, { status, bare });
+  const back = bare ? '<p class="hint"><a href="/admin">Volver a entrar</a></p>' : '';
+  const dlg = `<div class="dlg">${icon('error', 32)}<div><p class="dlg__code">Error ${status}</p>${msg ? `<p class="dlg__msg">${msg}</p>` : ''}${back}</div></div>`;
+  return page(title, `${header(title)}${dlg}`, { status, bare, icon: 'error' });
 }
+
+/** Ventana «Acerca del panel» del resumen (destino del icono «Acerca de»): texto fijo, sin datos. */
+const ABOUT = `<p>Panel privado de <span class="mono">eduolihez.com</span>: tráfico de la web, proyectos que envían eventos, buzón del formulario de contacto y registro de acciones.</p>
+<p class="hint">Todo se pinta en el servidor, detrás de Cloudflare Access, y la CSP no deja que el navegador pida nada. Con JS, <kbd>Ctrl</kbd> <kbd>K</kbd> abre la paleta de comandos y <kbd>?</kbd> enseña los atajos.</p>`;
 
 /** Celda de proyecto: nombre enlazado al detalle y slug debajo. */
 const projectCell = (a: { slug: string; display_name: string }) =>
@@ -36,10 +42,12 @@ export async function overview(db: D1Like | null, env: AdminEnv, deps: AdminDeps
   ]);
   const links = `<p class="links"><a href="/admin/apps">Ver todos los proyectos${apps ? ` (${fmt(apps.length)})` : ''}</a><a class="button" href="/admin/apps#nuevo">Nuevo proyecto</a></p>`;
   let projects: string;
+  let topStatus: string[] | undefined;
   if (!apps) {
     projects = notice('error', '<p>Sin base de datos: falta el binding D1 (DB) en el Worker. Los proyectos y los mensajes no están disponibles.</p>');
   } else {
     const top = apps.filter((a) => a.c7 > 0).sort((a, b) => b.c7 - a.c7 || (b.last_at ?? 0) - (a.last_at ?? 0)).slice(0, TOP);
+    topStatus = [`${fmt(top.length)} de ${fmt(apps.length)} ${apps.length === 1 ? 'proyecto' : 'proyectos'}`, 'Orden: eventos en 7 días'];
     projects = top.length
       ? table(
           [{ label: 'Proyecto' }, { label: '7 d', num: true }, { label: '30 d', num: true }, { label: 'Último evento' }],
@@ -54,9 +62,19 @@ export async function overview(db: D1Like | null, env: AdminEnv, deps: AdminDeps
   return page(
     'Resumen',
     `${header('Resumen', 'eduolihez.com · últimos 30 días')}${flashBlock(flash)}
-${webSection(web, contact, stored)}
-${section('Más activos · 7 días', projects + links, 'proyectos')}`,
-    { active: 'resumen', email, status: db ? 200 : 503, inbox },
+${webSection(web, contact, stored)}`,
+    {
+      active: 'resumen',
+      email,
+      status: db ? 200 : 503,
+      inbox,
+      statusBar: [esc(`Cloudflare Analytics${web.ok ? '' : ' (no disponible)'} · D1${db ? '' : ' (sin binding)'}`), esc(`Generado ${fmtDate(t)}`)],
+      windows: [
+        { id: 'proyectos', title: 'Más activos · 7 días', icon: 'proyectos', body: projects + links, statusBar: topStatus },
+        { id: 'acerca', title: 'Acerca del panel', icon: 'acerca', body: ABOUT },
+      ],
+      split: 'main',
+    },
   );
 }
 
@@ -101,13 +119,20 @@ export async function appsList(db: D1Like, deps: AdminDeps, sp: URLSearchParams,
     ? table(cols, rows, '', filtered ? 'Proyectos que coinciden con el filtro' : 'Todos los proyectos', true)
     : `<p class="empty">${filtered ? 'Ningún proyecto coincide con el filtro. <a href="/admin/apps">Limpiar filtros</a>' : 'Todavía no hay proyectos. Crea el primero abajo.'}</p>`;
   const count = `${fmt(apps.length)} ${apps.length === 1 ? 'proyecto' : 'proyectos'}${filtered ? ' con el filtro actual' : ''}`;
+  const ext = apps.filter((a) => a.slug !== WEB_SLUG);
+  const withKey = ext.filter((a) => a.has_key).length;
   return page(
     'Proyectos',
     `${header('Proyectos', count)}${flashBlock(flash)}
 ${form}
-<div class="gap">${list}</div>
-${section('Nuevo proyecto', NEW_FORM, 'nuevo')}`,
-    { active: 'proyectos', email, inbox },
+<div class="gap">${list}</div>`,
+    {
+      active: 'proyectos',
+      email,
+      inbox,
+      statusBar: [esc(count), esc(`${fmt(withKey)} con clave activa · ${fmt(ext.length - withKey)} sin generar`), 'La clave filtra la lista'],
+      windows: [{ id: 'nuevo', title: 'Nuevo proyecto', icon: 'nuevo', body: NEW_FORM, statusBar: ['Crea el proyecto y su clave de API (se ve una sola vez)'] }],
+    },
   );
 }
 

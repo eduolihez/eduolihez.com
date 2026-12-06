@@ -71,6 +71,12 @@ h1{font-size:22px;line-height:1.2;font-weight:600;margin:0}
 p{margin:0 0 12px;overflow-wrap:anywhere}
 .win :focus-visible{outline-color:var(--focus)}
 .win__bar :focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.dlg{display:flex;gap:14px;align-items:flex-start;padding:6px 0 2px}
+.dlg>.ico{color:var(--muted);margin-top:2px}
+.dlg>div{min-width:0}
+.dlg__code{margin:0 0 4px;font:600 14px/1.4 var(--mono);color:var(--muted)}
+.dlg__msg{font-size:16px}
+.dlg p:last-child{margin-bottom:0}
 `;
 
 export const ADMIN_CSS = `${themeCss(Object.keys(PANEL_TOKENS.light) as TokenName[])}${BASE_CSS}body{padding-bottom:64px;overflow-x:hidden}
@@ -189,6 +195,21 @@ kbd{display:inline-block;padding:0 5px;font-size:13px;line-height:1.4;background
 .start__list a:focus-visible,.start-btn:focus-visible{outline-offset:-2px}
 .start__list kbd,.start__list .count{margin-left:auto}.start__list .count+kbd{margin-left:8px}
 .start__list hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
+.desk--icons{display:grid;grid-template-columns:88px minmax(0,1fr);gap:24px;align-items:start}
+.icons{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.icon{display:grid;justify-items:center;gap:6px;padding:8px 4px;border:1px solid transparent;border-radius:6px;color:var(--desk-text);text-decoration:none;text-align:center;font-size:14px;line-height:1.3}
+.icon:hover{background:rgb(255 255 255 / .08);text-decoration:none}
+.icon:focus-visible{outline:2px solid var(--desk-focus);outline-offset:0}
+main>.win,.wins__side>.win{margin-top:0}
+.wins__side{display:grid;gap:24px;min-width:0;align-content:start}
+.wins{grid-template-columns:minmax(0,8fr) minmax(0,5fr);align-items:start}
+.wins--side{grid-template-columns:minmax(0,6fr) minmax(0,7fr)}
+.win__body>section:first-child,.win__body>.head+section{margin-top:12px}
+.tb-tray{flex:none;display:flex;align-items:center;gap:6px;padding:0 6px;border-left:1px solid var(--task-line)}
+.tray-mail{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 10px;border-radius:6px;color:var(--text);text-decoration:none}
+.tray-mail:hover{background:var(--tab-on)}
+.tray-mail:focus-visible{outline-offset:-2px}
+.lead{font-size:15px;color:var(--muted)}
 .theme{margin:0}
 .theme [role="group"]{display:flex;margin:4px 8px;border:1px solid var(--ctl);border-radius:4px;overflow:hidden}
 .theme button{flex:1;min-height:32px;padding:5px 6px;border:0;border-radius:0;background:var(--ctl-bg);color:var(--text);font:400 15px/1.2 var(--sans)}
@@ -233,6 +254,17 @@ body.modal-open{overflow:hidden}
 .tb-tasks a{font-size:0;gap:0}.tb-tasks a .count{font-size:13px;margin-left:4px}
 .tb-tasks li{padding:0 10px}
 td pre{min-width:12rem}
+}
+@media (max-width:1100px){
+.desk--icons{grid-template-columns:minmax(0,1fr);gap:16px}
+.icons{display:flex;flex-wrap:wrap;gap:4px 8px}
+.icon{grid-auto-flow:column;align-items:center;gap:6px;padding:4px 10px}
+.wins,.wins--side{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+.icons-nav{display:none}
+.wins__side{gap:14px}
+.tray-mail{padding:0 8px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}button:active,a.button:active,a.button-ghost:active{transform:none}}
 `;

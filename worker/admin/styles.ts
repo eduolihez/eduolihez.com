@@ -204,6 +204,9 @@ main>.win,.wins__side>.win{margin-top:0}
 .wins__side{display:grid;gap:24px;min-width:0;align-content:start}
 .wins{grid-template-columns:minmax(0,8fr) minmax(0,5fr);align-items:start}
 .wins--side{grid-template-columns:minmax(0,6fr) minmax(0,7fr)}
+.win__bar h2.win__title{margin:0;padding:0;border:0;font-size:15px}
+main>.win:has(>.win__body>.dlg){max-width:40rem}
+.wins>.win .stats{grid-template-columns:repeat(auto-fit,minmax(8rem,1fr))}
 .win__body>section:first-child,.win__body>.head+section{margin-top:12px}
 .tb-tray{flex:none;display:flex;align-items:center;gap:6px;padding:0 6px;border-left:1px solid var(--task-line)}
 .tray-mail{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 10px;border-radius:6px;color:var(--text);text-decoration:none}

@@ -118,7 +118,9 @@ const DIALOGS = `<div class="overlay" id="cmd" hidden><div class="dialog" role="
 <button type="button" class="button-ghost" data-close>Cerrar</button></div></div>
 <div class="overlay" id="keys" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="keys-t">
 <p class="dlg-title" id="keys-t">Atajos de teclado</p>
-<dl class="meta-list"><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Paleta de comandos (en Mac, <kbd>Cmd</kbd> <kbd>K</kbd>)</dd><dt><kbd>?</kbd></dt><dd>Esta lista</dd><dt><kbd>g</kbd> <kbd>r</kbd></dt><dd>Resumen</dd><dt><kbd>g</kbd> <kbd>p</kbd></dt><dd>Proyectos</dd><dt><kbd>g</kbd> <kbd>m</kbd></dt><dd>Mensajes</dd><dt><kbd>g</kbd> <kbd>a</kbd></dt><dd>Auditoría</dd><dt><kbd>Esc</kbd></dt><dd>Cerrar</dd></dl>
+<dl class="meta-list"><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Paleta de comandos (en Mac, <kbd>Cmd</kbd> <kbd>K</kbd>)</dd><dt><kbd>?</kbd></dt><dd>Esta lista</dd><dt><kbd>g</kbd> <kbd>r</kbd></dt><dd>Resumen</dd><dt><kbd>g</kbd> <kbd>p</kbd></dt><dd>Proyectos</dd><dt><kbd>g</kbd> <kbd>m</kbd></dt><dd>Mensajes</dd><dt><kbd>g</kbd> <kbd>a</kbd></dt><dd>Auditoría</dd><dt><kbd>Alt</kbd> <kbd>I</kbd></dt><dd>Menú Inicio</dd><dt><kbd>Esc</kbd></dt><dd>Cerrar el diálogo, el menú o la ventana con el foco</dd></dl>
+<p class="start__h">Ventanas (pantalla ancha, con el foco dentro)</p>
+<dl class="meta-list"><dt><kbd>Tab</kbd></dt><dd>La ventana que recibe el foco pasa al frente</dd><dt><kbd>Alt</kbd> <kbd>flechas</kbd></dt><dd>Mover 10 px (con <kbd>Mayús</kbd>, 50 px)</dd><dt><kbd>Ctrl</kbd> <kbd>M</kbd></dt><dd>Minimizar a la barra de tareas</dd><dt><kbd>F6</kbd></dt><dd>Siguiente ventana</dd></dl>
 <label class="check"><input type="checkbox" id="keys-on" checked><span>Atajos activados</span></label>
 <p class="muted">Apagados, <kbd>Ctrl</kbd> <kbd>K</kbd> sigue funcionando.</p>
 <button type="button" class="button-ghost" data-close>Cerrar</button></div></div>`;

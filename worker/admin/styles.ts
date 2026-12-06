@@ -269,6 +269,34 @@ td pre{min-width:12rem}
 .wins__side{gap:14px}
 .tray-mail{padding:0 8px}
 }
+.icon.is-sel{background:rgb(255 255 255 / .12);border-color:rgb(255 255 255 / .35)}
+.tb-tasks li.tb-winli{padding:0;background:none;box-shadow:none}
+.tb-win{height:38px;min-height:0;max-width:220px;padding:0 12px;border:0;border-radius:6px 6px 2px 2px;background:transparent;color:var(--text);font:400 15px/1.2 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;box-shadow:inset 0 -2px var(--line-strong)}
+.tb-win:hover{background:var(--tab-on);color:var(--text);text-decoration:none}
+.tb-win.is-cur{background:var(--tab-on);font-weight:600;box-shadow:inset 0 -2px var(--accent)}
+.tb-win[aria-expanded="false"]{color:var(--muted);box-shadow:none}
+.tb-win:focus-visible{outline-offset:-2px}
+html.wm body{height:100vh;overflow:hidden;padding-bottom:0}
+html.wm .desk{position:fixed;inset:0 0 48px 0;display:block;max-width:none;margin:0;padding:0;overflow:hidden}
+html.wm .icons-nav{position:absolute;left:10px;top:12px;width:88px}
+html.wm .icons{display:grid;gap:10px}
+html.wm .icon{grid-auto-flow:row;gap:6px;padding:8px 4px}
+html.wm #main,html.wm .wins__side{display:block;position:static}
+html.wm .win{position:absolute;display:flex;flex-direction:column;max-height:calc(100% - 24px)}
+html.wm .win:focus-visible{outline:2px solid var(--desk-focus);outline-offset:2px}
+html.wm .win:not(.is-active) .win__bar{background:var(--head);color:var(--text)}
+html.wm .win__bar{cursor:default;touch-action:none;user-select:none;-webkit-user-select:none}
+html.wm .win__title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.wm .win__body{flex:1 1 auto;min-height:0;overflow:auto}
+html.wm #main>.win{left:116px;top:16px;width:min(960px,calc(100% - 140px))}
+html.wm #main:has(>.wins__side)>.win{width:min(800px,calc(60% - 120px))}
+html.wm .wins__side>.win{right:16px;top:16px;width:min(520px,calc(40% - 40px));max-height:calc(100% - 32px)}
+html.wm .wins__side>.win+.win{top:auto;bottom:16px;max-height:calc(50% - 24px)}
+html.wm .win.is-max{left:0!important;top:0!important;width:100%!important;height:100%!important;max-height:none;border-radius:0;box-shadow:none}
+html.wm .win.is-max .win__bar,html.wm .win.is-max .win__status{border-radius:0}
+html.wm .win.drag{opacity:.94}
+html.wm .win.drag .win__bar{cursor:grabbing}
+@media (prefers-reduced-motion:no-preference){html.wm .win.is-opening{animation:win-pop .12s ease-out}@keyframes win-pop{from{transform:translateY(6px) scale(.985);opacity:.5}to{transform:none;opacity:1}}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}button:active,a.button:active,a.button-ghost:active{transform:none}}
 `;
 

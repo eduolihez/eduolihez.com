@@ -60,9 +60,14 @@ describe('CSP del panel', () => {
     expect(html).not.toMatch(/<script>|\son[a-z]+=/i);
     expect(await page('X', 'x', { bare: true }).text()).not.toContain('<script');
   });
-  it('el script no usa eval, Function, innerHTML ni estilos en linea', () => {
-    expect(ADMIN_JS).not.toMatch(/eval\(|new Function|innerHTML|\.style\b|setAttribute\('style'|fetch\(|XMLHttpRequest/);
+  it('el script no usa eval, Function, HTML en cadena, red ni estilos en linea', () => {
+    expect(ADMIN_JS).not.toMatch(/eval\(|new Function|Function\(|innerHTML|outerHTML|insertAdjacentHTML|document\.write|setAttribute\('style'|cssText|insertRule|import\(/);
+    expect(ADMIN_JS).not.toMatch(/fetch\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|setTimeout\('|setInterval\('/);
     expect(ADMIN_JS).not.toMatch(/@|token/i);
+    // Solo CSSOM de posicion y orden (style-src 'self' lo permite): nada de .style.otra ni .style = ...
+    const uses = ADMIN_JS.match(/\.style\b[.\w]*/g) ?? [];
+    expect(uses.length).toBeGreaterThan(0);
+    for (const u of uses) expect(u).toMatch(/^\.style\.(left|top|width|height|zIndex)$/);
   });
   it('se sirve como JS con nosniff y cache privada', () => {
     const r = jsResponse();

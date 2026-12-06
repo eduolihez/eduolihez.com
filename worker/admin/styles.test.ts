@@ -1,50 +1,64 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ADMIN_CSS, MIN_CSS, PANEL_TOKENS } from './styles';
 
-// Una sola fuente de valores: los tokens del panel deben ser los de la web
-// (src/styles/tokens.css), claro y oscuro. Si la web cambia un color, este test
-// obliga a copiarlo en PANEL_TOKENS.
-const css = readFileSync(join(process.cwd(), 'src/styles/tokens.css'), 'utf8');
-
-function blockAfter(source: string, selector: string): string {
-  const start = source.indexOf(selector);
-  if (start < 0) throw new Error(`selector no encontrado: ${selector}`);
-  const open = source.indexOf('{', start);
-  let depth = 0;
-  for (let i = open; i < source.length; i++) {
-    if (source[i] === '{') depth++;
-    else if (source[i] === '}' && --depth === 0) return source.slice(open + 1, i);
-  }
-  throw new Error(`bloque sin cerrar: ${selector}`);
+// Paleta propia del panel (ya no copia la de la web): este test calcula el
+// contraste WCAG 2.x de cada par que pinta el CSS, en claro y en oscuro.
+type Tokens = Record<string, string>;
+function lum(hex: string): number {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 }
-function parseTokens(body: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const m of body.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) out[m[1]] = m[2].trim().toLowerCase();
-  return out;
+export function ratio(a: string, b: string): number {
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
 }
 
-const webLight = parseTokens(blockAfter(css, ':root {'));
-const webDark = parseTokens(blockAfter(css, ":root[data-theme='dark']"));
+/** Texto (>=4,5:1): primer plano sobre cada fondo en el que aparece. */
+const TEXT: [string, string[]][] = [
+  ['--text', ['--face', '--field', '--head', '--status', '--sel', '--zebra', '--task', '--tab-on', '--ctl-bg', '--ctl-hover']],
+  ['--muted', ['--face', '--field', '--head', '--status', '--zebra', '--task', '--ctl-bg']],
+  ['--link', ['--face', '--field', '--sel', '--zebra', '--status']],
+  ['--on-accent', ['--accent']],
+  ['--bar-text', ['--bar']],
+  ['--desk-text', ['--desk']],
+  ['--ok', ['--face', '--field', '--zebra']],
+  ['--warn', ['--face', '--field', '--zebra', '--sel']],
+  ['--danger', ['--face', '--field', '--ctl-bg', '--ctl-hover']],
+];
+/** Componentes no textuales (>=3:1): bordes de control y foco sobre sus fondos. */
+const UI: [string, string[]][] = [
+  ['--ctl', ['--face', '--field', '--ctl-bg', '--status']],
+  ['--focus', ['--face', '--field', '--sel', '--task', '--tab-on']],
+  ['--desk-focus', ['--desk']],
+  ['--chart', ['--field']],
+];
 
-describe('tokens del panel = tokens de la web', () => {
-  it.each(Object.entries(PANEL_TOKENS.light))('claro %s', (name, value) => {
-    expect(webLight[name], `${name} no existe en tokens.css`).toBeDefined();
-    expect(value).toBe(webLight[name]);
+describe.each([
+  ['claro', PANEL_TOKENS.light as Tokens],
+  ['oscuro', PANEL_TOKENS.dark as Tokens],
+])('contraste del panel (%s)', (_n, t) => {
+  const pairs = (list: [string, string[]][]) => list.flatMap(([fg, bgs]) => bgs.map((bg) => [fg, bg] as const));
+  it.each(pairs(TEXT))('texto %s sobre %s >= 4,5:1', (fg, bg) => {
+    expect(ratio(t[fg], t[bg])).toBeGreaterThanOrEqual(4.5);
   });
-  it.each(Object.entries(PANEL_TOKENS.dark))('oscuro %s', (name, value) => {
-    expect(webDark[name], `${name} no existe en tokens.css`).toBeDefined();
-    expect(value).toBe(webDark[name]);
+  it.each(pairs(UI))('%s sobre %s >= 3:1', (fg, bg) => {
+    expect(ratio(t[fg], t[bg])).toBeGreaterThanOrEqual(3);
   });
+});
+
+describe('tokens del panel', () => {
   it('claro y oscuro declaran los mismos tokens', () => {
     expect(Object.keys(PANEL_TOKENS.dark)).toEqual(Object.keys(PANEL_TOKENS.light));
+  });
+  it('los colores son hex de 6 cifras (salvo sombra y velo)', () => {
+    for (const t of [PANEL_TOKENS.light, PANEL_TOKENS.dark] as Tokens[])
+      for (const [k, v] of Object.entries(t)) if (k !== '--shadow' && k !== '--scrim') expect(v, k).toMatch(/^#[0-9a-f]{6}$/);
   });
 });
 
 describe('CSS del panel', () => {
   const hexes = (s: string) => new Set((s.match(/#[0-9a-f]{6}\b/gi) ?? []).map((h) => h.toLowerCase()));
-  const allowed = new Set<string>([...Object.values(PANEL_TOKENS.light), ...Object.values(PANEL_TOKENS.dark)]);
+  const allowed = new Set<string>([...Object.values(PANEL_TOKENS.light), ...Object.values(PANEL_TOKENS.dark)].map((v) => v.toLowerCase()));
   it.each([
     ['admin.css', ADMIN_CSS],
     ['min.css', MIN_CSS],
@@ -60,8 +74,19 @@ describe('CSS del panel', () => {
     expect(sheet).toContain('@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){');
     expect(sheet).not.toMatch(/@import|@font-face|url\(/);
   });
-  it('toda variable usada esta declarada', () => {
-    const declared = new Set([...ADMIN_CSS.matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
-    for (const m of ADMIN_CSS.matchAll(/var\((--[\w-]+)\)/g)) expect(declared.has(m[1]), m[1]).toBe(true);
+  it.each([
+    ['admin.css', ADMIN_CSS],
+    ['min.css', MIN_CSS],
+  ])('%s: toda variable usada esta declarada', (_n, sheet) => {
+    const declared = new Set([...sheet.matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
+    for (const m of sheet.matchAll(/var\((--[\w-]+)\)/g)) expect(declared.has(m[1]), m[1]).toBe(true);
+  });
+  it('foco visible y movimiento reducido', () => {
+    expect(ADMIN_CSS).toContain(':focus-visible{outline:2px solid var(--focus)');
+    expect(ADMIN_CSS).toContain('@media (prefers-reduced-motion:reduce)');
+    // El unico outline anulado es el del enlace de la barra de tareas, que pasa el foco a su ::after.
+    const killed = [...ADMIN_CSS.matchAll(/([^}]*)\{[^}]*outline:\s*(?:none|0)[;}]/g)].map((m) => m[1].trim());
+    expect(killed).toEqual(['.tb-tasks a:focus-visible']);
+    expect(ADMIN_CSS).toContain('.tb-tasks a:focus-visible::after{outline:2px solid var(--focus)');
   });
 });

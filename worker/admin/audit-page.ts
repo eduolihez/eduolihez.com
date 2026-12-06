@@ -116,6 +116,11 @@ export async function auditPage(db: D1Like, url: URL, email: string, flash: Flas
     'Auditoría',
     `${header('Auditoría', 'Acciones hechas desde el panel')}${flashBlock(flash)}
 ${form}${summary}${shown}<div class="gap">${list}</div>${pager(current, pages, (n) => BASE + auditQuery(f, n), 'Paginación de la auditoría')}`,
-    { active: 'auditoria', email, inbox },
+    {
+      active: 'auditoria',
+      email,
+      inbox,
+      statusBar: [esc(`${fmt(rows.length)} de ${fmt(total)} en pantalla`), esc(`Tabla admin_audit · se conserva ${fmt(AUDIT_RETENTION_DAYS)} días`)],
+    },
   );
 }

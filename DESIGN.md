@@ -1,64 +1,64 @@
 ---
 name: eduolihez.com
-description: Informe. Cada trabajo es un caso con título, alcance, fuentes y resultado. Papel gris frío o tinta casi negra, Archivo para todo el texto, IBM Plex Mono para datos, un solo acento azul; bordes de 1 px, esquinas rectas, sin sombras ni degradados.
+description: Informe. Cada trabajo es un caso con título, alcance, fuentes y resultado. Papel blanco o tinta casi negra, grises neutros, hero fotográfico en B/N, Archivo para todo el texto, IBM Plex Mono para datos, un solo acento azul; bordes de 1 px, esquinas rectas, sin sombras ni degradados.
 colors:
-  bg: "#f0f2f2"
-  bg-soft: "#e5e8e9"
-  border: "#c9cdd0"
-  border-hover: "#a4a9af"
-  control-border: "#6e737a"
-  ink-text: "#0b0c0e"
-  text-muted: "#55595f"
-  text-faint: "#5c6167"
-  accent: "#0027ff"
-  accent-hover: "#001dbf"
-  accent-soft: "#dce2ff"
-  on-accent: "#f0f2f2"
-  selection: "#b8c4ff"
+  bg: "#ffffff"
+  bg-soft: "#f2f2f2"
+  border: "#d4d4d4"
+  border-hover: "#a6a6a6"
+  control-border: "#6e6e6e"
+  ink-text: "#0d0d0d"
+  text-muted: "#555555"
+  text-faint: "#5e5e5e"
+  accent: "#1631e0"
+  accent-hover: "#1026b0"
+  accent-soft: "#e3e7fd"
+  on-accent: "#ffffff"
+  selection: "#c5cdfa"
   danger: "#b3261e"
   warn: "#8a5207"
   oss: "#0b7050"
   closed: "#1b5cc0"
-  bg-dark: "#131518"
-  bg-soft-dark: "#1b1e22"
-  border-dark: "#2a2d31"
-  border-hover-dark: "#3a3e44"
-  control-border-dark: "#8a8f96"
-  ink-text-dark: "#f0f2f2"
-  text-muted-dark: "#a4a9af"
-  text-faint-dark: "#9399a0"
+  bg-dark: "#121212"
+  bg-soft-dark: "#1c1c1c"
+  border-dark: "#2c2c2c"
+  border-hover-dark: "#3c3c3c"
+  control-border-dark: "#8c8c8c"
+  ink-text-dark: "#f2f2f2"
+  text-muted-dark: "#a6a6a6"
+  text-faint-dark: "#969696"
   accent-dark: "#8fa2ff"
   accent-hover-dark: "#b5c2ff"
   accent-soft-dark: "#1c2452"
-  on-accent-dark: "#0b0c0e"
+  on-accent-dark: "#0d0d0d"
   selection-dark: "#2b3a8c"
   danger-dark: "#f87171"
   warn-dark: "#f59e0b"
   oss-dark: "#10b981"
   closed-dark: "#60a5fa"
-  ink-band: "#0b0c0e"
-  ink-edge: "#6b7078"
+  ink-band: "#0d0d0d"
+  ink-edge: "#6e6e6e"
 typography:
   display:
-    fontFamily: "Archivo Variable, Archivo Fallback, Arial, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, sans-serif"
     fontSize: "3.75rem"
     fontWeight: 600
     lineHeight: 1.05
     letterSpacing: "-0.015em"
   headline:
-    fontFamily: "Archivo Variable, Archivo Fallback, Arial, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, sans-serif"
     fontSize: "1.875rem"
     fontWeight: 600
     lineHeight: 1.15
     letterSpacing: "-0.015em"
   title:
-    fontFamily: "Archivo Variable, Archivo Fallback, Arial, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, sans-serif"
     fontSize: "1.1875rem"
     fontWeight: 600
     lineHeight: 1.25
     letterSpacing: "-0.005em"
   body:
-    fontFamily: "Archivo Variable, Archivo Fallback, Arial, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, Arial, system-ui, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.7
@@ -83,8 +83,8 @@ spacing:
   reading: "38rem"
 components:
   button-primary:
-    backgroundColor: "{colors.ink-text}"
-    textColor: "{colors.bg}"
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
     rounded: "{rounded.none}"
     padding: "0 20px"
     height: "48px"
@@ -113,54 +113,55 @@ components:
 
 **Creative North Star: «Informe»**
 
-La web se lee como un informe técnico bien maquetado. Cada trabajo de Edu es un caso con título, alcance, fuentes y resultado, igual que un informe de incidente: se entiende al hojear y cada afirmación lleva su fuente enlazada. Papel gris frío en claro, tinta casi negra en oscuro, texto en Archivo y datos en mono. Un solo color con intención: el azul del acento.
+La web se lee como un informe técnico bien maquetado. Cada trabajo de Edu es un caso con título, alcance, fuentes y resultado, igual que un informe de incidente: se entiende al hojear y cada afirmación lleva su fuente enlazada. Papel blanco en claro, tinta casi negra en oscuro, grises neutros, texto en Archivo y datos en mono. Abre un hero fotográfico: retrato en blanco y negro a sangre (a la derecha en escritorio) y el nombre enorme en Archivo condensada, en tinta. Un solo color con intención: el azul del acento, con medida.
 
 Densidad media y tono de documento, no de escaparate. Archivo (variable, condensada en titulares) lleva titulares y prosa; la mono (IBM Plex Mono) escribe solo datos (fechas, cifras, rutas, identificadores); la interfaz (navegación, botones, campos) usa la fuente del sistema. La profundidad es un borde de 1 px o una regla; no hay sombras, degradados ni blur. Las esquinas son rectas. Las identidades anteriores («Expediente» y la metáfora de celdas con familias de color y símbolos) están retiradas y sirven de anti-referencia.
 
 La web pública es modo Read en el blog y en los casos, y modo Experience en la portada; los mismos tokens sirven a ambos.
 
 **Key Characteristics:**
-- Un acento azul (#0027ff en claro, #8fa2ff en oscuro), solo para enlaces de texto y detalles de lectura. Nunca como relleno de bloque.
-- Tinta (`--text`) como color de acción: botón primario, foco, estado activo.
-- Archivo para leer, mono para datos, sistema para controles.
+- Un acento azul (#1631e0 en claro, #8fa2ff en oscuro y sobre tinta), con medida: botón principal del hero, cifras clave de la Fig. 1 y del bloque de experiencia («41»), enlaces, marca de la fila abierta y contorno de `:target`. Nunca como relleno grande ni como hover de filas.
+- Tinta (`--text`) para todo lo demás: titulares, email de contacto (con subrayado azul fino), foco, estado activo, botón del formulario.
+- Archivo para todo (condensada en titulares, normal en texto y controles), mono para datos.
 - Bordes de 1 px, radio 0 (2 px solo en insignias y en la paleta).
 - Claro por defecto, oscuro automático con `prefers-color-scheme` e interruptor manual; mismos nombres de token en los dos.
 
 ## Colors
 
-Neutros fríos (papel gris, piedra, tinta casi negra) y un acento azul. Los valores oscuros están en el frontmatter con sufijo `-dark`. Las ratios las comprueba `src/test/tokens.test.ts`.
+Neutros sin tinte (papel blanco, gris muy claro, tinta casi negra) y un acento azul. Los valores oscuros están en el frontmatter con sufijo `-dark`; la fuente de verdad es `src/styles/tokens.css`. Ratios calculadas con código sobre los valores reales (fórmula WCAG 2.x) y comprobadas por `src/test/tokens.test.ts`.
 
 ### Primary
-- **Azul** (`accent`, `accent-dark`): enlaces de texto corrido (con subrayado), cursor de carga, opción activa de la paleta sobre `accent-soft`. Claro #0027ff (6.83:1 sobre el fondo), oscuro #8fa2ff (7.65:1); hover más profundo en claro (#001dbf) y más claro en oscuro (#b5c2ff). Las ratios las mide `src/test/tokens.test.ts`.
+- **Azul** (`accent`, `accent-dark`): botón principal del hero, cifras clave (Fig. 1, «41» de experiencia, recuento de certificaciones), enlaces de texto (con subrayado), subrayado del email de contacto, marca de 6 px de la fila de caso abierta, contorno de `:target`. Claro #1631e0 (8.24:1 sobre `bg`, 7.36:1 sobre `bg-soft`), oscuro #8fa2ff (7.83:1 y 7.13:1); hover #1026b0 en claro y #b5c2ff en oscuro. Texto sobre el azul (`on-accent`): #ffffff 8.24:1 en claro, #0d0d0d 8.13:1 en oscuro. Sobre tinta se usa `accent-on-ink` #8fa2ff (8.13:1).
 
 ### Neutral
-- **Papel** (`bg` #f0f2f2) y **tinta noche** (`bg-dark` #131518): fondo de página y de tarjetas. **Piedra** (`bg-soft`, `bg-soft-dark`): hover de filas, botón ghost al pasar, fondos de apoyo.
-- **Tinta** (`ink-text` #0b0c0e claro, #f0f2f2 oscuro): texto, titulares, relleno del botón primario, anillo de foco. 17.41:1 y 16.28:1 sobre el fondo.
-- **Texto apagado** (`text-muted`): metadatos, subtítulos, párrafos secundarios. 6.27:1 claro, 7.73:1 oscuro.
-- **Texto tenue** (`text-faint`): pie, iconos secundarios. 5.56:1 claro, 6.36:1 oscuro (5.07:1 y 5.82:1 sobre `bg-soft`).
-- **Borde** (`border`) y **borde hover**: reglas de 1 px. Decorativos (1.42:1 claro, 1.32:1 oscuro); no delimitan controles.
-- **Borde de control** (`control-border`): campos y paleta, el único borde que delimita un control. 4.25:1 claro, 5.62:1 oscuro (WCAG 1.4.11 pide 3:1).
-- **Banda de tinta** (`ink-band` #0b0c0e, fija en ambos temas): bloque de experiencia y franja de aviso; en oscuro lleva borde `ink-edge` #6b7078 de 1 px (3.67:1 sobre el fondo oscuro).
-- **Selección** (`selection`): azul pálido en claro (#b8c4ff), azul oscuro en oscuro (#2b3a8c).
+- **Papel** (`bg` #ffffff) y **tinta noche** (`bg-dark` #121212): fondo de página y de tarjetas. **Gris muy claro** (`bg-soft` #f2f2f2, `bg-soft-dark` #1c1c1c): hover y foco de las filas de casos y certificaciones, botón ghost al pasar, fondos de apoyo.
+- **Tinta** (`ink-text` #0d0d0d claro, #f2f2f2 oscuro): texto, titulares, nombre del hero, email de contacto, anillo de foco. 19.44:1 claro y 16.73:1 oscuro sobre el fondo (17.36:1 y 15.22:1 sobre `bg-soft`).
+- **Texto apagado** (`text-muted` #555555 / #a6a6a6): metadatos, subtítulos, etiquetas del blog. 7.46:1 claro, 7.70:1 oscuro (6.66:1 y 7.00:1 sobre `bg-soft`).
+- **Texto tenue** (`text-faint` #5e5e5e / #969696): pie, iconos secundarios. 6.48:1 claro, 6.33:1 oscuro (5.79:1 y 5.76:1 sobre `bg-soft`).
+- **Borde** (`border` #d4d4d4 / #2c2c2c) y **borde hover** (#a6a6a6 / #3c3c3c): reglas de 1 px. Decorativos (1.48:1 claro, 1.34:1 oscuro); no delimitan controles.
+- **Borde de control** (`control-border` #6e6e6e / #8c8c8c): campos y paleta. 5.10:1 claro, 5.57:1 oscuro (4.55:1 y 5.07:1 sobre `bg-soft`; WCAG 1.4.11 pide 3:1).
+- **Bloque en tinta** (`ink-band` #0d0d0d, igual en ambos temas): experiencia y franja de aviso. Texto `on-ink` #f2f2f2 (17.36:1), apagado `on-ink-muted` #a6a6a6 (7.98:1), cuerpo `on-ink-soft` #dcdcdc (14.17:1, también el nombre de la empresa), filete `ink-line` #3a3a3a; en oscuro, borde `ink-edge` #6e6e6e de 1 px (3.67:1 sobre #121212). Hover de una fila dentro de la tinta: `on-ink` al 7 % sobre `ink` (#1d1d1d; 15.06:1 y 6.92:1).
+- **Papel de la foto en oscuro**: el retrato se funde con `multiply`; en oscuro se apoya en un bloque #dcdcdc (mismo gris que `on-ink-soft`) que sangra hasta el borde, como una copia en papel, algo menos brillante que el #e6e6e6 inicial.
+- **Selección** (`selection`): #c5cdfa en claro, #2b3a8c en oscuro.
 
 ### Estado
-- **Peligro** (`danger`): errores. 5.82:1 claro, 6.61:1 oscuro. Los fallos usan siempre este token, nunca el acento.
-- **Aviso / en desarrollo** (`warn`, `wip`), **open source** (`oss`), **cerrado** (`closed`): etiquetas de estado. En claro, ≥5.4:1 sobre papel y ≥4.95:1 sobre piedra; en oscuro, ≥6.5:1 sobre ambos.
-- **Tinta invertida** (`--mark`): mismo par que el botón primario (relleno tinta, texto papel, 17.41:1).
-- **Cian** y **violeta**: se publican como utilidades por piezas antiguas; no usarlos en nada nuevo.
+- **Peligro** (`danger` #b3261e / #f87171): errores. 6.54:1 claro, 6.77:1 oscuro. Los fallos usan siempre este token, nunca el acento.
+- **Aviso / en desarrollo** (`warn`, `wip`), **open source** (`oss`), **cerrado** (`closed`): etiquetas de estado, ≥4.5:1 sobre `bg` y `bg-soft` en ambos temas (test de tokens).
+- **Tinta invertida** (`--mark`): relleno tinta, texto papel (botón de idioma activo, botón del formulario).
+- **Cian** y **violeta**: solo en los grupos de la paleta de comandos (Ctrl K); no usarlos en nada nuevo. `accent-soft` queda para la insignia mono de certificaciones y la opción activa de la paleta.
 
 ### Named Rules
-**Acento único.** Un solo color con intención: el azul. Va en texto enlazado y detalles de lectura, nunca como relleno de bloque, botón o fondo de sección. Si algo necesita destacar, se destaca con peso, posición o una regla de tinta.
+**Azul con medida.** Un solo color con intención: el azul. Va en el botón principal, las cifras clave, los enlaces, el foco de `:target` y subrayados finos; nunca como relleno grande, hover de fila ni fondo de sección. Si algo necesita destacar, se destaca con peso, posición, un fondo `bg-soft` o una regla de tinta.
 
-**La acción es tinta.** Botón primario `--text` con texto `--bg`, foco con contorno `--text`. El azul se reserva a enlaces.
+**Una acción azul.** Solo el botón principal del hero («Descargar CV») va en azul; el resto de acciones (contactar, enviar el formulario) van en tinta o con borde de tinta. Foco con contorno `--text`.
 
 **Par medido.** Cualquier color nuevo se mide antes: texto a 4.5:1 o más sobre `bg` y `bg-soft`, en claro y en oscuro; bordes de control a 3:1. Lo comprueba `src/test/tokens.test.ts`.
 
 ## Typography
 
-**Texto (titulares y prosa):** Archivo variable (ejes de peso y de anchura, solo subconjunto latin, autoalojada) con fallback ajustado en métricas. Titulares condensados (anchura 62 a 72 %, peso 800) y texto a anchura 100 %.
+**Texto (titulares y prosa):** Archivo variable (ejes de peso y de anchura, solo subconjunto latin, autoalojada) con fallback ajustado en métricas. Nombre del hero en mayúsculas, peso 800 y anchura 68 % a 14 vw (29 vw en móvil); titulares de sección a 11 vw. Titulares condensados (anchura 62 a 72 %, peso 800) y texto a anchura 100 %.
 **Datos:** IBM Plex Mono 400 con fallback ajustado. Sin precarga; se descarga solo si la página pinta texto en mono.
-**Interfaz:** pila del sistema (`system-ui`, Segoe UI, Roboto…) para navegación, botones, campos y `kbd`. Las fuentes de la portada suman unos 102 KB (Archivo 88 KB + Plex Mono 14 KB).
+**Interfaz:** Archivo también (`--font-sans`); la pila del sistema queda solo como fallback. Las fuentes de la portada suman unos 102 KB (Archivo 88 KB + Plex Mono 14 KB).
 
 **Character:** una sans condensada y firme en titulares, a anchura normal en el texto; la mono pone el dato.
 

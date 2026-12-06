@@ -9,6 +9,17 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Changed
 
+- **Hero fotográfico y paleta neutra.** La portada abre con el retrato en blanco y negro a
+  sangre y el nombre enorme en Archivo condensada, en tinta. Paleta: papel #ffffff / tinta
+  #0d0d0d, grises neutros (#f2f2f2, #d4d4d4, #555555) y un solo acento azul #1631e0 en
+  claro (8.24:1) y #8fa2ff en oscuro y sobre tinta (7.83:1); sustituye al papel cálido y al
+  #0027ff. El azul queda para el botón principal, las cifras clave, los enlaces y el foco.
+- **Filas de casos y certificaciones** sin relleno azul: al pasar o enfocar, fondo gris muy
+  claro y título subrayado en tinta. Se mantienen la apertura del detalle, `:target` y el
+  modo táctil.
+- **Email de contacto** en tinta con subrayado azul fino; nombre de la empresa y «Actual» de
+  experiencia en tinta clara; etiquetas del blog en gris; papel de la foto en oscuro #dcdcdc.
+
 - **CSP.** Se permite `https://static.cloudflareinsights.com` en `script-src` y
   `https://cloudflareinsights.com` en `connect-src` para el beacon de analítica de
   Cloudflare (Web Analytics); el resto de la política no cambia.

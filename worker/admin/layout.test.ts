@@ -1,11 +1,18 @@
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { header, page } from './layout';
+import { FAVICON, header, page } from './layout';
+import { countryCell, flag } from './flags';
 import { section, table } from './components';
 
 // Criterio de la CSP (style-src 'self', script-src 'self'): el HTML del marco no
 // lleva estilos, manejadores ni scripts en linea, con y sin barra de tareas.
 const body = `${header('Resumen', 'eduolihez.com · últimos 30 días', '<a href="/admin">Inicio</a>')}${section('Web', table([{ label: 'País' }, { label: 'Peticiones', num: true }], [['España', '3']]))}`;
 const render = (bare = false) => page('Resumen', body, bare ? { bare } : { active: 'mensajes', email: 'e@x.y', inbox: 3 }).text();
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const read = (f: string) => readFileSync(resolve(ROOT, f), 'utf8');
 
 describe('layout del panel', () => {
   it.each([false, true])('bare=%s: sin style=, on*=, <style> ni <script> en linea', async (bare) => {
@@ -40,5 +47,33 @@ describe('layout del panel', () => {
     expect(html).not.toContain('<script');
     expect(html).toContain('/admin/_/min.css?v=');
     expect(html).toContain('<main id="main" class="bare-main"><section class="win"');
+  });
+
+  it.each([false, true])('bare=%s: lleva el favicon en papel como data: URI (la CSP solo permite img-src data:)', async (bare) => {
+    const html = await render(bare);
+    expect(FAVICON.startsWith('data:image/svg+xml,')).toBe(true);
+    expect(FAVICON).toContain('1631e0'); // acento de la web
+    expect(decodeURIComponent(FAVICON)).toBe(`data:image/svg+xml,${read('public/favicon-admin.svg').split(/\s+/).join(' ').trim().replace(/> </g, '><').replace(/"/g, "'")}`);
+    expect(html).toContain(`<link rel="icon" type="image/svg+xml" href="${FAVICON}">`);
+  });
+});
+
+describe('banderas del panel', () => {
+  it('país conocido: <svg> en línea, aria-hidden, sin <img>, style= ni emoji', () => {
+    const html = flag('ES');
+    expect(html).toMatch(/^<svg class="flag"[^>]*aria-hidden="true"/);
+    expect(html).toContain('#aa151b');
+    expect(html).not.toMatch(/<img|\sstyle=|[\u{1F1E6}-\u{1F1FF}]/u);
+  });
+  it('acepta minúsculas y espacios; cada código dibuja su bandera', () => {
+    expect(flag(' fr ')).toBe(flag('FR'));
+    expect(flag('FR')).not.toBe(flag('DE'));
+  });
+  it('código desconocido, Tor, vacío o nombre largo: casilla gris, no rompe', () => {
+    for (const n of ['XX', 'T1', '', 'Spain', 'ZZ']) expect(flag(n)).toContain('#8a8f98');
+  });
+  it('countryCell: bandera + código escapado', () => {
+    expect(countryCell('US')).toBe(`${flag('US')}<span class="mono">US</span>`);
+    expect(countryCell('<b>')).toContain('&lt;b&gt;');
   });
 });

@@ -1,15 +1,19 @@
 /**
  * gen-icons.mjs — Genera los iconos PNG del sitio SIN dependencias externas.
- * Dibuja el logo ">_" (mismo estilo que favicon.svg) sobre fondo oscuro y los
- * codifica como PNG usando solo modulos nativos de Node (zlib).
+ * Monograma «EO» con la estetica de la web (DESIGN.md): tinta #0d0d0d, papel, un filete
+ * azul de acento, radio 0. Web = cuadrado de tinta; panel = version invertida en papel.
+ * Se define UNA vez como SVG aqui, se escribe en public/ y se rasteriza con
+ * @resvg/resvg-js (ya es dependencia) para los PNG, el .ico y la portada OG.
  *
  * Uso:  node scripts/gen-icons.mjs   (o  npm run icons)
- * Salida: public/favicon-32.png, public/img/{apple-touch-icon,icon-192,icon-512,og-cover}.png
+ * Salida: public/favicon.svg, favicon-admin.svg, favicon.ico, favicon-32.png,
+ *         public/img/{apple-touch-icon,icon-192,icon-512,og-cover}.png
  *
  * Nota: og-cover.png es un PLACEHOLDER de marca (sin texto). Sustituyelo por
  * una imagen 1200x630 con tu foto/nombre cuando la tengas (ver public/img/LEEME.txt).
  */
 import { deflateSync } from 'node:zlib';
+import { Resvg } from '@resvg/resvg-js';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -18,9 +22,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 
 // --- Colores (RGBA) ---
-const BG = [10, 14, 20, 255]; // #0a0e14
-const GREEN = [74, 222, 128, 255]; // #4ade80
-const GRID = [31, 39, 51, 255]; // #1f2733
+const BG = [255, 255, 255, 255]; // papel #ffffff
+const GRID = [242, 242, 242, 255]; // bg-soft #f2f2f2
 
 /** Lienzo RGBA sencillo. */
 function canvas(w, h, fill) {
@@ -74,38 +77,66 @@ function rect(c, x0, y0, x1, y1, col) {
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) setPx(c, x, y, col);
 }
 
-/** Dibuja el glifo ">_" escalado (coordenadas base sobre viewBox 32). */
-function drawGlyph(c, size, ox = 0, oy = 0) {
-  const f = size / 32;
-  const r = Math.max(1, Math.round(1.3 * f));
-  const p = (x, y) => [ox + x * f, oy + y * f];
-  // chevron  >
-  line(c, ...p(7, 11.5), ...p(12.5, 16), r, GREEN);
-  line(c, ...p(12.5, 16), ...p(7, 20.5), r, GREEN);
-  // underscore  _
-  line(c, ...p(15, 20.8), ...p(24, 20.8), r, GREEN);
+/**
+ * Logo como SVG (viewBox 64). Letras dibujadas como trazos rectos (sin fuente: resvg no
+ * lee woff2), condensadas como Archivo en titulares. `paper` = variante del panel.
+ */
+function logoSvg({ paper = false } = {}) {
+  const bg = paper ? '#ffffff' : '#0d0d0d';
+  const ink = paper ? '#0d0d0d' : '#ffffff';
+  const accent = paper ? '#1631e0' : '#8fa2ff'; // azul sobre papel / azul sobre tinta
+  const edge = paper ? '\n  <rect x="1" y="1" width="62" height="62" fill="none" stroke="#d4d4d4" stroke-width="2"/>' : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="${bg}"/>${edge}
+  <path d="M13 12h16v7h-9v4.5h7v7h-7V35h9v7H13z" fill="${ink}"/>
+  <path fill-rule="evenodd" d="M42 12a9 9 0 0 1 9 9v12a9 9 0 0 1-18 0V21a9 9 0 0 1 9-9zm0 6a3 3 0 0 0-3 3v12a3 3 0 0 0 6 0V21a3 3 0 0 0-3-3z" fill="${ink}"/>
+  <rect x="13" y="47" width="38" height="4" fill="${accent}"/>
+</svg>
+`;
 }
 
-/** Icono cuadrado tipo app. */
-function appIcon(size) {
-  const c = canvas(size, size, BG);
-  drawGlyph(c, size);
-  return c;
+/** Rasteriza un SVG a PNG (Buffer) de `size` px. */
+const toPng = (svg, size) => new Resvg(svg, { fitTo: { mode: 'width', value: size } }).render().asPng();
+
+/** .ico con PNGs incrustados (16, 32, 48). */
+function ico(svg) {
+  const sizes = [16, 32, 48];
+  const pngs = sizes.map((n) => toPng(svg, n));
+  const head = Buffer.alloc(6);
+  head.writeUInt16LE(1, 2); // tipo: icono
+  head.writeUInt16LE(sizes.length, 4);
+  let offset = 6 + 16 * sizes.length;
+  const dir = sizes.map((n, i) => {
+    const e = Buffer.alloc(16);
+    e[0] = n; e[1] = n; // ancho, alto
+    e.writeUInt16LE(1, 4); // planos
+    e.writeUInt16LE(32, 6); // bits por pixel
+    e.writeUInt32LE(pngs[i].length, 8);
+    e.writeUInt32LE(offset, 12);
+    offset += pngs[i].length;
+    return e;
+  });
+  return Buffer.concat([head, ...dir, ...pngs]);
 }
 
-/** Portada Open Graph 1200x630 (placeholder de marca, sin texto). */
+/** Portada Open Graph 1200x630 (placeholder de marca, sin texto): papel, rejilla gris muy clara y el logo (el azul ya va en su filete). */
 function ogCover() {
   const W = 1200, H = 630;
   const c = canvas(W, H, BG);
-  // rejilla sutil
   for (let x = 0; x < W; x += 48) rect(c, x, 0, x, H - 1, GRID);
   for (let y = 0; y < H; y += 48) rect(c, 0, y, W - 1, y, GRID);
-  // barra de acento a la izquierda
-  rect(c, 0, 0, 10, H - 1, GREEN);
-  // glifo grande a la izquierda-centro
-  drawGlyph(c, 320, 120, 150);
-  // regla verde bajo el glifo
-  rect(c, 128, 500, 128 + 360, 505, GREEN);
+  // logo a 320 px, mezclado sobre la rejilla (con alfa, por si el logo lleva transparencia)
+  const size = 320, ox = 120, oy = 150;
+  const img = new Resvg(logoSvg(), { fitTo: { mode: 'width', value: size } }).render();
+  const px = img.pixels;
+  for (let y = 0; y < img.height; y++) {
+    for (let x = 0; x < img.width; x++) {
+      const i = (y * img.width + x) * 4, al = px[i + 3] / 255;
+      if (!al) continue;
+      const j = ((oy + y) * W + ox + x) * 4;
+      for (let k = 0; k < 3; k++) c.buf[j + k] = Math.round(px[i + k] * al + c.buf[j + k] * (1 - al));
+    }
+  }
   return c;
 }
 
@@ -145,15 +176,19 @@ function encodePNG(c) {
 
 // ---- Generar ----
 mkdirSync(join(root, 'public', 'img'), { recursive: true });
-const out = [
-  ['public/favicon-32.png', appIcon(32)],
-  ['public/img/icon-192.png', appIcon(192)],
-  ['public/img/icon-512.png', appIcon(512)],
-  ['public/img/apple-touch-icon.png', appIcon(180)],
-  ['public/img/og-cover.png', ogCover()],
+const logo = logoSvg(); // radio 0 como la web: a sangre, iOS le pone su propia mascara
+const files = [
+  ['public/favicon.svg', logo],
+  ['public/favicon-admin.svg', logoSvg({ paper: true })],
+  ['public/favicon.ico', ico(logo)],
+  ['public/favicon-32.png', toPng(logo, 32)],
+  ['public/img/icon-192.png', toPng(logo, 192)],
+  ['public/img/icon-512.png', toPng(logo, 512)],
+  ['public/img/apple-touch-icon.png', toPng(logo, 180)],
+  ['public/img/og-cover.png', encodePNG(ogCover())],
 ];
-for (const [rel, c] of out) {
-  writeFileSync(join(root, rel), encodePNG(c));
-  console.log('  ✓', rel, `(${c.w}x${c.h})`);
+for (const [rel, data] of files) {
+  writeFileSync(join(root, rel), data);
+  console.log('  ✓', rel, `(${data.length} B)`);
 }
 console.log('Iconos generados.');

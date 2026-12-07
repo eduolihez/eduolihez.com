@@ -7,6 +7,9 @@ import { cssHref, minCssHref } from './styles';
 import { jsHref } from './script';
 import { themeControl } from './theme';
 
+/** Favicon del panel: el monograma en papel (public/favicon-admin.svg) como data: URI, porque la CSP solo deja img-src data:. */
+export const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ffffff'/%3E%3Crect x='1' y='1' width='62' height='62' fill='none' stroke='%23d4d4d4' stroke-width='2'/%3E%3Cpath d='M13 12h16v7h-9v4.5h7v7h-7V35h9v7H13z' fill='%230d0d0d'/%3E%3Cpath fill-rule='evenodd' d='M42 12a9 9 0 0 1 9 9v12a9 9 0 0 1-18 0V21a9 9 0 0 1 9-9zm0 6a3 3 0 0 0-3 3v12a3 3 0 0 0 6 0V21a3 3 0 0 0-3-3z' fill='%230d0d0d'/%3E%3Crect x='13' y='47' width='38' height='4' fill='%231631e0'/%3E%3C/svg%3E";
+
 /** script-src 'self': solo /admin/_/admin.js (sin inline ni eval). Sin connect-src: el JS no hace peticiones. */
 export const CSP =
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
@@ -170,7 +173,7 @@ export function page(title: string, body: string, opts: PageOpts = {}): Response
   const inner = opts.bare
     ? `<main id="main" class="bare-main">${w}</main>`
     : `<div class="desk desk--icons">${deskIcons()}<main id="main"${split}>${main}</main></div>${taskbar(opts.active, opts.email, opts.inbox)}${DIALOGS}`;
-  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} · admin</title><link rel="stylesheet" href="${css}">${opts.bare ? '' : `<script src="${jsHref()}" defer></script>`}</head><body><a class="skip" href="#main">Saltar al contenido</a>${inner}</body></html>`;
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} · admin</title><link rel="icon" type="image/svg+xml" href="${FAVICON}"><link rel="stylesheet" href="${css}">${opts.bare ? '' : `<script src="${jsHref()}" defer></script>`}</head><body><a class="skip" href="#main">Saltar al contenido</a>${inner}</body></html>`;
   return new Response(html, {
     status: opts.status ?? 200,
     headers: {

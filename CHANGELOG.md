@@ -9,6 +9,14 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Changed
 
+- **Logo y favicons nuevos: monograma «EO»** con la estética de la web (tinta #0d0d0d, papel,
+  radio 0 y un filete de acento azul). `npm run icons` genera `favicon.svg`, `favicon.ico`
+  (16/32/48), `favicon-32.png`, los iconos 192/512/180 y la portada OG desde un único SVG con
+  `@resvg/resvg-js`. El panel `/admin` usa la versión invertida en papel (`favicon-admin.svg`,
+  incrustada como `data:` por la CSP). El manifest pasa a fondo y tema blancos, como `theme-color`.
+- **Panel: banderas en lugar de códigos sueltos.** La tabla «Países» dibuja la bandera como SVG en
+  línea (`worker/admin/flags.ts`, ~50 países; el resto, casilla gris). Sin emoji ni `<img>`.
+
 - **Hero fotográfico y paleta neutra.** La portada abre con el retrato en blanco y negro a
   sangre y el nombre enorme en Archivo condensada, en tinta. Paleta: papel #ffffff / tinta
   #0d0d0d, grises neutros (#f2f2f2, #d4d4d4, #555555) y un solo acento azul #1631e0 en

@@ -5,6 +5,7 @@ import { type D1Like, nowSec, WEB_SLUG } from '../db';
 import { fetchWebStats, type WebStatsResult } from '../webstats';
 import { bars, esc, filterLink, flashBlock, fmt, fmtBytes, fmtDate, keyTag, notice, section, stat, table } from './components';
 import type { Flash } from './flash';
+import { countryCell } from './flags';
 import { header, icon, page } from './layout';
 import { listQuery, parseListFilters } from './params';
 import { contactMessagesSince } from './inbox';
@@ -157,12 +158,12 @@ function webSection(web: WebStatsResult, contact: TypeCount[] | null, stored: nu
   if (!s.days.length || s.totals.requests === 0) {
     return section('Web', `<p class="empty">Cloudflare no tiene tráfico registrado en los últimos 30 días.</p>${contactStats}`);
   }
-  const list = (title: string, rows: { name: string; requests: number }[]) =>
-    `<div><h3>${esc(title)}</h3>${table([{ label: 'Valor' }, { label: 'Peticiones', num: true }], rows.map((r) => [esc(r.name), fmt(r.requests)]), 'Sin datos.', `${title}: peticiones en 30 días`, true)}</div>`;
+  const list = (title: string, rows: { name: string; requests: number }[], cell: (name: string) => string = esc) =>
+    `<div><h3>${esc(title)}</h3>${table([{ label: 'Valor' }, { label: 'Peticiones', num: true }], rows.map((r) => [cell(r.name), fmt(r.requests)]), 'Sin datos.', `${title}: peticiones en 30 días`, true)}</div>`;
   return section(
     'Web',
     `<div class="stats">${stat(fmt(s.totals.pageViews), 'Páginas vistas')}${stat(fmt(s.totals.uniques), 'Visitantes (suma de únicos diarios)')}${stat(fmt(s.totals.requests), 'Peticiones')}${stat(fmtBytes(s.totals.bytes), 'Transferido')}</div>
 <div class="gap"><h3>Páginas vistas por día</h3>${bars(s.days.map((d) => d.pageViews), s.days.map((d) => d.date))}</div>
-<div class="cols">${list('Países', s.countries)}${list('Respuestas', s.statuses)}</div>${contactStats}`,
+<div class="cols">${list('Países', s.countries, countryCell)}${list('Respuestas', s.statuses)}</div>${contactStats}`,
   );
 }

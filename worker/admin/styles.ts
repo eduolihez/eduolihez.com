@@ -122,6 +122,7 @@ tbody th{font-weight:400}
 tbody tr:last-child>*{border-bottom:0}
 tbody tr:hover>*{background:var(--zebra)}
 .num{text-align:right;white-space:nowrap}
+.flag{display:inline-block;vertical-align:-2px;margin-right:8px;border:1px solid var(--line);border-radius:2px}
 td pre{min-width:16rem}
 .date{white-space:nowrap}
 .slug{display:block;white-space:nowrap;color:var(--muted)}

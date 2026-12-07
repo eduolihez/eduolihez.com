@@ -435,6 +435,8 @@ describe('resumen (GET /admin)', () => {
     const html = await (await overviewWith(() => new Response(JSON.stringify({ data: { viewer: { zones: [{ httpRequests1dGroups: GROUPS }] } } })))).text();
     expect(html).toContain('Páginas vistas');
     expect(html).toContain('<caption class="sr-only">Países: peticiones en 30 días</caption>');
+    expect(html).toContain('<svg class="flag"'); // bandera dibujada, no emoji
+    expect(html).not.toMatch(/[\u{1F1E6}-\u{1F1FF}]/u);
     expect(html).not.toContain(SECRET_TOKEN);
   });
   it('sin D1: el resumen sale con el trafico y un aviso, estado 503; HEAD igual sin cuerpo', async () => {

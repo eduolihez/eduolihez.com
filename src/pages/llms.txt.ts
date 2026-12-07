@@ -109,6 +109,7 @@ Paginas principales:
 - [Casos (català)](${SITE.domain}${CASES_PATHS.ca}): els mateixos casos en català.
 - [Proyectos](${SITE.domain}/projects/): índice de los proyectos publicados.
 - [Blog](${SITE.domain}/blog/): notas técnicas de ciberseguridad.
+- [Ciberataque o ciberestafa en Badalona](${SITE.domain}/blog/post/ciberataque-o-ciberestafa-en-badalona-a-quien-llamar-y-que-hacer/): a quién llamar y qué hacer en la primera hora (017 de INCIBE, banco, Mossos, AEPD). También en [català](${SITE.domain}/ca/blog/post/ciberatac-o-ciberestafa-a-badalona-a-qui-trucar-i-que-fer/) y [English](${SITE.domain}/en/blog/post/cyberattack-or-online-scam-in-badalona-who-to-call-and-what-to-do/).
 - [Blog en texto plano](${SITE.domain}/llms-blog.txt): texto íntegro de los artículos.
 - [Mapa del sitio](${SITE.domain}/sitemap.xml): todas las URLs indexables.
 

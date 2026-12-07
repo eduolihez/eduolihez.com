@@ -65,9 +65,21 @@ describe('página SOC: zona y artículos por idioma', () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
-  it('la pregunta sobre empresas no promete servicios', () => {
-    const q = socProfile.es.faq.find((f) => /empresas de Badalona/.test(f.q))!;
-    expect(q.a).toMatch(/No ofrezco servicios/);
-    expect(q.a).toMatch(/017/);
+  const noServices = {
+    es: { q: /empresas de Badalona/, a: /No ofrezco servicios/ },
+    en: { q: /Badalona businesses/, a: /I don't offer services/ },
+    ca: { q: /empreses de Badalona/, a: /No ofereixo serveis/ },
+  } as const;
+
+  it.each(langs)('%s: la pregunta sobre empresas no promete servicios y remite al 017', (l) => {
+    const q = socProfile[l].faq.find((f) => noServices[l].q.test(f.q));
+    expect(q).toBeDefined();
+    expect(q!.a).toMatch(noServices[l].a);
+    expect(q!.a).toMatch(/017/);
+  });
+
+  it.each(langs)('%s: la página no da teléfonos que no estén verificados', (l) => {
+    const text = JSON.stringify(socProfile[l]);
+    expect(text).not.toMatch(/900 112 444/);
   });
 });

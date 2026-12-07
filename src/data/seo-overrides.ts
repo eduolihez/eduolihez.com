@@ -11,6 +11,32 @@ export interface SeoOverride {
 
 export const seoOverrides: Record<string, SeoOverride> = {
   // --- ES ---
+  'ciberataque-o-ciberestafa-en-badalona-a-quien-llamar-y-que-hacer': {
+    title: 'Ciberataque o ciberestafa en Badalona: qué hacer',
+  },
+  // --- CA (7-dic) ---
+  'ciberatac-o-ciberestafa-a-badalona-a-qui-trucar-i-que-fer': {
+    title: 'Ciberatac o ciberestafa a Badalona: què fer',
+  },
+  // --- EN (7-dic) ---
+  'cyberattack-or-online-scam-in-badalona-who-to-call-and-what-to-do': {
+    title: 'Cyberattack or online scam in Badalona: what to do',
+  },
+  'cybersecurity-for-small-businesses-in-barcelona-ten-measures': {
+    title: 'Cybersecurity for small businesses in Barcelona: 10 measures',
+  },
+  'what-does-a-soc-analyst-do-a-real-workday': {
+    title: 'What does a SOC analyst do? A real workday',
+  },
+  'clicked-a-phishing-link-what-to-do-now': {
+    description: 'What to do in the first minutes after clicking a phishing link, depending on what happened: just a click, password entered, file opened or bank details.',
+  },
+  'phishing-resistant-mfa-why-sms-is-no-longer-enough': {
+    description: 'SMS or push MFA gets bypassed with real-time phishing and MFA fatigue. Which methods resist phishing and how to migrate without locking anyone out.',
+  },
+  'xdr-vs-siem-vs-edr-differences-in-a-soc': {
+    description: 'EDR watches the endpoint, SIEM centralizes logs from any source and XDR correlates several layers. What each one brings to daily work in a SOC.',
+  },
   'auditar-permisos-de-microsoft-365-en-una-tarde': {
     description: 'Auditoría de permisos de Microsoft 365 en una tarde: admins, MFA, cuentas sin uso, consentimientos OAuth y reenvíos, con PowerShell de solo lectura.',
   },

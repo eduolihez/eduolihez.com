@@ -102,7 +102,7 @@ export const socProfile: Record<Lang, SocProfile> = {
       },
       {
         q: '¿Ayudas a empresas de Badalona con un ciberataque?',
-        a: 'No ofrezco servicios: esta es mi web personal. Si tu empresa ha sufrido un incidente, llama al 017 de INCIBE (gratuito y confidencial) o a la Agència de Ciberseguretat de Catalunya (900 112 444). En el blog explico qué hacer en la primera hora.',
+        a: 'No ofrezco servicios: esta es mi web personal. Si tu empresa ha sufrido un incidente, llama al 017 de INCIBE, que es gratuito y confidencial. En el blog explico qué hacer en la primera hora.',
       },
       {
         q: '¿Cómo contacto contigo?',
@@ -162,7 +162,7 @@ export const socProfile: Record<Lang, SocProfile> = {
         h: 'Badalona, Barcelona or remote',
         items: [
           'I live in Badalona and work in Barcelona.',
-          'I listen to SOC and Blue Team offers in Barcelona (on-site or hybrid) or remote.',
+          "I'm open to hearing about SOC and Blue Team roles in Barcelona (on-site or hybrid) or remote.",
           'On the blog I publish practical guides for small businesses and individuals in the Barcelona area: what to do after clicking a phishing link, the first 24 hours of a ransomware attack and ten basic measures for a small business.',
         ],
       },
@@ -183,7 +183,7 @@ export const socProfile: Record<Lang, SocProfile> = {
       },
       {
         q: 'Do you help Badalona businesses after a cyberattack?',
-        a: "I don't offer services: this is my personal site. If your business has had an incident, call INCIBE's 017 line (free and confidential) or the Catalan Cybersecurity Agency (900 112 444). On the blog I explain what to do in the first hour.",
+        a: "I don't offer services: this is my personal site. If your business has had an incident, call INCIBE's 017 line, which is free and confidential. On the blog I explain what to do in the first hour.",
       },
       {
         q: 'How can I contact you?',
@@ -264,7 +264,7 @@ export const socProfile: Record<Lang, SocProfile> = {
       },
       {
         q: "Ajudes empreses de Badalona després d'un ciberatac?",
-        a: "No ofereixo serveis: aquest és el meu web personal. Si la teva empresa ha patit un incident, truca al 017 d'INCIBE (gratuït i confidencial) o a l'Agència de Ciberseguretat de Catalunya (900 112 444). Al blog explico què fer la primera hora.",
+        a: "No ofereixo serveis: aquest és el meu web personal. Si la teva empresa ha patit un incident, truca al 017 d'INCIBE, que és gratuït i confidencial. Al blog explico què fer la primera hora.",
       },
       {
         q: 'Com puc contactar amb tu?',

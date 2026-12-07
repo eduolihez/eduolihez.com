@@ -12,11 +12,11 @@ export interface TocItem {
 const decode = (v: string) =>
   v
     .replace(/<[^>]*>/g, '')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&') // el ultimo: evita la doble decodificacion de &amp;lt;
     .trim();
 
 /** Texto del indice sin numeracion inicial ("1. ", "02) ", "3 - "). */

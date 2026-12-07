@@ -24,6 +24,9 @@ describe('buildToc', () => {
       { id: 'seccion-2', text: 'C' },
     ]);
   });
+  it('no decodifica dos veces: &amp;lt; queda como &lt;, no como <', () => {
+    expect(buildToc('<h2>Usa &amp;lt;b&amp;gt; y &amp;amp; &lt;i&gt;</h2>').toc[0].text).toBe('Usa &lt;b&gt; y &amp; <i>');
+  });
   it('sin h2 devuelve indice vacio', () => {
     expect(buildToc('<p>hola</p>').toc).toEqual([]);
   });

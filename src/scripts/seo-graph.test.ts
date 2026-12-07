@@ -67,6 +67,11 @@ describe('extractFaqFromHtml', () => {
     ]);
   });
 
+  it('no decodifica dos veces: &amp;lt; queda como &lt;, no como <', () => {
+    const h = '<h2>FAQ</h2><h3>¿Etiqueta &amp;lt;b&amp;gt;?</h3><p>Usa &amp;lt;script&amp;gt; &amp;amp; &lt;b&gt;.</p>';
+    expect(extractFaqFromHtml(h)).toEqual([{ q: '¿Etiqueta &lt;b&gt;?', a: 'Usa &lt;script&gt; &amp; <b>.' }]);
+  });
+
   it.each(['Preguntes freqüents', 'Frequently asked questions'])('reconoce el encabezado %s', (h) => {
     expect(extractFaqFromHtml(html(h))).toHaveLength(2);
   });

@@ -1,13 +1,15 @@
 ---
 /**
- * <Fig1 /> - «Fig. 1» del hero: el resultado del caso insignia
- * (phishing-triage) dibujado como una regla del 0 al 100 % de los 7.822
- * correos. Relleno: incertidumbre media (14,10 %); contorno: desacuerdo por
- * desviacion (22,62 %). Cifras verificadas contra el post del caso (ver la
- * correccion del insignia en config.ts de la rama inmersivo).
+ * <Fig1 /> - «Fig. 1» del proyecto destacado (phishing-triage), dentro de su
+ * tarjeta en Proyectos: cuanto correo (de 7.822) hay que revisar para cazar
+ * el 95 % de los errores. Barra a: incertidumbre media (14,10 %); barra b:
+ * desacuerdo por desviacion (22,62 %). Cifras verificadas contra el post del
+ * caso.
  *
- * Sin style= en linea (lo prohibe home-dist.test): las anchuras van como
- * clases en el <style> de abajo. Los textos viven en ui.ts (`fig1.*`).
+ * Sin style= en linea (lo prohibe home-dist.test): las anchuras de las barras
+ * son clases de formal.css (.fig1__bar--a/--b). Los textos viven en ui.ts
+ * (`fig1.*`); `fig1.a`/`fig1.b` van como «nombre · valor» y se parten en el
+ * ultimo « · » para resaltar el valor.
  */
 import type { Lang } from '../../i18n/ui';
 import { useTranslations } from '../../i18n/utils';
@@ -16,159 +18,30 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-
 const t = useTranslations(lang);
-const x = {
-  q: t('fig1.q'),
-  a: t('fig1.a'),
-  b: t('fig1.b'),
-  unit: t('fig1.unit'),
-  aria: t('fig1.aria'),
+
+const split = (s: string) => {
+  const i = s.lastIndexOf(' · ');
+  return i < 0 ? { name: s, val: '' } : { name: s.slice(0, i), val: s.slice(i + 3) };
 };
+const a = split(t('fig1.a'));
+const b = split(t('fig1.b'));
 ---
 
-<figure class="fig1" aria-labelledby="fig1-cap">
-  <figcaption id="fig1-cap" class="fig1-cap">
-    <span class="fig1-q">{x.q}</span>
+<figure class="fig1">
+  <figcaption>
+    <span class="fig1__label">{t('fig1.label')}</span>
+    <span class="fig1__q">{t('fig1.q')}</span>
   </figcaption>
-  <div class="ruler" role="img" aria-label={x.aria}>
-    <div class="ruler-track">
-      <div class="ruler-b"><span class="mono-data">{x.b}</span></div>
-      <div class="ruler-a"><span class="mono-data">{x.a}</span></div>
+  <div class="fig1__chart" role="img" aria-label={t('fig1.aria')}>
+    <div class="fig1__row" aria-hidden="true">
+      <p class="fig1__name">{a.name}{a.val && <> · <span class="fig1__val fig1__val--a">{a.val}</span></>}</p>
+      <div class="fig1__track"><span class="fig1__bar fig1__bar--a"></span></div>
     </div>
-    <div class="ruler-scale mono-data" aria-hidden="true">
-      <span>0</span><span>{x.unit}</span>
+    <div class="fig1__row" aria-hidden="true">
+      <p class="fig1__name">{b.name}{b.val && <> · <span class="fig1__val">{b.val}</span></>}</p>
+      <div class="fig1__track"><span class="fig1__bar fig1__bar--b"></span></div>
     </div>
+    <p class="fig1__unit" aria-hidden="true"><span class="data">0</span><span class="data">{t('fig1.unit')}</span></p>
   </div>
 </figure>
-
-<style>
-  .fig1 {
-    grid-column: 1 / -1;
-    margin-top: clamp(96px, 10vw, 160px);
-    padding: 0 10px;
-  }
-  .fig1-cap {
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    margin-inline: -10px;
-  }
-  .fig1-q {
-    grid-column: 1 / 9;
-    padding-inline: 10px;
-    font-family: var(--font-display);
-    font-size: var(--fs-quote);
-    line-height: 1.1;
-    font-weight: 600;
-    font-stretch: 85%;
-  }
-  .ruler {
-    margin-top: 40px;
-  }
-  .ruler-track {
-    position: relative;
-    height: 112px;
-    border-bottom: 2px solid var(--text);
-  }
-  .ruler-a,
-  .ruler-b {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-  }
-  /* Relleno y contorno en ::before: asi se pueden «llenar» con scaleX sin
-     deformar las etiquetas (hijas) ni mover nada (CLS). */
-  .ruler-b {
-    width: 22.62%;
-    height: 100%;
-  }
-  .ruler-a {
-    width: 14.1%;
-    height: 58%;
-  }
-  .ruler-a::before,
-  .ruler-b::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    transform-origin: left;
-  }
-  .ruler-b::before {
-    border: 2px solid var(--accent);
-    border-bottom: 0;
-  }
-  .ruler-a::before {
-    background: var(--accent);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .ruler-a::before,
-      .ruler-b::before {
-        animation-name: grow-x;
-        animation-duration: 1ms;
-        animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-        animation-fill-mode: both;
-        animation-timeline: --ruler;
-        animation-range-start: entry 40%;
-        animation-range-end: cover 45%;
-      }
-      .ruler-a::before {
-        animation-range-start: entry 60%;
-      }
-      .ruler-track {
-        view-timeline-name: --ruler;
-      }
-    }
-  }
-  .ruler-a span,
-  .ruler-b span {
-    position: absolute;
-    top: 6px;
-    left: calc(100% + 12px);
-    white-space: nowrap;
-  }
-  .ruler-b span {
-    color: var(--accent);
-  }
-  .ruler-a span {
-    color: var(--text);
-    /* A la derecha del contorno (22,62 / 14,10 de su propia anchura). */
-    left: calc(100% * 22.62 / 14.1 + 12px);
-  }
-  .ruler-scale {
-    display: flex;
-    justify-content: space-between;
-    padding-top: 8px;
-    color: var(--text-muted);
-  }
-
-  @media (max-width: 760px) {
-    .fig1 {
-      margin-top: 80px;
-      padding-inline: 8px;
-    }
-    .fig1-cap {
-      margin-inline: -8px;
-    }
-    .fig1-q {
-      grid-column: 1 / -1;
-      padding-inline: 8px;
-      font-size: 24px;
-    }
-    .ruler-track {
-      height: 140px;
-    }
-    .ruler-a span,
-    .ruler-b span {
-      white-space: normal;
-      width: 48vw;
-      background: var(--bg);
-    }
-    .ruler-b span {
-      left: calc(100% + 8px);
-    }
-    .ruler-a span {
-      left: calc(100% * 22.62 / 14.1 + 8px);
-    }
-  }
-</style>

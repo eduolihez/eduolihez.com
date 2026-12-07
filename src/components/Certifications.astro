@@ -1,21 +1,19 @@
 ---
 /**
- * <Certifications /> - Isla dinamica (MySQL via PHP). Contador animado + grid.
+ * <Certifications /> - Certificaciones de la portada (#certificaciones):
+ * cabecera con el recuento, tira horizontal (ul.strip, con su propio scroll)
+ * con las destacadas (las primeras FEATURED del JSON) y, plegado en
+ * <details>, el listado completo enlazado a cada credencial: siempre en el
+ * HTML estatico (SEO) y sin JS. Debajo, el enlace a Credly.
  *
- * La vista "Todas" NO lista las certificaciones una a una: son demasiadas y
- * saturaban la seccion. Muestra una tarjeta por emisor con su nombre y cuantas
- * credenciales tiene ("TrendAI · 15"); al pulsarla se entra al detalle de
- * ese emisor. Los filtros por tema (Ciberseguridad, IA & Cloud...) siguen
- * mostrando las certificaciones sueltas, porque ahi el conjunto ya es pequeno.
- *
- * Script PROCESADO (externo, CSP-safe). safeUrl() sanea las URLs de la BD (S3).
+ * La tira sustituye a la cuadricula que repintaba initCerts()
+ * (src/scripts/certifications.ts): ya no se carga aqui.
  */
 import { caseCounts } from '../config';
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { fetchCertificationSummaries } from '../lib/certifications';
-import StatusPanel from './StatusPanel.astro';
-import CertRow from './CertRow.astro';
+import { safeUrl } from '../scripts/shared';
 
 interface Props {
   lang: Lang;
@@ -23,264 +21,102 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const apiUrl = '/data/certifications.json';
-
-// Primer pintado en build-time (ver src/lib/certifications.ts). Lista plana,
-// sin agrupar por emisor: initCerts() la sustituye por la vista agrupada en
-// cuanto carga (ver #certs-grid mas abajo) -- esto solo evita que un
-// rastreador sin JS vea el contenedor vacio.
-const ssrCerts = await fetchCertificationSummaries(lang);
+const certs = (await fetchCertificationSummaries(lang)).filter((c) => c.name);
 // Misma cifra que el bloque de trayectoria: una sola fuente.
 const total = caseCounts().certifications;
-// Sin logos de Credly: cada fila lleva el monograma del emisor (ver CertRow).
-
-// Destacadas visibles (= DEFAULT_LIMIT de scripts/certifications.ts); el resto va
-// en <details> pero SIEMPRE en el HTML estatico (SEO).
+// Destacadas en la tira (= DEFAULT_LIMIT de scripts/certifications.ts).
 const FEATURED = 8;
-
-const countLabel = t('certs.countLabel');
-
-const labels = {
-  loading: t('certs.loading'),
-  error: t('certs.error'),
-  empty: t('certs.empty'),
-  countLabel,
-  newTab: t('cases.newTab'),
-};
+const featured = certs.slice(0, FEATURED);
+const all = certs.map((c) => ({ ...c, link: safeUrl(c.credential_url) }));
+const newTab = t('cases.newTab');
 ---
 
-
-<section id="certificaciones" class="certs-sec" aria-labelledby="certificaciones-title">
-  <header class="sec-head">
-    <h2 id="certificaciones-title" class="sec-title">{t('certs.title')}</h2>
-    <p class="sec-aside">
-      {t('certs.subtitle')}
-      <span class="certs-count">
-        <span id="certs-counter" class="certs-count__n" data-target="0">{total}</span>
-        {countLabel}
-      </span>
+<section class="sec" id="certificaciones" aria-labelledby="certificaciones-title">
+  <header class="sec__head">
+    <h2 id="certificaciones-title">{t('certs.title')}</h2>
+    <p class="sec__sub">
+      {t('certs.subtitle')} · <span class="data">{total}</span> {t('certs.countLabel')}
     </p>
   </header>
 
-  <StatusPanel
-    id="certs-status"
-    class="certs-status hidden"
-    loadingText={t('certs.loading')}
-    retryText={t('status.retry')}
-  />
+  {
+    featured.length > 0 && (
+      <>
+        <p class="sec__kicker">{t('certs.top')}</p>
+        <ul class="strip" tabindex="0" role="region" aria-label={t('certs.stripAria')}>
+          {featured.map((c) => (
+            <li class="card card--cert">
+              {c.issuer && <p class="card__kicker">{c.issuer}</p>}
+              <h3 class="card__title">{c.name}</h3>
+              {c.issue_date && <p class="card__meta data">{c.issue_date}</p>}
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+  {certs.length === 0 && <p class="sec__sub">{t('certs.empty')}</p>}
 
-  {!ssrCerts.length && (
-    <noscript><p class="status-panel certs-status border-dashed">{t('certs.empty')}</p></noscript>
-  )}
-
-  <!-- Filas a todo el ancho: los destacados (orden de la API) arriba, el resto plegado.
-       initCerts() las repinta con makeCertRow() (mismo marcado): por eso los
-       estilos de fila van con :global bajo #certs-grid. -->
-  <div class="certs-body">
-    <div id="certs-grid" data-api={apiUrl} data-labels={JSON.stringify(labels)}>
-      {ssrCerts.slice(0, FEATURED).map((c) => <CertRow cert={c} newTab={labels.newTab} />)}
-      {
-        ssrCerts.length > FEATURED && (
-          <details class="certs-more">
-            <summary class="certs-more-summary">
-              {t('certs.showAll')} ({ssrCerts.length})
-            </summary>
-            {ssrCerts.slice(FEATURED).map((c) => <CertRow cert={c} newTab={labels.newTab} />)}
-          </details>
-        )
-      }
-    </div>
+  <div class="sec__more">
+    {
+      all.length > FEATURED && (
+        <details class="certs-all">
+          <summary>{t('certs.seeN').replace('{n}', String(all.length))}</summary>
+          <ul class="list list--tight">
+            {all.map((c) => (
+              <li class="row">
+                <p class="row__meta">
+                  {c.issuer}
+                  {c.issue_date && <> · <span class="data">{c.issue_date}</span></>}
+                </p>
+                <p class="row__title">
+                  {c.link ? (
+                    <a href={c.link} target="_blank" rel="noopener noreferrer">
+                      {c.name}
+                      <span class="sr-only"> {newTab}</span>
+                    </a>
+                  ) : (
+                    c.name
+                  )}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )
+    }
+    <p class="certs-credly">
+      <a href="https://www.credly.com/users/eduolihez" target="_blank" rel="noopener noreferrer">
+        {t('certs.credly')}<span class="sr-only"> {newTab}</span>
+      </a>
+    </p>
   </div>
-
-  <div id="certs-load-more-container" class="certs-load hidden">
-    <button id="certs-load-more-btn" type="button" class="certs-load__btn">
-      <span>{t('certs.showAll')}</span>
-    </button>
-  </div>
-
-  <p class="certs-credly">
-    <a href="https://www.credly.com/users/eduolihez" target="_blank" rel="noopener noreferrer">
-      {t('certs.credly')}<span class="sr-only"> {t('cases.newTab')}</span>
-    </a>
-  </p>
 </section>
 
-<script>
-  import { initCerts } from '../scripts/certifications';
-  initCerts();
-  document.addEventListener('astro:page-load', initCerts);
-</script>
-
 <style>
-  .certs-sec {
-    position: relative;
-    padding: var(--sec-pad) var(--page-margin) 0;
-    scroll-margin-top: var(--header-h);
-  }
-  .certs-sec .sec-title {
-    font-size: min(var(--fs-sec), 160px);
-  }
-  .certs-count {
-    display: block;
-    margin-top: 10px;
-    color: var(--text);
-  }
-  .certs-count__n {
+  .certs-all summary {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 8px;
     color: var(--accent);
-    font-weight: 600;
-  }
-  .certs-status {
-    margin-top: 24px;
-  }
-  .certs-body {
-    margin-top: clamp(40px, 5vw, 72px);
-  }
-
-  /* --- Fila: monograma en mono, nombre en grande, emisor y ano a la derecha. */
-  #certs-grid :global(.cert-row) {
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    align-items: baseline;
-    min-height: 0;
-    padding: 12px 0;
-    border: 0;
-    color: var(--text);
-    text-decoration: none;
-  }
-  #certs-grid :global(.cert-row > .min-w-0) {
-    display: contents;
-  }
-  /* Sin monograma: el emisor ya va a la derecha. */
-  #certs-grid :global(.cert-badge) {
-    display: none;
-    grid-column: 1 / 2;
-    width: auto;
-    height: auto;
-    padding-left: 10px;
-    border: 0;
-    background: none;
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: var(--fs-data);
-    letter-spacing: 0;
-    justify-content: flex-start;
-  }
-  #certs-grid :global(.cert-name) {
-    grid-column: 1 / 10;
-    grid-row: 1;
-    display: block;
-    padding-left: 10px;
-    font-family: var(--font-display);
-    font-size: clamp(22px, 2.2vw, 34px);
-    line-height: 1;
-    font-weight: 700;
-    font-stretch: 72%;
-    letter-spacing: -0.005em;
-    color: inherit;
-    -webkit-line-clamp: unset;
-    overflow: visible;
-    overflow-wrap: anywhere;
-  }
-  #certs-grid :global(.cert-meta) {
-    grid-column: 10 / 13;
-    grid-row: 1;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 2px 12px;
-    margin: 0;
-    padding: 0 10px;
-    font-size: 15px;
-    color: var(--text-muted);
-    text-align: right;
-  }
-  #certs-grid :global(.cert-issuer) {
-    padding: 0;
-    border: 0;
-    font-family: var(--font-sans);
-    font-size: inherit;
-    color: inherit;
-    white-space: normal;
-  }
-  #certs-grid :global(.cert-year) {
-    font-family: var(--font-sans);
-    font-size: inherit;
-    color: inherit;
-  }
-  /* Hover/foco como las filas de casos: gris muy claro y nombre subrayado
-     en tinta, sin relleno azul. */
-  #certs-grid :global(a.cert-row:hover),
-  #certs-grid :global(a.cert-row:focus-visible) {
-    background: var(--bg-soft);
-  }
-  #certs-grid :global(a.cert-row:hover .cert-name),
-  #certs-grid :global(a.cert-row:focus-visible .cert-name) {
     text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.12em;
+    text-underline-offset: 3px;
+    cursor: pointer;
   }
-  #certs-grid :global(a.cert-row:focus-visible) {
+  .certs-all summary:hover {
+    text-decoration-thickness: 2px;
+  }
+  .certs-all summary:focus-visible {
     outline: 2px solid var(--text);
     outline-offset: 2px;
   }
-  #certs-grid :global(.certs-more-summary) {
-    justify-content: flex-start;
-    padding: 0 10px;
-    border: 0;
-    font-size: 15px;
-    color: var(--accent);
+  .certs-all .list {
+    margin: 16px 0 24px;
   }
-
-  .certs-load {
-    justify-content: flex-start;
-    margin-top: 0;
-  }
-  .certs-load__btn,
   .certs-credly a {
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
-    padding: 0 10px;
-    font-size: 15px;
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    cursor: pointer;
-  }
-  .certs-credly {
-    margin-top: 18px;
-    text-align: right;
-  }
-  .certs-credly a:hover,
-  .certs-load__btn:hover {
-    color: var(--text);
-  }
-
-  @media (max-width: 760px) {
-    .certs-sec .sec-title {
-      /* «Certificaciones» es la palabra mas larga: a 19vw se partia a 390 px. */
-      font-size: min(var(--fs-sec), 16vw);
-    }
-    #certs-grid :global(.cert-row) {
-      row-gap: 8px;
-    }
-    #certs-grid :global(.cert-badge) {
-      padding-left: 8px;
-    }
-    #certs-grid :global(.cert-name) {
-      grid-column: 1 / -1;
-      grid-row: 1;
-      padding: 0 8px;
-    }
-    #certs-grid :global(.cert-meta) {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      justify-content: flex-start;
-      padding: 0 8px;
-      text-align: left;
-    }
-    .certs-credly {
-      text-align: left;
-    }
   }
 </style>

@@ -47,6 +47,35 @@ describeDist('portada de casos (dist)', () => {
     expect(exp).toContain('class="skills" id="habilidades"');
   });
 
+  it.each(HOMES)('%s: certificaciones en tira horizontal accesible', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    const section = html.slice(html.indexOf('id="certificaciones"'), html.indexOf('id="proyectos"'));
+    const strip = section.match(/<ul class="strip"[^>]*>/)?.[0] ?? '';
+    expect(strip).toContain('tabindex="0"');
+    expect(strip).toContain('role="region"');
+    expect(strip).toMatch(/aria-label="[^"]+"/);
+    expect(section.match(/<li class="card card--cert"/g)!.length).toBeGreaterThan(0);
+    expect(section).toMatch(/<details class="certs-all"/);
+    expect(section).toContain('https://www.credly.com/users/eduolihez');
+  });
+
+  it.each(HOMES)('%s: proyectos en rejilla con phishing-triage destacado y la Fig. 1', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    const section = html.slice(html.indexOf('id="proyectos"'), html.indexOf('id="blog"'));
+    expect(section).toMatch(/<ul class="grid"/);
+    const cards = section.split(/<li class="card/).slice(1);
+    expect(cards.length).toBeGreaterThan(1);
+    const feat = cards[0];
+    expect(feat).toMatch(/^ card--feat"/);
+    expect(feat).toContain('https://github.com/eduolihez/phishing-triage');
+    expect(feat).toMatch(/<figure class="fig1"/);
+    expect(feat).toContain('fig1__bar--a');
+    expect(feat).toContain('fig1__bar--b');
+    expect(feat).toMatch(/role="img" aria-label="[^"]*14[.,]10 ?%[^"]*22[.,]62 ?%/);
+    expect(section.match(/card--feat/g)).toHaveLength(1);
+    expect(html.match(/class="fig1"/g)).toHaveLength(1);
+  });
+
   it.each(HOMES)('%s: conserva #perfil con ajustes, #hero-status y el selector de CV', (rel) => {
     const html = readFileSync(distPath(rel), 'utf8');
     expect(html).toMatch(/<section id="perfil"[^>]*data-settings="\/data\/settings\.(es|en|ca)\.json"/);

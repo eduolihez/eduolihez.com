@@ -23,6 +23,20 @@ describe('buildRss', () => {
     expect(xml).toContain('<link>https://x.test/blog/post/a-b/</link>');
     expect(xml).toContain('<pubDate>Fri, 04 Sep 2026 10:00:00 GMT</pubDate>');
   });
+  it('defaults to Spanish URLs and language', () => {
+    const xml = buildRss([post()], site);
+    expect(xml).toContain('<language>es</language>');
+    expect(xml).toContain('<atom:link href="https://x.test/blog/rss.xml"');
+  });
+  it('uses the language prefix for ca and en feeds', () => {
+    for (const lang of ['ca', 'en'] as const) {
+      const xml = buildRss([post()], { ...site, lang });
+      expect(xml).toContain(`<link>https://x.test/${lang}/blog/post/a-b/</link>`);
+      expect(xml).toContain(`<link>https://x.test/${lang}/blog/</link>`);
+      expect(xml).toContain(`<language>${lang}</language>`);
+      expect(xml).toContain(`<atom:link href="https://x.test/${lang}/blog/rss.xml"`);
+    }
+  });
   it('omits pubDate when the date is invalid and handles no posts', () => {
     expect(buildRss([post({ published_at: 'x', summary: '' })], site)).not.toContain('<pubDate>');
     expect(buildRss([], site)).not.toContain('<item>');

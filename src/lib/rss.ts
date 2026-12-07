@@ -1,5 +1,5 @@
 /**
- * rss.ts - Construye el feed RSS 2.0 del blog (ES) a partir de los resumenes
+ * rss.ts - Construye el feed RSS 2.0 del blog (ES, CA y EN) a partir de los resumenes
  * de articulos que ya se leen en build-time (src/lib/posts.ts).
  */
 import type { PostSummary } from './posts';
@@ -15,11 +15,13 @@ export function rfc822(raw: string): string {
 
 export function buildRss(
   posts: PostSummary[],
-  site: { domain: string; title: string; description: string },
+  site: { domain: string; title: string; description: string; lang?: 'es' | 'ca' | 'en' },
 ): string {
+  const lang = site.lang ?? 'es';
+  const prefix = lang === 'es' ? '' : '/' + lang;
   const items = posts
     .map((p) => {
-      const url = `${site.domain}/blog/post/${p.slug}/`;
+      const url = `${site.domain}${prefix}/blog/post/${p.slug}/`;
       const date = rfc822(p.published_at);
       return [
         '    <item>',
@@ -38,10 +40,10 @@ export function buildRss(
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${esc(site.title)}</title>
-    <link>${esc(site.domain)}/blog/</link>
+    <link>${esc(site.domain)}${prefix}/blog/</link>
     <description>${esc(site.description)}</description>
-    <language>es</language>
-    <atom:link href="${esc(site.domain)}/blog/rss.xml" rel="self" type="application/rss+xml" />
+    <language>${lang}</language>
+    <atom:link href="${esc(site.domain)}${prefix}/blog/rss.xml" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
 </rss>

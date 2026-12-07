@@ -57,9 +57,17 @@ const blogIndex = {
     <div class="container-page">
       <a href="/en/" class="back-link">Back to home</a>
 
-      <div class="reveal mb-12">
-        <h1 class="section-title">{t('blog.title')}</h1>
-        <p class="section-subtitle">{t('blog.subtitle')}</p>
+      <div class="reveal mb-12 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="section-title">{t('blog.title')}</h1>
+          <p class="section-subtitle">{t('blog.subtitle')}</p>
+        </div>
+        <a
+          href="/en/blog/rss.xml"
+          class="inline-flex min-h-11 items-center px-1 text-sm text-text-muted underline decoration-bg-border underline-offset-4 transition hover:text-accent hover:decoration-accent"
+        >
+          RSS
+        </a>
       </div>
 
       <BlogIndexList posts={posts} lang={lang} allLabel="All" categoryLabels={CATEGORY_LABELS_EN} />

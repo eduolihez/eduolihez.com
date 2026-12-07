@@ -106,8 +106,8 @@ const t = useTranslations(lang);
     <link
       rel="alternate"
       type="application/rss+xml"
-      title="Blog de Eduardo Olivares Hernández"
-      href="/blog/rss.xml"
+      title={lang === 'ca' ? "Blog d'Eduardo Olivares Hernández" : lang === 'en' ? 'Eduardo Olivares Hernández · Blog' : 'Blog de Eduardo Olivares Hernández'}
+      href={lang === 'es' ? '/blog/rss.xml' : `/${lang}/blog/rss.xml`}
     />
     <Seo
       title={title}

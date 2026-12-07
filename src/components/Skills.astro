@@ -42,9 +42,6 @@ const rounds = Array.from({ length: ROUNDS }, (_, r) => r);
         <span class="skillband__hint--hover">{t('skills.hint')}</span>
         <span class="skillband__hint--touch">{t('skills.hintTouch')}</span>
       </p>
-      <button type="button" class="chip skillband__toggle" data-toggle data-play={t('skills.play')} aria-pressed="false" hidden>
-        {t('skills.pause')}
-      </button>
     </div>
     <div class="skillband__view" tabindex="-1">
       {

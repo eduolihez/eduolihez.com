@@ -1081,9 +1081,6 @@
     font-size: var(--f-small);
     color: var(--text-muted);
   }
-  .skillband__toggle[hidden] {
-    display: none;
-  }
   /* El banner sale de la columna y va de borde a borde de la ventana. 100vw
      incluye la barra de scroll vertical: el sobrante lo recorta main (clip, que
      no rompe position: sticky), asi que nunca aparece scroll horizontal. */
@@ -1109,8 +1106,7 @@
   }
   .skillband__view:hover .skillband__track,
   .skillband:has(.skillchip:focus-visible) .skillband__track,
-  .skillband[data-open] .skillband__track,
-  .skillband[data-paused] .skillband__track {
+  .skillband[data-open] .skillband__track {
     animation-play-state: paused;
   }
   @keyframes skillband-scroll {

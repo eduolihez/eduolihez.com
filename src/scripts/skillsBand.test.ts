@@ -8,7 +8,6 @@ beforeEach(() => {
   document.body.innerHTML = `
     <section id="habilidades">
       <div data-skillband>
-        <button data-toggle data-play="Reproducir" hidden>Pausar</button>
         <ul class="skillband__track">${chip(0)}${chip(1)}</ul>
         <ul class="skillband__track skillband__track--clone">${chip(0, true)}${chip(1, true)}</ul>
       </div>
@@ -52,15 +51,7 @@ describe('initSkillsBand', () => {
     document.getElementById('habilidades')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(q('#skill-1').classList.contains('is-open')).toBe(false);
   });
-  it('shows the pause button and toggles the paused state and label', () => {
-    const btn = q('[data-toggle]');
-    expect(btn.hidden).toBe(false);
-    click(btn);
-    expect(q('[data-skillband]').hasAttribute('data-paused')).toBe(true);
-    expect(btn.getAttribute('aria-pressed')).toBe('true');
-    expect(btn.textContent).toBe('Reproducir');
-    click(btn);
-    expect(q('[data-skillband]').hasAttribute('data-paused')).toBe(false);
-    expect(btn.textContent).toBe('Pausar');
+  it('has no pause button', () => {
+    expect(document.querySelector('[data-toggle]')).toBeNull();
   });
 });

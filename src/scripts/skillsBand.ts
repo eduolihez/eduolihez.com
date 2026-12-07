@@ -1,9 +1,9 @@
 /**
  * Banner de habilidades (<div data-skillband> en Skills.astro).
  *
- * El carrusel anima solo con CSS. Aqui: el boton de pausa (WCAG 2.2.2: todo lo
- * que se mueve solo y dura mas de 5 s se puede parar) y el detalle de cada
- * grupo. Los enlaces del banner son anclas a los paneles (#skill-N): con JS se
+ * El carrusel anima solo con CSS y se para al pasar el cursor, al enfocar una
+ * tarjeta, al abrir un grupo y con prefers-reduced-motion (sin boton de pausa).
+ * Aqui: el detalle de cada grupo. Los enlaces del banner son anclas a los paneles (#skill-N): con JS se
  * abre el panel en su sitio; sin JS el <noscript> de Skills.astro los enseña
  * todos.
  */
@@ -23,8 +23,6 @@ export function initSkillsBand(): void {
   // Las tarjetas accesibles (las que tienen aria-controls); las copias del bucle solo se pintan.
   const chips = [...band.querySelectorAll<HTMLElement>('[data-skill][aria-controls]')];
   const allChips = [...band.querySelectorAll<HTMLElement>('[data-skill]')];
-  const toggle = band.querySelector<HTMLButtonElement>('[data-toggle]');
-  const pauseLabel = toggle?.textContent?.trim() ?? '';
   let open: string | null = null;
 
   function sync(): void {
@@ -73,17 +71,5 @@ export function initSkillsBand(): void {
     { signal },
   );
 
-  if (toggle) {
-    toggle.hidden = false;
-    toggle.addEventListener(
-      'click',
-      () => {
-        const paused = band.toggleAttribute('data-paused');
-        toggle.setAttribute('aria-pressed', String(paused));
-        toggle.textContent = paused ? (toggle.dataset.play ?? pauseLabel) : pauseLabel;
-      },
-      { signal },
-    );
-  }
   sync();
 }

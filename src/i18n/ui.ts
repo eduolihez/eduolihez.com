@@ -79,8 +79,6 @@ export const ui = {
     'skills.close': 'Cerrar',
     'skills.hint': 'Pasa el cursor para parar el banner; pulsa un grupo para ver todo.',
     'skills.hintTouch': 'Desliza para verlos todos; toca un grupo para ver el detalle.',
-    'skills.pause': 'Pausar',
-    'skills.play': 'Reproducir',
     'skills.bandAria': 'Grupos de habilidades',
     'skills.count': '{n} habilidades',
 
@@ -257,8 +255,6 @@ export const ui = {
     'skills.close': 'Close',
     'skills.hint': 'Hover to stop the banner; click a group to see everything.',
     'skills.hintTouch': 'Swipe to see them all; tap a group for the details.',
-    'skills.pause': 'Pause',
-    'skills.play': 'Play',
     'skills.bandAria': 'Skill groups',
     'skills.count': '{n} skills',
 
@@ -433,8 +429,6 @@ export const ui = {
     'skills.close': 'Tancar',
     'skills.hint': 'Passa el cursor per aturar el bàner; clica un grup per veure-ho tot.',
     'skills.hintTouch': "Llisca per veure'ls tots; toca un grup per veure'n el detall.",
-    'skills.pause': 'Pausa',
-    'skills.play': 'Reprodueix',
     'skills.bandAria': 'Grups d’habilitats',
     'skills.count': '{n} habilitats',
 

@@ -83,7 +83,7 @@ describeDist('portada de casos (dist)', () => {
     const html = readFileSync(distPath(rel), 'utf8');
     const sk = html.slice(html.indexOf('id="habilidades"'), html.indexOf('id="casos"'));
     expect(sk).toContain('data-skillband');
-    expect(sk).toMatch(/<button[^>]*data-toggle[^>]*\shidden/);
+    expect(sk).not.toContain('data-toggle');
     // El banner repite la lista (clon oculto a los lectores) y los paneles llevan todo el detalle.
     expect(sk).toMatch(/class="skillband__track skillband__track--clone"[^>]*aria-hidden="true"/);
     const panels = sk.match(/<section class="skillpanel"/g)!.length;

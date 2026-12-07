@@ -28,81 +28,53 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-// Las 5 primeras a la vista; el resto sigue en el DOM dentro de un <details> envolvente.
-const VISIBLE = 5;
+// Las 4 primeras a la vista; el resto sigue en el DOM dentro de un <details> envolvente.
+const VISIBLE = 4;
 const shown = faqItems.slice(0, VISIBLE);
 const more = faqItems.slice(VISIBLE);
 ---
 
-<section id="faq" class="faq-sec" aria-labelledby="faq-title">
-  <header class="sec-head">
-    <h2 id="faq-title" class="sec-title">{t('faq.title')}</h2>
-    <p class="sec-aside">{t('faq.subtitle')}</p>
+<section class="sec sec--faq" id="faq" aria-labelledby="faq-title">
+  <header class="sec__head">
+    <h2 id="faq-title">{t('faq.title')}</h2>
+    <p class="sec__sub">{t('faq.subtitle')}</p>
   </header>
 
-  <div class="faq-list">
+  <div class="faq">
     {shown.map((item) => <FaqItem item={item} lang={lang} />)}
-    {
-      more.length > 0 && (
-        <details class="faq-more">
-          <summary class="faq-more-summary">
-            <span>{t('faq.more')}</span>
-            <span class="faq-more-n" aria-hidden="true">+{more.length}</span>
-          </summary>
-          <div>
-            {more.map((item) => (
-              <FaqItem item={item} lang={lang} />
-            ))}
-          </div>
-        </details>
-      )
-    }
   </div>
+  {
+    more.length > 0 && (
+      <details class="faq-more">
+        <summary>{t('faq.more')} <span class="data">+{more.length}</span></summary>
+        <div class="faq">
+          {more.map((item) => (
+            <FaqItem item={item} lang={lang} />
+          ))}
+        </div>
+      </details>
+    )
+  }
 </section>
 
 <style>
-  .faq-sec {
-    position: relative;
-    padding: var(--sec-pad) var(--page-margin) 0;
-    scroll-margin-top: var(--header-h);
+  .faq-more {
+    margin-top: 28px;
+    font-size: 17px;
   }
-  /* «Preguntas frecuentes» es largo: el titulo baja de escala para no partir
-     palabras a 1024 px ni a 390 px. */
-  .faq-sec .sec-title {
-    font-size: min(var(--fs-sec), 8.4vw, 150px);
-    overflow-wrap: normal;
-  }
-  .faq-list {
-    margin-top: clamp(40px, 5vw, 72px);
-  }
-  .faq-list > :global(.faq-item:first-child) {
-    border-top: 0;
-  }
-  .faq-more-summary {
-    display: flex;
+  .faq-more > summary {
+    cursor: pointer;
+    min-height: 44px;
+    display: inline-flex;
     align-items: center;
     gap: 1ch;
-    min-height: 44px;
-    padding: 10px;
-    cursor: pointer;
-    list-style: none;
-    color: var(--accent);
-  }
-  .faq-more-summary:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  .faq-more-n {
-    color: var(--text-muted);
+  .faq-more > summary:hover {
+    color: var(--accent);
   }
-
-  @media (max-width: 760px) {
-    .faq-sec .sec-title {
-      font-size: min(var(--fs-sec), 15vw);
-    }
-    .faq-more-summary {
-      margin-left: 0;
-      padding-inline: 8px;
-    }
+  .faq-more[open] > .faq {
+    margin-top: 8px;
   }
 </style>

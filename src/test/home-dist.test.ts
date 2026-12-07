@@ -76,6 +76,23 @@ describeDist('portada de casos (dist)', () => {
     expect(html.match(/class="fig1"/g)).toHaveLength(1);
   });
 
+  it.each(HOMES)('%s: blog en columnas, FAQ compacta y contacto con email gigante', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    const blog = html.slice(html.indexOf('id="blog"'), html.indexOf('id="faq"'));
+    expect(blog).toMatch(/class="cols cols--3 cols--blog"/);
+    expect(blog).toMatch(/<time class="data"[^>]* datetime="\d{4}-\d{2}-\d{2}">\d{2}\.\d{2}\.\d{4}<\/time>/);
+    expect(blog).toMatch(/<p class="sec__more"[^>]*>\s*<a href="[^"]*blog\/"/);
+    const faq = html.slice(html.indexOf('id="faq"'), html.indexOf('id="contacto"'));
+    expect(faq).toMatch(/<div class="faq"[ >]/);
+    expect(faq.match(/<details>\s*<summary>/g)!.length).toBeGreaterThanOrEqual(4);
+    expect(faq).toMatch(/<details class="faq-more"/);
+    const contact = html.slice(html.indexOf('id="contacto"'));
+    expect(contact).toMatch(/<p class="contact__mail"[^>]*><a href="mailto:[^"]+"[^>]*>[^<]*@<wbr[^>]*>[^<]*<\/a><\/p>/);
+    expect(contact).toMatch(/class="contact__alt"/);
+    expect(contact).toMatch(/href="\/cv\/eduardo-olivares-cv-(es|en|ca)\.pdf" download/);
+    expect(contact).toContain('id="contact-form"');
+  });
+
   it.each(HOMES)('%s: conserva #perfil con ajustes, #hero-status y el selector de CV', (rel) => {
     const html = readFileSync(distPath(rel), 'utf8');
     expect(html).toMatch(/<section id="perfil"[^>]*data-settings="\/data\/settings\.(es|en|ca)\.json"/);

@@ -46,12 +46,13 @@ export const POST_TRANSLATIONS_CA: Readonly<Record<string, string>> = {
   'ia-en-el-soc-que-automatiza-hoy-y-que-sigue-siendo-humano': 'ia-al-soc-que-automatitza-avui-i-que-continua-sent-huma',
   'eventos-de-windows-para-triaje-soc-4624-4625-4688': 'esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688',
   'kql-para-analistas-soc-consultas-base-defender': 'kql-per-a-analistes-soc-consultes-base-a-defender',
+  'ciberataque-o-ciberestafa-en-badalona-a-quien-llamar-y-que-hacer': 'ciberatac-o-ciberestafa-a-badalona-a-qui-trucar-i-que-fer',
 };
 
 /**
  * Mapa articulo ES -> articulo EN. Misma fuente de verdad que el de CA: la
  * clave es siempre el slug espanol, el articulo "ancla" del grupo. Solo hay
- * 5 articulos en ingles (posts.en.json); el resto no tiene version EN y no
+ * 11 articulos en ingles (posts.en.json); el resto no tiene version EN y no
  * declara hreflang a ella.
  */
 export const POST_TRANSLATIONS_EN: Readonly<Record<string, string>> = {
@@ -60,6 +61,12 @@ export const POST_TRANSLATIONS_EN: Readonly<Record<string, string>> = {
   'kql-para-analistas-soc-consultas-base-defender': 'kql-for-soc-analysts-base-queries-in-defender',
   'active-directory-los-primeros-diez-cambios-en-cualquier-dominio-nuevo': 'active-directory-first-ten-changes-on-any-new-domain',
   'comprobar-si-una-contrasena-esta-filtrada-sin-enviarsela-a-nadie': 'check-if-a-password-leaked-without-sending-it-to-anyone',
+  'xdr-vs-siem-vs-edr-diferencias-en-un-soc': 'xdr-vs-siem-vs-edr-differences-in-a-soc',
+  'mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta': 'phishing-resistant-mfa-why-sms-is-no-longer-enough',
+  'que-hace-un-analista-soc-un-dia-de-trabajo-real': 'what-does-a-soc-analyst-do-a-real-workday',
+  'he-hecho-clic-en-un-phishing-que-hacer-ahora': 'clicked-a-phishing-link-what-to-do-now',
+  'ciberseguridad-para-pymes-en-barcelona-diez-medidas': 'cybersecurity-for-small-businesses-in-barcelona-ten-measures',
+  'ciberataque-o-ciberestafa-en-badalona-a-quien-llamar-y-que-hacer': 'cyberattack-or-online-scam-in-badalona-who-to-call-and-what-to-do',
 };
 
 const ES_BY_CA: Readonly<Record<string, string>> = Object.fromEntries(

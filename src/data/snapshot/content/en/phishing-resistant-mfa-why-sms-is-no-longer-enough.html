@@ -1,0 +1,42 @@
+<p>A second factor over SMS is better than none, but it no longer stops an attacker with a minimum of preparation. Phishing-resistant MFA is MFA that can't be relayed to a fake site: the credential is cryptographically bound to the legitimate domain, so even if the user takes the bait, what they hand over is useless anywhere else. Today that means FIDO2 security keys, passkeys and Windows Hello for Business, or certificates with a smart card.</p>
+<h2>How "normal" MFA gets bypassed</h2>
+<p>There are three common techniques, and none of them needs to break any cryptography:</p>
+<ul>
+  <li>Real-time phishing (AiTM): a reverse proxy sits between the victim and the real login page. The user types username, password and code, the proxy forwards them to the real service and keeps the session cookie. Kits like Evilginx or EvilProxy put this within anyone's reach.</li>
+  <li>MFA fatigue: the attacker already has the password and fires push notifications one after another until someone taps "Approve" to make them stop. In the 2022 Uber incident the attacker combined this with a WhatsApp message posing as internal IT support.</li>
+  <li>SIM swapping: once the phone number is ported to another SIM, SMS codes go straight to the attacker.</li>
+</ul>
+<p>All three work because the factor (a six-digit code, an approve button) has no idea which website it's being used on.</p>
+<h2>Which methods are phishing-resistant</h2>
+<p>In 2022 CISA published a guide specifically on this, <a href="https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf">Implementing Phishing-Resistant MFA</a>, and its classification is still a good reference:</p>
+<table>
+  <thead><tr><th>Method</th><th>Phishing-resistant?</th></tr></thead>
+  <tbody>
+    <tr><td>SMS or voice call code</td><td>No</td></tr>
+    <tr><td>TOTP code (authenticator app)</td><td>No</td></tr>
+    <tr><td>Push without number matching</td><td>No</td></tr>
+    <tr><td>Push with number matching</td><td>Better, but no</td></tr>
+    <tr><td>FIDO2 key / passkey</td><td>Yes</td></tr>
+    <tr><td>Windows Hello for Business</td><td>Yes</td></tr>
+    <tr><td>Certificate (PKI / smart card)</td><td>Yes</td></tr>
+  </tbody>
+</table>
+<p>Number matching (the user types on their phone the number shown on screen) almost completely ends MFA fatigue, and Microsoft turned it on for all Authenticator tenants in 2023. But an AiTM proxy can display that number just as it displays the login page, so it doesn't protect against real-time phishing.</p>
+<h2>Why FIDO2 and passkeys hold up</h2>
+<p>A passkey is a key pair. The private key never leaves the device, and when you register it, it gets bound to the exact domain of the service. When the browser receives an authentication request from <code>login.micr0soft-secure.com</code>, the passkey for <code>login.microsoftonline.com</code> simply doesn't respond. There's no code to copy and no button to tap out of fatigue. The user has no way to hand over anything that works on the fake domain.</p>
+<h2>How to migrate without locking anyone out</h2>
+<p>The typical mistake is trying to turn it on for everyone on the same day. The order that works:</p>
+<ol>
+  <li><strong>Privileged accounts first.</strong> Global, Exchange and security administrators. There are few of them, the risk is at its highest and the people who use them understand why it's changing.</li>
+  <li><strong>Emergency (break-glass) accounts with a physical FIDO2 key</strong>, stored outside the daily workflow.</li>
+  <li><strong>The most exposed users</strong>: finance, HR, management. They are the usual targets of <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">BEC fraud</a>.</li>
+  <li><strong>Everyone else, in phases</strong>, leaving a temporary fallback method and removing it once passkey registration passes a threshold you've measured.</li>
+</ol>
+<p>In Microsoft Entra ID you control this with <em>authentication strengths</em> inside <a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">Conditional Access</a>: you can require "Phishing-resistant MFA" only for certain roles or applications without touching anyone else.</p>
+<h2>Frequently asked questions</h2>
+<h3>Is an authenticator app with a code secure?</h3>
+<p>It's more secure than SMS because it doesn't depend on the phone number, but the code can be entered on a fake site just like a password. It isn't phishing-resistant.</p>
+<h3>Do cloud-synced passkeys count?</h3>
+<p>Yes, they resist phishing, because they're still bound to the domain. The difference from a physical key is where the private key lives: with a synced passkey it depends on the security of the Apple or Google account or the password manager. For admin accounts I prefer a physical key.</p>
+<h3>Does phishing-resistant MFA prevent session cookie theft?</h3>
+<p>It prevents AiTM, which is the most common way to steal them. If an infostealer is already on the machine and grabs the cookie after login, MFA doesn't come into play; for that you need device controls and token protection.</p>

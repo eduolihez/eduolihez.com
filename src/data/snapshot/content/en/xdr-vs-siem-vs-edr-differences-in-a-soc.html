@@ -1,0 +1,36 @@
+<p>An EDR watches what happens inside each machine and can isolate it. A SIEM collects logs from any source, stores them and lets you correlate and search them. An XDR brings together telemetry from several layers (endpoint, email, identity, network, cloud), usually from a single vendor, and correlates it for you into one incident. They don't replace each other one for one. They overlap, and most SOCs end up using two of the three.</p>
+<p>I work with Trend Micro Vision One every day, which is an XDR, so what follows comes from that point of view.</p>
+<h2>EDR: endpoint detail</h2>
+<p>The EDR records processes, network connections, registry and file changes, and detects suspicious behavior on the machine itself. Its strength is depth: you can see the full process tree of a <code>winword.exe</code> that launched <code>powershell.exe</code> with an encoded command, and isolate the machine from the network with one button.</p>
+<p>Its limit is that it only sees endpoints. A sign-in from an odd IP in Microsoft 365 or a forwarding rule created on a mailbox never goes through it.</p>
+<h2>SIEM: everything in one place, your way</h2>
+<p>A SIEM (Splunk, Microsoft Sentinel, QRadar, Elastic, Wazuh) ingests logs from whatever you want: firewalls, domain controllers, proxies, in-house applications, cloud. What it gives you:</p>
+<ul>
+  <li>Long retention and search across all that history.</li>
+  <li>Your own correlation rules, written for your environment.</li>
+  <li>Compliance: many audits require centralized logs for a specific period.</li>
+</ul>
+<p>In exchange, it takes work: normalizing sources, writing and tuning rules, paying for ingested volume. A freshly installed SIEM with no tuning produces noise rather than detections.</p>
+<h2>XDR: correlation already done</h2>
+<p>The idea behind XDR is that the vendor controls the sensors on several layers and can therefore correlate them out of the box. In practice, instead of three separate alerts (suspicious email delivered, macro executed, connection to a new domain) you get a single incident with the full sequence and the affected user.</p>
+<p>For <a href="/blog/post/triaje-de-alertas-en-un-soc-en-que-orden-mirar/">alert triage</a> that changes the time per incident a lot. The trade-off is that visibility is better inside the vendor's ecosystem and poorer outside it.</p>
+<h2>SIEM vs EDR vs XDR: comparison table</h2>
+<table>
+  <thead><tr><th></th><th>EDR</th><th>SIEM</th><th>XDR</th></tr></thead>
+  <tbody>
+    <tr><td>Sources</td><td>Endpoints</td><td>Any</td><td>Several layers, same vendor</td></tr>
+    <tr><td>Correlation</td><td>On the machine</td><td>Your own rules</td><td>Out of the box</td></tr>
+    <tr><td>Response</td><td>Isolate, kill process</td><td>Via SOAR</td><td>Built in</td></tr>
+    <tr><td>Retention</td><td>Short</td><td>Long</td><td>Medium</td></tr>
+    <tr><td>Tuning effort</td><td>Low</td><td>High</td><td>Medium</td></tr>
+  </tbody>
+</table>
+<h2>EDR vs SIEM: which one a mid-sized company needs</h2>
+<p>If you have to pick one, for an organization without a team to maintain correlation rules, an XDR (or an EDR with a managed service) gives more detection per hour of work. The SIEM comes in when regulations require retention, when there are sources the XDR doesn't cover (OT, in-house applications) or when the team wants to write its own detections. The usual outcome is XDR and SIEM together, with the XDR sending its incidents to the SIEM.</p>
+<h2>Frequently asked questions</h2>
+<h3>Does XDR replace the SIEM?</h3>
+<p>In some small organizations, yes. As soon as there are log retention requirements or third-party sources, no: they complement each other.</p>
+<h3>What is a SOAR?</h3>
+<p>An orchestration and automated response platform that runs playbooks on alerts: enrich an IOC, open a ticket, block a user. Many SIEMs and XDRs already include part of that function.</p>
+<h3>What about MDR?</h3>
+<p>Managed Detection and Response is a service, not a product: an external team monitors and responds using EDR or XDR. It's the option when there is no in-house 24x7 SOC.</p>

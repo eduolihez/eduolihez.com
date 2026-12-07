@@ -97,13 +97,29 @@ ${section(
   'Zona peligrosa',
   `<form method="post" action="/admin/app/${s}/delete" class="panel danger-zone"><label><span>Escribe <code>${s}</code> para borrar el proyecto y TODOS sus eventos</span><input name="confirm" autocomplete="off"></label><div class="actions"><button class="danger">Borrar proyecto</button></div></form>`,
 )}`;
+  // Dos ventanas, como en el boceto D13 (proyecto.html): datos, clave y zona peligrosa / eventos (ancla #eventos).
+  const sum30 = values.reduce((a, b) => a + b, 0);
   return page(
     app.display_name,
     `${header(app.display_name, app.slug, '<a href="/admin/apps">Proyectos</a>')}<p class="meta">Clave ${keyTag(app.slug, app.has_key, WEB_SLUG)}${isWeb ? '' : ` · ${fmt(origins.length)} ${origins.length === 1 ? 'origen' : 'orígenes'}`}</p>${flashBlock(flash)}
 ${section('Eventos · últimos 30 días', bars(values, labels))}
 ${section('Por tipo', byType)}
-${section('Eventos', eventsBody, 'eventos')}
 ${manage}`,
-    { active: 'proyectos', email, inbox },
+    {
+      active: 'proyectos',
+      email,
+      inbox,
+      statusBar: [esc(`${fmt(sum30)} ${sum30 === 1 ? 'evento' : 'eventos'} en 30 días`), esc(`${fmt(types.length)} ${types.length === 1 ? 'tipo' : 'tipos'}`)],
+      windows: [
+        {
+          id: 'eventos',
+          title: `Eventos · ${app.slug}`,
+          icon: 'eventos',
+          body: eventsBody,
+          statusBar: [esc(`${fmt(events.length)} de ${fmt(total)} en pantalla`), esc(`${PAGE_SIZE} por página · máx. ${MAX_PAGES} páginas`)],
+        },
+      ],
+      split: 'side',
+    },
   );
 }

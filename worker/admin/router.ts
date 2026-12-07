@@ -6,6 +6,7 @@
  *   GET  /admin/app/:slug            detalle de un proyecto
  *   GET  /admin/auditoria            registro de acciones (?accion=, ?proyecto=, ?pagina=)
  *   GET  /admin/mensajes             buzon del formulario (?estado=, ?destacados=1, ?pagina=)
+ *   GET  /admin/certificaciones      certificaciones fijadas en la web (ver cert-pins-page.ts)
  *   GET  /admin/mensajes.csv         exporta el buzon con los filtros (ver csv.ts)
  *   GET  /admin/mensaje/:id          detalle de un mensaje (no lo marca leido)
  *   POST /admin/apps                 crear proyecto (303 al detalle; clave UNA vez)
@@ -13,6 +14,7 @@
  *   POST /admin/app/:slug/origins    origenes permitidos
  *   POST /admin/app/:slug/delete     borrar proyecto y sus eventos
  *   POST /admin/mensaje/:id/(estado|destacar|borrar)  acciones del buzon (inbox-page.ts)
+ *   POST /admin/certificaciones/(fijar|soltar|subir|bajar)  fijadas de la web
  *   POST /admin/tema                 tema claro|oscuro|sistema (cookie; ver theme.ts)
  *   GET  /admin/_/admin.css          hoja de estilos del panel (?v=hash)
  *   GET  /admin/_/admin.js           paleta Ctrl+K y atajos (?v=hash; ver script.ts)
@@ -27,6 +29,7 @@ import { type D1Like, SLUG_RE, WEB_SLUG } from '../db';
 import type { WebStatsEnv } from '../webstats';
 import { createApp, removeApp, rotateKey, saveOrigins } from './actions';
 import { auditPage } from './audit-page';
+import { certAction, certsPage } from './cert-pins-page';
 import { countNewSafe } from './inbox';
 import { messageAction, messageDetail, messagesPage } from './inbox-page';
 import { parseMessageId } from './params';
@@ -42,6 +45,8 @@ import { appsList, errorPage, overview } from './pages';
 
 export interface AdminEnv extends AccessEnv, WebStatsEnv {
   DB?: D1Like;
+  /** Assets estaticos: /admin/certificaciones lee /data/certifications.json (ausente = sin lista). */
+  ASSETS?: { fetch(request: Request): Promise<Response> };
 }
 export interface AdminDeps {
   fetchFn?: typeof fetch;
@@ -87,7 +92,7 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
     // Anti CSRF: Access ya autentica por cookie, asi que el Origin debe ser este mismo sitio.
     // Mensaje fijo: no se repite el Origin recibido.
     if (!sameOrigin(request, url)) return errorPage(403, 'Prohibido', 'Origen no válido.');
-    return post(request, db, url, path, deps, auth.email);
+    return post(request, db, env, url, path, deps, auth.email);
   }
 
   // Descarga: no consume el flash ni cuenta nuevos. HEAD no registra en la auditoria.
@@ -117,6 +122,7 @@ function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, url: URL, path: str
   if (path === '/admin/apps') return appsList(db, deps, url.searchParams, email, flash, inbox);
   if (path === '/admin/auditoria') return auditPage(db, url, email, flash, inbox);
   if (path === '/admin/mensajes') return messagesPage(db, url, email, flash, inbox);
+  if (path === '/admin/certificaciones') return certsPage(db, env, url, email, flash, inbox);
   const mm = path.match(/^\/admin\/mensaje\/([^/]+)$/);
   const mid = mm ? parseMessageId(mm[1]) : null;
   if (mid !== null) return messageDetail(db, mid, email, flash, inbox);
@@ -125,8 +131,10 @@ function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, url: URL, path: str
   return errorPage(404, 'No encontrado', '<a href="/admin">Volver</a>');
 }
 
-async function post(request: Request, db: D1Like, url: URL, path: string, deps: AdminDeps, actor: string): Promise<Response> {
+async function post(request: Request, db: D1Like, env: AdminEnv, url: URL, path: string, deps: AdminDeps, actor: string): Promise<Response> {
   if (path === '/admin/apps') return createApp(db, url, await request.formData(), deps, actor);
+  const cm = path.match(/^\/admin\/certificaciones\/(fijar|soltar|subir|bajar)$/);
+  if (cm) return certAction(db, env, url, cm[1], await request.formData(), deps, actor);
   const mm = path.match(/^\/admin\/mensaje\/([^/]+)\/(estado|destacar|borrar)$/);
   if (mm) {
     const id = parseMessageId(mm[1]);

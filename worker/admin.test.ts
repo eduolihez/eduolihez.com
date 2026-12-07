@@ -241,7 +241,8 @@ describe('layout, CSS y CSP', () => {
     const css = await res.text();
     expect(shortHash(css)).toBe(href![2]);
     expect(css).toContain('prefers-color-scheme:dark');
-    expect(css).not.toMatch(/box-shadow|gradient/);
+    // P1 (escritorio profesional): las ventanas llevan sombra suave a proposito; degradados siguen fuera.
+    expect(css).not.toMatch(/gradient/);
     expect((await get('/admin/_/admin.css', true, undefined, ORIGIN, 'HEAD')).headers.get('Content-Type')).toContain('text/css');
   });
   it('el CSS sin Access da 401 y con otra audiencia 403', async () => {

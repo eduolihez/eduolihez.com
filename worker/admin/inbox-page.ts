@@ -90,7 +90,12 @@ export async function messagesPage(db: D1Like, url: URL, email: string, flash: F
     'Mensajes',
     `${header('Mensajes', 'Formulario de contacto')}${flashBlock(flash)}
 ${form}${summary}${shown}<div class="gap">${list}</div>${pager(current, pages, (n) => BASE + messagesQuery(f, n), 'Paginación de mensajes')}`,
-    { active: 'mensajes', email, inbox },
+    {
+      active: 'mensajes',
+      email,
+      inbox,
+      statusBar: [esc(`${fmt(rows.length)} de ${fmt(total)} en pantalla`), esc(`Se borran a los ${MESSAGE_RETENTION_DAYS} días`)],
+    },
   );
 }
 
@@ -129,7 +134,7 @@ ${actions}
 ${section('Datos', dl)}
 ${section('Mensaje', `<div class="msg-body">${esc(m.message)}</div>`)}
 ${section('Zona peligrosa', danger)}`,
-    { active: 'mensajes', email, inbox },
+    { active: 'mensajes', email, inbox, statusBar: [esc(`Mensaje n.º ${m.id}`), 'Abrirlo no lo marca como leído'] },
   );
 }
 

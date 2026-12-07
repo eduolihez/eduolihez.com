@@ -128,12 +128,18 @@ describeDist('portada de casos (dist)', () => {
     expect(alt).toMatch(/href="\/cv\/eduardo-olivares-cv-(es|en|ca)\.pdf" download/);
     expect(alt).toMatch(/href="\/eduardo-olivares\.vcf" download/);
     expect(contact).toContain('id="contact-form"');
-    // El summary del formulario plegado no repite el texto del boton de enviar.
-    const summary = contact.match(/<details class="ct-more"[^>]*>\s*<summary[^>]*>([^<]+)<\/summary>/)?.[1]?.trim();
+    // El formulario va siempre visible, a la derecha: ni plegado ni oculto.
+    expect(contact).not.toContain('class="ct-more"');
+    const grid = contact.slice(contact.indexOf('class="contact"'));
+    expect(grid.indexOf('class="contact__info"')).toBeLessThan(grid.indexOf('class="ct-form"'));
+    expect(grid.indexOf('class="contact__mail"')).toBeLessThan(grid.indexOf('id="contact-form"'));
+    const title = contact.match(/<h3 class="ct-form__title"[^>]*>([^<]+)<\/h3>/)?.[1]?.trim();
     const submit = contact.match(/<span id="contact-submit-text"[^>]*>([^<]+)<\/span>/)?.[1]?.trim();
-    expect(summary).toBeTruthy();
+    expect(title).toBeTruthy();
     expect(submit).toBeTruthy();
-    expect(summary).not.toBe(submit);
+    expect(title).not.toBe(submit);
+    // Ninguna ancestro del formulario es un <details> cerrado.
+    expect(contact.slice(0, contact.indexOf('id="contact-form"'))).not.toMatch(/<details[^>]*>(?![\s\S]*<\/details>)/);
   });
 
   it.each(HOMES)('%s: conserva #perfil con ajustes, #hero-status y el selector de CV', (rel) => {

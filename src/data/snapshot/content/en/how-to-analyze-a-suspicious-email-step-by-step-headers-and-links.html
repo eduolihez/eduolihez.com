@@ -1,0 +1,19 @@
+<p>Before opening anything, one rule: don't click the link or download the attachment to "see what it is". The analysis is done without touching it.</p>
+<h2>1. The sender</h2>
+<p>Compare the display name with the real address. Watch for near-identical domains (<code>rnicrosoft</code> with "rn", an extra hyphen, a different ending).</p>
+<h2>2. The headers</h2>
+<p>Ask for "view original" or "show headers". Look at:</p>
+<ul>
+<li><strong>Authentication-Results</strong>: look for <code>spf</code>, <code>dkim</code> and <code>dmarc</code>. A failure doesn't prove fraud, but a failure on an email claiming to come from your bank is an alarm. How these three work is covered in <a href="/en/blog/post/spf-dkim-dmarc-from-p-none-to-p-reject/">SPF, DKIM and DMARC</a>.</li>
+<li><strong>Return-Path and From</strong>: if they don't match, ask yourself why.</li>
+<li><strong>Received</strong>: read bottom to top, it shows the real route of the email and its first IP.</li>
+</ul>
+<h2>3. The links</h2>
+<p>Hover without clicking and compare the destination with the text. Be wary of URL shorteners and newly registered domains.</p>
+<h2>4. The attachment</h2>
+<p>Risky types: Office files with macros, <code>.iso</code>, <code>.html</code>, <code>.lnk</code>, password-protected archives. Calculate its hash and look it up on a public service; don't upload documents containing client data.</p>
+<h2>5. Decide and act</h2>
+<ul>
+<li>If it's malicious: delete it from all affected mailboxes, block the domain and the IP, and warn whoever received it.</li>
+<li>If someone already clicked: <a href="/en/blog/post/clicked-a-phishing-link-what-to-do-now/">I clicked on a phishing link</a>.</li>
+</ul>

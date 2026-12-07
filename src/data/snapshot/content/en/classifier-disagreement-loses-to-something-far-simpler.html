@@ -1,0 +1,23 @@
+<p>An analyst can't review all the email a classifier flags. The question I wanted to answer with data, not intuition: can disagreement among several classifiers tell that analyst which one to review first? The motivation came from two very different places: <a href="https://huggingface.co/BSC-LT/catalan-verification-model-pkt-a">the BSC verification models for Catalan</a>, which train two copies of the same speech recognizer on disjoint halves of the corpus so that their errors are not correlated, and <a href="https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2026.1829902/full">a 2026 study on medical transcription</a> that uses disagreement among eight transcribers as a reference-free signal to decide what a human reviews, recovering 93.7% of errors by reviewing 28.6% of the text. The structure of the problem in a SOC is identical: no ground truth, with human review that is expensive and scarce. It looked transferable.</p>
+<h2>The result, in one line</h2>
+<p>On 7,822 real emails (Nazario phishing corpus + public SpamAssassin), disagreement works for prioritizing review (AUC 0.905 against 0.515 for chance), but it clearly loses to a much simpler signal: the ensemble's own mean uncertainty, with an AUC of 0.959. To capture 95% of the errors you need to review 14.10% of the email looking only at mean uncertainty. With disagreement measured as standard deviation, you need 22.62%. You don't need an ensemble for the good result: it's enough to look at where the model isn't sure.</p>
+<table>
+<tr><th>Priority signal</th><th>Triage AUC</th><th>Email to review for 95% of errors</th></tr>
+<tr><td>Oracle (theoretical ceiling)</td><td>0.991</td><td>1.75%</td></tr>
+<tr><td><strong>Mean uncertainty</strong></td><td><strong>0.959</strong></td><td><strong>14.10%</strong></td></tr>
+<tr><td>Disagreement: standard deviation</td><td>0.905</td><td>22.62%</td></tr>
+<tr><td>Disagreement: majority strength</td><td>0.907</td><td>41.20%</td></tr>
+<tr><td>Chance (floor)</td><td>0.515</td><td>97.66%</td></tr>
+</table>
+<h2>Why the hypothesis failed</h2>
+<p>The ensemble gives four views of the same email (sender, URLs, HTML structure and text), but they are not equally strong. The text view (TF-IDF plus logistic regression) alone reaches 98.17% accuracy and an AUC of 0.998, practically matching the full ensemble. When one member is far superior to the rest, disagreement stops measuring genuine doubt and starts measuring that the weak ones are wrong, which says nothing about whether the ensemble is right. That is the difference from the BSC setup: its two models have almost identical error rates by design. That seems to be the condition that makes disagreement useful, and it's a condition that isn't met here.</p>
+<h2>The control that almost invalidates the experiment</h2>
+<p>Public phishing corpora carry a problem that is almost never declared: legitimate email and phishing come from different eras: 87% of the phishing is from 2004-2007, while the legitimate email is from 2002. Classifying using only the year gives 99.74% accuracy: the shortcut exists and it is almost perfect. Restricting the evaluation to the window where both classes overlap (2004 or earlier), performance doesn't drop (98.31%, AUC 1.000), which suggests the model isn't using that shortcut, with the caveat that this window has only 31 phishing cases: indicative evidence, not conclusive.</p>
+<h2>Limits, stated plainly</h2>
+<ul>
+  <li>It doesn't say disagreement is useless. It says it loses to a simpler baseline in this specific setup, with views of unequal strength.</li>
+  <li>Only 43 errors in the test split: the triage curves are noisy.</li>
+  <li>The corpus is from 2004-2007: no widespread HTTPS, no URL shorteners, no modern typosquatting. The conclusions about method should hold up; the absolute figures can't be extrapolated to a SOC today.</li>
+  <li>A single 70/30 split with a fixed seed, no cross-validation.</li>
+</ul>
+<p>It's the same problem, seen from the other side, that I work on in <a href="/en/blog/post/classifying-phishing-in-the-browser-without-sending-the-url/">the in-browser phishing classifier</a>: there the question was how to classify well without sending anything to a server; here it's, once classified, how to waste less of the time of the analyst who has to review it. The next experiment on my list: repeat this with four models of the same family trained on disjoint partitions of the corpus, replicating the BSC method instead of just its intuition, to check whether disagreement recovers once the views are equally strong. <a href="https://github.com/eduolihez/phishing-triage">The code, the experiments and the full README with all the numbers are published</a>.</p>

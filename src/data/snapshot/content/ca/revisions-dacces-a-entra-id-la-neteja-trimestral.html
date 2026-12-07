@@ -1,0 +1,20 @@
+<p>Els permisos s'acumulen. Algú canvia de lloc, entra un proveïdor per a un projecte, es crea un grup "temporal". Un any després ningú sap per què hi continuen. És el problema que vaig explicar a <a href="/ca/blog/post/joiner-mover-leaver-comptes-orfes/">comptes orfes i joiner-mover-leaver</a>.</p>
+<h2>Què són</h2>
+<p>Les revisions d'accés d'Entra ID demanen a una persona (el responsable del grup, el cap de l'usuari o el mateix usuari) que confirmi si cada accés continua fent falta. El que no es confirma, es pot retirar automàticament.</p>
+<h2>Què es pot revisar</h2>
+<p>Grups de seguretat i de Microsoft 365, aplicacions empresarials, rols d'Entra i de recursos d'Azure (des de PIM) i paquets d'accés. Els convidats no tenen un tipus de revisió a part: es revisen com a membres de grups o aplicacions.</p>
+<h2>Què revisaria cada trimestre</h2>
+<ol>
+<li><strong>Rols d'administrador</strong>, començant pels més privilegiats.</li>
+<li><strong>Convidats</strong> (comptes externs) als grups i equips de Teams.</li>
+<li><strong>Grups amb accés a dades sensibles.</strong></li>
+<li><strong>Aplicacions</strong> amb permisos amplis.</li>
+</ol>
+<h2>Com evitar que es converteixi en "aprovar-ho tot"</h2>
+<ul>
+<li>Revisors que coneguin el context, no un administrador que no sap qui és qui.</li>
+<li>Poques decisions per revisor.</li>
+<li>Retirada automàtica si no hi ha resposta.</li>
+</ul>
+<p>Si no tens la llicència, fes-ho a mà amb un informe exportat; <a href="/ca/blog/post/auditar-els-permisos-de-microsoft-365-en-una-tarda/">així audito els permisos de M365 en una tarda</a>.</p>
+<p>Llicència: les revisions d'accés requereixen Microsoft Entra ID Governance o Entra Suite; algunes capacitats estan disponibles amb P2. Mira la <a href="https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview">pàgina oficial</a> per al teu cas.</p>

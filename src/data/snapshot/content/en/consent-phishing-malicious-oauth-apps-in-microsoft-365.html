@@ -1,0 +1,15 @@
+<p>This phishing doesn't ask for your password. It asks you to accept an app: "This app wants to read your mail and your files." If you accept, the app gets access even if you change your password and have MFA.</p>
+<h2>Why it works</h2>
+<p>The consent screen is real, from Microsoft. What's malicious is the application. And many people accept permissions without reading them.</p>
+<h2>How to prevent it</h2>
+<ol>
+<li><strong>Limit user consent</strong> to apps from verified publishers and low-risk permissions, or remove it.</li>
+<li>Enable the <strong>admin consent request workflow</strong>: the user asks and someone reviews.</li>
+<li><strong>Review periodically</strong> the applications with granted permissions (<a href="/en/blog/post/audit-microsoft-365-permissions-in-one-afternoon/">permissions audit</a>).</li>
+</ol>
+<h2>If it has already happened</h2>
+<ul>
+<li>Revoke the consent and disable the application.</li>
+<li>Check in the audit log what it did with its permissions.</li>
+<li>Treat the account as compromised (<a href="/en/blog/post/business-email-compromise-signals-in-microsoft-365/">BEC signals</a>).</li>
+</ul>

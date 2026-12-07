@@ -1,0 +1,21 @@
+<p>El catàleg KEV (Known Exploited Vulnerabilities) de CISA llista vulnerabilitats que ja s'estan explotant. Si una afecta alguna cosa teva, no és un pedaç més. Jo el vigilo de manera automàtica: <a href="/ca/blog/post/vigilar-el-cataleg-kev-de-cisa-sense-servidor/">així ho vaig muntar sense servidor</a>.</p>
+<h2>Hores 0-4: m'afecta?</h2>
+<ul>
+<li>Busca el producte i la versió al teu inventari.</li>
+<li>Està exposat a Internet? Això canvia la urgència.</li>
+<li>Llegeix l'avís del fabricant: de vegades cal una configuració concreta.</li>
+</ul>
+<h2>Hores 4-24: mitigar</h2>
+<ul>
+<li><strong>Aplica el pedaç</strong> si n'hi ha i pots.</li>
+<li>Si no, aplica la <strong>mitigació</strong> del fabricant, restringeix l'accés o apaga el servei exposat.</li>
+<li>Avisa qui hagi d'aprovar una aturada.</li>
+</ul>
+<h2>Hores 24-48: comprovar que no has arribat tard</h2>
+<ul>
+<li>Busca indicis d'explotació prèvia als logs (l'avís sol portar indicadors).</li>
+<li>Si hi ha rastre, passa a mode incident.</li>
+<li>Documenta què has fet i quan.</li>
+</ul>
+<h2>Per què no esperar al cicle mensual</h2>
+<p>Perquè en aquestes, l'atacant ja té l'exploit. Com encaixa amb la resta de prioritats: <a href="/ca/blog/post/prioritzar-cve-sense-refiar-se-nomes-del-cvss/">prioritzar CVE</a>.</p>

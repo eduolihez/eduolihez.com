@@ -1,0 +1,16 @@
+<p>A passkey is a credential that lives on your device or on a security key and cannot be typed into a fake website. That is why it resists phishing, and why I no longer recommend stopping at SMS (<a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">phishing-resistant MFA</a>).</p>
+<h2>A four-step plan</h2>
+<ol>
+<li><strong>Pilot with a small group</strong>: you, IT and two trusted users.</li>
+<li><strong>Enable the method</strong> in Entra ID (authentication methods) for that group. Choose whether you accept FIDO2 keys, passkeys on the phone with Microsoft Authenticator, or both.</li>
+<li><strong>Register and test</strong> on the real devices they use, including the odd cases (shared devices, no phone).</li>
+<li><strong>Expand in waves</strong> and, once coverage is there, require it with conditional access (<a href="/en/blog/post/conditional-access-microsoft-365-baseline-policies/">the baseline policies</a>).</li>
+</ol>
+<h2>What usually goes wrong</h2>
+<ul>
+<li>No <strong>recovery plan</strong>: if someone loses their key, how do they get back in without opening a hole?</li>
+<li><strong>Administrator</strong> accounts without a physical backup key.</li>
+<li>Leaving the weak method enabled forever: if you don't retire it, the attacker will ask for that one.</li>
+</ul>
+<h2>What to tell users</h2>
+<p>One screen of instructions and 10 minutes of support in the first week save more tickets than any policy.</p>

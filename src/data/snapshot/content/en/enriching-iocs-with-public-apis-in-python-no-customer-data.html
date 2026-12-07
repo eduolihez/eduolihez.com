@@ -1,0 +1,16 @@
+<p>Enriching an indicator means adding context: which country an IP is in, whether a domain is new, whether a hash is known. Doing it by hand for twenty indicators wastes an hour.</p>
+<h2>Script design</h2>
+<ol>
+<li><strong>Input</strong>: a list of IPs, domains or hashes (indicators only, no logs with personal data).</li>
+<li><strong>Queries</strong> to public reputation services through their API, respecting their usage limits and terms.</li>
+<li><strong>Output</strong>: a CSV or Markdown table ready to paste into the ticket.</li>
+</ol>
+<h2>Good practices</h2>
+<ul>
+<li><strong>API keys in environment variables</strong>, never in the code (<a href="/en/blog/post/secrets-in-repositories-how-they-leak-and-how-to-prevent-it/">secrets in repositories</a>).</li>
+<li><strong>Local cache</strong> so you don't repeat queries or burn quota.</li>
+<li><strong>Error and rate-limit handling</strong>: a 429 shouldn't break the whole script.</li>
+<li>Read the terms: some services share what you upload. Never upload files with internal information.</li>
+</ul>
+<h2>Next step</h2>
+<p>Plug it into the weekly report (<a href="/en/blog/post/automating-the-weekly-soc-report-with-python/">as I did here</a>) or into a SOAR if the volume grows.</p>

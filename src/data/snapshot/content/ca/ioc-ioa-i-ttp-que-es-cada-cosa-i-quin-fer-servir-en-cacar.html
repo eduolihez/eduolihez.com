@@ -1,0 +1,18 @@
+<p>Són tres maneres de descriure un atac, de la més concreta a la més general.</p>
+<table>
+<thead><tr><th></th><th>Què és</th><th>Exemple</th><th>Quant dura</th></tr></thead>
+<tbody>
+<tr><td><strong>IOC</strong> (indicador de compromís)</td><td>Un rastre concret</td><td>Un hash, una IP, un domini</td><td>Poc: l'atacant el canvia en minuts</td></tr>
+<tr><td><strong>IOA</strong> (indicador d'atac)</td><td>Un comportament en curs</td><td>Un Word que llança PowerShell i descarrega alguna cosa</td><td>Més: canviar de tècnica costa</td></tr>
+<tr><td><strong>TTP</strong> (tàctiques, tècniques i procediments)</td><td>El mode d'operar d'un grup</td><td>Accedeix per phishing, persisteix amb tasques programades</td><td>Molt: és la seva manera de treballar</td></tr>
+</tbody>
+</table>
+<h2>Quan fer servir cadascun</h2>
+<ul>
+<li><strong>IOC</strong>: per respondre ràpid a alguna cosa coneguda (bloquejar, buscar si ja ha estat aquí).</li>
+<li><strong>IOA</strong>: per a deteccions que aguanten encara que canviï el hash.</li>
+<li><strong>TTP</strong>: per decidir quines deteccions construir. Es descriuen amb <a href="/ca/blog/post/mitre-attack-per-a-analistes-junior-com-fer-lo-servir-de-debo/">MITRE ATT&amp;CK</a>.</li>
+</ul>
+<h2>La meva regla</h2>
+<p>Un IOC t'ajuda amb l'atac d'avui. Un bon IOA t'ajuda amb el de demà. Si només tens llistes d'IOC, vas sempre darrere de l'atacant.</p>
+<p>Per vigilar fonts públiques de vulnerabilitats explotades sense muntar infraestructura: <a href="/ca/blog/post/vigilar-el-cataleg-kev-de-cisa-sense-servidor/">el catàleg KEV de CISA</a>.</p>

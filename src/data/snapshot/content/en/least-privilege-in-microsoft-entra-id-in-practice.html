@@ -1,0 +1,36 @@
+<p>The principle of least privilege says each account has only the permissions it needs, for as long as it needs them. In Microsoft Entra ID (formerly Azure AD) that translates into three concrete things: use specific roles instead of Global Administrator, make privileged roles temporary with PIM, and have emergency accounts that work when everything else fails.</p>
+<p>It's the same thing I <a href="/en/blog/post/active-directory-first-ten-changes-on-any-new-domain/">reviewed in Active Directory with Domain Admins</a>, but in the cloud the blast radius is bigger: a global administrator controls email, the files in SharePoint and OneDrive, identities and, with one click, the Azure subscriptions.</p>
+<h2>How many global administrators are too many</h2>
+<p>Microsoft recommends <a href="https://learn.microsoft.com/es-es/entra/identity/role-based-access-control/best-practices">fewer than five global administrators</a> per tenant. The usual situation is the opposite: the technician who set up the tenant, the vendor who did the migration, the director who asked for it "just in case" and some service account nobody knows the purpose of.</p>
+<p>To pull them out quickly, from PowerShell with Microsoft Graph:</p>
+<pre><code>Connect-MgGraph -Scopes RoleManagement.Read.Directory
+$rol = Get-MgDirectoryRole -Filter "displayName eq 'Global Administrator'"
+Get-MgDirectoryRoleMember -DirectoryRoleId $rol.Id</code></pre>
+<h2>Specific roles instead of Global Administrator</h2>
+<p>Almost nobody needs Global Administrator for their day-to-day work. The usual tasks have their own role:</p>
+<table>
+  <thead><tr><th>Task</th><th>Sufficient role</th></tr></thead>
+  <tbody>
+    <tr><td>Reset passwords</td><td>Helpdesk Administrator</td></tr>
+    <tr><td>Create users and groups</td><td>User Administrator</td></tr>
+    <tr><td>Manage mailboxes</td><td>Exchange Administrator</td></tr>
+    <tr><td>Review alerts</td><td>Security Reader / Operator</td></tr>
+    <tr><td>Licenses</td><td>License Administrator</td></tr>
+    <tr><td>Conditional Access policies</td><td>Conditional Access Administrator</td></tr>
+  </tbody>
+</table>
+<p>A detail that gets overlooked: the permissions a user has to <em>consent to applications</em>. If anyone can grant mail-read permissions to an OAuth app, least privilege on roles falls short. It's worth restricting consent to verified publishers or to an approval flow.</p>
+<h2>PIM: privilege only when needed</h2>
+<p>Privileged Identity Management turns roles into <em>eligible</em> instead of <em>active</em>. The person isn't an administrator until they request it, justify the reason, pass MFA and, if configured, someone approves it. After a few hours the role expires on its own.</p>
+<p>For the SOC, the advantage is that a compromised account with no active role can do almost nothing, and every activation is logged with its justification. A Global Administrator activation at three in the morning is a very easy alert to write.</p>
+<p>PIM requires an Entra ID P2 license (or Entra ID Governance). If you don't have one, at least separate the admin account from the daily account used to read email and browse the web.</p>
+<h2>Emergency accounts (break-glass)</h2>
+<p>Two cloud-only accounts, with no mailbox, with permanent Global Administrator, excluded from the Conditional Access policies that could lock you out, and protected with a physical FIDO2 key. Microsoft recommends two, with separate credentials.</p>
+<p>What almost nobody does: <strong>test them</strong> every few months and have an alert that fires every time one of them signs in. If they get used and nobody notices, they are the perfect back door.</p>
+<h2>Frequently asked questions</h2>
+<h3>What is the principle of least privilege?</h3>
+<p>Granting each user, application or service only the permissions essential for its function and for just the time needed. It reduces what an attacker can do with a stolen account.</p>
+<h3>Does PIM replace MFA?</h3>
+<p>No, it complements it. PIM can require MFA on every activation, and ideally it should be <a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">phishing-resistant MFA</a>.</p>
+<h3>How often should assigned roles be reviewed?</h3>
+<p>At least quarterly, and whenever someone changes position or leaves. It's the same problem as the <a href="/en/blog/post/orphaned-accounts-joiner-mover-leaver-failure/">joiner-mover-leaver cycle</a>, applied to privileges.</p>

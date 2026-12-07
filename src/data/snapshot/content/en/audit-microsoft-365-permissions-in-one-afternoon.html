@@ -1,0 +1,50 @@
+<p>You can do a basic Microsoft 365 permissions audit in one afternoon if you limit it to where the most risk concentrates: administrators, external guests, accounts without MFA or without use, apps with consent, and mail forwarding. It doesn't replace a full audit, but it finds the flaws attackers use and that almost always pile up without anyone looking at them.</p>
+<p>You need a read role (Global Reader or Security Reader) and the Microsoft Graph PowerShell module. Everything that follows is read-only.</p>
+<h2>1. Administrators (30 minutes)</h2>
+<p>List who holds privileged roles and why. More than five global administrators is already a warning sign, and each one should be justifiable. The details on which roles to use instead are in <a href="/en/blog/post/least-privilege-in-microsoft-entra-id-in-practice/">least privilege in Entra ID</a>.</p>
+<pre><code>Connect-MgGraph -Scopes "RoleManagement.Read.Directory","User.Read.All"
+Get-MgDirectoryRole -All | ForEach-Object {
+  $rol = $_.DisplayName
+  Get-MgDirectoryRoleMember -DirectoryRoleId $_.Id |
+    ForEach-Object { [pscustomobject]@{ Rol = $rol; Usuario = $_.AdditionalProperties.userPrincipalName } }
+}</code></pre>
+<h2>2. MFA (30 minutes)</h2>
+<p>The authentication methods registration report shows who has no MFA and who uses weak methods.</p>
+<pre><code>Connect-MgGraph -Scopes "AuditLog.Read.All"
+Get-MgReportAuthenticationMethodUserRegistrationDetail -All |
+  Where-Object { -not $_.IsMfaRegistered } |
+  Select-Object UserPrincipalName, IsAdmin</code></pre>
+<p>Administrators without MFA first, then finance and management. For which methods to require, see <a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">phishing-resistant MFA</a>.</p>
+<h2>3. Unused accounts and guests (30 minutes)</h2>
+<pre><code>Connect-MgGraph -Scopes "User.Read.All","AuditLog.Read.All"
+Get-MgUser -All -Property DisplayName,UserPrincipalName,UserType,SignInActivity,AccountEnabled |
+  Where-Object { $_.AccountEnabled -and $_.SignInActivity.LastSignInDateTime -lt (Get-Date).AddDays(-90) } |
+  Select-Object UserPrincipalName, UserType, @{n='UltimoAcceso';e={$_.SignInActivity.LastSignInDateTime}}</code></pre>
+<p>An enabled account with no sign-in in 90 days: ask its owner. External guests (<code>UserType = Guest</code>) deserve a separate review: are they still collaborating? Which teams can they access? This same problem, in lifecycle form, is the one behind <a href="/en/blog/post/orphaned-accounts-joiner-mover-leaver-failure/">orphaned accounts</a>. Keep in mind that <code>SignInActivity</code> requires an Entra ID P1 license.</p>
+<h2>4. Apps with consent (30 minutes)</h2>
+<p>OAuth apps with permissions like <code>Mail.Read</code> or <code>Files.Read.All</code> keep their access even if you change the password.</p>
+<pre><code>Connect-MgGraph -Scopes "Directory.Read.All"
+Get-MgOauth2PermissionGrant -All |
+  Select-Object ClientId, ConsentType, Scope</code></pre>
+<p>Look for unknown apps with broad permissions and user consent. Revoke whatever nobody recognizes and restrict who can grant consent.</p>
+<h2>5. Mail forwarding (20 minutes)</h2>
+<pre><code>Connect-ExchangeOnline
+Get-Mailbox -ResultSize Unlimited |
+  Where-Object { $_.ForwardingSmtpAddress -or $_.ForwardingAddress } |
+  Select-Object UserPrincipalName, ForwardingSmtpAddress, ForwardingAddress</code></pre>
+<p>A forward to an external address nobody remembers creating is one of the signs of <a href="/en/blog/post/business-email-compromise-signals-in-microsoft-365/">BEC</a>. Also review the inbox rules that forward or move mail.</p>
+<h2>6. Access policies (20 minutes)</h2>
+<p>Check that the baseline policies exist and that no account is excluded without a reason. The list and order are in <a href="/en/blog/post/conditional-access-microsoft-365-baseline-policies/">Conditional Access: the baseline policies</a>. Also look at the Secure Score in the Defender portal, which works as a prioritized to-do list.</p>
+<h2>What to do with what you find</h2>
+<ol>
+  <li>Record each finding with an owner and a date, in a spreadsheet.</li>
+  <li>Fix the high-risk, low-effort items first: MFA for administrators, account removals, unknown forwards.</li>
+  <li>Repeat every quarter. The value of an audit lies in comparing across dates.</li>
+</ol>
+<h2>Frequently asked questions</h2>
+<h3>How often should permissions be reviewed?</h3>
+<p>At least every quarter, and always after big changes (mergers, departure of key staff, migrations).</p>
+<h3>Do I need special licenses?</h3>
+<p>Not for the basics. Sign-in activity requires Entra ID P1, and automated access reviews require Entra ID Governance.</p>
+<h3>Is it safe to run these commands?</h3>
+<p>They are read-only and change nothing, but try them first with a read account and review the scope of the permissions you grant to Graph.</p>

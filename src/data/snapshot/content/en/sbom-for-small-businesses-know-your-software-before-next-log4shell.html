@@ -1,0 +1,15 @@
+<p>When Log4Shell came out in December 2021, almost every company asked the same question: "do we have it?". Many took days to answer because the library came bundled inside other products.</p>
+<h2>What an SBOM is</h2>
+<p>An SBOM (Software Bill of Materials) is the list of components in a piece of software: libraries, versions and where they come from. Common formats: SPDX and CycloneDX.</p>
+<h2>What it's for in a small business</h2>
+<ul>
+<li><strong>If you develop</strong>: generate the SBOM of your product on every build and watch its dependencies. There are free tools that do it in CI, just like you scan for <a href="/en/blog/post/secrets-in-repositories-how-they-leak-and-how-to-prevent-it/">secrets in the repository</a>.</li>
+<li><strong>If you buy software</strong>: ask your critical suppliers for the SBOM, especially if you have NIS2 requirements.</li>
+<li><strong>Always</strong>: an inventory of which software and versions you have installed, even if it's a spreadsheet.</li>
+</ul>
+<h2>Starting without overcomplicating it</h2>
+<ol>
+<li>Inventory of machines and installed software.</li>
+<li>If you develop, generate the SBOM automatically.</li>
+<li>Cross-check it against exploited-vulnerability alerts (<a href="/en/blog/post/monitoring-the-cisa-kev-catalog-without-keeping-a-server-running/">KEV catalog</a>).</li>
+</ol>

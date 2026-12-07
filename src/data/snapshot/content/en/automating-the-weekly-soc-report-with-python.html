@@ -1,0 +1,35 @@
+<p>There's one task that shows up in every SOC: the periodic report. How many alerts, of what type, how many closed, what trend. It takes hours, comes out almost identical every time and nobody misses it when it disappears. It's the perfect candidate for automation.</p>
+<p>I built it in Python. The code was the easy part. Everything else was what took the effort.</p>
+
+<h2>Separating the three phases</h2>
+<p>The first attempt was a script that queried, calculated and wrote the document all at once. It worked for a week and became impossible to touch. I rebuilt it in three independent parts:</p>
+<ul>
+  <li><strong>Extract.</strong> Talk to the API and save the raw response, without interpreting anything.</li>
+  <li><strong>Normalize.</strong> Turn that response into a structure of my own, a stable one that doesn't change when the API does.</li>
+  <li><strong>Render.</strong> Convert that structure into the final document.</li>
+</ul>
+<p>The benefit shows up with the first incident. If the report comes out strange, you know which phase to look at without rereading the whole script. And if the vendor changes a field, only the normalize phase gets touched.</p>
+
+<h2>Pagination, which always bites</h2>
+<p>The classic mistake, and I made it: request the data, get a list that looks fine and assume it's complete. Almost no API returns everything at once. There's usually a cap per page and a cursor to continue.</p>
+<p>The worst thing about this bug is that <strong>it breaks nothing</strong>. No exception, no traceback. The report simply says 200 alerts where there were 1,400, and the number looks perfectly plausible. It was wrong for two weeks before anyone noticed.</p>
+<p>Since then, any query that can return more than one item goes through a function that exhausts the cursor, and the result is checked against the total the API itself declares. If they don't match, the script stops.</p>
+
+<h2>Time zones</h2>
+<p>The API responds in UTC. The report is read in Spanish mainland time. Between the two there's a one- or two-hour difference depending on the time of year, and that shifts the weekly cutoff.</p>
+<p>The symptom is subtle: Sunday night alerts land in the wrong week. Monthly totals add up, weekly ones don't, and it's hard to see why.</p>
+<p>The rule I follow now is simple and I haven't broken it since: <strong>everything is handled in UTC, with timezone-aware dates, until the very last moment</strong>. Conversion to local time happens only when writing the text, never in a calculation.</p>
+
+<h2>Fail loudly, not silently</h2>
+<p>A scheduled script that fails without warning is worse than not having one, because the absence of a report gets read as a quiet week. What I learned to cover:</p>
+<ul>
+  <li><strong>Retries with growing backoff</strong> on rate limits, instead of hammering the API.</li>
+  <li><strong>Idempotency.</strong> Running it twice must produce the same report, not duplicate anything.</li>
+  <li><strong>An explicit alert on failure</strong>, naming the phase that broke. A traceback in a log nobody reads is not an alert.</li>
+  <li><strong>Sanity checks:</strong> if the week's total is zero, it's almost certainly the script that's broken and not reality.</li>
+</ul>
+
+<h2>What I didn't automate</h2>
+<p>The analysis. The script gathers the data, calculates the figures and leaves the document assembled. Reading <em>why</em> detections of a particular type have gone up, or whether a drop is good news or a downed sensor, is still done by a person.</p>
+<p>Automating the collection gives back the hours that went into copy-paste. Automating the conclusion produces reports nobody believes, and rightly so.</p>
+<p>That weekly generator grew over time into something more complete: a system that also enriches each CVE against NVD, CISA KEV and EPSS before putting it in the report. I released it as open source: <a href="https://github.com/eduolihez/vision-one-crem-report-generator">the code is on GitHub</a>.</p>

@@ -1,0 +1,24 @@
+<p>You don't need to master PowerShell to get value from it during triage. About ten commands cover a good part of what you need to look at on a Windows machine.</p>
+<h2>The ten</h2>
+<table>
+<thead><tr><th>Command</th><th>What it's for</th></tr></thead>
+<tbody>
+<tr><td><code>Get-WinEvent -FilterHashtable @{...}</code></td><td>Filter events by log, ID and date</td></tr>
+<tr><td><code>Get-Process</code></td><td>Running processes</td></tr>
+<tr><td><code>Get-CimInstance Win32_Process</code></td><td>Processes with command line and parent</td></tr>
+<tr><td><code>Get-NetTCPConnection</code></td><td>Open connections and the associated process</td></tr>
+<tr><td><code>Get-ScheduledTask</code></td><td>Scheduled tasks (typical persistence)</td></tr>
+<tr><td><code>Get-Service</code></td><td>Services and their state</td></tr>
+<tr><td><code>Get-LocalUser</code> / <code>Get-LocalGroupMember Administrators</code></td><td>Accounts and who is an administrator</td></tr>
+<tr><td><code>Get-FileHash</code></td><td>Hash of a suspicious file</td></tr>
+<tr><td><code>Get-ChildItem -Recurse</code> with a date filter</td><td>Recently created files</td></tr>
+<tr><td><code>Export-Csv</code></td><td>Save the output for the ticket</td></tr>
+</tbody>
+</table>
+<p>To know which IDs to look for with the first one: <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events for triage</a>.</p>
+<h2>Precautions</h2>
+<ul>
+<li>Run in read-only mode: triage shouldn't change anything.</li>
+<li>Save the output with a date and time as evidence.</li>
+<li>In a real incident, prefer your EDR's response tool, which keeps a record.</li>
+</ul>

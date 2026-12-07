@@ -1,0 +1,17 @@
+<p>Hunting is not running random queries. It starts from a hypothesis ("if someone did X, we would see it in Y") and tests it. If you're not yet comfortable with KQL, start with the <a href="/en/blog/post/kql-for-soc-analysts-base-queries-in-defender/">basic queries in Defender</a>.</p>
+<h2>Five hypotheses for your first week</h2>
+<ol>
+<li><strong>Office launches interpreters.</strong> Word or Excel as the parent of <code>powershell.exe</code>, <code>cmd.exe</code> or <code>wscript.exe</code>. Table: <code>DeviceProcessEvents</code>.</li>
+<li><strong>Impossible sign-ins.</strong> The same user from two countries in a short time. Table: Entra ID sign-in logs.</li>
+<li><strong>New mailbox rules</strong> that forward externally or delete. Fits the pattern of <a href="/en/blog/post/business-email-compromise-signals-in-microsoft-365/">BEC</a>.</li>
+<li><strong>Remote access tools</strong> that nobody approved, installed on user machines.</li>
+<li><strong>Encoded PowerShell</strong> (<code>-enc</code>, <code>-EncodedCommand</code>) outside known scripts.</li>
+</ol>
+<h2>How I work each one</h2>
+<ul>
+<li>I write the hypothesis in one sentence.</li>
+<li>I run the query over 7 or 30 days.</li>
+<li>I review what comes out and set aside the legitimate results with their reason.</li>
+<li>If I find something useful, I turn it into a detection rule.</li>
+<li>If I find nothing, I note that too: it's verified coverage.</li>
+</ul>

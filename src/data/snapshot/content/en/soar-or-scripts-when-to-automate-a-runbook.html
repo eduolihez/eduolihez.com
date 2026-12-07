@@ -1,0 +1,17 @@
+<p>A SOAR is a platform for orchestrating responses: it receives an alert, queries sources, takes actions and leaves a record. A script does part of that with fewer pieces. Neither is better by default.</p>
+<h2>When a script is enough</h2>
+<ul>
+<li>A repeated task that you do yourself and that doesn't touch anything critical: enriching an IP, generating a report (<a href="/en/blog/post/automating-the-weekly-soc-report-with-python/">here's how I automated the weekly one</a>).</li>
+<li>Few systems involved.</li>
+<li>You can maintain it and it lives in a repository, with no <a href="/en/blog/post/secrets-in-repositories-how-they-leak-and-how-to-prevent-it/">secrets inside</a>.</li>
+</ul>
+<h2>When a SOAR pays off</h2>
+<ul>
+<li>Many sources and chained actions.</li>
+<li>Several people or shifts who need to see what happened and approve steps.</li>
+<li>Auditing: who launched which action and when.</li>
+</ul>
+<h2>What to automate first</h2>
+<p>What is <strong>frequent, repetitive and reversible</strong>: enriching, tagging, opening tickets. Anything that cuts service (isolating machines, blocking accounts) is better with a human approving it, at least at the start.</p>
+<h2>Warning sign</h2>
+<p>If nobody knows what the playbook or the script does, it isn't automated: it's hidden.</p>

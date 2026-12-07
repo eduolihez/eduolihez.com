@@ -1,0 +1,18 @@
+<p>Un fals positiu és una alerta que salta sense que hi hagi atac. El problema no és un, és que siguin el 80 % de la teva cua: acabes ignorant la que importa.</p>
+<h2>Per què passen</h2>
+<ul>
+<li>Regles genèriques que no coneixen el teu entorn (un admin que viatja, un script de còpia de seguretat, un escàner propi).</li>
+<li>Llindars posats a ull i mai revisats.</li>
+<li>Alertes duplicades: diverses eines avisant del mateix.</li>
+</ul>
+<h2>Què faig, per ordre</h2>
+<ol>
+<li><strong>Mesura abans de tocar.</strong> Compta quines regles generen més alertes i quantes acaben tancades com a "no maliciós". Amb deu regles sol haver-hi el gruix.</li>
+<li><strong>Documenta el motiu del tancament.</strong> "FP: tasca programada de la còpia de seguretat" val or d'aquí a tres mesos.</li>
+<li><strong>Exclou amb precisió, no amb brotxa.</strong> Excloure un usuari, un host i una ruta concrets és una excepció. Excloure una carpeta sencera és un forat.</li>
+<li><strong>Afegeix context a la regla</strong>, no només excepcions: exigir dos senyals junts en lloc d'un sol sol baixar el soroll a la meitat sense perdre cobertura.</li>
+<li><strong>Revisa les excepcions</strong> cada trimestre. El que era legítim pot deixar de ser-ho.</li>
+</ol>
+<h2>Compte amb l'altre error</h2>
+<p>Baixar soroll a cegues crea falsos negatius, que són pitjors. Si dubtes, deixa l'alerta i baixa'n la prioritat en lloc d'apagar-la. I prova la regla amb un cas real abans de tancar-la.</p>
+<p>Per saber en quin ordre mirar el que queda, mira <a href="/ca/blog/post/triatge-alertes-en-un-soc-en-quin-ordre-mirar/">Triatge d'alertes en un SOC</a>.</p>

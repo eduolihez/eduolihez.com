@@ -1,0 +1,41 @@
+<p>Si sospites que algú ha entrat en un compte de Microsoft 365, l'ordre importa. Aquest és el que segueixo, del que és urgent al que queda pendent.</p>
+<h2>1. Contenir (primers 15 minuts)</h2>
+<ul>
+<li><strong>Bloqueja l'inici de sessió</strong> del compte (al centre d'administració d'Entra: usuari, estat del compte, desmarcar «Compte habilitat») i avisa l'usuari per un altre canal, per telèfon i no per correu.</li>
+<li><strong>Revoca les sessions actives</strong> (botó <em>Revoke sessions</em> a l'usuari, o <code>Revoke-MgUserSignInSession</code> amb Microsoft Graph PowerShell). Els tokens d'accés duren una hora per defecte: després de revocar, no es poden renovar, però algunes apps continuen amb el token fins que caduca.</li>
+<li><strong>Restableix la contrasenya.</strong> Per si sola no fa fora qui ja té sessió, i Microsoft la proposa com a pla B si no pots deshabilitar el compte. En comptes sincronitzats amb Active Directory, restableix-la dues vegades.</li>
+<li>Revisa els <strong>mètodes de MFA</strong> registrats: l'atacant sol afegir-hi el seu.</li>
+</ul>
+<p>És el mateix ordre que segueix la <a href="https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account">guia de Microsoft per a un compte de correu compromès</a>.</p>
+<h2>2. Buscar el que va deixar posat</h2>
+<p>El que més s'oblida és la persistència. Mira:</p>
+<ul>
+<li><strong>Regles de safata d'entrada</strong> que reenvien o esborren correu (clàssic del BEC). Detall a <a href="/ca/blog/post/business-email-compromise-senyals-a-microsoft-365/">Business Email Compromise: els senyals a Microsoft 365</a>.</li>
+<li><strong>Reenviament extern</strong> configurat a nivell de bústia (<code>Get-Mailbox</code>, camps <code>ForwardingSmtpAddress</code> i <code>ForwardingAddress</code>) i regles ocultes (<code>Get-InboxRule -IncludeHidden</code>).</li>
+<li><strong>Aplicacions amb consentiment</strong> concedit per l'usuari.</li>
+<li><strong>Dispositius registrats</strong> i mètodes d'autenticació nous.</li>
+<li>Canvis de permisos o delegacions sobre altres bústies.</li>
+</ul>
+<h2>3. Mesurar l'abast</h2>
+<p>Revisa els registres d'inici de sessió d'Entra i l'auditoria de Microsoft Purview (solució Audit) dels últims dies. Abans, comprova que l'auditoria està activada. La retenció per defecte d'Audit (Standard) és de 180 dies. Preguntes a respondre:</p>
+<ul>
+<li>Des de quina IP i país van entrar, i quan va ser el primer accés?</li>
+<li>Quins correus van llegir o enviar?</li>
+<li>Hi va haver accés a SharePoint o OneDrive?</li>
+<li>Es va fer servir el compte per enviar phishing a altres?</li>
+</ul>
+<p>Per creuar-ho a Defender tens consultes de partida a <a href="/ca/blog/post/kql-per-a-analistes-soc-consultes-base-a-defender/">KQL per a analistes SOC</a>.</p>
+<h2>4. Eradicar i recuperar</h2>
+<ul>
+<li>Elimina regles, reenviaments, apps i mètodes de MFA que no siguin de l'usuari.</li>
+<li>Passa el compte a <strong>MFA resistent al phishing</strong> si és possible (<a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">per què l'SMS ja no n'hi ha prou</a>).</li>
+<li>Si hi va haver frau, avisa el banc i els destinataris afectats.</li>
+</ul>
+<h2>5. Notificar i documentar</h2>
+<p>Si hi havia dades personals en joc, mira el termini de notificació a l'AEPD (72 hores des que ho saps). Anota què va passar, a quina hora i què vas fer; ho necessitaràs. Per a un to d'avís al client, sobri: què ha passat, què s'ha fet, què ha de fer.</p>
+<h2>6. Que no es repeteixi</h2>
+<ul>
+<li>Accés condicional amb polítiques base: <a href="/ca/blog/post/acces-condicional-microsoft-365-politiques-base/">les que activaria primer</a>.</li>
+<li>Alertes sobre regles de reenviament i sessions des d'ubicacions noves.</li>
+<li>Formació curta després de l'incident, mentre és fresc.</li>
+</ul>

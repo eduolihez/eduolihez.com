@@ -1,0 +1,41 @@
+<p>If you suspect someone has gotten into a Microsoft 365 account, order matters. This is the one I follow, from the urgent to what stays pending.</p>
+<h2>1. Contain (first 15 minutes)</h2>
+<ul>
+<li><strong>Block sign-in</strong> for the account (in the Entra admin center: user, account status, clear “Account enabled”) and notify the user through another channel, by phone and not by email.</li>
+<li><strong>Revoke active sessions</strong> (the <em>Revoke sessions</em> button on the user, or <code>Revoke-MgUserSignInSession</code> with Microsoft Graph PowerShell). Access tokens last one hour by default: after revoking, they can't be renewed, but some apps keep working with the token until it expires.</li>
+<li><strong>Reset the password.</strong> On its own it doesn't kick out someone who already has a session, and Microsoft suggests it as plan B if you can't disable the account. For accounts synced with Active Directory, reset it twice.</li>
+<li>Check the registered <strong>MFA methods</strong>: the attacker usually adds their own.</li>
+</ul>
+<p>It's the same order followed by <a href="https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account">Microsoft's guide for a compromised email account</a>.</p>
+<h2>2. Look for what they left behind</h2>
+<p>What gets forgotten most is persistence. Check:</p>
+<ul>
+<li><strong>Inbox rules</strong> that forward or delete mail (a BEC classic). Details in <a href="/en/blog/post/business-email-compromise-signals-in-microsoft-365/">Business Email Compromise: the signs in Microsoft 365</a>.</li>
+<li><strong>External forwarding</strong> configured at the mailbox level (<code>Get-Mailbox</code>, fields <code>ForwardingSmtpAddress</code> and <code>ForwardingAddress</code>) and hidden rules (<code>Get-InboxRule -IncludeHidden</code>).</li>
+<li><strong>Applications with consent</strong> granted by the user.</li>
+<li><strong>Registered devices</strong> and new authentication methods.</li>
+<li>Permission changes or delegations on other mailboxes.</li>
+</ul>
+<h2>3. Measure the scope</h2>
+<p>Review the Entra sign-in logs and the Microsoft Purview audit (Audit solution) for the last few days. First, check that auditing is turned on. The default Audit (Standard) retention is 180 days. Questions to answer:</p>
+<ul>
+<li>From which IP and country did they sign in, and when was the first access?</li>
+<li>Which emails did they read or send?</li>
+<li>Was there access to SharePoint or OneDrive?</li>
+<li>Was the account used to send phishing to others?</li>
+</ul>
+<p>To cross-check it in Defender, you have starter queries in <a href="/en/blog/post/kql-for-soc-analysts-base-queries-in-defender/">KQL for SOC analysts</a>.</p>
+<h2>4. Eradicate and recover</h2>
+<ul>
+<li>Remove rules, forwarding, apps and MFA methods that don't belong to the user.</li>
+<li>Move the account to <strong>phishing-resistant MFA</strong> if possible (<a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">why SMS is no longer enough</a>).</li>
+<li>If there was fraud, notify the bank and the affected recipients.</li>
+</ul>
+<h2>5. Notify and document</h2>
+<p>If personal data was involved, check the notification deadline to the AEPD (Spain's data protection authority): 72 hours from the moment you know. Write down what happened, at what time and what you did; you will need it. For the notice to the client, keep the tone sober: what happened, what was done, what they need to do.</p>
+<h2>6. Keep it from happening again</h2>
+<ul>
+<li>Conditional Access with baseline policies: <a href="/en/blog/post/conditional-access-microsoft-365-baseline-policies/">the ones I would turn on first</a>.</li>
+<li>Alerts on forwarding rules and sessions from new locations.</li>
+<li>Short training after the incident, while it's fresh.</li>
+</ul>

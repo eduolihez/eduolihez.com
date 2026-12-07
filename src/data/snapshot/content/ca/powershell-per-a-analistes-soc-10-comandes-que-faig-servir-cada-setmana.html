@@ -1,0 +1,24 @@
+<p>No cal dominar PowerShell per treure'n profit en un triatge. Amb una desena de comandes cobreixes bona part del que necessites mirar en un equip Windows.</p>
+<h2>Les deu</h2>
+<table>
+<thead><tr><th>Comanda</th><th>Per a què</th></tr></thead>
+<tbody>
+<tr><td><code>Get-WinEvent -FilterHashtable @{...}</code></td><td>Filtrar esdeveniments per registre, ID i data</td></tr>
+<tr><td><code>Get-Process</code></td><td>Processos en execució</td></tr>
+<tr><td><code>Get-CimInstance Win32_Process</code></td><td>Processos amb línia de comandes i pare</td></tr>
+<tr><td><code>Get-NetTCPConnection</code></td><td>Connexions obertes i procés associat</td></tr>
+<tr><td><code>Get-ScheduledTask</code></td><td>Tasques programades (persistència típica)</td></tr>
+<tr><td><code>Get-Service</code></td><td>Serveis i el seu estat</td></tr>
+<tr><td><code>Get-LocalUser</code> / <code>Get-LocalGroupMember Administrators</code></td><td>Comptes i qui és administrador</td></tr>
+<tr><td><code>Get-FileHash</code></td><td>Hash d'un fitxer sospitós</td></tr>
+<tr><td><code>Get-ChildItem -Recurse</code> amb filtre de data</td><td>Fitxers acabats de crear</td></tr>
+<tr><td><code>Export-Csv</code></td><td>Desar la sortida per al tiquet</td></tr>
+</tbody>
+</table>
+<p>Per saber quins IDs buscar amb la primera: <a href="/ca/blog/post/esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688/">esdeveniments de Windows per al triatge</a>.</p>
+<h2>Precaucions</h2>
+<ul>
+<li>Executa en mode lectura: un triatge no hauria de canviar res.</li>
+<li>Desa la sortida amb data i hora com a evidència.</li>
+<li>En un incident real, prefereix l'eina de resposta del teu EDR, que deixa registre.</li>
+</ul>

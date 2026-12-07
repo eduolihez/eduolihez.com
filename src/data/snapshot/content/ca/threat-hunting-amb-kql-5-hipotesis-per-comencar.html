@@ -1,0 +1,17 @@
+<p>Caçar no és llançar consultes a l'atzar. És partir d'una hipòtesi ("si algú fes X, ho veuríem a Y") i comprovar-la. Si encara no et defenses amb KQL, comença per les <a href="/ca/blog/post/kql-per-a-analistes-soc-consultes-base-a-defender/">consultes base a Defender</a>.</p>
+<h2>Cinc hipòtesis per a la teva primera setmana</h2>
+<ol>
+<li><strong>Office llança intèrprets.</strong> Word o Excel com a pare de <code>powershell.exe</code>, <code>cmd.exe</code> o <code>wscript.exe</code>. Taula: <code>DeviceProcessEvents</code>.</li>
+<li><strong>Inicis de sessió impossibles.</strong> El mateix usuari des de dos països en poc temps. Taula: registres d'inici de sessió d'Entra ID.</li>
+<li><strong>Regles de bústia noves</strong> que reenvien a fora o esborren. Encaixa amb el patró del <a href="/ca/blog/post/business-email-compromise-senyals-a-microsoft-365/">BEC</a>.</li>
+<li><strong>Eines d'accés remot</strong> que ningú ha aprovat instal·lades en equips d'usuari.</li>
+<li><strong>PowerShell codificat</strong> (<code>-enc</code>, <code>-EncodedCommand</code>) fora dels scripts coneguts.</li>
+</ol>
+<h2>Com treballo cadascuna</h2>
+<ul>
+<li>Escric la hipòtesi en una frase.</li>
+<li>Llanço la consulta sobre 7 o 30 dies.</li>
+<li>Reviso el que surt i separo el legítim amb el seu motiu.</li>
+<li>Si trobo alguna cosa útil, la converteixo en regla de detecció.</li>
+<li>Si no trobo res, també ho apunto: és cobertura comprovada.</li>
+</ul>

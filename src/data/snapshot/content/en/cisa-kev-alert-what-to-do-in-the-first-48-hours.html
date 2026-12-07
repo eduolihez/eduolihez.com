@@ -1,0 +1,21 @@
+<p>CISA's KEV (Known Exploited Vulnerabilities) catalog lists vulnerabilities that are already being exploited. If one affects something you run, it skips the regular patch queue. I monitor it automatically: <a href="/en/blog/post/monitoring-the-cisa-kev-catalog-without-keeping-a-server-running/">here is how I built it without a server</a>.</p>
+<h2>Hours 0-4: does it affect me?</h2>
+<ul>
+<li>Look up the product and version in your inventory.</li>
+<li>Is it exposed to the Internet? That changes the urgency.</li>
+<li>Read the vendor's advisory: sometimes a specific configuration is required.</li>
+</ul>
+<h2>Hours 4-24: mitigate</h2>
+<ul>
+<li><strong>Patch</strong> if there is a patch and you can.</li>
+<li>If not, apply the vendor's <strong>mitigation</strong>, restrict access or shut down the exposed service.</li>
+<li>Tell whoever has to approve an outage.</li>
+</ul>
+<h2>Hours 24-48: check you weren't too late</h2>
+<ul>
+<li>Look for signs of earlier exploitation in the logs (the advisory usually includes indicators).</li>
+<li>If there is a trace, switch to incident mode.</li>
+<li>Document what you did and when.</li>
+</ul>
+<h2>Why not wait for the monthly cycle</h2>
+<p>Because with these, the attacker already has the exploit. How it fits with the rest of the priorities: <a href="/en/blog/post/prioritizing-cves-without-relying-on-cvss-alone/">prioritizing CVEs</a>.</p>

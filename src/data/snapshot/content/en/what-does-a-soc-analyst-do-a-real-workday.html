@@ -2,11 +2,11 @@
 <h2>What a normal day looks like</h2>
 <ol>
   <li><strong>Handover.</strong> You start by reading what the previous shift left open: ongoing incidents, alerts waiting for a response, infrastructure changes.</li>
-  <li><strong>Alert queue.</strong> You open the console (in my case Trend Micro Vision One) and sort what has fired. Order matters more than speed: I explain it in <a href="/blog/post/triaje-de-alertas-en-un-soc-en-que-orden-mirar/">alert triage in a SOC</a> (in Spanish).</li>
+  <li><strong>Alert queue.</strong> You open the console (in my case Trend Micro Vision One) and sort what has fired. Order matters more than speed: I explain it in <a href="/en/blog/post/soc-alert-triage-what-to-look-at-first/">alert triage in a SOC</a> (in Spanish).</li>
   <li><strong>Investigation.</strong> For each real alert: which asset and which user, what happened before and after, whether the indicator shows up in threat intel sources, whether this has been seen before.</li>
   <li><strong>Containment and escalation.</strong> Isolate a machine, disable an account, block a domain, or hand the case to the next tier with all the context already gathered.</li>
   <li><strong>Documentation.</strong> Every decision gets written down in the ticket. It's the least glamorous part and the one that saves the most time the next day.</li>
-  <li><strong>Improvement.</strong> Tune noisy rules, review recurring false positives and <a href="/blog/post/automatizar-el-informe-semanal-del-soc-con-python/">automate reports</a> (in Spanish) that keep repeating.</li>
+  <li><strong>Improvement.</strong> Tune noisy rules, review recurring false positives and <a href="/en/blog/post/automating-the-weekly-soc-report-with-python/">automate reports</a> (in Spanish) that keep repeating.</li>
 </ol>
 <h2>SOC tiers</h2>
 <table>
@@ -24,7 +24,7 @@
   <li><strong>SIEM</strong> to centralize logs and search them.</li>
   <li><strong>Ticketing system</strong> to record each case.</li>
   <li><strong>Threat intel sources</strong> (VirusTotal, AbuseIPDB, the CISA KEV catalog) to find out whether an indicator is known.</li>
-  <li><strong>Email and identity consoles</strong> (Microsoft 365, Entra ID) to investigate <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">email fraud</a> (in Spanish) and compromised accounts.</li>
+  <li><strong>Email and identity consoles</strong> (Microsoft 365, Entra ID) to investigate <a href="/en/blog/post/business-email-compromise-signals-in-microsoft-365/">email fraud</a> (in Spanish) and compromised accounts.</li>
 </ul>
 <h2>What you need to know to get started</h2>
 <ul>
@@ -34,7 +34,7 @@
   <li>Some scripting (Python or PowerShell) so you don't repeat by hand what can be automated.</li>
   <li>Writing clearly: a good incident summary is worth as much as a good detection.</li>
 </ul>
-<p>A lot of people come from IT support or systems administration, and it's a good path: understanding real infrastructure counts for more than any course. I talk about it in <a href="/blog/post/de-soporte-tecnico-a-soc-lo-que-cambio-no-fue-el-puesto/">from IT support to the SOC</a> (in Spanish), and which certifications help in <a href="/blog/post/certificaciones-para-empezar-como-analista-soc/">certifications to start as a SOC analyst</a> (in Spanish).</p>
+<p>A lot of people come from IT support or systems administration, and it's a good path: understanding real infrastructure counts for more than any course. I talk about it in <a href="/en/blog/post/from-tech-support-to-soc-what-changed-was-not-the-job-title/">from IT support to the SOC</a> (in Spanish), and which certifications help in <a href="/en/blog/post/certifications-to-start-as-soc-analyst/">certifications to start as a SOC analyst</a> (in Spanish).</p>
 <h2>Frequently asked questions</h2>
 <h3>What does a SOC analyst do?</h3>
 <p>Monitors security alerts, decides which ones are real incidents, investigates them and contains or escalates them. They also document every case and help tune detection rules to cut down the noise.</p>

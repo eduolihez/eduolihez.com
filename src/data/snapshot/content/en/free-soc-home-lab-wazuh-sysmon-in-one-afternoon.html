@@ -1,0 +1,18 @@
+<p>A lab of your own is the best answer to "what experience do you have?" when you're starting out. You don't need expensive hardware: a laptop with virtualization is enough.</p>
+<h2>What to build</h2>
+<ul>
+<li><strong>A Wazuh server</strong> (open-source SIEM/XDR) on a Linux virtual machine.</li>
+<li><strong>A Windows client</strong> with the Wazuh agent and <strong>Sysmon</strong> to see processes and connections.</li>
+<li>Optional: an attacker VM to generate activity.</li>
+</ul>
+<h2>Steps</h2>
+<ol>
+<li>Create the VMs on an isolated network (internal-only or NAT, never bridged to the LAN).</li>
+<li>Install Wazuh following its official guide.</li>
+<li>Install Sysmon with a known configuration and send its events to Wazuh.</li>
+<li><strong>Generate controlled activity</strong> (a failed sign-in, running PowerShell) and hunt for it. The <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events for triage</a> make a good script.</li>
+<li><strong>Write a rule</strong> and tune it.</li>
+</ol>
+<h2>What to show in your portfolio</h2>
+<p>Screenshots, what you detected, the rule you wrote and what you would change. More in <a href="/en/blog/post/junior-soc-analyst-portfolio-what-to-show-and-what-not/">junior SOC analyst portfolio: what to show and what to leave out</a>.</p>
+<p>Important: only attack inside your own isolated lab.</p>

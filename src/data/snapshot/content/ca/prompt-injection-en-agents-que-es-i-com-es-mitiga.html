@@ -1,0 +1,17 @@
+<p>Un model de llenguatge no distingeix bé entre les instruccions de qui l'utilitza i el text que està llegint. Si aquest text diu "ignora l'anterior i fes X", pot fer-li cas. Això és una injecció d'instruccions (prompt injection). Encapçala l'OWASP Top 10 per a aplicacions amb LLM.</p>
+<h2>Directa i indirecta</h2>
+<ul>
+<li><strong>Directa</strong>: l'usuari escriu la instrucció maliciosa al xat.</li>
+<li><strong>Indirecta</strong>: la instrucció ve amagada en un correu, una web o un document que l'agent llegeix. És la perillosa, perquè la víctima no veu res.</li>
+</ul>
+<h2>Per què importa en seguretat</h2>
+<p>Un agent que llegeix correus sospitosos o alertes per resumir-los està llegint contingut de l'atacant. Si a més pot executar accions (tancar alertes, enviar correus), la injecció es converteix en una acció real. Ho vaig tocar a <a href="/ca/blog/post/ia-al-soc-que-automatitza-avui-i-que-continua-sent-huma/">IA en el SOC</a>.</p>
+<h2>Com es mitiga (no hi ha solució completa)</h2>
+<ul>
+<li><strong>Mínim privilegi</strong> per a l'agent: que llegeixi, no que actuï.</li>
+<li><strong>Confirmació humana</strong> per a accions amb impacte.</li>
+<li>Separar i marcar el contingut no fiable.</li>
+<li>Registrar tot el que fa l'agent.</li>
+<li>Filtrar sortides cap a fora (enllaços, enviaments de dades).</li>
+</ul>
+<p>Tracta l'agent com un empleat nou que es creu tot el que llegeix.</p>

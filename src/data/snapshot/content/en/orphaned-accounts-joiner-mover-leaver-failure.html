@@ -1,0 +1,33 @@
+<p>The joiner-mover-leaver (JML) cycle is the identity management process that covers three moments: when someone joins the organization (joiner), when they change roles (mover) and when they leave (leaver). Orphaned accounts, active but with no person behind them who needs them, almost always show up because of a failure in the third one. And permission creep comes from a failure in the second.</p>
+<p>From <a href="/en/blog/post/from-tech-support-to-soc-what-changed-was-not-the-job-title/">tech support</a> it's very clear that onboarding is the part that always works: the new person arrives, needs access, and somebody complains if they can't get in. Nobody asks for the offboarding.</p>
+<h2>Joiner: onboarding</h2>
+<p>The risk at onboarding is giving too much from day one, usually by copying the permissions of "someone who does the same job". That someone has been piling up access for five years. The right approach is to assign by role: groups that represent a position, with their permissions defined, instead of copied individual permissions.</p>
+<p>The initial password matters too: generated, single-use, and with mandatory MFA registration at first sign-in. A standard initial password like "Company2026!" is one of the first things an attacker tries with password spraying.</p>
+<h2>Mover: changing roles</h2>
+<p>This is the phase that gets managed the least and the one that produces <em>privilege creep</em>: someone moves from finance to sales and takes the new access without losing the old. After three role changes, that account has access to half the business, and it's exactly the one worth compromising.</p>
+<p>The healthy rule: a role change is a removal of the previous role's permissions plus a grant for the new one, with a set transition period if needed, not a sum.</p>
+<h2>Leaver: offboarding</h2>
+<p>The account of someone who has left is dangerous for two reasons: nobody will notice if someone uses it, and its password may be in some old leak. What should happen on the last day, or earlier if the departure isn't friendly:</p>
+<ol>
+  <li>Disable the account and <strong>revoke active sessions</strong>. Disabling without revoking leaves already-issued tokens alive for a while.</li>
+  <li>Remove the MFA methods and registered devices.</li>
+  <li>Convert the mailbox to a shared one or delegate it if needed, instead of keeping the account active "to read the email".</li>
+  <li>Review what doesn't go through the directory: local accounts in SaaS apps without SSO, API keys they created, vendor access, <a href="/en/blog/post/secrets-in-repositories-how-they-leak-and-how-to-prevent-it/">secrets they knew</a>.</li>
+  <li>Delete the account after the defined retention period.</li>
+</ol>
+<p>Point 4 is the one that fails most. SSO helps a lot here: if all the apps authenticate against Entra ID or the corporate directory, disabling one account cuts access everywhere.</p>
+<h2>How to find the orphaned accounts that already exist</h2>
+<p>In Active Directory, enabled accounts with no sign-in in 90 days:</p>
+<pre><code>Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly |
+  Where-Object { $_.Enabled } |
+  Select-Object Name, SamAccountName, LastLogonDate</code></pre>
+<p>And the most useful cross-check: export the list of active users from the directory and compare it with the list of current employees from HR. Anything in the first and not in the second needs an explanation. If the explanation is "it's a service account", make sure it has an owner with a name and surname.</p>
+<h2>Periodic access reviews</h2>
+<p>Access reviews ask each owner to confirm, every so often, that their team still needs the access it has. Entra ID Governance automates them and can remove access if nobody responds. Without that tool, a quarterly spreadsheet with the sensitive groups is already a huge improvement. For admin roles, the same applies more often, as I describe in <a href="/en/blog/post/least-privilege-in-microsoft-entra-id-in-practice/">least privilege in Entra ID</a>.</p>
+<h2>Frequently asked questions</h2>
+<h3>What is an orphaned account?</h3>
+<p>An active account that no longer belongs to any person or service that needs it, usually because its user left the organization or the service was retired without deprovisioning the identity.</p>
+<h3>What does joiner-mover-leaver mean?</h3>
+<p>It's the lifecycle of an identity in an organization: provisioning on joining, permission adjustment on changing roles, and deprovisioning on leaving. It's the foundation of any IAM process.</p>
+<h3>Disable or delete the account when someone leaves?</h3>
+<p>Disable it on day one and delete it after a defined retention period, so you can recover data or investigate if needed.</p>

@@ -1,0 +1,21 @@
+<p>Els registres natius de Windows es queden curts en el moment que investigues alguna cosa seriosa. Sysmon, de Sysinternals, afegeix el que falta: quin procés va llançar què, amb quina línia d'ordres i on es va connectar.</p>
+<h2>Els esdeveniments que més faig servir</h2>
+<table>
+<thead><tr><th>ID</th><th>Què registra</th><th>Per a què em serveix</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Creació de procés (amb hash i línia d'ordres)</td><td>Veure la cadena pare → fill</td></tr>
+<tr><td>3</td><td>Connexió de xarxa</td><td>Saber a quina IP va parlar un procés estrany</td></tr>
+<tr><td>11</td><td>Creació de fitxer</td><td>Descàrregues i fitxers que deixa un instal·lador</td></tr>
+<tr><td>22</td><td>Consulta DNS</td><td>Dominis que resol un procés</td></tr>
+</tbody>
+</table>
+<p>Complementen els <a href="/ca/blog/post/esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688/">esdeveniments de Windows que miro primer</a>.</p>
+<h2>Per on començar</h2>
+<ol>
+<li>No escriguis la configuració des de zero. Parteix d'una plantilla pública coneguda i mantinguda per la comunitat.</li>
+<li>Desplega-la en pocs equips i <strong>mesura el volum</strong> durant una setmana.</li>
+<li>Exclou soroll concret (el teu antivirus, el teu agent de còpia de seguretat), mai carpetes senceres com <code>C:\Windows</code>.</li>
+<li>Envia els esdeveniments al teu SIEM; en local se sobreescriuen ràpid.</li>
+</ol>
+<h2>Un exemple de per què val la pena</h2>
+<p>Un Word que llança PowerShell, que al seu torn descarrega alguna cosa: amb l'esdeveniment 1 veus la cadena completa en una sola cerca. Sense Sysmon, veus un PowerShell solt i has d'endevinar la resta.</p>

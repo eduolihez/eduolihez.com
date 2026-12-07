@@ -1,0 +1,17 @@
+<p>Un SOAR és una plataforma per orquestrar respostes: rep una alerta, consulta fonts, pren accions i deixa registre. Un script fa part d'això amb menys peces. Cap és millor per defecte.</p>
+<h2>Quan n'hi ha prou amb un script</h2>
+<ul>
+<li>Una tasca repetida que fas tu i que no toca res crític: enriquir una IP, generar un informe (<a href="/ca/blog/post/automatitzar-informe-setmanal-del-soc-amb-python/">així vaig automatitzar el setmanal</a>).</li>
+<li>Pocs sistemes implicats.</li>
+<li>Pots mantenir-lo i és en un repositori, sense <a href="/ca/blog/post/secrets-en-repositoris-com-es-filtren-i-com-evitar-ho/">secrets a dins</a>.</li>
+</ul>
+<h2>Quan compensa un SOAR</h2>
+<ul>
+<li>Moltes fonts i accions encadenades.</li>
+<li>Diverses persones o torns que necessiten veure què ha passat i aprovar passos.</li>
+<li>Auditoria: qui ha llançat quina acció i quan.</li>
+</ul>
+<h2>Què automatitzar primer</h2>
+<p>El que és <strong>freqüent, repetitiu i reversible</strong>: enriquir, etiquetar, obrir tiquets. El que talla servei (aïllar equips, bloquejar comptes) millor amb un humà que aprovi, almenys al principi.</p>
+<h2>Senyal d'alarma</h2>
+<p>Si ningú sap què fa el playbook o el script, no està automatitzat: està amagat.</p>

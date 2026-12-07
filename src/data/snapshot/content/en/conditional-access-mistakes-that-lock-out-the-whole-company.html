@@ -1,0 +1,18 @@
+<p>Conditional access is the most powerful tool in Entra ID and also the one that most easily leaves everyone locked out, including whoever configures it. The policies I would turn on first are in <a href="/en/blog/post/conditional-access-microsoft-365-baseline-policies/">this post</a>. Here are the mistakes.</p>
+<h2>The ones I see most</h2>
+<ol>
+<li><strong>Not excluding emergency accounts.</strong> If the policy fails, there is no way in to fix it.</li>
+<li><strong>Going straight to "On"</strong> without passing through <strong>report-only</strong>.</li>
+<li><strong>"All users" + "All applications" + block</strong> without thinking about exceptions.</li>
+<li><strong>Blocking by country</strong> without accounting for travel, VPNs or vendors.</li>
+<li><strong>Requiring a compliant device</strong> before devices are enrolled.</li>
+<li><strong>Forgetting service accounts</strong> that can't do MFA.</li>
+</ol>
+<h2>How I do it</h2>
+<ul>
+<li>Report-only mode for a week or two.</li>
+<li>Review the impact in the sign-in logs.</li>
+<li>Turn it on for a pilot group, then for everyone.</li>
+<li>Document every exclusion and review it.</li>
+</ul>
+<p>And keeping <a href="/en/blog/post/least-privilege-in-microsoft-entra-id-in-practice/">least privilege</a> in mind: the fewer administrators, the lower the risk that someone touches the wrong policy.</p>

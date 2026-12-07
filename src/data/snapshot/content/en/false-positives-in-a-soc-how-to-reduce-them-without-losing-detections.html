@@ -1,0 +1,18 @@
+<p>A false positive is an alert that fires with no attack behind it. The problem isn't one of them, it's when they make up 80% of your queue: you end up ignoring the one that matters.</p>
+<h2>Why they happen</h2>
+<ul>
+<li>Generic rules that don't know your environment (an admin who travels, a backup script, your own scanner).</li>
+<li>Thresholds set by eye and never reviewed.</li>
+<li>Duplicate alerts: several tools warning about the same thing.</li>
+</ul>
+<h2>What I do, in order</h2>
+<ol>
+<li><strong>Measure before touching anything.</strong> Count which rules generate the most alerts and how many end up closed as "not malicious". Ten rules usually account for the bulk.</li>
+<li><strong>Document the reason for closing.</strong> "FP: scheduled backup task" is worth gold three months from now.</li>
+<li><strong>Exclude precisely, not with a broad brush.</strong> Excluding one specific user, host and path is an exception. Excluding a whole folder is a hole.</li>
+<li><strong>Add context to the rule</strong>, not just exceptions: requiring two signals together instead of one usually halves the noise without losing coverage.</li>
+<li><strong>Review the exceptions</strong> every quarter. What was legitimate may stop being so.</li>
+</ol>
+<h2>Watch out for the opposite mistake</h2>
+<p>Cutting noise blindly creates false negatives, which are worse. If in doubt, keep the alert and lower its priority instead of switching it off. And test the rule against a real case before closing it.</p>
+<p>To decide in what order to look at what's left, see <a href="/en/blog/post/soc-alert-triage-what-to-look-at-first/">Alert triage in a SOC</a>.</p>

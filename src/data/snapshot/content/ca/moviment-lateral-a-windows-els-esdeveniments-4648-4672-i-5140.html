@@ -1,0 +1,20 @@
+<p>Quan algú ja és a dins, intenta saltar a altres equips. A Windows aquest salt deixa rastre si saps què mirar. Això amplia el que vaig explicar a <a href="/ca/blog/post/esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688/">esdeveniments de Windows per a triatge</a>.</p>
+<h2>Els esdeveniments</h2>
+<table>
+<thead><tr><th>ID</th><th>Què significa</th><th>Per què interessa</th></tr></thead>
+<tbody>
+<tr><td>4624 tipus 3 / tipus 10</td><td>Inici de sessió per xarxa / per RDP</td><td>Qui entra en un equip des d'un altre</td></tr>
+<tr><td>4648</td><td>Inici de sessió amb credencials explícites</td><td>Algú fa servir altres credencials (runas, eines remotes)</td></tr>
+<tr><td>4672</td><td>Privilegis especials assignats en iniciar sessió</td><td>Sessió d'administrador</td></tr>
+<tr><td>5140</td><td>Accés a un recurs compartit</td><td>Accés a <code>ADMIN$</code> o <code>C$</code></td></tr>
+</tbody>
+</table>
+<h2>El patró sospitós</h2>
+<p>Un compte d'administrador (4672) que inicia sessió per xarxa (4624 tipus 3) en diversos equips en pocs minuts i accedeix a <code>ADMIN$</code> (5140). Si a més aquest compte no sol moure's així, tens un cas.</p>
+<h2>Què cal per veure-ho</h2>
+<ul>
+<li>Auditoria de recursos compartits activada (el 5140 no ve sempre encès).</li>
+<li>Logs centralitzats: l'atacant esborra els locals.</li>
+<li>Una línia base de quins comptes administren quins equips.</li>
+</ul>
+<p>Per enfortir el domini i que aquest salt costi més: <a href="/ca/blog/post/active-directory-els-deu-primers-canvis-en-qualsevol-domini-nou/">els primers deu canvis a Active Directory</a>.</p>

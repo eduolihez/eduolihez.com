@@ -14,9 +14,12 @@ describeDist('dist/en/blog/index.html sin JS', () => {
   });
 
   it('muestra titulo, fecha y extracto de cada post', () => {
+    // El HTML escapa &, <, > y las comillas: se compara con el texto ya escapado.
+    const esc = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     for (const p of posts) {
-      expect(html).toContain(p.title);
-      expect(html).toContain(p.summary.slice(0, 40));
+      expect(html).toContain(esc(p.title));
+      expect(html).toContain(esc(p.summary.slice(0, 40)));
     }
     expect(html).toContain('<time datetime=');
   });

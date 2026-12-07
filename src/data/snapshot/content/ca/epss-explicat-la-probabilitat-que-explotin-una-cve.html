@@ -1,0 +1,18 @@
+<p>El CVSS diu com de greu seria una vulnerabilitat si l'exploten. L'EPSS (Exploit Prediction Scoring System, de FIRST) estima <strong>la probabilitat que s'exploti en els propers 30 dies</strong>. Són preguntes diferents.</p>
+<h2>Com es llegeix</h2>
+<ul>
+<li>Un valor entre 0 i 1 (o en percentatge): la probabilitat estimada.</li>
+<li>Un <strong>percentil</strong>: en quina posició queda davant de la resta de CVE.</li>
+<li>Es recalcula cada dia amb dades d'explotació observada.</li>
+</ul>
+<h2>Per què ajuda</h2>
+<p>Hi ha moltíssimes CVE amb CVSS alt i no hi ha temps de pegar-les totes alhora. Creuar gravetat amb probabilitat et diu per on començar. Ho explico amb més detall a <a href="/ca/blog/post/prioritzar-cve-sense-refiar-se-nomes-del-cvss/">prioritzar CVE sense refiar-se només del CVSS</a>.</p>
+<h2>Com ho combino</h2>
+<ol>
+<li><strong>És al catàleg KEV de CISA</strong> → ja s'està explotant: primer.</li>
+<li><strong>EPSS alt</strong> → següent.</li>
+<li><strong>CVSS alt i exposat a Internet</strong> → després.</li>
+<li>La resta, al cicle normal de pedaços.</li>
+</ol>
+<h2>Límits</h2>
+<p>És una predicció, no una certesa. Una CVE amb EPSS baix pot ser justament la que facin servir contra tu. I no sap si el sistema afectat és exposat a la teva xarxa.</p>

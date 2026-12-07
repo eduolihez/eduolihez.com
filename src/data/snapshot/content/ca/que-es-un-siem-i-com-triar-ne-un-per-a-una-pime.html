@@ -1,0 +1,36 @@
+<p>Un SIEM és el lloc on acaben els registres de la teva empresa per poder-los cercar, creuar i rebre un avís quan alguna cosa no quadra. Això és tot. El que ho complica és el soroll que l'envolta.</p>
+<h2>Què fa, en concret</h2>
+<p>Imagina que un usuari inicia sessió des de Badalona a les 9:00 i des d'un altre país a les 9:10. Per separat, cada registre és normal. Junts, fan mala olor. Un SIEM ajunta els logs d'Entra ID, del tallafocs, dels servidors i del correu, i et permet veure aquesta parella d'esdeveniments o t'avisa tot sol.</p>
+<p>Tres funcions, cap més:</p>
+<ul>
+<li><strong>Recollir</strong> logs de moltes fonts en un sol lloc.</li>
+<li><strong>Cercar</strong> sobre ells quan investigues.</li>
+<li><strong>Alertar</strong> amb regles de detecció (i revisar-les, que és la part que gairebé ningú fa).</li>
+</ul>
+<h2>SIEM, EDR i XDR no són el mateix</h2>
+<p>L'EDR mira el que passa dins d'un equip. El SIEM mira el que passa entre sistemes. L'XDR intenta unir diverses capes d'un mateix fabricant. Els comparo amb més calma a <a href="/ca/blog/post/xdr-siem-i-edr-diferencies-en-un-soc/">XDR, SIEM i EDR: en què es diferencien en un SOC real</a>.</p>
+<h2>El necessita una pime?</h2>
+<p>Depèn del que hagis de demostrar i de qui ho mirarà. Un SIEM sense ningú que llegeixi les alertes és un cost mensual que no protegeix res.</p>
+<table>
+<thead><tr><th>Situació</th><th>El raonable</th></tr></thead>
+<tbody>
+<tr><td>Menys de 20 equips, tot a Microsoft 365</td><td>Els logs i les alertes de Defender i Entra ja inclosos. Un SIEM a part encara no</td></tr>
+<tr><td>Diversos servidors, tallafocs i seus</td><td>Un SIEM lleuger o gestionat comença a tenir sentit</td></tr>
+<tr><td>NIS2 o un client t'exigeix traçabilitat</td><td>Retenció de logs i algú que respongui, amb SIEM o sense</td></tr>
+</tbody>
+</table>
+<h2>Com triar (cinc preguntes)</h2>
+<ol>
+<li><strong>Qui el vigila?</strong> Si ningú, contracta un servei gestionat abans que una llicència.</li>
+<li><strong>Quines fonts tens?</strong> Que tingui connectors per al que fas servir de debò, no els 300 de la brochure.</li>
+<li><strong>Com cobra?</strong> Molts cobren per volum de dades ingerides. Calcula els teus GB al dia abans de signar.</li>
+<li><strong>Quant de temps guarda els logs?</strong> Per investigar un incident descobert tard necessites mesos, no dies.</li>
+<li><strong>Pots escriure les teves pròpies regles?</strong> Les predefinides donen falsos positius; ajustar-les és part de la feina.</li>
+</ol>
+<h2>Opcions habituals</h2>
+<ul>
+<li><strong>Microsoft Sentinel</strong>: encaixa si ja vius a Microsoft 365 i Azure. Es consulta amb KQL; tinc una <a href="/ca/blog/post/kql-per-a-analistes-soc-consultes-base-a-defender/">guia de consultes base</a>.</li>
+<li><strong>Wazuh</strong>: de codi obert, bo per aprendre i per a pimes amb algú tècnic. El muntes tu i el mantens tu.</li>
+<li><strong>Servei gestionat (MDR/SOC com a servei)</strong>: pagues perquè un altre el miri. Sol ser el més assenyat per a una pime sense equip de seguretat.</li>
+</ul>
+<p>El meu consell: comença amb el que ja pagues, activa el registre d'auditoria i decideix qui llegeix les alertes. El SIEM ve després.</p>

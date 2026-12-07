@@ -1,0 +1,15 @@
+<p>If you have Defender for Office 365 (Plan 1 or higher; Plan 1 comes with Microsoft 365 Business Premium), you have two protections that many people leave half-configured. Without that license you only get the basic built-in protection:</p>
+<ul>
+<li><strong>Safe Links</strong> checks links at the moment of the click, not just when the email arrives.</li>
+<li><strong>Safe Attachments</strong> opens attachments in an isolated environment before delivering them.</li>
+</ul>
+<h2>My baseline configuration</h2>
+<ol>
+<li><strong>Start with the preset security policies</strong> (Standard or Strict). They are templates with the settings Microsoft recommends, maintained by the service, and almost none of them can be changed. Strict is more aggressive. It is the fastest way to leave no gaps.</li>
+<li>Apply Safe Links to <strong>Teams and Office apps</strong> too, not just email.</li>
+<li><strong>Don't allow</strong> users to click through to the original URL when it is blocked.</li>
+<li>In Safe Attachments, use the block action for anything malicious.</li>
+<li>Review the <strong>exceptions</strong>: an excluded "trusted" domain is the door the attacker will use.</li>
+</ol>
+<h2>What it doesn't do</h2>
+<p>It doesn't replace <a href="/en/blog/post/spf-dkim-dmarc-from-p-none-to-p-reject/">SPF, DKIM and DMARC</a> or teaching people to be suspicious. And it doesn't detect fraud with no link or attachment, such as <a href="/en/blog/post/business-email-compromise-signals-in-microsoft-365/">BEC</a>.</p>

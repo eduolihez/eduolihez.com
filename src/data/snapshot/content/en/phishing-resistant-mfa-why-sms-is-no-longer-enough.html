@@ -29,10 +29,10 @@
 <ol>
   <li><strong>Privileged accounts first.</strong> Global, Exchange and security administrators. There are few of them, the risk is at its highest and the people who use them understand why it's changing.</li>
   <li><strong>Emergency (break-glass) accounts with a physical FIDO2 key</strong>, stored outside the daily workflow.</li>
-  <li><strong>The most exposed users</strong>: finance, HR, management. They are the usual targets of <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">BEC fraud</a> (in Spanish).</li>
+  <li><strong>The most exposed users</strong>: finance, HR, management. They are the usual targets of <a href="/en/blog/post/business-email-compromise-signals-in-microsoft-365/">BEC fraud</a> (in Spanish).</li>
   <li><strong>Everyone else, in phases</strong>, leaving a temporary fallback method and removing it once passkey registration passes a threshold you've measured.</li>
 </ol>
-<p>In Microsoft Entra ID you control this with <em>authentication strengths</em> inside <a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">Conditional Access</a> (in Spanish): you can require "Phishing-resistant MFA" only for certain roles or applications without touching anyone else.</p>
+<p>In Microsoft Entra ID you control this with <em>authentication strengths</em> inside <a href="/en/blog/post/conditional-access-microsoft-365-baseline-policies/">Conditional Access</a> (in Spanish): you can require "Phishing-resistant MFA" only for certain roles or applications without touching anyone else.</p>
 <h2>Frequently asked questions</h2>
 <h3>Is an authenticator app with a code secure?</h3>
 <p>It's more secure than SMS because it doesn't depend on the phone number, but the code can be entered on a fake site just like a password. It isn't phishing-resistant.</p>

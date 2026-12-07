@@ -1,0 +1,20 @@
+<p>MITRE ATT&amp;CK is a public catalog of how attackers operate, organized by goals (tactics) and specific methods (techniques). It is not a checklist to "complete": it is a shared language.</p>
+<h2>How it is organized</h2>
+<ul>
+<li><strong>Tactics</strong>: the why (initial access, persistence, lateral movement, exfiltration…).</li>
+<li><strong>Techniques and sub-techniques</strong>: the how (for example, phishing with a malicious attachment). Each one has an identifier like <code>T1566</code>.</li>
+<li><strong>Detection and mitigation</strong> for each technique.</li>
+</ul>
+<h2>Three uses that actually help day to day</h2>
+<ol>
+<li><strong>Tag alerts and incidents.</strong> If you say "T1110, brute force", any analyst knows what you mean.</li>
+<li><strong>See what you detect and what you don't.</strong> Mark on a map the techniques covered by your rules; the gaps are your to-do list.</li>
+<li><strong>Prepare hunting hypotheses.</strong> Pick a technique, look at the data it needs and write the query. Examples in <a href="/en/blog/post/kql-for-soc-analysts-base-queries-in-defender/">KQL for SOC analysts</a>.</li>
+</ol>
+<h2>Typical mistakes</h2>
+<ul>
+<li>Trying to cover every technique. Cover the ones used by the attackers who actually affect you.</li>
+<li>Confusing "I have a rule" with "I detect the technique". A new variant can slip past it.</li>
+<li>Using it as an exam. It's a reference, not a grade.</li>
+</ul>
+<p>If you're just starting, open the Enterprise matrix, pick the 5 most relevant initial access techniques for a small business and work out which logs you would need to see them.</p>

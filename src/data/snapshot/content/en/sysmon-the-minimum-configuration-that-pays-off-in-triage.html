@@ -1,0 +1,21 @@
+<p>Native Windows logs fall short once you investigate something serious. Sysmon, from Sysinternals, adds what's missing: which process launched what, with what command line and where it connected.</p>
+<h2>The events I use most</h2>
+<table>
+<thead><tr><th>ID</th><th>What it records</th><th>What it's useful for</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Process creation (with hash and command line)</td><td>Seeing the parent → child chain</td></tr>
+<tr><td>3</td><td>Network connection</td><td>Knowing which IP a strange process talked to</td></tr>
+<tr><td>11</td><td>File creation</td><td>Downloads and files an installer drops</td></tr>
+<tr><td>22</td><td>DNS query</td><td>Domains a process resolves</td></tr>
+</tbody>
+</table>
+<p>They complement the <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events I look at first</a>.</p>
+<h2>Where to start</h2>
+<ol>
+<li>Don't write the configuration from scratch. Start from a well-known public template maintained by the community.</li>
+<li>Deploy it on a few machines and <strong>measure the volume</strong> for a week.</li>
+<li>Exclude specific noise (your antivirus, your backup agent), never whole folders like <code>C:\Windows</code>.</li>
+<li>Send the events to your SIEM; locally they get overwritten fast.</li>
+</ol>
+<h2>An example of why it's worth it</h2>
+<p>A Word document that launches PowerShell, which in turn downloads something: with event 1 you see the whole chain in a single search. Without Sysmon, you see a lone PowerShell and have to guess the rest.</p>

@@ -1,0 +1,36 @@
+<p>The first thing you learn in a SOC is that the queue never empties. There are always more alerts than hours, and the job isn't to look at all of them but to <strong>get the order right</strong>. This is how I approach it.</p>
+
+<h2>Severity is not priority</h2>
+<p>Every alert arrives with a severity set by the vendor. It's a useful starting point and a bad sole criterion, because that label is calculated in a vacuum: it describes how serious that event <em>would be</em> in the abstract, knowing nothing about your organization.</p>
+<p>Real priority comes from crossing that severity with context:</p>
+<ul>
+  <li><strong>Which asset it is.</strong> The same event doesn't weigh the same on an intern's laptop as on a domain controller.</li>
+  <li><strong>Which user.</strong> An account with admin privileges changes the whole conversation.</li>
+  <li><strong>When.</strong> Normal activity at eleven in the morning; the same activity at four on a Sunday morning deserves a look.</li>
+  <li><strong>What's around it.</strong> A lone medium alert is noise. Three medium alerts on the same host within ten minutes are a chain.</li>
+</ul>
+<p>That last point is where an XDR platform separates from a classic SIEM. Working with <strong>Trend Micro Vision One</strong>, what changed my triage the most wasn't detecting more things, but having events arrive already <strong>correlated</strong>. Seeing the whole chain (email, execution, outbound connection) avoids the mistake of closing three alerts separately as not very relevant when together they tell a different story.</p>
+
+<h2>The three questions</h2>
+<p>When I open an alert I always go in the same order, and in this specific order:</p>
+<ol>
+  <li><strong>Is it real?</strong> Telling a detection from an incident. Most of the volume dies here, and that's as it should be.</li>
+  <li><strong>Is it relevant?</strong> It can be perfectly real and not matter. A scan blocked at the perimeter is real and is not an incident.</li>
+  <li><strong>Is it contained?</strong> If something has happened, the urgent thing isn't to understand it fully: it's to stop it from spreading. Understanding comes later.</li>
+</ol>
+<p>The order matters because the expensive mistake is skipping the third question to keep investigating the first. Technical curiosity pulls hard, and containing is boring compared to reconstructing. Contain first.</p>
+
+<h2>Enrich before escalating</h2>
+<p>An alert escalated without context just hands the work to the next tier and saves nothing. Before moving something up, I try to have these answered:</p>
+<ul>
+  <li>What that host or user normally does, so there's something to compare against.</li>
+  <li>Whether the indicator appears in intelligence sources and since when.</li>
+  <li>Whether this has been seen before and how it was closed then.</li>
+  <li>What has already been done and what is still pending.</li>
+</ul>
+<p>The third one pays for itself. Half the alerts that come in are variations of something already resolved, and without a record of the earlier decision the whole analysis gets repeated every time.</p>
+
+<h2>A recurring false positive is a rule error</h2>
+<p>This is the part that gets neglected most, because closing quickly always looks more productive than fixing. If an alert is routinely closed as a false positive, the problem is no longer the alert: <strong>it's the rule</strong>. Every repetition costs attention, and attention is the scarce resource in a SOC.</p>
+<p>Even worse: a queue full of known noise trains the team to close fast. And the day something real comes in, it will look just like the thousand before it.</p>
+<p>Tuning a rule isn't lowering your guard. It's deciding deliberately what deserves to interrupt a person, instead of letting a default value decide, set by someone who doesn't know your network.</p>

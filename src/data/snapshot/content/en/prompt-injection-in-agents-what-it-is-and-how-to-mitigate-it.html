@@ -1,0 +1,17 @@
+<p>A language model can't reliably tell the instructions of the person using it from the text it's reading. If that text says "ignore the above and do X", it may obey. That is prompt injection. It tops the OWASP Top 10 for LLM applications.</p>
+<h2>Direct and indirect</h2>
+<ul>
+<li><strong>Direct</strong>: the user types the malicious instruction into the chat.</li>
+<li><strong>Indirect</strong>: the instruction is hidden in an email, a web page or a document the agent reads. This is the dangerous one, because the victim sees nothing.</li>
+</ul>
+<h2>Why it matters in security</h2>
+<p>An agent that reads suspicious emails or alerts to summarize them is reading attacker-controlled content. If it can also take actions (close alerts, send emails), the injection becomes a real action. I touched on this in <a href="/en/blog/post/ai-in-the-soc-what-it-automates-today-and-what-stays-human/">AI in the SOC</a>.</p>
+<h2>How to mitigate it (there is no complete fix)</h2>
+<ul>
+<li><strong>Least privilege</strong> for the agent: let it read, not act.</li>
+<li><strong>Human confirmation</strong> for actions with impact.</li>
+<li>Separate and label untrusted content.</li>
+<li>Log everything the agent does.</li>
+<li>Filter outbound output (links, data sent out).</li>
+</ul>
+<p>Treat the agent like a new employee who believes everything they read.</p>

@@ -1,0 +1,35 @@
+<p>Business Email Compromise (BEC) is a fraud in which the attacker impersonates someone trusted, or directly uses their compromised mailbox, to get a payment or data. It usually carries no malicious attachments or links to malware, so classic filters let it through. According to the FBI's IC3 report, in 2024 BEC caused reported losses of almost $2.8 billion in the United States alone, far above ransomware.</p>
+<p>When BEC comes from a real compromised account, it leaves traces in the Microsoft 365 logs. These are the signals worth looking for.</p>
+<h2>1. The sign-in</h2>
+<p>It almost always starts with credentials stolen through phishing, and more and more with an AiTM proxy that also steals the session cookie and bypasses traditional MFA. In the Entra ID sign-in logs:</p>
+<ul>
+  <li>An IP from a hosting provider or commercial VPN, not from a residential ISP or the office.</li>
+  <li>A country or city that doesn't fit the user, or "impossible travel" relative to the previous sign-in.</li>
+  <li>A user agent different from the user's usual one, sometimes from libraries such as <code>python-requests</code> or <code>axios</code>.</li>
+  <li>A successful sign-in right after the user clicked a link in an email.</li>
+</ul>
+<h2>2. Inbox rules</h2>
+<p>This is the most reliable signal and the one that gives the fewest false positives, because the first thing the attacker does is hide: a rule that moves to "RSS" or "Archive" and marks as read any email containing "invoice", "payment", "transfer" or the name of the vendor they want to impersonate. That way the victim doesn't see the replies.</p>
+<p>In the unified audit log, look for the operations <code>New-InboxRule</code>, <code>Set-InboxRule</code> and <code>UpdateInboxRules</code>. Be suspicious of rules with single-character names (".", "..", "a") or that move mail to folders nobody uses.</p>
+<h2>3. External forwarding</h2>
+<p>A <code>Set-Mailbox</code> with <code>ForwardingSmtpAddress</code> pointing to an external address, or a rule that forwards a copy of everything. Ideally you block automatic external forwarding in the outbound anti-spam policy and create exceptions only when there is a reason.</p>
+<h2>4. OAuth apps with mail permissions</h2>
+<p>A more persistent variant: the attacker gets the user to consent to an application with permissions such as <code>Mail.Read</code> or <code>Mail.Send</code>. Even if the password is changed, the app still has access. Review recent consents in Entra ID and restrict who can grant them, as I explain in the article on <a href="/en/blog/post/least-privilege-in-microsoft-entra-id-in-practice/">least privilege in Entra ID</a>.</p>
+<h2>5. The fraud itself</h2>
+<p>The final email: "we've changed banks, from now on payments to this account", with a real conversation thread behind it and sometimes from a domain almost identical to the vendor's. Here the defense is no longer technical: any change of bank details is verified through a different channel (a call to the number you already had, not the one in the email).</p>
+<h2>Response in the right order</h2>
+<ol>
+  <li>Revoke the user's sessions (<code>Revoke-MgUserSignInSession</code>), not just change the password: the stolen cookie is still valid.</li>
+  <li>Reset the password and review the registered MFA methods, in case the attacker added their own.</li>
+  <li>Remove malicious inbox rules and forwards.</li>
+  <li>Review and revoke suspicious OAuth consents.</li>
+  <li>Search the audit log for which emails were read and sent during the access, and notify the recipients.</li>
+</ol>
+<p>To keep it from happening again, what reduces the risk most is <a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">phishing-resistant MFA</a> for finance and executive users, together with <a href="/en/blog/post/spf-dkim-dmarc-from-p-none-to-p-reject/">DMARC at p=reject</a> so nobody can spoof your domain from outside.</p>
+<h2>Frequently asked questions</h2>
+<h3>What is BEC?</h3>
+<p>Business Email Compromise: email fraud in which the attacker impersonates an executive, an employee or a vendor, or uses their compromised account, to obtain transfers, bank account changes or sensitive information.</p>
+<h3>Is changing the password enough to kick the attacker out?</h3>
+<p>No. You have to revoke active sessions and review the MFA methods, inbox rules and apps with consent. Otherwise the attacker keeps access.</p>
+<h3>How do I tell BEC apart from ordinary phishing?</h3>
+<p>Phishing seeks credentials or to install malware at scale. BEC is targeted, usually comes with no links or attachments, and goes after money directly, leaning on a real relationship of trust.</p>

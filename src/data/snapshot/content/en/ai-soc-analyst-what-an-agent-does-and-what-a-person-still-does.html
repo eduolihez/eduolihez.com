@@ -1,0 +1,18 @@
+<p>"AI SOC analyst" gets used for almost everything. In practice it means agents that summarize alerts, gather context and propose a conclusion. I've seen it up close in the SOC, and it fits with what I wrote in <a href="/en/blog/post/ai-in-the-soc-what-it-automates-today-and-what-stays-human/">AI in the SOC: what gets automated today</a>.</p>
+<h2>What it does well</h2>
+<ul>
+<li>Summarizing an alert and its chain of events.</li>
+<li>Gathering context (user, device, reputation) in seconds.</li>
+<li>Drafting the ticket.</li>
+<li>Suggesting hunting queries.</li>
+</ul>
+<h2>What it shouldn't do on its own</h2>
+<ul>
+<li><strong>Decide to contain</strong> (isolate a device, block an account) without review.</li>
+<li>Close alerts as false positives without someone auditing the criteria.</li>
+<li>Process customer data in services that haven't been approved.</li>
+</ul>
+<h2>Its own risks</h2>
+<p>Hallucinations, instruction injection in the content being analyzed, and overconfidence in the summary.</p>
+<h2>What this means if you're starting out</h2>
+<p>The repetitive part gets automated; what's valued more is understanding the environment, asking good questions and verifying. That is <a href="/en/blog/post/what-does-a-soc-analyst-do-a-real-workday/">what a SOC analyst does</a>.</p>

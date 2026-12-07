@@ -1,0 +1,20 @@
+<p>Patching doesn't fail for lack of tools. It fails because there is no fixed day and no one responsible.</p>
+<h2>The cycle I propose</h2>
+<table>
+<thead><tr><th>When</th><th>What</th></tr></thead>
+<tbody>
+<tr><td>Second Tuesday of the month (Patch Tuesday)</td><td>Microsoft releases its patches. You read the summary</td></tr>
+<tr><td>Days 1-3</td><td>Pilot group: a few machines and a test server</td></tr>
+<tr><td>Days 4-10</td><td>Rest of the machines</td></tr>
+<tr><td>Days 10-15</td><td>Servers, in an agreed maintenance window</td></tr>
+<tr><td>End of month</td><td>Report: what is missing and why</td></tr>
+</tbody>
+</table>
+<h2>Outside the cycle</h2>
+<ul>
+<li><strong>Exploited vulnerabilities</strong> (KEV catalog): they don't wait for the month. I explain it in <a href="/en/blog/post/prioritizing-cves-without-relying-on-cvss-alone/">prioritizing CVEs</a>.</li>
+<li><strong>Browsers</strong> and apps with automatic updates: leave them on.</li>
+<li><strong>Firewalls, VPNs and NAS devices</strong>: they are what gets attacked most from outside and what gets forgotten most (<a href="/en/blog/post/fortigate-hardening-what-i-check-before-signing-off-a-deployment/">FortiGate hardening</a>).</li>
+</ul>
+<h2>The minimum to get started</h2>
+<p>An inventory, an owner, a date on the calendar and a backup before touching servers.</p>

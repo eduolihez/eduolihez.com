@@ -1,0 +1,16 @@
+<p>Enriquir un indicador és afegir-li context: de quin país és una IP, si un domini és nou, si un hash és conegut. Fer-ho a mà per a vint indicadors és perdre una hora.</p>
+<h2>Disseny de l'script</h2>
+<ol>
+<li><strong>Entrada</strong>: una llista d'IP, dominis o hashes (només indicadors, res de logs amb dades personals).</li>
+<li><strong>Consultes</strong> a serveis públics de reputació amb la seva API, respectant els seus límits d'ús i condicions.</li>
+<li><strong>Sortida</strong>: una taula CSV o Markdown a punt per enganxar al tiquet.</li>
+</ol>
+<h2>Bones pràctiques</h2>
+<ul>
+<li><strong>Claus d'API en variables d'entorn</strong>, mai al codi (<a href="/ca/blog/post/secrets-en-repositoris-com-es-filtren-i-com-evitar-ho/">secrets en repositoris</a>).</li>
+<li><strong>Memòria cau local</strong> per no repetir consultes ni gastar quota.</li>
+<li><strong>Control d'errors i de límits</strong>: un 429 no hauria de trencar tot l'script.</li>
+<li>Revisa els termes: alguns serveis comparteixen el que puges. No pugis mai fitxers amb informació interna.</li>
+</ul>
+<h2>Pas següent</h2>
+<p>Integrar-lo a l'informe setmanal (<a href="/ca/blog/post/automatitzar-informe-setmanal-del-soc-amb-python/">com ho vaig fer aquí</a>) o en un SOAR si el volum creix.</p>

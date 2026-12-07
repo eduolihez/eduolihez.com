@@ -1,0 +1,19 @@
+<p>Abans d'obrir res, una regla: no facis clic a l'enllaç ni baixis l'adjunt per "veure què és". L'anàlisi es fa sense tocar.</p>
+<h2>1. El remitent</h2>
+<p>Compara el nom visible amb l'adreça real. Fixa't en dominis gairebé iguals (<code>rnicrosoft</code> amb "rn", un guionet de més, una altra terminació).</p>
+<h2>2. Les capçaleres</h2>
+<p>Demana "veure l'original" o "mostrar capçaleres". Mira:</p>
+<ul>
+<li><strong>Authentication-Results</strong>: busca <code>spf</code>, <code>dkim</code> i <code>dmarc</code>. Un error no prova frau, però un error en un correu que diu venir del teu banc és una alarma. Com funcionen aquests tres, a <a href="/ca/blog/post/spf-dkim-i-dmarc-de-p-none-a-p-reject/">SPF, DKIM i DMARC</a>.</li>
+<li><strong>Return-Path i From</strong>: si no coincideixen, pregunta't per què.</li>
+<li><strong>Received</strong>: de baix a dalt, la ruta real del correu i la seva primera IP.</li>
+</ul>
+<h2>3. Els enllaços</h2>
+<p>Passa el ratolí sense fer clic i compara la destinació amb el text. Desconfia dels escurçadors i dels dominis acabats de crear.</p>
+<h2>4. L'adjunt</h2>
+<p>Tipus de risc: ofimàtica amb macros, <code>.iso</code>, <code>.html</code>, <code>.lnk</code>, comprimits amb contrasenya. Calcula'n el hash i consulta'l en un servei públic; no pugis documents amb dades de clients.</p>
+<h2>5. Decideix i actua</h2>
+<ul>
+<li>Si és maliciós: esborra'l de totes les bústies afectades, bloqueja el domini i la IP i avisa qui el va rebre.</li>
+<li>Si algú ja hi ha fet clic: <a href="/ca/blog/post/he-fet-clic-a-un-phishing-que-fer-ara-mateix/">He fet clic en un phishing</a>.</li>
+</ul>

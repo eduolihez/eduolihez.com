@@ -1,0 +1,20 @@
+<p>When someone is already inside, they try to jump to other machines. In Windows that jump leaves a trail if you know what to look for. This expands on what I covered in <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events for triage</a>.</p>
+<h2>The events</h2>
+<table>
+<thead><tr><th>ID</th><th>What it means</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>4624 type 3 / type 10</td><td>Network logon / RDP logon</td><td>Who enters a machine from another one</td></tr>
+<tr><td>4648</td><td>Logon using explicit credentials</td><td>Someone is using other credentials (runas, remote tools)</td></tr>
+<tr><td>4672</td><td>Special privileges assigned to a new logon</td><td>Administrator session</td></tr>
+<tr><td>5140</td><td>A network share was accessed</td><td>Access to <code>ADMIN$</code> or <code>C$</code></td></tr>
+</tbody>
+</table>
+<h2>The suspicious pattern</h2>
+<p>An administrator account (4672) that logs on over the network (4624 type 3) to several machines within a few minutes and accesses <code>ADMIN$</code> (5140). If that account doesn't normally move like that, you have a case.</p>
+<h2>What you need to see it</h2>
+<ul>
+<li>Share auditing turned on (5140 isn't always enabled).</li>
+<li>Centralized logs: the attacker deletes the local ones.</li>
+<li>A baseline of which accounts administer which machines.</li>
+</ul>
+<p>To harden the domain and make this jump more costly: <a href="/en/blog/post/active-directory-first-ten-changes-on-any-new-domain/">the first ten changes in Active Directory</a>.</p>

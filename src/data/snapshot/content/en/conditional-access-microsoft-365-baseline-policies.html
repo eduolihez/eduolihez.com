@@ -1,0 +1,31 @@
+<p>Microsoft Entra ID Conditional Access is a rules engine of the "if this, then that" kind: if the user is an admin, require phishing-resistant MFA; if the sign-in uses a legacy protocol, block it; if the sign-in risk is high, ask for MFA. It requires an Entra ID P1 license, which is included in Microsoft 365 Business Premium and E3. Without it, the alternative is <em>security defaults</em>, which turn on basic MFA for everyone but offer no tuning at all.</p>
+<p>Six policies cover most of the common identity attacks. They don't cover everything, but they are a reasonable starting point in any tenant.</p>
+<h2>Before you create any</h2>
+<ul>
+  <li><strong>Exclude the emergency accounts</strong> from every policy. If a badly configured policy locks you out, they are how you get back in. I explain this in <a href="/en/blog/post/least-privilege-in-microsoft-entra-id-in-practice/">least privilege in Entra ID</a>.</li>
+  <li><strong>Create each policy in "report-only" mode.</strong> For a week or two it logs what it would have blocked without blocking anything. You review the impact and then turn it on.</li>
+</ul>
+<h2>The six baseline policies</h2>
+<h3>1. Block legacy authentication</h3>
+<p>Protocols like POP, IMAP, SMTP AUTH or ActiveSync with basic authentication don't support MFA, so they are the favorite route for password spraying. Microsoft turned off basic authentication in Exchange Online in 2022, but blocking it in Conditional Access closes whatever gaps are left.</p>
+<h3>2. Phishing-resistant MFA for administrators</h3>
+<p>For all privileged roles, using the <em>authentication strength</em> "Phishing-resistant MFA". Why just any MFA won't do is something I cover in <a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">phishing-resistant MFA</a>.</p>
+<h3>3. MFA for all users</h3>
+<p>On all cloud apps. Keep exceptions to a minimum, documented and reviewed.</p>
+<h3>4. MFA for registering security info</h3>
+<p>If an attacker gets in with the password of a user who didn't have MFA yet, the first thing they will try is to register their own phone. This policy requires a trusted location or an existing MFA to register new methods.</p>
+<h3>5. Block countries where you don't operate</h3>
+<p>It won't stop an attacker on its own (a VPN gets around it), but it removes a lot of noise from automated attempts. It's best combined with an exception group for travel, with an expiry date.</p>
+<h3>6. Risk-based policies</h3>
+<p>With Entra ID P2, Identity Protection calculates the risk of the sign-in (anonymous IP, leaked credentials, impossible travel) and of the user. Require MFA on medium or high sign-in risk, and a secure password change on high user risk.</p>
+<h2>The next step: the device</h2>
+<p>With the six above in place, the biggest improvement is to require a managed device (compliant in Intune or joined to Entra) to access sensitive data. That way, even if someone steals a session, they can't use it from a machine you don't control. It's the step that protects most against the token theft that comes with almost every current <a href="/en/blog/post/business-email-compromise-signals-in-microsoft-365/">BEC</a> attack.</p>
+<h2>How to detect whether someone bypasses them</h2>
+<p>In the sign-in logs, each event shows which policies were applied and with what result. Look for successful sign-ins with a "notApplied" result for users who should be covered: it's usually a forgotten exclusion. And alert on any change to the policies themselves; modifying a Conditional Access policy is one of the first things an attacker with privileges does.</p>
+<h2>Frequently asked questions</h2>
+<h3>What is Conditional Access?</h3>
+<p>The Microsoft Entra ID feature that decides whether to allow, block or require extra conditions (MFA, managed device) on each sign-in, based on the user, the app, the location, the device and the risk.</p>
+<h3>Security defaults or Conditional Access?</h3>
+<p>Security defaults if you don't have a P1 license: they're free and far better than nothing. Conditional Access as soon as you have P1, because it allows controlled exceptions and strong MFA methods. You can't use both at the same time.</p>
+<h3>How long should a policy stay in report-only mode?</h3>
+<p>Long enough for normal usage patterns to pass through it: at least one full week, ideally two if you have users who travel or work shifts.</p>

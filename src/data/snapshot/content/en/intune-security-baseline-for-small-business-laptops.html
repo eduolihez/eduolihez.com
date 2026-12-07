@@ -1,0 +1,14 @@
+<p>If your small business already pays for Microsoft 365 with Intune, you can get laptops into a reasonable state without going machine by machine.</p>
+<h2>What I would configure first</h2>
+<ol>
+<li><strong>Disk encryption (BitLocker)</strong> with the key stored in Entra ID. A stolen laptop stops being a breach.</li>
+<li><strong>Windows updates</strong> with rings: a pilot group and everyone else a few days later.</li>
+<li><strong>Defender Antivirus</strong> enabled and with no inherited exclusions.</li>
+<li><strong>Firewall</strong> enabled on all profiles.</li>
+<li><strong>Standard user without administrator rights</strong> for day-to-day work.</li>
+<li><strong>Compliance policies</strong>: unencrypted or out-of-date device = no access to data, through <a href="/en/blog/post/conditional-access-microsoft-365-baseline-policies/">conditional access</a>.</li>
+</ol>
+<h2>Intune security baselines</h2>
+<p>Microsoft publishes baselines with hundreds of settings. They work well as a reference, but apply them to a pilot group first: some break older applications.</p>
+<h2>How to check it works</h2>
+<p>The compliance report tells you which devices fail and why. Reviewing it once a month is enough for a small business. It is one of the <a href="/en/blog/post/cybersecurity-for-small-businesses-in-barcelona-ten-measures/">ten measures for small businesses</a>.</p>

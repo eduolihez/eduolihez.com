@@ -1,0 +1,20 @@
+<p>MITRE ATT&amp;CK és un catàleg públic de com actuen els atacants, ordenat per objectius (tàctiques) i per mètodes concrets (tècniques). No és una checklist que s'hagi de "complir": és un llenguatge comú.</p>
+<h2>Com està organitzat</h2>
+<ul>
+<li><strong>Tàctiques</strong>: el perquè (accés inicial, persistència, moviment lateral, exfiltració…).</li>
+<li><strong>Tècniques i subtècniques</strong>: el com (per exemple, phishing amb adjunt maliciós). Cadascuna té un identificador tipus <code>T1566</code>.</li>
+<li><strong>Detecció i mitigació</strong> per a cada tècnica.</li>
+</ul>
+<h2>Tres usos que sí et serveixen en el dia a dia</h2>
+<ol>
+<li><strong>Etiquetar alertes i incidents.</strong> Si dius "T1110, força bruta", qualsevol analista sap de què parles.</li>
+<li><strong>Veure què detectes i què no.</strong> Marca en un mapa les tècniques cobertes per les teves regles; els buits són la teva llista de feina.</li>
+<li><strong>Preparar hipòtesis de caça.</strong> Tries una tècnica, mires les dades que necessita i escrius la consulta. Exemples a <a href="/ca/blog/post/kql-per-a-analistes-soc-consultes-base-a-defender/">KQL per a analistes SOC</a>.</li>
+</ol>
+<h2>Errors típics</h2>
+<ul>
+<li>Voler cobrir totes les tècniques. Cobreix les que fan servir els atacants que de debò t'afecten.</li>
+<li>Confondre "tinc una regla" amb "detecto la tècnica". Una variant nova pot esquivar-la.</li>
+<li>Fer-lo servir com un examen. És una referència, no una nota.</li>
+</ul>
+<p>Si estàs començant, obre la matriu Enterprise, tria les 5 tècniques d'accés inicial més rellevants per a una pime i busca quins logs necessitaries per veure-les.</p>

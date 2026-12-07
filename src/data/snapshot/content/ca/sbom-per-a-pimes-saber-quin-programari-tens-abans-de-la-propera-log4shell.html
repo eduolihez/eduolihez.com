@@ -1,0 +1,15 @@
+<p>Quan va sortir Log4Shell, al desembre de 2021, la pregunta de gairebé totes les empreses va ser la mateixa: "ho tenim?". Moltes van trigar dies a respondre-la perquè la llibreria venia dins d'altres productes.</p>
+<h2>Què és un SBOM</h2>
+<p>Un SBOM (Software Bill of Materials) és la llista de components d'un programari: llibreries, versions i d'on vénen. Formats habituals: SPDX i CycloneDX.</p>
+<h2>Per a què serveix a una pime</h2>
+<ul>
+<li><strong>Si desenvolupes</strong>: generar el SBOM del teu producte a cada build i vigilar-ne les dependències. Hi ha eines gratuïtes que ho fan al CI, igual que se cerquen <a href="/ca/blog/post/secrets-en-repositoris-com-es-filtren-i-com-evitar-ho/">secrets al repositori</a>.</li>
+<li><strong>Si compres programari</strong>: demanar el SBOM als teus proveïdors crítics, sobretot si tens requisits de NIS2.</li>
+<li><strong>Sempre</strong>: un inventari de quin programari i quines versions tens instal·lats, encara que sigui un full de càlcul.</li>
+</ul>
+<h2>Començar sense complicar-se</h2>
+<ol>
+<li>Inventari d'equips i programari instal·lat.</li>
+<li>Si desenvolupes, generar SBOM automàticament.</li>
+<li>Creuar-lo amb avisos de vulnerabilitats explotades (<a href="/ca/blog/post/vigilar-el-cataleg-kev-de-cisa-sense-servidor/">catàleg KEV</a>).</li>
+</ol>

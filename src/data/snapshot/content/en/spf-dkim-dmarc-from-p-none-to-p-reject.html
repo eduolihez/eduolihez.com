@@ -1,0 +1,31 @@
+<p>SPF says which servers can send email on behalf of your domain, DKIM signs each message to prove it hasn't been modified, and DMARC tells the receiver what to do when an email fails those checks and where to send the report. On their own, none of them stops someone from spoofing your domain in the <code>From</code> field the user sees. DMARC with <code>p=reject</code> does.</p>
+<p>And yet, a great many domains have been running DMARC at <code>p=none</code> for years. It's the equivalent of having an alarm that only writes down in a notebook who came in.</p>
+<h2>What each record checks</h2>
+<h3>SPF</h3>
+<p>A TXT record on the domain with the list of authorized IPs and services:</p>
+<pre><code>v=spf1 include:spf.protection.outlook.com include:_spf.google.com -all</code></pre>
+<p>Two details that break more SPF records than they should: the limit of <strong>10 DNS lookups</strong> (every <code>include</code> counts, and nested ones too) and the fact that SPF validates the envelope sender (<code>Return-Path</code>), not the visible <code>From</code>.</p>
+<h3>DKIM</h3>
+<p>The sending server signs headers and body with a private key, and publishes the public one in DNS under a selector (<code>selector1._domainkey.tudominio.com</code>). It survives forwarding better than SPF, which is exactly why DMARC accepts either one.</p>
+<h3>DMARC</h3>
+<p>DMARC requires <em>alignment</em>: the domain that passes SPF or DKIM must match the one in <code>From</code>. That is where the real protection against spoofing lies.</p>
+<pre><code>v=DMARC1; p=none; rua=mailto:dmarc@tudominio.com; fo=1</code></pre>
+<h2>Why it's no longer optional</h2>
+<p>Since February 2024, Google and Yahoo require SPF, DKIM and DMARC from anyone sending more than 5,000 emails a day to their users, and Microsoft announced equivalent requirements for Outlook.com in 2025. For a small corporate domain the volume doesn't reach those thresholds, but the direction is clear: unauthenticated email gets delivered less and less.</p>
+<h2>The phased process to p=reject</h2>
+<ol>
+  <li><strong>Inventory.</strong> Publish <code>p=none</code> with <code>rua</code> and let aggregate reports come in for at least two or three weeks. Senders nobody remembered will show up: the CRM, the invoicing tool, the website form, the office scanner.</li>
+  <li><strong>Fix every legitimate sender.</strong> For each one, set up DKIM with your domain (better than adding it to SPF, which has the 10-lookup limit).</li>
+  <li><strong><code>p=quarantine</code> with a low <code>pct</code>.</strong> Start with <code>pct=10</code> or <code>25</code>, review the reports, raise it.</li>
+  <li><strong><code>p=reject</code></strong> once the reports have been clean for a while. Here it's also worth setting <code>sp=reject</code> for subdomains, which is where spoofing gets in once the main domain is already protected.</li>
+</ol>
+<p>Aggregate reports are XML and reading them by hand is torture. To check a specific message, the <a href="/en/blog/post/blue-team-hub-why-i-removed-the-frosted-glass-from-my-own-tool/">Blue Team Hub header analyzer</a> shows the SPF, DKIM and DMARC results and the hops the email took without sending anything to any server.</p>
+<h2>What DMARC doesn't do</h2>
+<p>DMARC protects your exact domain. It doesn't stop someone from registering <code>tudominio-pagos.com</code> or using a deceptive display name with a Gmail account. Against that you need receiver-side filters and training. It also doesn't help if the attacker gets into a real mailbox in your organization, which is the scenario of <a href="/en/blog/post/business-email-compromise-signals-in-microsoft-365/">BEC with a compromised account</a>.</p>
+<h2>Frequently asked questions</h2>
+<h3>Can I go straight to p=reject?</h3>
+<p>You can, but if a legitimate service sends on your behalf and isn't aligned, its emails will be rejected without warning. The weeks at <code>p=none</code> exist precisely to discover them.</p>
+<h3>What is the difference between ~all and -all in SPF?</h3>
+<p><code>~all</code> (softfail) marks anything not on the list as suspicious; <code>-all</code> (fail) marks it as unauthorized. With DMARC at <code>reject</code>, the policy that rules is DMARC's, so the difference matters less than it seems.</p>
+<h3>Do you need DMARC on a domain that doesn't send email?</h3>
+<p>Yes, and it's the easiest case: <code>v=spf1 -all</code> and <code>v=DMARC1; p=reject</code>. Parked domains without protection are the favorites for spoofing campaigns.</p>

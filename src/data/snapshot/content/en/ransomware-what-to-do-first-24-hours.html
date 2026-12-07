@@ -1,0 +1,43 @@
+<p>When ransomware hits, the first 24 hours decide how much damage is done. The order of action: isolate the affected machines to stop the spread, activate the response plan and alert the decision makers, preserve evidence, assess the scope, and only then think about recovery. And almost never pay: it doesn't guarantee you get the data back and the authorities advise against it.</p>
+<h2>First hour: contain</h2>
+<ol>
+  <li><strong>Isolate, don't power off.</strong> Disconnect from the network (cable, Wi-Fi, VPN) the machines showing symptoms: files with odd extensions, ransom notes, slow machines. Powering them off can destroy in-memory information that is useful for the investigation; if isolation isn't possible, then yes, powering off is better than letting it keep encrypting.</li>
+  <li><strong>Cut the attacker's access.</strong> Disable the compromised accounts (starting with the privileged ones), revoke sessions and block suspicious remote access (RDP, VPN). If the attacker has domain admin credentials, assume the whole network is compromised.</li>
+  <li><strong>Protect the backups.</strong> Disconnect the backups from the rest of the network before the ransomware encrypts or deletes them. Attackers specifically hunt for them.</li>
+  <li><strong>Assemble the crisis team.</strong> Technical staff, management, whoever handles communications, and legal counsel. One person decides, another documents every action with a timestamp.</li>
+</ol>
+<h2>First hours: understand</h2>
+<ul>
+  <li><strong>Preserve evidence.</strong> Ransom notes, lists of affected files, firewall and domain controller logs, samples of the executable. Don't reinstall machines yet.</li>
+  <li><strong>Find the entry vector</strong> before restoring: an exposed remote access, an account stolen through phishing, an unpatched vulnerability. If it isn't closed, the attacker comes back.</li>
+  <li><strong>Assess which data has been exfiltrated.</strong> Double extortion is the norm today: they encrypt and also steal data to threaten to publish it.</li>
+</ul>
+<h2>Notifications and obligations</h2>
+<ul>
+  <li>If personal data is affected, the GDPR requires you to notify the breach to the AEPD (Spain's data protection authority) within a maximum of 72 hours of becoming aware of it, unless it is unlikely to result in a risk to individuals.</li>
+  <li>If your company falls under NIS2 or sector-specific regulation, there are specific notification deadlines (see <a href="/en/blog/post/nis2-in-spain-status-october-2026/">where NIS2 stands in Spain</a>).</li>
+  <li>Report it to the Policía Nacional, the Guardia Civil or the Mossos d'Esquadra (Spanish national and Catalan police), and inform INCIBE-CERT (Spain's national cybersecurity incident response team). Also notify your insurer if you have cyber insurance: some policies require notice within a deadline.</li>
+</ul>
+<h2>Recovery</h2>
+<ol>
+  <li>Restore from <strong>clean</strong> backups, checking that the backup predates the intrusion.</li>
+  <li>Rebuild critical systems from a clean image instead of cleaning the compromised one by hand.</li>
+  <li>Change all credentials, especially service and admin accounts, and review <a href="/en/blog/post/orphaned-accounts-joiner-mover-leaver-failure/">orphaned accounts</a> and any access that shouldn't exist.</li>
+  <li>Reconnect in phases, with reinforced monitoring.</li>
+</ol>
+<h2>Pay the ransom?</h2>
+<p>The authorities advise against it: there's no guarantee of receiving a key that works, it funds the attackers and marks you as a payer. It's a decision for management with legal advice and, if it's being considered, with a specialized firm. Having offline backups is what keeps you from ever having to ask the question.</p>
+<h2>What keeps you from getting here</h2>
+<ul>
+  <li><a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">MFA</a> on all remote access and admin accounts.</li>
+  <li>Disconnected, tested backups.</li>
+  <li><a href="/en/blog/post/most-common-cloud-misconfigurations/">No admin ports exposed to the internet</a> and patches up to date.</li>
+  <li>A monitored EDR or <a href="/en/blog/post/xdr-vs-siem-vs-edr-differences-in-a-soc/">XDR</a>, with someone who responds to the alert.</li>
+</ul>
+<h2>Frequently asked questions</h2>
+<h3>What is ransomware?</h3>
+<p>Malware that encrypts an organization's files and demands payment in exchange for the key to recover them. Increasingly, it also steals the data before encrypting to pressure with its publication.</p>
+<h3>Can files be recovered without paying?</h3>
+<p>Sometimes. With clean backups, yes. In some cases free decryptors exist for certain families; the No More Ransom project collects the ones available.</p>
+<h3>Should you power off the infected computer?</h3>
+<p>The better option is to isolate it from the network without powering it off, to preserve evidence. If you can't isolate it and it keeps encrypting, power it off.</p>

@@ -1,0 +1,18 @@
+<p>Un compte break-glass (d'accés d'emergència) és el que fas servir quan tota la resta falla: una política d'accés condicional mal posada, el MFA caigut o l'únic administrador sense accés.</p>
+<h2>Com els munto</h2>
+<ul>
+<li><strong>Almenys dos comptes</strong>, només al núvol, amb domini <code>onmicrosoft.com</code> per no dependre de la federació.</li>
+<li><strong>Rol d'Administrador global</strong> assignat de manera permanent (no elegible), perquè no depengui d'activar res.</li>
+<li><strong>Autenticació forta diferent de la dels administradors normals</strong>: passkey FIDO2 (la recomanada) o autenticació per certificat si ja tens PKI. Les credencials, en caixes fortes separades.</li>
+<li><strong>Excloses de les polítiques d'accés condicional</strong> que podrien bloquejar-les, i documentat per què (<a href="/ca/blog/post/acces-condicional-microsoft-365-politiques-base/">polítiques base</a>).</li>
+<li>Sense bústia, sense llicències d'usuari i sense ús diari.</li>
+</ul>
+<h2>Com els vigilo</h2>
+<ul>
+<li><strong>Alerta immediata</strong> davant qualsevol inici de sessió amb ells. Mai haurien d'usar-se sense motiu.</li>
+<li><strong>Validació almenys cada 90 dies</strong>, amb registre de qui l'ha feta.</li>
+</ul>
+<h2>L'error típic</h2>
+<p>Crear-los i oblidar-los. Un compte d'emergència que ningú prova no funciona quan el necessites, i un que ningú vigila és un regal per a l'atacant. Encaixa amb el <a href="/ca/blog/post/minim-privilegi-a-microsoft-entra-id/">mínim privilegi a Entra ID</a>.</p>
+<h2>El MFA obligatori també els arriba</h2>
+<p>El MFA obligatori d'Azure i Entra s'aplica als comptes d'emergència: la FAQ de Microsoft diu que no hi ha excepcions, tampoc per estar excloses de l'accés condicional. Per això es recomana una passkey FIDO2 o autenticació per certificat, que compleixen el requisit. Afecta els portals d'administració i, des de la fase 2 (octubre de 2025, gradual), la CLI, PowerShell i l'API per crear, modificar o esborrar. Font: <a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication">Microsoft Learn</a>.</p>

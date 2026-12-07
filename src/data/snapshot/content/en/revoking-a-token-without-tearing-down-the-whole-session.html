@@ -1,0 +1,64 @@
+<p>One request I keep seeing: revoke the access of a single token without forcing everyone to authenticate again. Many home-grown token setups leave no room for that: either the JWT is valid until it expires on its own, or you have to invalidate the whole session. BinCat was born to solve exactly that: issue, validate and revoke tokens one by one, with a record of every operation.</p>
+<p><strong>Short answer:</strong> a signed JWT can't be "un-issued", because whoever validates it only checks the signature and the expiry. To revoke a single one you need to add server-side state (a list of revoked <code>jti</code> values or a token version per user) and check it on every validation, or else use short-lived tokens with refresh tokens that can be revoked.</p>
+<h2>Why a token can't be "un-issued"</h2>
+<p>A JWT is self-contained: it carries its claims and a signature. RFC 7519 defines <code>exp</code> as the moment on or after which the token must not be accepted, and that is all the expiry the format knows. Nothing in the token says "revoked", and whoever validates it doesn't need to ask anyone: if the signature is correct and <code>exp</code> hasn't passed, they accept it.</p>
+<p>RFC 7009, which defines revocation in OAuth 2.0, acknowledges this: with self-contained tokens, revoking instantly requires an interaction with the backend that isn't standardized today. And OWASP warns about the cost: as soon as you store a list of revoked tokens, sessions are no longer fully stateless. It's a trade-off, not a design flaw.</p>
+<h2>Two kinds of token, each for its own case</h2>
+<p>Fernet, from the <code>cryptography</code> library, for symmetric encryption when the same system issues and validates. Cryptographically signed JWTs with stateful claims, for when the token travels between different services. Expiry intervals are configured from the API or from the dashboard, and any individual token can be revoked instantly without touching the others, which is the difference compared with relying only on natural expiry.</p>
+<h2>Patterns for revoking a specific token</h2>
+<h3>1. Revocation list by jti</h3>
+<p>Each token carries a unique identifier in <code>jti</code>. When you revoke, you store that identifier; when you validate, you check it isn't in the list. RFC 7519 designed <code>jti</code> precisely to identify the token uniquely, and OWASP recommends building the list on <code>jti</code> and not on the raw token or its SHA-256 hash, because JWT malleability lets an attacker get around that key. You only need to keep each entry until the token expires.</p>
+<pre><code>import jwt
+
+revocados = {}  # jti -> exp (en producción, una tabla o una caché con TTL)
+
+def validar(token, clave):
+    datos = jwt.decode(token, clave, algorithms=["HS256"])
+    if datos["jti"] in revocados:
+        raise PermissionError("token revocado")
+    return datos
+
+def revocar(datos):
+    revocados[datos["jti"]] = datos["exp"]</code></pre>
+<h3>2. Token version per user</h3>
+<p>You store a version number on the user and copy it into the token as a custom claim. If they don't match, the token isn't valid. With a single increment you revoke all of that person's tokens, but it doesn't work for a single one.</p>
+<pre><code>usuario = db.obtener_usuario(datos["sub"])
+if datos["ver"] != usuario.token_version:
+    raise PermissionError("token de una versión anterior")
+
+# Revocar todos los tokens del usuario de golpe:
+usuario.token_version += 1</code></pre>
+<h3>3. Short-lived tokens plus refresh</h3>
+<p>The access token lasts minutes and the refresh token lives on the server, where it can be revoked. If you revoke the refresh token, once the access token expires the user can no longer renew. According to RFC 7009, when a refresh token is revoked the server should also invalidate the access tokens of the same authorization grant, though only if it supports revoking access tokens. If not, there is a window of a few minutes in which the token is still valid.</p>
+<pre><code>import time, uuid
+
+ahora = int(time.time())
+payload = {
+    "sub": usuario_id,
+    "jti": uuid.uuid4().hex,
+    "iat": ahora,
+    "exp": ahora + 600,  # 10 minutos
+}</code></pre>
+<h3>4. Revocation per user or per device</h3>
+<p>You register one session per device and tie the tokens to it. Closing the session on the lost phone doesn't affect the laptop. It's the natural combination of the previous patterns: a <code>jti</code> or a refresh token per device, and a version per user for the "sign out of all sessions" button.</p>
+<h2>What the package includes</h2>
+<ul>
+  <li>A Python SDK that plugs straight into an existing application.</li>
+  <li>A single-page dashboard, dark theme, with counts of total, active, revoked and expired tokens, and a log console that traces activity as it happens.</li>
+  <li>A REST API with six endpoints: generate, validate, revoke, purge, and query the log of the last fifty operations.</li>
+  <li>SQLite logging of every issuance, validation and revocation, so you can answer afterwards who had access and when they stopped having it.</li>
+</ul>
+<h2>You never touch the encryption key by hand</h2>
+<p>If BinCat doesn't find a key in <code>.env</code> at startup, it generates a cryptographically secure one on its own. It's the same logic I apply in <a href="/en/blog/post/check-if-a-password-leaked-without-sending-it-to-anyone/">Password Sentinel</a>: the less security depends on someone remembering to configure something correctly, the fewer ways there are for it to end up misconfigured. If a key leaks, the procedure is simple: delete <code>.env</code>, let a new one be generated, and reissue the tokens that were encrypted with the old one. There is no magic rotation that saves you that step: you have to reissue.</p>
+<p>The tests run against an isolated SQLite database, so they never touch the development one or carry state over between runs.</p>
+<h2>Frequently asked questions</h2>
+<h3>Can you revoke a JWT without storing anything on the server?</h3>
+<p>Not with the format alone. Without server-side state, the only thing that cuts off a token is its expiry. That's why the solution is a revocation list, a version per user, or very short tokens.</p>
+<h3>How long should an access token last?</h3>
+<p>There is no official figure. OWASP states that a short expiry reduces the reuse of a stolen token. The shorter it is, the shorter the window, at the price of more renewals. Ten minutes, as in the example, is my own choice for the example, not a standard.</p>
+<h3>What is the difference between revoking and letting a token expire?</h3>
+<p>Letting it expire means waiting for <code>exp</code> to pass, and until then the token is valid. Revoking means invalidating it ahead of time, which is why it requires checking some state.</p>
+<h3>Do you have to store the whole token in the revocation list?</h3>
+<p>No. The <code>jti</code> is enough, which is also what OWASP recommends over the raw token or its hash.</p>
+<h3>How long should a revoked entry be kept?</h3>
+<p>Until the token would have expired. Once its <code>exp</code> date has passed it is rejected on its own, so you can purge the entry.</p>

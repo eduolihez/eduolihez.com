@@ -68,6 +68,14 @@ describeDist('portada de casos (dist)', () => {
     // Las que no tienen logo llevan iniciales.
     expect(section).toContain('class="cert__mono"');
     expect(section).not.toContain('class="strip');
+    // Fijadas (src/data/cert-pins.ts): primeras de la rejilla y marcadas.
+    const lis = section.split('<li class="cert').slice(1);
+    expect(lis[0]).toContain('cert--pinned');
+    expect(lis[0]).toContain('Azure AI Fundamentals');
+    expect(lis[1]).toContain('cert--pinned');
+    expect(lis[1]).toContain('IT Specialist - Python');
+    expect(lis[0]).toContain('class="cert__pin"');
+    expect(section.match(/cert--pinned/g)!.length).toBe(2);
     expect(section).toContain('https://www.credly.com/users/eduolihez');
   });
 

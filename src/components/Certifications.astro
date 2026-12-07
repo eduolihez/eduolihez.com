@@ -2,7 +2,7 @@
 /**
  * <Certifications /> - Certificaciones de la portada (#certificaciones):
  * cabecera con el recuento y una rejilla de bloques (logo o insignia, nombre,
- * emisor y año) con filtros por emisor y buscador. Todo esta en el HTML
+ * emisor y año; las fijadas en src/data/cert-pins.ts van primero) con filtros por emisor y buscador. Todo esta en el HTML
  * estatico (SEO) y sin JS se ven todas; src/scripts/certsFilter.ts anade los
  * filtros, el buscador y el plegado a las primeras PREVIEW.
  */
@@ -11,6 +11,7 @@ import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { fetchCertificationSummaries } from '../lib/certifications';
 import { certLogo, issuerInitials } from '../data/cert-logos';
+import { pinFirst } from '../data/cert-pins';
 import { safeUrl } from '../scripts/shared';
 
 interface Props {
@@ -37,7 +38,8 @@ const main = [...counts.entries()].filter(([, v]) => v.n > 3).sort((a, b) => b[1
 const mainKeys = new Set(main.map(([k]) => k));
 const otherCount = certs.filter((c) => !mainKeys.has(keyOf(c.issuer))).length;
 
-const items = certs.map((c) => ({
+// Fijadas (src/data/cert-pins.ts) delante; el resto, en el orden del JSON.
+const items = pinFirst(certs).map((c) => ({
   ...c,
   link: safeUrl(c.credential_url),
   logo: certLogo(c),
@@ -81,7 +83,7 @@ const items = certs.map((c) => ({
 
         <ul class="certs__grid">
           {items.map((c) => (
-            <li class="cert" data-group={c.group} data-text={`${c.name} ${c.issuer ?? ''} ${c.category ?? ''}`.toLowerCase()}>
+            <li class={c.pinned ? 'cert cert--pinned' : 'cert'} data-group={c.group} data-text={`${c.name} ${c.issuer ?? ''} ${c.category ?? ''}`.toLowerCase()}>
               <span class="cert__logo" aria-hidden="true">
                 {c.logo ? (
                   <img src={c.logo} alt="" width="56" height="56" loading="lazy" decoding="async" />
@@ -90,6 +92,7 @@ const items = certs.map((c) => ({
                 )}
               </span>
               <span class="cert__body">
+                {c.pinned && <span class="cert__pin">{t('certs.pinned')}</span>}
                 <span class="cert__name">
                   {c.link ? (
                     <a href={c.link} target="_blank" rel="noopener noreferrer">

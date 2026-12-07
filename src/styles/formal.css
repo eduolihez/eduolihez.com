@@ -899,29 +899,300 @@
     font-weight: 600;
   }
 
-  /* Certificaciones: tira horizontal */
-  /* El scroll va en el envoltorio (role=region, enfocable); la lista queda limpia. */
-  .strip-wrap {
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 16px;
-    margin-right: calc(-1 * var(--f-pad));
+  /* Certificaciones: bloques con logo, filtros por emisor y buscador */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--control-border);
+    border-radius: 0;
+    cursor: pointer;
   }
-  .strip-wrap:focus-visible {
-    outline-offset: 2px;
+  .chip:hover {
+    border-color: var(--text);
   }
-  .strip {
+  .chip[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .certs__tools {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 24px;
+  }
+  .certs__tools[hidden] {
+    display: none;
+  }
+  .certs__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .certs__search {
+    display: block;
+    flex: 0 1 360px;
+    min-width: min(100%, 260px);
+  }
+  .certs__search input {
+    min-height: 44px;
+    width: 100%;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--control-border);
+    border-radius: 0;
+  }
+  .certs__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
   }
-  .sec .card--cert {
-    flex: 0 0 min(300px, 78vw);
-    min-height: 200px;
-    scroll-snap-align: start;
+  .cert {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 168px;
+    padding: 20px;
+    border: 1px solid var(--bg-border);
+    background: var(--bg);
   }
-  .sec .card--cert .card__title {
-    margin-top: 10px;
-    font-size: 21px;
+  .cert[hidden] {
+    display: none;
+  }
+  .cert:hover,
+  .cert:focus-within {
+    border-color: var(--accent);
+  }
+  .cert__logo {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    flex: none;
+  }
+  .cert__logo img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+  }
+  /* Marcas de un solo color (SVG de emisor) sobre fondo oscuro: sobre papel claro. */
+  :root[data-theme='dark'] .cert__logo img[src$='.svg'] {
+    background: #f2f2f2;
+    padding: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .cert__logo img[src$='.svg'] {
+      background: #f2f2f2;
+      padding: 8px;
+    }
+  }
+  .cert__mono {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    border: 2px solid var(--text);
+  }
+  .cert__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cert__name {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .cert__name a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  /* Todo el bloque es el enlace (area de clic completa). */
+  .cert__name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .cert__name a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .cert__meta {
+    font-size: var(--f-small);
+    color: var(--text-muted);
+  }
+  .certs__status {
+    margin-top: 16px;
+    font-size: var(--f-small);
+    color: var(--text-muted);
+  }
+  .certs__status[hidden],
+  .certs__more[hidden] {
+    display: none;
+  }
+  .certs__more {
+    margin-top: 24px;
+  }
+
+  /* Habilidades: banner que pasa solo */
+  .skillband__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .skillband__hint {
+    font-size: var(--f-small);
+    color: var(--text-muted);
+  }
+  .skillband__toggle[hidden] {
+    display: none;
+  }
+  .skillband__view {
+    display: flex;
+    gap: 16px;
+    overflow: hidden;
+    border-block: 1px solid var(--bg-border);
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+  .skillband__track {
+    display: flex;
+    flex: none;
+    min-width: 100%;
+    gap: 16px;
+    padding: 16px 8px;
+    animation: skillband-scroll 70s linear infinite;
+  }
+  .skillband__view:hover .skillband__track,
+  .skillband:has(.skillchip:focus-visible) .skillband__track,
+  .skillband[data-open] .skillband__track,
+  .skillband[data-paused] .skillband__track {
+    animation-play-state: paused;
+  }
+  @keyframes skillband-scroll {
+    to {
+      transform: translateX(calc(-100% - 16px));
+    }
+  }
+  .skillchip {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 280px;
+    height: 100%;
+    padding: 18px 20px;
+    color: var(--text);
+    text-decoration: none;
+    border: 1px solid var(--bg-border);
+    background: var(--bg);
+  }
+  .skillchip:hover,
+  .skillchip[aria-expanded='true'] {
+    border-color: var(--accent);
+  }
+  .skillchip__name {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .skillchip__items {
+    font-size: var(--f-small);
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .skillchip__n {
+    margin-top: auto;
+    padding-top: 8px;
+    color: var(--accent);
+  }
+  .skillpanel {
+    display: none;
+    margin-top: 20px;
+    padding: 24px;
+    border: 1px solid var(--text);
+  }
+  .skillpanel.is-open {
+    display: block;
+  }
+  .skillpanel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .skillpanel h4 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .skillpanel__items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .skillpanel__items li {
+    padding: 6px 12px;
+    font-size: 16px;
+    border: 1px solid var(--bg-border);
+  }
+  .skillpanel .skills__refs {
+    margin-top: 16px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skillband__view {
+      overflow-x: auto;
+      mask-image: none;
+    }
+    .skillband__track {
+      animation: none;
+    }
+    .skillband__track--clone {
+      display: none;
+    }
+  }
+  @media (max-width: 1000px) {
+    .certs__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 700px) {
+    .certs__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .cert {
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+      min-height: 0;
+      padding: 14px 16px;
+    }
+    .skillchip {
+      width: 240px;
+    }
+    .skillband__bar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
   }
 
   /* Proyectos: rejilla. Solo listas dentro de .sec (ver cabecera). */

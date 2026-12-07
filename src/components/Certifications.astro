@@ -1,16 +1,16 @@
 ---
 /**
  * <Certifications /> - Certificaciones de la portada (#certificaciones):
- * cabecera con el recuento, tira horizontal (div.strip-wrap, region
- * enfocable con su propio scroll, que envuelve la lista ul.strip) con las
- * destacadas (las primeras FEATURED del JSON) y, plegado en <details>, el
- * listado completo enlazado a cada credencial: siempre en el HTML estatico
- * (SEO) y sin JS. Debajo, el enlace a Credly.
+ * cabecera con el recuento y una rejilla de bloques (logo o insignia, nombre,
+ * emisor y año) con filtros por emisor y buscador. Todo esta en el HTML
+ * estatico (SEO) y sin JS se ven todas; src/scripts/certsFilter.ts anade los
+ * filtros, el buscador y el plegado a las primeras PREVIEW.
  */
 import { caseCounts } from '../config';
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { fetchCertificationSummaries } from '../lib/certifications';
+import { certLogo, issuerInitials } from '../data/cert-logos';
 import { safeUrl } from '../scripts/shared';
 
 interface Props {
@@ -22,11 +22,28 @@ const t = useTranslations(lang);
 const certs = (await fetchCertificationSummaries(lang)).filter((c) => c.name);
 // Misma cifra que el bloque de trayectoria: una sola fuente.
 const total = caseCounts().certifications;
-// Destacadas en la tira (las primeras de la lista).
-const FEATURED = 8;
-const featured = certs.slice(0, FEATURED);
-const all = certs.map((c) => ({ ...c, link: safeUrl(c.credential_url) }));
+const PREVIEW = 12;
 const newTab = t('cases.newTab');
+
+// Emisores con mas de 3 credenciales tienen filtro propio; el resto va en «Otros».
+const OTHER = 'otros';
+const keyOf = (issuer?: string) => (issuer || '').trim().toLowerCase();
+const counts = new Map<string, { label: string; n: number }>();
+for (const c of certs) {
+  const k = keyOf(c.issuer);
+  counts.set(k, { label: c.issuer || '', n: (counts.get(k)?.n ?? 0) + 1 });
+}
+const main = [...counts.entries()].filter(([, v]) => v.n > 3).sort((a, b) => b[1].n - a[1].n);
+const mainKeys = new Set(main.map(([k]) => k));
+const otherCount = certs.filter((c) => !mainKeys.has(keyOf(c.issuer))).length;
+
+const items = certs.map((c) => ({
+  ...c,
+  link: safeUrl(c.credential_url),
+  logo: certLogo(c),
+  initials: issuerInitials(c.issuer),
+  group: mainKeys.has(keyOf(c.issuer)) ? keyOf(c.issuer) : OTHER,
+}));
 ---
 
 <section class="sec" id="certificaciones" aria-labelledby="certificaciones-title">
@@ -38,38 +55,42 @@ const newTab = t('cases.newTab');
   </header>
 
   {
-    featured.length > 0 && (
-      <>
-        <p class="sec__kicker">{t('certs.top')}</p>
-        <div class="strip-wrap" role="region" tabindex="0" aria-label={t('certs.stripAria')}>
-          <ul class="strip">
-            {featured.map((c) => (
-              <li class="card card--cert">
-                {c.issuer && <p class="card__kicker">{c.issuer}</p>}
-                <h3 class="card__title">{c.name}</h3>
-                {c.issue_date && <p class="card__meta data">{c.issue_date}</p>}
-              </li>
+    items.length > 0 && (
+      <div class="certs" data-certs data-preview={PREVIEW}>
+        <div class="certs__tools" hidden>
+          <div class="certs__chips" role="group" aria-label={t('certs.filtersAria')}>
+            <button type="button" class="chip" data-filter="all" aria-pressed="true">
+              {t('certs.all')} <span class="data">{items.length}</span>
+            </button>
+            {main.map(([k, v]) => (
+              <button type="button" class="chip" data-filter={k} aria-pressed="false">
+                {v.label} <span class="data">{v.n}</span>
+              </button>
             ))}
-          </ul>
+            {otherCount > 0 && (
+              <button type="button" class="chip" data-filter={OTHER} aria-pressed="false">
+                {t('certs.other')} <span class="data">{otherCount}</span>
+              </button>
+            )}
+          </div>
+          <label class="certs__search">
+            <span class="sr-only">{t('certs.searchLabel')}</span>
+            <input type="search" placeholder={t('certs.searchPlaceholder')} autocomplete="off" />
+          </label>
         </div>
-      </>
-    )
-  }
-  {certs.length === 0 && <p class="sec__sub">{t('certs.empty')}</p>}
 
-  <div class="sec__more">
-    {
-      all.length > FEATURED && (
-        <details class="certs-all">
-          <summary>{t('certs.seeN').replace('{n}', String(all.length))}</summary>
-          <ul class="list list--tight">
-            {all.map((c) => (
-              <li class="row">
-                <p class="row__meta">
-                  {c.issuer}
-                  {c.issue_date && <> · <span class="data">{c.issue_date}</span></>}
-                </p>
-                <p class="row__title">
+        <ul class="certs__grid">
+          {items.map((c) => (
+            <li class="cert" data-group={c.group} data-text={`${c.name} ${c.issuer ?? ''} ${c.category ?? ''}`.toLowerCase()}>
+              <span class="cert__logo" aria-hidden="true">
+                {c.logo ? (
+                  <img src={c.logo} alt="" width="56" height="56" loading="lazy" decoding="async" />
+                ) : (
+                  <span class="cert__mono">{c.initials}</span>
+                )}
+              </span>
+              <span class="cert__body">
+                <span class="cert__name">
                   {c.link ? (
                     <a href={c.link} target="_blank" rel="noopener noreferrer">
                       {c.name}
@@ -78,45 +99,42 @@ const newTab = t('cases.newTab');
                   ) : (
                     c.name
                   )}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )
-    }
-    <p class="certs-credly">
-      <a href="https://www.credly.com/users/eduolihez" target="_blank" rel="noopener noreferrer">
-        {t('certs.credly')}<span class="sr-only"> {newTab}</span>
-      </a>
-    </p>
-  </div>
+                </span>
+                <span class="cert__meta">
+                  {c.issuer}
+                  {c.issue_date && (
+                    <>
+                      {' '}
+                      · <span class="data">{c.issue_date}</span>
+                    </>
+                  )}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <p class="certs__status" role="status" aria-live="polite" hidden></p>
+        <p class="certs__more" hidden>
+          <button type="button" class="chip chip--more" data-more aria-expanded="false">
+            {t('certs.seeN').replace('{n}', String(items.length))}
+          </button>
+        </p>
+      </div>
+    )
+  }
+  {items.length === 0 && <p class="sec__sub">{t('certs.empty')}</p>}
+
+  <p class="sec__more">
+    <a href="https://www.credly.com/users/eduolihez" target="_blank" rel="noopener noreferrer">
+      {t('certs.credly')}<span class="sr-only"> {newTab}</span>
+    </a>
+  </p>
 </section>
 
-<style>
-  .certs-all summary {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: 8px;
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-  .certs-all summary:hover {
-    text-decoration-thickness: 2px;
-  }
-  .certs-all summary:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
-  }
-  .certs-all .list {
-    margin: 16px 0 24px;
-  }
-  .certs-credly a {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-  }
-</style>
+<script>
+  import { initCertsFilter } from '../scripts/certsFilter';
+
+  initCertsFilter();
+  document.addEventListener('astro:page-load', initCertsFilter);
+</script>

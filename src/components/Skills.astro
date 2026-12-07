@@ -1,11 +1,15 @@
 ---
 /**
- * <Skills /> - Habilidades como bloque (.skills, id #habilidades) dentro de
- * Experiencia: titulo, subtitulo y una fila por categoria (nombre y lista).
- * El respaldo (caso, repo o pagina) cierra cada fila. Sin JS.
+ * <Skills /> - Habilidades como banner (.skillband, id #habilidades) dentro de
+ * Experiencia: los grupos pasan solos en un carrusel continuo (CSS). Se para
+ * con el cursor, con el foco o con el boton de pausa; con prefers-reduced-motion
+ * no se mueve y se desplaza a mano. Al pulsar un grupo se abre su detalle
+ * debajo (habilidades completas y respaldo). src/scripts/skillsBand.ts hace
+ * el resto.
  *
- * SEO/GEO: las habilidades estan todas en el HTML estatico. La lista tambien
- * viaja en el JSON-LD (Seo.astro) y en /llms.txt.
+ * SEO/GEO: todas las habilidades estan en el HTML estatico (los paneles). Sin
+ * JS los paneles se ven apilados (<noscript>). La lista tambien viaja en el
+ * JSON-LD (Seo.astro) y en /llms.txt.
  */
 import { useTranslations, pick } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
@@ -16,32 +20,98 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+
+const groups = skillGroups.map((g, i) => ({
+  i,
+  name: pick(g.category, lang),
+  items: g.items,
+  refs: g.refs ?? [],
+}));
 ---
 
 <section class="skills" id="habilidades" aria-labelledby="habilidades-title">
   <h3 class="skills__title" id="habilidades-title">{t('skills.title')}</h3>
   <p class="sec__sub">{t('skills.subtitle')}</p>
-  <dl class="skills__list">
+
+  <div class="skillband" data-skillband>
+    <div class="skillband__bar">
+      <p class="skillband__hint">{t('skills.hint')}</p>
+      <button type="button" class="chip skillband__toggle" data-toggle data-play={t('skills.play')} aria-pressed="false" hidden>
+        {t('skills.pause')}
+      </button>
+    </div>
+    <div class="skillband__view" tabindex="-1">
+      <ul class="skillband__track" aria-label={t('skills.bandAria')}>
+        {
+          groups.map((g) => (
+            <li>
+              <a class="skillchip" href={`#skill-${g.i}`} data-skill={g.i} aria-controls={`skill-${g.i}`} aria-expanded="false">
+                <span class="skillchip__name">{g.name}</span>
+                <span class="skillchip__items">{g.items.slice(0, 3).join(' · ')}</span>
+                <span class="skillchip__n data">{t('skills.count').replace('{n}', String(g.items.length))}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="skillband__track skillband__track--clone" aria-hidden="true">
+        {
+          groups.map((g) => (
+            <li>
+              <a class="skillchip" href={`#skill-${g.i}`} data-skill={g.i} tabindex="-1">
+                <span class="skillchip__name">{g.name}</span>
+                <span class="skillchip__items">{g.items.slice(0, 3).join(' · ')}</span>
+                <span class="skillchip__n data">{t('skills.count').replace('{n}', String(g.items.length))}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="skillpanels">
     {
-      skillGroups.map((group) => (
-        <div>
-          <dt>{pick(group.category, lang)}</dt>
-          <dd>
-            {group.items.join(' · ')}
-            {group.refs && group.refs.length > 0 && (
-              <>
-                {' '}
-                <span class="skills__refs">
-                  {t('skills.evidence')}:
-                  {group.refs.map((ref, j) => (
-                    <>{j > 0 ? ', ' : ' '}<a href={skillRefHref(ref, lang)}>{ref.label}</a></>
-                  ))}
-                </span>
-              </>
-            )}
-          </dd>
-        </div>
+      groups.map((g) => (
+        <section class="skillpanel" id={`skill-${g.i}`} aria-labelledby={`skill-${g.i}-t`}>
+          <div class="skillpanel__head">
+            <h4 id={`skill-${g.i}-t`}>{g.name}</h4>
+            <button type="button" class="chip skillpanel__close" data-close>
+              {t('skills.close')}
+            </button>
+          </div>
+          <ul class="skillpanel__items">
+            {g.items.map((it) => (
+              <li>{it}</li>
+            ))}
+          </ul>
+          {g.refs.length > 0 && (
+            <p class="skills__refs">
+              {t('skills.evidence')}:
+              {g.refs.map((ref, j) => (
+                <>
+                  {j > 0 ? ', ' : ' '}
+                  <a href={skillRefHref(ref, lang)}>{ref.label}</a>
+                </>
+              ))}
+            </p>
+          )}
+        </section>
       ))
     }
-  </dl>
+  </div>
+  <noscript>
+    <style>
+      .skillpanel {
+        display: block !important;
+      }
+    </style>
+  </noscript>
 </section>
+
+<script>
+  import { initSkillsBand } from '../scripts/skillsBand';
+
+  initSkillsBand();
+  document.addEventListener('astro:page-load', initSkillsBand);
+</script>

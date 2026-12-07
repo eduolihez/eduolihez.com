@@ -51,21 +51,36 @@ describeDist('portada de casos (dist)', () => {
     expect(exp).toMatch(/<section class="skills" id="habilidades" aria-labelledby="habilidades-title"/);
   });
 
-  it.each(HOMES)('%s: certificaciones en tira horizontal accesible', (rel) => {
+  it.each(HOMES)('%s: certificaciones en bloques con logo, filtros y enlaces', (rel) => {
     const html = readFileSync(distPath(rel), 'utf8');
     const section = html.slice(html.indexOf('id="certificaciones"'), html.indexOf('id="proyectos"'));
-    // role=region y tabindex van en el envoltorio con scroll, no en la lista.
-    const wrap = section.match(/<div class="strip-wrap"[^>]*>/)?.[0] ?? '';
-    expect(wrap).toContain('tabindex="0"');
-    expect(wrap).toContain('role="region"');
-    expect(wrap).toMatch(/aria-label="[^"]+"/);
-    const strip = section.match(/<ul class="strip"[^>]*>/)?.[0] ?? '';
-    expect(strip).not.toBe('');
-    expect(strip).not.toMatch(/\s(role|tabindex)=/);
-    expect(section.indexOf('class="strip-wrap"')).toBeLessThan(section.indexOf('class="strip"'));
-    expect(section.match(/<li class="card card--cert"/g)!.length).toBeGreaterThan(0);
-    expect(section).toMatch(/<details class="certs-all"/);
+    // Todas las certificaciones estan en el HTML estatico (SEO y sin JS).
+    expect(section.match(/<li class="cert"/g)!.length).toBeGreaterThanOrEqual(30);
+    // Las herramientas nacen ocultas: solo el JS las muestra.
+    expect(section).toMatch(/<div class="certs__tools"[^>]*\shidden/);
+    expect(section).toContain('data-filter="all"');
+    expect(section).toContain('data-filter="trendai"');
+    expect(section).toMatch(/<input type="search"[^>]*placeholder="[^"]+"/);
+    // Logos autoalojados (insignia o marca), nunca de un tercero.
+    const imgs = [...section.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
+    expect(imgs.length).toBeGreaterThan(20);
+    for (const src of imgs) expect(src).toMatch(/^\/img\/certs\//);
+    // Las que no tienen logo llevan iniciales.
+    expect(section).toContain('class="cert__mono"');
+    expect(section).not.toContain('class="strip');
     expect(section).toContain('https://www.credly.com/users/eduolihez');
+  });
+
+  it.each(HOMES)('%s: habilidades en banner con un panel por grupo', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    const sk = html.slice(html.indexOf('id="habilidades"'), html.indexOf('id="casos"'));
+    expect(sk).toContain('data-skillband');
+    expect(sk).toMatch(/<button[^>]*data-toggle[^>]*\shidden/);
+    // El banner repite la lista (clon oculto a los lectores) y los paneles llevan todo el detalle.
+    expect(sk).toMatch(/class="skillband__track skillband__track--clone"[^>]*aria-hidden="true"/);
+    const panels = sk.match(/<section class="skillpanel"/g)!.length;
+    expect(panels).toBeGreaterThanOrEqual(5);
+    expect(sk.match(/<a class="skillchip" href="#skill-\d+" data-skill/g)!.length).toBe(panels * 2);
   });
 
   it.each(HOMES)('%s: proyectos en rejilla con phishing-triage destacado y la Fig. 1', (rel) => {

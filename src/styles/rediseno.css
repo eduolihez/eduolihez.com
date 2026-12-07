@@ -2,25 +2,18 @@
    Rediseno A «Editorial monocromo»: piezas reutilizables del boceto
    (.claude/bocetos/a). Colores y fuentes salen de tokens.css / global.css;
    aqui solo maqueta y tipografia:
-     - escala fluida (--fs-*), publicada en Tailwind como text-hero, text-sec...
-     - rejilla de maqueta (12 columnas, 4 en movil, sin lineas visibles): .layout-grid
+     - escala fluida (--fs-*), publicada en Tailwind como text-sec...
      - cabecera de seccion: .sec-head / .sec-title / .sec-aside
-     - titulares gigantes condensados: .display
-     - datos en mono: .mono-data
      - filas tipograficas a todo el ancho: .type-rows / .type-row*
-     - bloque en tinta: .ink-block
    Todo vive en @layer components para que las utilidades de Tailwind sigan
    ganando. Sin animaciones (las pone la tarea 07, solo transform/opacity).
    ========================================================================== */
 
 :root {
-  /* Margen lateral, columnas de la rejilla y aire entre secciones. */
-  --page-margin: clamp(16px, 2.5vw, 40px);
-  --sec-pad: clamp(112px, 13vw, 208px);
+  /* Columnas de la rejilla de las cabeceras y filas. */
   --cols: 12;
 
   /* Escala tipografica fluida (escritorio). */
-  --fs-hero: 14vw; /* nombre del hero */
   --fs-sec: 11vw; /* titulo de seccion */
   --fs-mail: 12.4vw; /* email de contacto */
   --fs-num: clamp(96px, 12vw, 190px); /* cifra gigante del bloque en tinta */
@@ -34,8 +27,6 @@
 @media (max-width: 760px) {
   :root {
     --cols: 4;
-    --sec-pad: 96px;
-    --fs-hero: 29vw;
     --fs-sec: 22vw;
     --fs-mail: 12.8vw;
     --fs-num: 40vw;
@@ -45,34 +36,6 @@
 }
 
 @layer components {
-  /* --- Rejilla de maqueta  --------------- */
-  .layout-grid {
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    column-gap: 0;
-    padding-inline: var(--page-margin);
-  }
-
-  /* --- Titulares gigantes condensados ------------------------------------- */
-  .display {
-    font-family: var(--font-display);
-    font-size: var(--fs-hero);
-    line-height: 0.8;
-    font-weight: 800;
-    font-stretch: 68%;
-    letter-spacing: -0.02em;
-    text-wrap: initial;
-  }
-
-  /* --- Datos en mono ------------------------------------------------------ */
-  .mono-data {
-    font-family: var(--font-mono);
-    font-size: var(--fs-data);
-    line-height: 1.45;
-    letter-spacing: 0;
-    font-variant-numeric: tabular-nums;
-  }
-
   /* --- Cabecera de seccion ------------------------------------------------
      <header class="sec-head"><h2 class="sec-title">...</h2>
      <p class="sec-aside">...</p></header>. Sin filete: separa el aire. */
@@ -193,11 +156,7 @@
     grid-template-rows: 1fr;
   }
 
-  /* Abierta siempre, con marca de acento a la izquierda. */
-  .type-row--open {
-    box-shadow: inset 6px 0 0 var(--accent);
-  }
-  /* Fila sin enlace (nada que enfocar): detalle siempre visible, sin marca. */
+  /* Fila sin enlace (nada que enfocar): detalle siempre visible. */
   .type-row--plain .type-row__more {
     grid-template-rows: 1fr;
   }
@@ -212,34 +171,6 @@
     .type-row:not(:focus-within):hover .type-row__t a {
       text-decoration-color: transparent;
     }
-  }
-
-  /* --- Bloque en tinta (igual en ambos temas) ----------------------------- */
-  .ink-block {
-    position: relative;
-    background: var(--ink);
-    color: var(--on-ink);
-  }
-  .ink-block .type-row {
-    border-color: var(--ink-line);
-  }
-  .ink-block .sec-aside,
-  .ink-block .type-row__m {
-    color: var(--on-ink-muted);
-  }
-  /* Dentro de la tinta el gris claro de --bg-soft seria ilegible: un velo
-     de --on-ink al 7 % sobre --ink. */
-  .ink-block .type-row:is(:hover, :focus-within) {
-    background: color-mix(in srgb, var(--on-ink) 7%, var(--ink));
-  }
-  @media (hover: none) {
-    .ink-block .type-row:hover {
-      background: none;
-    }
-  }
-  .ink-block :focus-visible,
-  .ink-block .type-row:focus-within :focus-visible {
-    outline-color: var(--on-ink);
   }
 
   /* --- Movil -------------------------------------------------------------- */
@@ -278,11 +209,6 @@
   from {
     opacity: 0;
     transform: translateY(28px);
-  }
-}
-@keyframes grow-x {
-  from {
-    transform: scaleX(0);
   }
 }
 

@@ -24,7 +24,7 @@ const t = useTranslations(lang);
 const certs = (await fetchCertificationSummaries(lang)).filter((c) => c.name);
 // Misma cifra que el bloque de trayectoria: una sola fuente.
 const total = caseCounts().certifications;
-// Destacadas en la tira (= DEFAULT_LIMIT de scripts/certifications.ts).
+// Destacadas en la tira (las primeras de la lista).
 const FEATURED = 8;
 const featured = certs.slice(0, FEATURED);
 const all = certs.map((c) => ({ ...c, link: safeUrl(c.credential_url) }));

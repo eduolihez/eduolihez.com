@@ -161,4 +161,13 @@ describe('GET /llms.txt · casos', () => {
     expect(body).not.toMatch(/\bE-\d{2}\b/);
     expect(body).not.toMatch(/evidencias/i);
   });
+
+  it('describe la portada con el orden y las anclas actuales', async () => {
+    const body = await GET({} as APIContext).text();
+    const line = body.split(String.fromCharCode(10)).find((l) => l.startsWith('- [Portada (Español)]')) ?? '';
+    const order = ['#experiencia', '#habilidades', '#casos', '#certificaciones', '#proyectos', '#blog', '#faq', '#contacto'];
+    const positions = order.map((a) => line.indexOf(a));
+    expect(positions.every((p) => p > -1)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
 });

@@ -74,7 +74,6 @@
   /* Escala fluida del rediseno (valores en rediseno.css, cambian en movil):
      text-hero, text-sec, text-mail, text-num, text-row, text-lead, text-sub,
      text-quote, text-data. */
-  --text-hero: var(--fs-hero);
   --text-sec: var(--fs-sec);
   --text-mail: var(--fs-mail);
   --text-num: var(--fs-num);

@@ -34,14 +34,12 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
 <section id="perfil" class="hero" data-settings={settingsUrl} aria-labelledby="hero-name">
   <div class="hero__text">
     <h1 id="hero-name" class="hero__name">
-      <span class="hero__l">{edu && <span class="hero__edu">{edu}</span>}{rest}</span>
+      <span class="hero__l">{edu && <span class="hero__edu">{edu}</span>}{rest}</span>{' '}
       <span class="hero__l">{last}</span>
     </h1>
     <p class="hero__role">{t('hero.role')}</p>
     <div class="hero__cta">
-      <button class="btn btn--primary" type="button" data-cv-open aria-haspopup="dialog" aria-controls="cv-modal">
-        {t('hero.cta.cv')}
-      </button>
+      <a class="btn btn--primary" href={SITE.cv[lang]} download data-cv-open>{t('hero.cta.cv')}</a>
       <a class="btn btn--secondary" href="#contacto">{t('hero.cta.contact')}</a>
     </div>
     <p class="hero__meta">

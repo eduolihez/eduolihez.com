@@ -69,6 +69,22 @@ export const socProfile: Record<Lang, SocProfile> = {
           'La lista completa y verificable está en la sección de certificaciones de la portada.',
         ],
       },
+      {
+        h: 'L1 y L2 en un SOC',
+        items: [
+          'L1 es la primera revisión: mirar cada alerta, descartar los falsos positivos y escalar lo que es real con el contexto ya recogido.',
+          'L2 es la investigación a fondo: línea de tiempo, alcance, cuentas y equipos afectados, y la propuesta de contención.',
+          'Mi puesto cubre los dos niveles.',
+        ],
+      },
+      {
+        h: 'Badalona, Barcelona o en remoto',
+        items: [
+          'Vivo en Badalona y trabajo en Barcelona.',
+          'Escucho ofertas de SOC y Blue Team en Barcelona (presencial o híbrido) o en remoto.',
+          'En el blog publico guías prácticas para pymes y particulares del área de Barcelona: qué hacer tras un clic en un phishing, las primeras 24 horas de un ransomware y diez medidas básicas para una pyme.',
+        ],
+      },
     ],
     faqTitle: 'Preguntas frecuentes',
     faq: [
@@ -83,6 +99,10 @@ export const socProfile: Record<Lang, SocProfile> = {
       {
         q: '¿Qué formación tienes?',
         a: 'Estudio el ciclo superior de Administración de Sistemas Informáticos en Red (itinerario Ciberseguridad) en el Col·legi Cultural, y tengo las certificaciones de TrendAI, Fortinet y Microsoft que se listan arriba.',
+      },
+      {
+        q: '¿Ayudas a empresas de Badalona con un ciberataque?',
+        a: 'No ofrezco servicios: esta es mi web personal. Si tu empresa ha sufrido un incidente, llama al 017 de INCIBE (gratuito y confidencial) o a la Agència de Ciberseguretat de Catalunya (900 112 444). En el blog explico qué hacer en la primera hora.',
       },
       {
         q: '¿Cómo contacto contigo?',
@@ -130,6 +150,22 @@ export const socProfile: Record<Lang, SocProfile> = {
           'The full, verifiable list is in the certifications section of the home page.',
         ],
       },
+      {
+        h: 'L1 and L2 in a SOC',
+        items: [
+          'L1 is the first pass: review each alert, rule out false positives and escalate what is real with the context already gathered.',
+          'L2 is the deep investigation: timeline, scope, affected accounts and devices, and a containment proposal.',
+          'My role covers both levels.',
+        ],
+      },
+      {
+        h: 'Badalona, Barcelona or remote',
+        items: [
+          'I live in Badalona and work in Barcelona.',
+          'I listen to SOC and Blue Team offers in Barcelona (on-site or hybrid) or remote.',
+          'On the blog I publish practical guides for small businesses and individuals in the Barcelona area: what to do after clicking a phishing link, the first 24 hours of a ransomware attack and ten basic measures for a small business.',
+        ],
+      },
     ],
     faqTitle: 'Frequently asked questions',
     faq: [
@@ -144,6 +180,10 @@ export const socProfile: Record<Lang, SocProfile> = {
       {
         q: 'What is your background?',
         a: 'I am studying the higher-level Network Systems Administration programme (cybersecurity track) at Col·legi Cultural, and I hold the TrendAI, Fortinet and Microsoft certifications listed above.',
+      },
+      {
+        q: 'Do you help Badalona businesses after a cyberattack?',
+        a: "I don't offer services: this is my personal site. If your business has had an incident, call INCIBE's 017 line (free and confidential) or the Catalan Cybersecurity Agency (900 112 444). On the blog I explain what to do in the first hour.",
       },
       {
         q: 'How can I contact you?',
@@ -191,6 +231,22 @@ export const socProfile: Record<Lang, SocProfile> = {
           'La llista completa i verificable és a la secció de certificacions de la portada.',
         ],
       },
+      {
+        h: 'L1 i L2 en un SOC',
+        items: [
+          'L1 és la primera revisió: mirar cada alerta, descartar els falsos positius i escalar el que és real amb el context ja recollit.',
+          'L2 és la investigació a fons: línia de temps, abast, comptes i equips afectats, i la proposta de contenció.',
+          'La meva feina cobreix els dos nivells.',
+        ],
+      },
+      {
+        h: 'Badalona, Barcelona o en remot',
+        items: [
+          'Visc a Badalona i treballo a Barcelona.',
+          'Escolto ofertes de SOC i Blue Team a Barcelona (presencial o híbrid) o en remot.',
+          "Al blog publico guies pràctiques per a pimes i particulars de l'àrea de Barcelona: què fer després d'un clic en un phishing, les primeres 24 hores d'un ransomware i deu mesures bàsiques per a una pime.",
+        ],
+      },
     ],
     faqTitle: 'Preguntes freqüents',
     faq: [
@@ -207,6 +263,10 @@ export const socProfile: Record<Lang, SocProfile> = {
         a: 'Estudio el cicle superior d\'Administració de Sistemes Informàtics en Xarxa (itinerari Ciberseguretat) al Col·legi Cultural, i tinc les certificacions de TrendAI, Fortinet i Microsoft que es llisten a dalt.',
       },
       {
+        q: "Ajudes empreses de Badalona després d'un ciberatac?",
+        a: "No ofereixo serveis: aquest és el meu web personal. Si la teva empresa ha patit un incident, truca al 017 d'INCIBE (gratuït i confidencial) o a l'Agència de Ciberseguretat de Catalunya (900 112 444). Al blog explico què fer la primera hora.",
+      },
+      {
         q: 'Com puc contactar amb tu?',
         a: 'Per LinkedIn o pel formulari de contacte de la portada.',
       },
@@ -221,20 +281,39 @@ export const socProfile: Record<Lang, SocProfile> = {
 export const socArticleSlugs: Record<Lang, string[]> = {
   es: [
     'que-hace-un-analista-soc-un-dia-de-trabajo-real',
+    'ciberataque-o-ciberestafa-en-badalona-a-quien-llamar-y-que-hacer',
     'triaje-de-alertas-en-un-soc-en-que-orden-mirar',
     'xdr-vs-siem-vs-edr-diferencias-en-un-soc',
     'certificaciones-para-empezar-como-analista-soc',
     'he-hecho-clic-en-un-phishing-que-hacer-ahora',
     'de-soporte-tecnico-a-soc-lo-que-cambio-no-fue-el-puesto',
+    'ransomware-que-hacer-en-las-primeras-24-horas',
+    'ciberseguridad-para-pymes-en-barcelona-diez-medidas',
+    'kql-para-analistas-soc-consultas-base-defender',
+    'eventos-de-windows-para-triaje-soc-4624-4625-4688',
   ],
-  en: [],
+  en: [
+    'what-does-a-soc-analyst-do-a-real-workday',
+    'cyberattack-or-online-scam-in-badalona-who-to-call-and-what-to-do',
+    'xdr-vs-siem-vs-edr-differences-in-a-soc',
+    'clicked-a-phishing-link-what-to-do-now',
+    'cybersecurity-for-small-businesses-in-barcelona-ten-measures',
+    'kql-for-soc-analysts-base-queries-in-defender',
+    'windows-events-for-soc-triage-4624-4625-4688',
+    'ai-in-the-soc-what-it-automates-today-and-what-stays-human',
+  ],
   ca: [
     'que-fa-un-analista-soc-un-dia-de-feina-real',
+    'ciberatac-o-ciberestafa-a-badalona-a-qui-trucar-i-que-fer',
     'triatge-alertes-en-un-soc-en-quin-ordre-mirar',
     'xdr-siem-i-edr-diferencies-en-un-soc',
     'certificacions-per-comencar-com-a-analista-soc-quines-valen-la-pena',
     'he-fet-clic-a-un-phishing-que-fer-ara-mateix',
     'de-suport-tecnic-a-soc-el-que-va-canviar-no-va-ser-el-lloc',
+    'ransomware-que-fer-en-les-primeres-24-hores',
+    'ciberseguretat-per-a-pimes-a-barcelona-i-badalona-deu-mesures',
+    'kql-per-a-analistes-soc-consultes-base-a-defender',
+    'esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688',
   ],
 };
 

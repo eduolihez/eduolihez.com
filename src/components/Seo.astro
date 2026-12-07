@@ -253,9 +253,11 @@ const person = {
     recognizedBy: { '@type': 'Organization', name: c.issuer },
     ...(c.year ? { dateCreated: c.year } : {}),
   })),
-  alumniOf: SITE.education.map((e) => ({
+  // Un centro por nombre: el ciclo medio y el superior son del mismo colegio
+  // y repetirlo en alumniOf es ruido para los validadores.
+  alumniOf: [...new Set(SITE.education.map((e) => e.school))].map((school) => ({
     '@type': 'EducationalOrganization',
-    name: e.school,
+    name: school,
   })),
   award: SITE.awards.map((a) => a.name),
   sameAs,

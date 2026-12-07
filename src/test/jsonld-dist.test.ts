@@ -79,6 +79,10 @@ describeDist('JSON-LD en dist/', () => {
       const p = person(g)!;
       expect(p.hasCredential?.length, f).toBeGreaterThan(0);
       expect(p.homeLocation?.['@type'], f).toBe('Place');
+      // Ciclo medio y superior son del mismo centro: alumniOf no lo repite.
+      const schools = (p.alumniOf ?? []).map((o: Node) => o.name);
+      expect(schools.length, f).toBeGreaterThan(0);
+      expect(new Set(schools).size, f).toBe(schools.length);
     }
   });
 

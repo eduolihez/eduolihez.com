@@ -82,6 +82,7 @@ export const GET: APIRoute = () => {
   const body = L(`# ${SITE.name}
 
 > ${SITE.jobTitle}. Analista de ciberseguridad en ${loc.region} (${loc.countryName}),
+> vive en ${loc.city}. También aparece como Edu Olivares o eduolihez. Está
 > especializado en seguridad cloud, gestión de identidades y accesos (IAM) y seguridad
 > del correo y la colaboración. También trabaja en seguridad de la IA (red teaming
 > de chatbots LLM). Trabaja en un SOC con Trend Micro Vision One

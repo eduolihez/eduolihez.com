@@ -51,3 +51,23 @@ describe('artículos y firma SOC', () => {
     expect(authorByline[l].before).toMatch(/Eduardo Olivares/);
   });
 });
+
+describe('página SOC: zona y artículos por idioma', () => {
+  it.each(langs)('%s: una sección y una pregunta frecuente hablan de Badalona', (l) => {
+    const p = socProfile[l];
+    expect(p.sections.some((s) => /Badalona/.test(s.h))).toBe(true);
+    expect(p.faq.some((f) => /Badalona/.test(f.q))).toBe(true);
+  });
+
+  it.each(langs)('%s: hay artículos curados y sin repetidos', (l) => {
+    const slugs = socArticleSlugs[l];
+    expect(slugs.length).toBeGreaterThan(0);
+    expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it('la pregunta sobre empresas no promete servicios', () => {
+    const q = socProfile.es.faq.find((f) => /empresas de Badalona/.test(f.q))!;
+    expect(q.a).toMatch(/No ofrezco servicios/);
+    expect(q.a).toMatch(/017/);
+  });
+});

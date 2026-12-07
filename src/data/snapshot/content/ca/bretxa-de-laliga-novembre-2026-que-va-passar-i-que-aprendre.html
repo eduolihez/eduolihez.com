@@ -1,0 +1,31 @@
+<p>El 23 de novembre de 2026 LaLiga va confirmar que un ciberdelinqüent havia accedit a una de les seves plataformes tecnològiques entre el 14 i el 16 de novembre, i que hi ha dades personals d'aficionats afectades. Aquesta és la meva anàlisi des del punt de vista d'un SOC, amb el que se sap avui.</p>
+<h2>Què va passar (confirmat)</h2>
+<ul>
+<li>Un atacant va "accedir de manera il·legítima" a una plataforma de serveis a aficionats, segons el <a href="https://www.laliga.com/noticias/laliga-ha-sido-victima-de-un-ciberataque-que-ha-afectado-a-datos-personales-de-aficionados">comunicat de LaLiga</a>.</li>
+<li>L'accés va ser entre el 14 i el 16 de novembre. El 16 es van aplicar les mesures de contenció.</li>
+<li>Afecta dades personals d'usuaris registrats als serveis digitals de LaLiga i d'alguns clubs. LaLiga diu que l'incident es va limitar a aquesta plataforma.</li>
+<li>LaLiga ho ha notificat a l'AEPD i ho ha denunciat davant la Unidad Central de Ciberdelincuencia de la Policía Nacional.</li>
+<li>Diversos clubs han avisat els seus aficionats. El <a href="https://www.cdleganes.com/comunicado-oficial-sobre-seguridad-de-la-informacion-y-proteccion-de-datos-personales">CD Leganés</a>, per exemple, parla de dades identificatives i de contacte.</li>
+</ul>
+<h2>El que encara no se sap</h2>
+<ul>
+<li>Quantes persones hi estan afectades. LaLiga diu que l'abast continua en anàlisi.</li>
+<li>Quines categories de dades exactes, més enllà del que han concretat alguns clubs.</li>
+<li>Com va entrar l'atacant i qui és. A hores d'ara no he vist cap reivindicació pública.</li>
+</ul>
+<h2>Què va fallar, probablement</h2>
+<p>No s'ha publicat com van entrar, i no especularé amb això. El que sí que es veu és un patró conegut: una sola plataforma connectada a diversos clubs concentra dades de molta gent, de manera que un únic accés indegut té un abast enorme. Com més organitzacions comparteixen una plataforma, més comptes d'administració, integracions i credencials cal vigilar.</p>
+<h2>Què n'aprenc per a una pime</h2>
+<ol>
+<li><strong>Tingues clar on són les dades dels teus clients.</strong> La botiga en línia, el programa de fidelització o el CRM d'un proveïdor guarden les teves dades encara que el servidor no sigui teu. Si no saps quins proveïdors les toquen, no pots mesurar el risc.</li>
+<li><strong>Prepara la notificació abans de necessitar-la.</strong> Una bretxa amb risc per a les persones es notifica a l'AEPD en 72 hores, i aquest termini vola si ningú no sap què fer: <a href="/ca/blog/post/bretxa-de-dades-com-notificar-a-laepd-en-72-hores/">com fer-ho</a>.</li>
+<li><strong>Avisa els teus clients amb missatges concrets.</strong> El millor d'alguns comunicats de clubs és que diuen què no demanaran mai: contrasenyes, claus, dades bancàries ni pagaments. Això frena el phishing que sol arribar després d'una filtració.</li>
+</ol>
+<h2>Si ets un usuari afectat</h2>
+<ul>
+<li>Desconfia de correus, SMS o trucades que parlin de LaLiga, del teu club, d'entrades o d'abonaments i et demanin dades o pagaments. Les dades de contacte filtrades serveixen sobretot per a això.</li>
+<li>No s'ha confirmat que es filtressin contrasenyes. Tot i això, si feies servir la mateixa en altres serveis, és un bon moment per canviar-la. Pots <a href="/ca/blog/post/comprovar-si-una-contrasenya-esta-filtrada-sense-enviar-la-a-ningu/">comprovar si una contrasenya està filtrada sense enviar-la a ningú</a>.</li>
+<li>Activa la verificació en dos passos allà on puguis, millor amb app o clau que per SMS (<a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">per què</a>).</li>
+<li>Si ja has fet clic a alguna cosa estranya, aquí tens <a href="/ca/blog/post/he-fet-clic-a-un-phishing-que-fer-ara-mateix/">què fer ara mateix</a>.</li>
+</ul>
+<p>Fonts: <a href="https://www.laliga.com/noticias/laliga-ha-sido-victima-de-un-ciberataque-que-ha-afectado-a-datos-personales-de-aficionados">comunicat de LaLiga</a>, <a href="https://www.cdleganes.com/comunicado-oficial-sobre-seguridad-de-la-informacion-y-proteccion-de-datos-personales">comunicat del CD Leganés</a> i <a href="https://bleepingcomputer.com/news/security/spanish-laliga-confirms-hackers-stole-soccer-fans-personal-data">BleepingComputer</a>.</p>

@@ -90,6 +90,10 @@ export const POST_TRANSLATIONS_CA: Readonly<Record<string, string>> = {
   'sysmon-configuracion-minima-para-triaje': 'sysmon-la-configuracio-minima-que-si-aporta-en-un-triatge',
   'threat-hunting-con-kql-cinco-hipotesis-para-empezar': 'threat-hunting-amb-kql-5-hipotesis-per-comencar',
   'turnos-y-guardias-en-un-soc-24x7': 'torns-i-guardies-en-un-soc-24x7-com-es-de-veritat',
+  'balance-incibe-2025-lo-que-dicen-las-cifras': 'balanc-dincibe-del-2025-el-que-diuen-les-xifres',
+  'brecha-de-laliga-noviembre-2026-que-paso-y-que-aprender': 'bretxa-de-laliga-novembre-2026-que-va-passar-i-que-aprendre',
+  'cve-2026-123890-vcenter-me-afecta-que-hacer': 'cve-2026-123890-vcenter-m-afecta-que-cal-fer',
+  'patch-tuesday-noviembre-2026-que-parchear-primero': 'patch-tuesday-novembre-2026-que-pedacar-primer',
 };
 
 /**
@@ -175,6 +179,10 @@ export const POST_TRANSLATIONS_EN: Readonly<Record<string, string>> = {
   'triaje-de-alertas-en-un-soc-en-que-orden-mirar': 'soc-alert-triage-what-to-look-at-first',
   'turnos-y-guardias-en-un-soc-24x7': 'shifts-and-on-call-in-a-24x7-soc',
   'vigilar-el-catalogo-kev-de-cisa-sin-servidor': 'monitoring-the-cisa-kev-catalog-without-keeping-a-server-running',
+  'balance-incibe-2025-lo-que-dicen-las-cifras': 'incibe-2025-review-what-the-numbers-say-and-what-they-dont',
+  'brecha-de-laliga-noviembre-2026-que-paso-y-que-aprender': 'laliga-breach-november-2026-what-happened-and-what-to-learn',
+  'cve-2026-123890-vcenter-me-afecta-que-hacer': 'cve-2026-123890-vcenter-am-i-affected-and-what-to-do',
+  'patch-tuesday-noviembre-2026-que-parchear-primero': 'november-2026-patch-tuesday-what-to-patch-first',
 };
 
 const ES_BY_CA: Readonly<Record<string, string>> = Object.fromEntries(

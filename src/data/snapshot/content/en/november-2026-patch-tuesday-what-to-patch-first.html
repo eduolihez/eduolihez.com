@@ -1,0 +1,31 @@
+<p>Microsoft released its monthly patch round on Tuesday, November 10. It's huge, so I'm not going to walk through all of it. This is the order I would apply it in a small business with Windows, Office and a server or two in the office.</p>
+<h2>Summary</h2>
+<ul>
+<li><strong>Vulnerabilities fixed:</strong> depends on who you ask. Tenable counts 1,093. Other analyses land between 1,090 and 1,235, depending on whether they include the third-party CVEs Microsoft republishes.</li>
+<li><strong>Critical:</strong> 63, according to Tenable and Qualys.</li>
+<li><strong>Actively exploited (zero-day):</strong> one, CVE-2026-124194, in Outlook.</li>
+<li><strong>Publicly disclosed before the patch:</strong> none from Microsoft, according to OPSWAT.</li>
+</ul>
+<p>With over a thousand CVEs, the total is useless for deciding anything. What matters is what is being exploited, what you have exposed and what you actually use.</p>
+<h2>Priority 1: already exploited</h2>
+<p><strong>CVE-2026-124194, Outlook.</strong> Microsoft classifies it as spoofing, with a CVSS of 6.5. According to Tenable, the attack needs a malicious Office file and can make the machine hand over authentication data, such as NTLM hashes, to a network location the attacker controls. With that hash they can try to crack the password or reuse it against other services.</p>
+<p>CISA added it to the KEV catalog on that same November 10, with a deadline of the 24th for US federal agencies. A medium CVSS with confirmed exploitation goes ahead of a 9.8 nobody is using (<a href="/en/blog/post/prioritizing-cves-without-relying-on-cvss-alone/">why</a>).</p>
+<p>What I would do this week:</p>
+<ol>
+<li>Roll out the Office update, starting with management and admin staff, who open the most attachments from outside.</li>
+<li>Check that the perimeter firewall blocks outbound SMB (port 445) to the internet. It's the classic route for a machine to hand an NTLM hash to an external server.</li>
+<li>Treat it like any KEV alert: <a href="/en/blog/post/cisa-kev-alert-what-to-do-in-the-first-48-hours/">what to do in 48 hours</a>.</li>
+</ol>
+<h2>Priority 2: criticals on exposed services</h2>
+<p>If you run your own servers, this is the week's work. None is listed as exploited, but Microsoft flags several as "Exploitation More Likely":</p>
+<ul>
+<li><strong>Exchange Server, CVE-2026-118207:</strong> remote code execution, CVSS 8.8. It requires authentication, so one stolen account is enough. If you keep an Exchange server only for hybrid management, it needs patching too.</li>
+<li><strong>Active Directory Domain Services, CVE-2026-118146:</strong> remote code execution, CVSS 8.8. Domain controllers go in this batch, without waiting for the normal cycle.</li>
+<li><strong>Windows Schannel, CVE-2026-119952:</strong> remote code execution, CVSS 8.1. Schannel is the Windows TLS implementation, and plenty of services rely on it.</li>
+<li><strong>Office:</strong> several critical code execution bugs in Outlook (CVE-2026-110043), Office (CVE-2026-120003) and Word (CVE-2026-111285), according to Qualys. They ride in the same deployment as the priority 1 fix.</li>
+</ul>
+<h2>Priority 3: everything else</h2>
+<p>Everything else goes in the usual cycle (<a href="/en/blog/post/patch-management-small-business-monthly-process/">how I organize it</a>): a test ring with a few machines, a few days of buffer, then the rest. If you're torn between two similar CVEs, EPSS helps break the tie (<a href="/en/blog/post/epss-explained-probability-a-cve-will-be-exploited/">how to read it</a>).</p>
+<h2>Known issues</h2>
+<p>As I write this, I haven't seen a closed list of known issues. OPSWAT warns of regression risk from the DNS and MSMQ changes: if you have servers with those roles, test them first. And before a mass rollout, check Windows release health, the dashboard where Microsoft posts the confirmed problems for each update.</p>
+<p>Sources: <a href="https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-124194">Microsoft Security Update Guide</a>, <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV catalog</a>, <a href="https://www.tenable.com/blog/microsoft-november-2026-patch-tuesday-addresses-1093-cves-cve-2026-124194">Tenable</a>, <a href="https://blog.qualys.com/vulnerabilities-threat-research/2026/11/10/microsoft-patch-tuesday-november-2026-security-update-review">Qualys</a> and <a href="https://www.opswat.com/blog/microsoft-s-november-2026-patch-tuesday-one-flaw-in-1-095-scored-6-5-and-it-s-under-attack">OPSWAT</a>.</p>

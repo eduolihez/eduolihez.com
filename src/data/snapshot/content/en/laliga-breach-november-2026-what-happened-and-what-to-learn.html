@@ -1,0 +1,31 @@
+<p>On November 23, 2026 LaLiga confirmed that a cybercriminal had accessed one of its technology platforms between November 14 and 16, and that fans' personal data is affected. LaLiga is Spain's top football league. This is my analysis from a SOC point of view, with what is known so far.</p>
+<h2>What happened (confirmed)</h2>
+<ul>
+<li>An attacker "illegitimately accessed" a fan services platform, according to <a href="https://www.laliga.com/noticias/laliga-ha-sido-victima-de-un-ciberataque-que-ha-afectado-a-datos-personales-de-aficionados">LaLiga's statement</a>.</li>
+<li>The access took place between November 14 and 16. Containment measures were applied on the 16th.</li>
+<li>It affects personal data of users registered on digital services of LaLiga and some clubs. LaLiga says the incident was limited to that platform.</li>
+<li>LaLiga has notified the AEPD (Spain's data protection authority) and reported it to the Policía Nacional's Central Cybercrime Unit.</li>
+<li>Several clubs have warned their fans. <a href="https://www.cdleganes.com/comunicado-oficial-sobre-seguridad-de-la-informacion-y-proteccion-de-datos-personales">CD Leganés</a>, for example, mentions identification and contact data.</li>
+</ul>
+<h2>What we still don't know</h2>
+<ul>
+<li>How many people are affected. LaLiga says the scope is still under analysis.</li>
+<li>Which exact data categories, beyond what some clubs have spelled out.</li>
+<li>How the attacker got in and who they are. As of today I haven't seen any public claim of responsibility.</li>
+</ul>
+<h2>What probably failed</h2>
+<p>How they got in hasn't been published, and I'm not going to speculate. What you can see is a familiar pattern: a single platform connected to several clubs concentrates data on a lot of people, so one unauthorized access has an enormous reach. The more organizations share a platform, the more admin accounts, integrations and credentials you have to watch.</p>
+<h2>What I take from this for a small business</h2>
+<ol>
+<li><strong>Know where your customers' data lives.</strong> The online shop, the loyalty program or a supplier's CRM hold your data even if the server isn't yours. If you don't know which suppliers touch it, you can't measure the risk.</li>
+<li><strong>Prepare the notification before you need it.</strong> A breach that puts people at risk has to be reported to the AEPD within 72 hours, and that deadline slips away fast if nobody knows what to do: <a href="/en/blog/post/data-breach-how-to-notify-the-aepd-within-72-hours/">how to do it</a>.</li>
+<li><strong>Warn your customers with concrete messages.</strong> The best thing about some of the club statements is that they say what they will never ask for: passwords, keys, bank details or payments. That slows the phishing that usually follows a leak.</li>
+</ol>
+<h2>If you're an affected user</h2>
+<ul>
+<li>Distrust emails, texts or calls that mention LaLiga, your club, tickets or season passes and ask for data or payments. Leaked contact details are mostly useful for exactly that.</li>
+<li>It hasn't been confirmed that passwords leaked. Still, if you used the same one on other services, now is a good time to change it. You can <a href="/en/blog/post/check-if-a-password-leaked-without-sending-it-to-anyone/">check if a password has leaked without sending it to anyone</a>.</li>
+<li>Turn on two-step verification wherever you can, preferably with an app or a key rather than SMS (<a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">why</a>).</li>
+<li>If you already clicked something odd, here's <a href="/en/blog/post/clicked-a-phishing-link-what-to-do-now/">what to do now</a>.</li>
+</ul>
+<p>Sources: <a href="https://www.laliga.com/noticias/laliga-ha-sido-victima-de-un-ciberataque-que-ha-afectado-a-datos-personales-de-aficionados">LaLiga statement</a>, <a href="https://www.cdleganes.com/comunicado-oficial-sobre-seguridad-de-la-informacion-y-proteccion-de-datos-personales">CD Leganés statement</a> and <a href="https://bleepingcomputer.com/news/security/spanish-laliga-confirms-hackers-stole-soccer-fans-personal-data">BleepingComputer</a>.</p>

@@ -12,12 +12,20 @@ export const PINNED_CERTS: string[] = [
   'IT Specialist - Python',
 ];
 
-const norm = (s: string | undefined): string =>
+/**
+ * Clave estable de una certificacion: su nombre sin acentos, en minusculas y con
+ * los espacios colapsados. El Worker (worker/admin/cert-pins.ts) usa EXACTAMENTE
+ * la misma funcion y los mismos casos de prueba: si una diverge, las fijadas
+ * del panel dejan de coincidir sin avisar.
+ */
+export const certKey = (s: string | undefined): string =>
   (s ?? '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
     .trim()
     .toLowerCase();
+const norm = certKey;
 
 /** Posición en la lista de fijadas (0 = la primera) o -1 si no está fijada. */
 export function pinIndex(name: string | undefined, pins: readonly string[] = PINNED_CERTS): number {

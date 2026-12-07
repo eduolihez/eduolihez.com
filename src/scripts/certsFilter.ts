@@ -37,8 +37,14 @@ export function initCertsFilter(): void {
   bound = new AbortController();
   const { signal } = bound;
 
-  const lis = [...root.querySelectorAll<HTMLElement>('.cert')];
-  const items: CertItem[] = lis.map((li) => ({ group: li.dataset.group ?? '', text: li.dataset.text ?? '' }));
+  // Las tarjetas pueden cambiar de orden despues (certPins.ts): se relee en `certs:reorder`.
+  let lis: HTMLElement[] = [];
+  let items: CertItem[] = [];
+  function readItems(): void {
+    lis = [...root!.querySelectorAll<HTMLElement>('.cert')];
+    items = lis.map((li) => ({ group: li.dataset.group ?? '', text: li.dataset.text ?? '' }));
+  }
+  readItems();
   const preview = Number(root.dataset.preview) || 12;
   const tools = root.querySelector<HTMLElement>('.certs__tools');
   const moreWrap = root.querySelector<HTMLElement>('.certs__more');
@@ -85,6 +91,15 @@ export function initCertsFilter(): void {
     'click',
     () => {
       state.expanded = !state.expanded;
+      render();
+    },
+    { signal },
+  );
+
+  root.addEventListener(
+    'certs:reorder',
+    () => {
+      readItems();
       render();
     },
     { signal },

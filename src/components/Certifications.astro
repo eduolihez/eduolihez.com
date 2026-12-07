@@ -11,7 +11,7 @@ import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { fetchCertificationSummaries } from '../lib/certifications';
 import { certLogo, issuerInitials } from '../data/cert-logos';
-import { pinFirst } from '../data/cert-pins';
+import { certKey, pinFirst } from '../data/cert-pins';
 import { safeUrl } from '../scripts/shared';
 
 interface Props {
@@ -39,7 +39,9 @@ const mainKeys = new Set(main.map(([k]) => k));
 const otherCount = certs.filter((c) => !mainKeys.has(keyOf(c.issuer))).length;
 
 // Fijadas (src/data/cert-pins.ts) delante; el resto, en el orden del JSON.
-const items = pinFirst(certs).map((c) => ({
+// `order` = posicion original en el JSON: el script de las fijadas del panel (certPins.ts)
+// la usa para devolver cada tarjeta a su sitio al soltarla.
+const items = pinFirst(certs.map((c, order) => ({ ...c, order }))).map((c) => ({
   ...c,
   link: safeUrl(c.credential_url),
   logo: certLogo(c),
@@ -83,7 +85,7 @@ const items = pinFirst(certs).map((c) => ({
 
         <ul class="certs__grid">
           {items.map((c) => (
-            <li class={c.pinned ? 'cert cert--pinned' : 'cert'} data-group={c.group} data-text={`${c.name} ${c.issuer ?? ''} ${c.category ?? ''}`.toLowerCase()}>
+            <li class={c.pinned ? 'cert cert--pinned' : 'cert'} data-cert-key={certKey(c.name)} data-order={c.order} data-group={c.group} data-text={`${c.name} ${c.issuer ?? ''} ${c.category ?? ''}`.toLowerCase()}>
               <span class="cert__logo" aria-hidden="true">
                 {c.logo ? (
                   <img src={c.logo} alt="" width="56" height="56" loading="lazy" decoding="async" />
@@ -92,7 +94,7 @@ const items = pinFirst(certs).map((c) => ({
                 )}
               </span>
               <span class="cert__body">
-                {c.pinned && <span class="cert__pin">{t('certs.pinned')}</span>}
+                <span class="cert__pin" hidden={!c.pinned}>{t('certs.pinned')}</span>
                 <span class="cert__name">
                   {c.link ? (
                     <a href={c.link} target="_blank" rel="noopener noreferrer">
@@ -137,7 +139,12 @@ const items = pinFirst(certs).map((c) => ({
 
 <script>
   import { initCertsFilter } from '../scripts/certsFilter';
+  import { initCertPins } from '../scripts/certPins';
 
-  initCertsFilter();
-  document.addEventListener('astro:page-load', initCertsFilter);
+  function initCerts() {
+    initCertsFilter();
+    initCertPins();
+  }
+  initCerts();
+  document.addEventListener('astro:page-load', initCerts);
 </script>

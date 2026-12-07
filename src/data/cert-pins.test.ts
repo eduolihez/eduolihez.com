@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PINNED_CERTS, pinFirst, pinIndex } from './cert-pins';
+import { certKey, PINNED_CERTS, pinFirst, pinIndex } from './cert-pins';
 
 const certs = [{ name: 'A' }, { name: 'Azure AI Fundamentals' }, { name: 'B' }, { name: 'IT Specialist - Python' }, { name: 'C' }];
 
@@ -37,5 +37,21 @@ describe('pinFirst', () => {
 describe('PINNED_CERTS', () => {
   it('has no duplicates', () => {
     expect(new Set(PINNED_CERTS.map((p) => p.toLowerCase())).size).toBe(PINNED_CERTS.length);
+  });
+});
+
+// Mismos casos que worker/admin/cert-pins.test.ts (rama panel-retro): la clave de la web
+// y la del panel tienen que coincidir siempre.
+describe('certKey', () => {
+  it.each([
+    ['Microsoft Certified: Azure AI Fundamentals', 'microsoft certified: azure ai fundamentals'],
+    ['  IT Specialist  -   Python ', 'it specialist - python'],
+    ['Certificació d’Anglès', 'certificacio d’angles'],
+    ['', ''],
+  ])('%j -> %j', (input, key) => {
+    expect(certKey(input)).toBe(key);
+  });
+  it('handles undefined', () => {
+    expect(certKey(undefined)).toBe('');
   });
 });

@@ -75,7 +75,14 @@ describeDist('portada de casos (dist)', () => {
     expect(lis[1]).toContain('cert--pinned');
     expect(lis[1]).toContain('IT Specialist - Python');
     expect(lis[0]).toContain('class="cert__pin"');
-    expect(section.match(/cert--pinned/g)!.length).toBe(2);
+    expect(section.match(/<li class="cert cert--pinned"/g)!.length).toBe(2);
+    // Cada tarjeta lleva su clave estable y su posicion original; la etiqueta existe en todas (oculta salvo en las fijadas).
+    const total = section.match(/<li class="cert[ "]/g)!.length;
+    expect(section.match(/data-cert-key="[^"]+"/g)!.length).toBe(total);
+    expect(section.match(/data-order="\d+"/g)!.length).toBe(total);
+    expect(section.match(/class="cert__pin"/g)!.length).toBe(total);
+    expect(section.match(/class="cert__pin" hidden/g)!.length).toBe(total - 2);
+    expect(lis[0]).toContain('data-cert-key="microsoft certified: azure ai fundamentals"');
     expect(section).toContain('https://www.credly.com/users/eduolihez');
   });
 

@@ -2,8 +2,8 @@
  * Logos de las certificaciones, autoalojados (public/img/certs/).
  * - badgeByUrl: insignia de Credly (logo_url del JSON) -> WebP de 160 px.
  * - issuerLogo: marca del emisor para las que no tienen insignia.
- * Sin logo (LinkedIn, Santander, Cambridge, Federació de Vela...): la ficha
- * pinta las iniciales del emisor.
+ * Sin logo (Cambridge, Federació de Vela, Certiport sin insignia...): la
+ * ficha pinta las iniciales del emisor.
  */
 export const badgeByUrl: Record<string, string> = {
   'https://images.credly.com/images/4136ced8-75d5-4afb-8677-40b6236e2672/azure-ai-fundamentals-600x600.png': '/img/certs/bfefbcee71.webp',
@@ -26,12 +26,12 @@ export const issuerLogo: Record<string, string> = {
   trendai: '/img/certs/issuer-trendai.svg',
   tryhackme: '/img/certs/issuer-tryhackme.svg',
   'google / santander': '/img/certs/issuer-google.svg',
+  linkedin: '/img/certs/issuer-linkedin.svg',
   fortinet: '/img/certs/issuer-fortinet.svg',
   cisco: '/img/certs/issuer-cisco.svg',
 };
 
 const INITIALS: Record<string, string> = {
-  linkedin: 'in',
   'cambridge english': 'CE',
   'federació catalana de vela': 'FCV',
   certiport: 'CP',

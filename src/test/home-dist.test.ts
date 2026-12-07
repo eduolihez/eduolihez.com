@@ -81,6 +81,9 @@ describeDist('portada de casos (dist)', () => {
     const panels = sk.match(/<section class="skillpanel"/g)!.length;
     expect(panels).toBeGreaterThanOrEqual(5);
     expect(sk.match(/<a class="skillchip" href="#skill-\d+" data-skill/g)!.length).toBe(panels * 2);
+    // Banner a sangre: el CSS lo saca de la columna y main recorta el sobrante.
+    expect(html).toMatch(/\.skillband__view\{[^}]*width:100vw/);
+    expect(html).toMatch(/main:has\(\.skillband\)\{overflow-x:clip\}/);
   });
 
   it.each(HOMES)('%s: proyectos en rejilla con phishing-triage destacado y la Fig. 1', (rel) => {

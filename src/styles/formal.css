@@ -434,6 +434,9 @@
   /* Habilidades dentro de Experiencia */
   .skills {
     margin-top: 72px;
+  }
+  .skills > .skills__title,
+  .skills > .sec__sub {
     max-width: 46em;
   }
   .skills__title {
@@ -1067,9 +1070,17 @@
   .skillband__toggle[hidden] {
     display: none;
   }
+  /* El banner sale de la columna y va de borde a borde de la ventana. 100vw
+     incluye la barra de scroll vertical: el sobrante lo recorta main (clip, que
+     no rompe position: sticky), asi que nunca aparece scroll horizontal. */
+  main:has(.skillband) {
+    overflow-x: clip;
+  }
   .skillband__view {
     display: flex;
     gap: 16px;
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
     overflow: hidden;
     border-block: 1px solid var(--bg-border);
     mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);

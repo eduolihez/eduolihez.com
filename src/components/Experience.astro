@@ -1,262 +1,57 @@
 ---
 /**
- * <Experience /> - Trayectoria (#experiencia) como bloque en tinta del boceto A:
- * cabecera numerada, un puesto por fila (fechas en mono, puesto en grande,
- * empresa en acento y descripcion entera) y, a la derecha, la cifra real de
- * credenciales y cursos (certifications.json) con las de mas peso
- * (SITE.credentials). Dentro del bloque solo tokens --ink / --on-ink*: el
- * bloque es igual en los dos temas. En oscuro lleva borde para separarse del
- * fondo. Datos: src/data/experience.ts. En catalan cae a espanol (pick()).
+ * <Experience /> - Experiencia (#experiencia): un puesto por fila (fecha en la
+ * columna izquierda, puesto con empresa, descripcion, tecnologias y enlace) y,
+ * debajo, el bloque Habilidades fundido (<Skills />, id #habilidades). Clases
+ * de src/styles/formal.css. Datos: src/data/experience.ts. En catalan cae a
+ * espanol (pick()). Sin JS.
  */
 import { useTranslations, pick } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { experiences } from '../data/experience';
-import { SITE, caseCounts } from '../config';
-import Icon from './Icon.astro';
+import Skills from './Skills.astro';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-
-const total = caseCounts().certifications;
-// Sin raya en el texto visible (test de dist): «Platform — Advanced» se pinta
-// con guion, como en certifications.json.
-const credentials = SITE.credentials.map((c) => ({ ...c, name: c.name.replace(/\s*—\s*/g, ' - ') }));
 ---
 
-<section id="experiencia" class="ink-block tray-sec" aria-labelledby="experiencia-title">
-  <header class="sec-head">
-    <h2 id="experiencia-title" class="sec-title">{t('experience.title')}</h2>
-    <p class="sec-aside">{t('experience.subtitle')}</p>
+<section class="sec" id="experiencia" aria-labelledby="experiencia-title">
+  <header class="sec__head">
+    <h2 id="experiencia-title">{t('experience.title')}</h2>
+    <p class="sec__sub">{t('experience.subtitle')}</p>
   </header>
 
-  <div class="tray">
-    <ol class="jobs">
-      {
-        experiences.map((role, i) => {
-          // Solo el primer puesto va abierto en movil; el resto se pliega (sigue en el DOM).
-          const Detail = i === 0 ? 'div' : 'details';
-          return (
-            <li class="job">
-              <p class="job-p mono-data">
-                {pick(role.period, lang)}
-                {role.current && <span class="job-now">{t('experience.current')}</span>}
-              </p>
-              <h3 class="job-r">{pick(role.role, lang)}</h3>
-              <p class="job-c">{role.company}</p>
-              <Detail class="exp-detail job-more" open={i === 0 ? undefined : true} data-exp-fold={i === 0 ? undefined : ''}>
-                {i > 0 && <summary class="exp-summary job-sum">{t('experience.details')}</summary>}
-                <p class="job-d">{pick(role.description, lang)}</p>
-                <ul class="job-tech" aria-label={t('experience.tech')}>
-                  {role.tech.map((tech) => (
-                    <li>{tech}</li>
-                  ))}
-                </ul>
-                {role.link && (
-                  <a href={role.link.url} target="_blank" rel="noopener noreferrer" class="job-link">
-                    <Icon name="github" class="h-4 w-4" />
-                    {pick(role.link.label, lang)}
-                    <span class="sr-only"> {t('cases.newTab')}</span>
-                  </a>
-                )}
-              </Detail>
-            </li>
-          );
-        })
-      }
-    </ol>
+  <ol class="list list--wide">
+    {
+      experiences.map((role) => (
+        <li class="job">
+          <p class="row__meta">
+            <span class="data">{pick(role.period, lang)}</span>
+            {role.current && <span> · {t('experience.current')}</span>}
+          </p>
+          <h3 class="row__title">
+            {pick(role.role, lang)} <span class="row__org">· {role.company}</span>
+          </h3>
+          <p class="row__body">{pick(role.description, lang)}</p>
+          <p class="row__tags">
+            <span class="sr-only">{t('experience.tech')}: </span>
+            {role.tech.join(' · ')}
+          </p>
+          {role.link && (
+            <p class="row__link">
+              <a href={role.link.url} target="_blank" rel="noopener noreferrer">
+                {pick(role.link.label, lang)}
+                <span class="sr-only"> {t('cases.newTab')}</span>
+              </a>
+            </p>
+          )}
+        </li>
+      ))
+    }
+  </ol>
 
-    <aside class="tray-certs" aria-labelledby="tray-certs-title">
-      <h3 id="tray-certs-title" class="tray-certs__t">
-        <span class="tray-certs__n">{total}</span>
-        {t('certs.countLabel')}
-      </h3>
-      <p class="tray-certs__k">{t('certs.top')}</p>
-      <ul class="tray-certs__l">
-        {
-          credentials.map((c) => (
-            <li>
-              <span>{c.name}</span>
-              {c.year && <span class="tray-certs__y">{c.year}</span>}
-            </li>
-          ))
-        }
-      </ul>
-      <p class="tray-certs__more">
-        <a href="#certificaciones">{t('certs.seeN').replace('{n}', String(total))}</a>
-      </p>
-    </aside>
-  </div>
+  <Skills lang={lang} />
 </section>
-
-<script>
-  import { foldExperience } from '../scripts/experience-fold';
-  foldExperience();
-  document.addEventListener('astro:page-load', foldExperience);
-</script>
-
-<style>
-  .tray-sec {
-    margin-top: var(--sec-pad);
-    padding: clamp(72px, 9vw, 144px) var(--page-margin) clamp(80px, 10vw, 160px);
-    scroll-margin-top: var(--header-h);
-    /* En oscuro el fondo (#121212) y la tinta (#0d0d0d) casi se confunden
-       (1,07:1): linea arriba y abajo con --ink-edge, >= 3:1 sobre --bg. */
-    border-block: 1px solid var(--ink-edge);
-  }
-  .tray-sec .sec-head {
-    position: relative;
-  }
-  .tray-sec .sec-title {
-    font-size: min(var(--fs-sec), 160px);
-  }
-  .tray {
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    margin-top: clamp(48px, 6vw, 96px);
-    position: relative;
-  }
-  .jobs {
-    grid-column: 1 / 8;
-  }
-  .job {
-    display: grid;
-    gap: 4px;
-    padding: 0 10px 56px;
-  }
-  .job-p {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 12px;
-    color: var(--on-ink-muted);
-  }
-  .job-now {
-    font-family: var(--font-sans);
-    color: var(--on-ink);
-  }
-  .job-r {
-    margin-top: 6px;
-    font-family: var(--font-display);
-    font-size: var(--fs-sub);
-    line-height: 0.95;
-    font-weight: 750;
-    font-stretch: 72%;
-    letter-spacing: -0.01em;
-    color: var(--on-ink);
-  }
-  .job-c {
-    font-weight: 600;
-    color: var(--on-ink-soft);
-  }
-  .job-more {
-    margin-top: 8px;
-  }
-  .job-sum {
-    color: var(--on-ink-muted);
-  }
-  .job-d {
-    max-width: 60ch;
-    font-size: 17px;
-    line-height: 1.6;
-    color: var(--on-ink-soft);
-  }
-  .job-tech {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 14px;
-    margin-top: 12px;
-    font-size: 15px;
-    color: var(--on-ink-muted);
-  }
-  .job-link {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: 6px;
-    margin-top: 6px;
-    color: var(--accent-on-ink);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  .job-link:hover {
-    color: var(--on-ink);
-  }
-
-  .tray-certs {
-    grid-column: 9 / 13;
-    padding: 0 10px;
-  }
-  .tray-certs__t {
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--on-ink);
-  }
-  .tray-certs__n {
-    display: block;
-    margin-bottom: 10px;
-    font-family: var(--font-display);
-    font-size: var(--fs-num);
-    line-height: 0.8;
-    font-weight: 800;
-    font-stretch: 62%;
-    letter-spacing: -0.03em;
-    color: var(--accent-on-ink);
-  }
-  .tray-certs__k {
-    margin-top: 28px;
-    font-size: 15px;
-    color: var(--on-ink-muted);
-  }
-  .tray-certs__l {
-    margin-top: 8px;
-  }
-  .tray-certs__l li {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 5px 0;
-    font-size: 15px;
-  }
-  .tray-certs__y {
-    color: var(--on-ink-muted);
-  }
-  .tray-certs__more {
-    margin-top: 18px;
-  }
-  .tray-certs__more a {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    font-size: 15px;
-    color: var(--on-ink);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  .tray-certs__more a:hover {
-    color: var(--accent-on-ink);
-  }
-
-  @media (max-width: 760px) {
-    .tray-sec .sec-title {
-      font-size: min(var(--fs-sec), 19vw);
-    }
-    .jobs,
-    .tray-certs {
-      grid-column: 1 / -1;
-    }
-    .job {
-      padding: 0 8px 36px;
-    }
-    .tray-certs {
-      margin-top: 24px;
-      padding: 0 8px;
-    }
-    .tray-certs__l li {
-      font-size: 14px;
-    }
-  }
-</style>

@@ -28,12 +28,23 @@ describeDist('portada de casos (dist)', () => {
     expect(html).not.toMatch(/data-evt-|E-\d\d|fam\x2dmark/);
   });
 
-  it.each(HOMES)('%s: cada caso de portada enlaza a su fuente (max. 5)', (rel) => {
+  it.each(HOMES)('%s: casos de portada = Dagram y Dewi (sin repetir Proyectos), cada uno con su fuente', (rel) => {
     const html = readFileSync(distPath(rel), 'utf8');
     const section = html.slice(html.indexOf('id="casos"'), html.indexOf('id="certificaciones"'));
-    const cards = section.split('<article ').slice(1);
-    expect(cards.length).toBe(Math.min(5, featuredCases().length));
-    for (const c of cards) expect(c).toMatch(/class="case-src">\s*<a href="[^"]+"/);
+    expect(section).toContain('class="list cols cols--2"');
+    const rows = section.split('<li class="row"').slice(1);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain('id="dagram-analista-ciberseguridad"');
+    expect(rows[1]).toContain('id="dewi-app"');
+    for (const r of rows) expect(r).toMatch(/class="row__link">\s*<a href="[^"]+"/);
+    expect(section).not.toMatch(/id="(phishing-triage|llm-chatbot-pentest|crem-report-generator)"/);
+  });
+
+  it.each(HOMES)('%s: Habilidades fundidas dentro de #experiencia', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    const exp = html.slice(html.indexOf('id="experiencia"'), html.indexOf('id="casos"'));
+    expect(exp).toContain('class="job"');
+    expect(exp).toContain('class="skills" id="habilidades"');
   });
 
   it.each(HOMES)('%s: conserva #perfil con ajustes, #hero-status y el selector de CV', (rel) => {

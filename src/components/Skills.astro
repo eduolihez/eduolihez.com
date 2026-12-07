@@ -1,10 +1,8 @@
 ---
 /**
- * <Skills /> - Habilidades (#habilidades) como hoja de especimen: cuatro
- * columnas sobre la reticula (una en movil), cada una con su numero en mono,
- * la categoria en el titular condensado, las habilidades una por linea en
- * mono y el respaldo (caso, repositorio o pagina) al pie. Forma distinta a
- * las filas de casos y al indice de proyectos. Sin JS.
+ * <Skills /> - Habilidades como bloque (.skills, id #habilidades) dentro de
+ * Experiencia: titulo, subtitulo y una fila por categoria (nombre y lista).
+ * El respaldo (caso, repo o pagina) cierra cada fila. Sin JS.
  *
  * SEO/GEO: las habilidades estan todas en el HTML estatico. La lista tambien
  * viaja en el JSON-LD (Seo.astro) y en /llms.txt.
@@ -20,114 +18,30 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<section id="habilidades" class="skills-sec" aria-labelledby="habilidades-title">
-  <header class="sec-head">
-    <h2 id="habilidades-title" class="sec-title">{t('skills.title')}</h2>
-    <p class="sec-aside">{t('skills.subtitle')}</p>
-  </header>
-
-  <dl class="skills-sheet">
+<div class="skills" id="habilidades" aria-labelledby="habilidades-title">
+  <h3 class="skills__title" id="habilidades-title">{t('skills.title')}</h3>
+  <p class="sec__sub">{t('skills.subtitle')}</p>
+  <dl class="skills__list">
     {
       skillGroups.map((group) => (
-        <div class="skill-col">
-          <dt>
-            <span class="skill-cat">{pick(group.category, lang)}</span>
-          </dt>
+        <div>
+          <dt>{pick(group.category, lang)}</dt>
           <dd>
-            <ul class="skill-items">
-              {group.items.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
+            {group.items.join(' · ')}
             {group.refs && group.refs.length > 0 && (
-              <p class="skill-refs">
-                <span>{t('skills.evidence')}:</span>
-                {group.refs.map((ref, j) => (
-                  <>{j > 0 ? ', ' : ' '}<a href={skillRefHref(ref, lang)}>{ref.label}</a></>
-                ))}
-              </p>
+              <>
+                {' '}
+                <span class="skills__refs">
+                  {t('skills.evidence')}:
+                  {group.refs.map((ref, j) => (
+                    <>{j > 0 ? ', ' : ' '}<a href={skillRefHref(ref, lang)}>{ref.label}</a></>
+                  ))}
+                </span>
+              </>
             )}
           </dd>
         </div>
       ))
     }
   </dl>
-</section>
-
-<style>
-  .skills-sec {
-    position: relative;
-    padding: var(--sec-pad) var(--page-margin) 0;
-    scroll-margin-top: var(--header-h);
-  }
-  .skills-sec .sec-title {
-    font-size: min(var(--fs-sec), 160px);
-  }
-  .skills-sheet {
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    margin-top: clamp(40px, 5vw, 72px);
-    row-gap: 40px;
-  }
-  .skill-col {
-    grid-column: span 3;
-    display: flex;
-    flex-direction: column;
-    padding: 0 10px;
-  }
-  .skill-col dt {
-    display: grid;
-    gap: 10px;
-  }
-  .skill-cat {
-    font-family: var(--font-display);
-    font-size: clamp(26px, 2.4vw, 38px);
-    line-height: 0.95;
-    font-weight: 750;
-    font-stretch: 72%;
-    letter-spacing: -0.01em;
-    overflow-wrap: anywhere;
-  }
-  .skill-col dd {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-  }
-  .skill-items {
-    margin-top: 16px;
-  }
-  .skill-items li {
-    padding: 3px 0;
-    font-size: 16px;
-    color: var(--text-muted);
-  }
-  .skill-refs {
-    margin-top: auto;
-    padding-top: 18px;
-    font-size: 15px;
-    color: var(--text-muted);
-  }
-  .skill-refs a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .skill-refs a:hover {
-    color: var(--text);
-  }
-
-  @media (max-width: 1024px) and (min-width: 761px) {
-    .skill-col {
-      grid-column: span 6;
-    }
-  }
-  @media (max-width: 760px) {
-    .skills-sec .sec-title {
-      font-size: min(var(--fs-sec), 19vw);
-    }
-    .skill-col {
-      grid-column: 1 / -1;
-      padding: 0 8px;
-    }
-  }
-</style>
+</div>

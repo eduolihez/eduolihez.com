@@ -1,64 +1,64 @@
 ---
 /**
- * <CasesSection /> - Seccion «Casos» de la portada (#casos), boceto A: cabecera
- * numerada (el numero coincide con el de la navegacion), filas tipograficas a
- * todo el ancho (<CaseList />, insignia primero y abierto) y enlace al indice
- * completo. Sin JS.
+ * <CasesSection /> - Casos de la portada (#casos): solo los que no son
+ * proyectos con repositorio (el resultado de Dagram y el premio Dewi App); el
+ * resto ya sale en Proyectos. Dos columnas (ol.list.cols.cols--2) y enlace al
+ * indice completo. Datos: config.ts (cases) y i18n. Sin JS.
  */
 import type { Lang } from '../../i18n/ui';
 import { useTranslations } from '../../i18n/utils';
-import { CASES_PATHS } from '../../config';
-import CaseList from '../CaseList.astro';
+import { cases, CASES_PATHS } from '../../config';
+import { caseRow } from '../../lib/casesPage';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+
+const HOME_CASES = ['dagram-analista-ciberseguridad', 'dewi-app'] as const;
+const rows = HOME_CASES.map((id) => cases.find((c) => c.id === id))
+  .filter((c): c is NonNullable<typeof c> => c !== undefined)
+  .map((c) => {
+    const row = caseRow(c, lang);
+    // El puesto de Dagram se titula por su resultado; el premio, por su nombre.
+    const title = c.kind === 'experience' ? t('cases.homeDagram') : row.title;
+    const org = c.kind === 'award' ? row.issuer : c.issuer;
+    const first = row.sources[0];
+    return { ...row, title, org, first };
+  });
+const isExt = (href: string) => href.startsWith('https://');
 ---
 
-<section id="casos" class="cases-sec" aria-labelledby="casos-title">
-  <header class="sec-head">
-    <h2 id="casos-title" class="sec-title">{t('cases.title')}</h2>
-    <p class="sec-aside">{t('cases.subtitle')}</p>
+<section class="sec" id="casos" aria-labelledby="casos-title">
+  <header class="sec__head">
+    <h2 id="casos-title">{t('cases.title')}</h2>
+    <p class="sec__sub">{t('cases.subtitle')}</p>
   </header>
-  <div class="cases-sec__rows">
-    <CaseList lang={lang} />
-  </div>
-  <p class="cases-sec__more"><a href={CASES_PATHS[lang]}>{t('cases.all')}</a></p>
-</section>
 
-<style>
-  .cases-sec {
-    position: relative;
-    padding: var(--sec-pad) var(--page-margin) 0;
-    scroll-margin-top: var(--header-h);
-  }
-  .sec-head {
-    margin-bottom: 0;
-  }
-  .cases-sec__rows {
-    margin-top: clamp(32px, 4vw, 56px);
-  }
-  .cases-sec__more {
-    padding: 28px 10px 0;
-    text-align: right;
-  }
-  .cases-sec__more a {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    font-size: 15px;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  .cases-sec__more a:hover {
-    color: var(--accent);
-  }
-  @media (max-width: 760px) {
-    .cases-sec__more {
-      padding-inline: 8px;
-      text-align: left;
+  <ol class="list cols cols--2">
+    {
+      rows.map((row) => (
+        <li class="row" id={row.id}>
+          <p class="row__meta">
+            {t(`cases.kind.${row.kind}`)}
+            {row.org && <> · {row.org}</>}
+            {row.year && <> · <span class="data">{row.year}</span></>}
+          </p>
+          <h3 class="row__title">{row.title}</h3>
+          <p class="row__body">{row.result}</p>
+          {row.first && (
+            <p class="row__link">
+              <a href={row.first.href} {...(isExt(row.first.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                {t('cases.source')}: {row.first.label}
+                {isExt(row.first.href) && <span class="sr-only"> {t('cases.newTab')}</span>}
+              </a>
+            </p>
+          )}
+        </li>
+      ))
     }
-  }
-</style>
+  </ol>
+
+  <p class="sec__more"><a href={CASES_PATHS[lang]}>{t('cases.all')}</a></p>
+</section>

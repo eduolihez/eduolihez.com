@@ -112,7 +112,7 @@ export const ui = {
     'fig1.aria': 'Mirando la incertidumbre media basta revisar el 14,10 % del correo; con el desacuerdo por desviación hace falta el 22,62 %.',
 
     'contact.title': 'Contacto',
-    'contact.subtitle': 'No busco activamente, pero escucho ofertas de SOC y Blue Team en Barcelona (presencial o híbrido) o en remoto. Si encajan con crecer desde donde estoy, hablemos.',
+    'contact.subtitle': 'No busco activamente, pero escucho ofertas de SOC y Blue Team en Barcelona (presencial o híbrido) o en remoto. Si suponen un paso adelante respecto a donde estoy, hablemos.',
     'contact.name': 'Nombre',
     'contact.email': 'Email',
     'contact.subject': 'Asunto',
@@ -288,7 +288,7 @@ export const ui = {
     'fig1.aria': 'Looking at mean uncertainty you only need to review 14.10% of the mail; with disagreement by deviation it takes 22.62%.',
 
     'contact.title': 'Contact',
-    'contact.subtitle': "I'm not actively looking, but I listen to SOC and Blue Team offers in Barcelona (on-site or hybrid) or remote. If it means growing from where I am, let's talk.",
+    'contact.subtitle': "I'm not actively looking, but I listen to SOC and Blue Team offers in Barcelona (on-site or hybrid) or remote. If it's a step up from where I am, let's talk.",
     'contact.name': 'Name',
     'contact.email': 'Email',
     'contact.subject': 'Subject',
@@ -462,7 +462,7 @@ export const ui = {
     'fig1.aria': "Mirant la incertesa mitjana n'hi ha prou de revisar el 14,10 % del correu; amb el desacord per desviació cal el 22,62 %.",
 
     'contact.title': 'Contacte',
-    'contact.subtitle': "No busco activament, però escolto ofertes de SOC i Blue Team a Barcelona (presencial o híbrid) o en remot. Si encaixen amb créixer des d'on soc, en parlem.",
+    'contact.subtitle': "No busco activament, però escolto ofertes de SOC i Blue Team a Barcelona (presencial o híbrid) o en remot. Si suposen un pas endavant respecte d'on soc, en parlem.",
     'contact.name': 'Nom',
     'contact.email': 'Email',
     'contact.subject': 'Assumpte',

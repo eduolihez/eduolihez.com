@@ -1,11 +1,13 @@
-<p>Cuando salió Log4Shell, en diciembre de 2021, la pregunta de casi todas las empresas fue la misma: "¿lo tenemos?". Muchas tardaron días en responderla porque la librería venía dentro de otros productos.</p>
+<p>Cuando salió Log4Shell, en diciembre de 2021, la pregunta de casi todas las empresas fue la misma: "¿lo tenemos?". Muchas tardaron días en responderla porque la librería venía dentro de otros productos. Nadie la había instalado a propósito, así que nadie la tenía apuntada.</p>
 <h2>Qué es un SBOM</h2>
-<p>Un SBOM (Software Bill of Materials) es la lista de componentes de un software: librerías, versiones y de dónde vienen. Formatos habituales: SPDX y CycloneDX.</p>
+<p>Un SBOM (Software Bill of Materials) es la lista de componentes de un software: librerías, versiones y de dónde vienen. Formatos habituales: SPDX y CycloneDX. Ambos son formatos legibles por máquinas, así que se pueden cruzar con bases de vulnerabilidades sin copiar nada a mano.</p>
+<p>Una entrada útil suele llevar el nombre del componente, su versión, quién lo suministra y de qué otro componente depende. Con eso ya puedes contestar "¿tenemos la versión afectada?" sin abrir cada producto.</p>
+<p>Un SBOM es una foto del momento en que se generó. Si no se regenera, se queda viejo igual que un inventario en una hoja de cálculo que nadie toca.</p>
 <h2>Para qué le sirve a una pyme</h2>
 <ul>
-<li><strong>Si desarrollas</strong>: generar el SBOM de tu producto en cada build y vigilar sus dependencias. Hay herramientas gratuitas que lo hacen en el CI, igual que se buscan <a href="/blog/post/secretos-en-repositorios-como-se-filtran-y-como-evitarlo/">secretos en el repositorio</a>.</li>
-<li><strong>Si compras software</strong>: pedir el SBOM a tus proveedores críticos, sobre todo si tienes requisitos de NIS2.</li>
-<li><strong>Siempre</strong>: un inventario de qué software y versiones tienes instalado, aunque sea una hoja de cálculo.</li>
+<li><strong>Si desarrollas</strong>: generar el SBOM de tu producto en cada build y vigilar sus dependencias. Hay herramientas gratuitas que lo hacen en el CI, igual que se buscan <a href="/blog/post/secretos-en-repositorios-como-se-filtran-y-como-evitarlo/">secretos en el repositorio</a>. Syft y Trivy son dos ejemplos que generan SPDX y CycloneDX. Guarda el SBOM como artefacto de cada versión publicada, para poder consultar qué llevaba la de hace seis meses.</li>
+<li><strong>Si compras software</strong>: pedir el SBOM a tus proveedores críticos, sobre todo si tienes requisitos de NIS2. Si no lo tienen, la respuesta también te dice algo sobre cómo gestionan sus dependencias. Anota quién te lo ha dado y quién no.</li>
+<li><strong>Siempre</strong>: un inventario de qué software y versiones tienes instalado, aunque sea una hoja de cálculo. Para la mayoría de pymes, que no desarrollan nada, esto es lo único que importa de verdad.</li>
 </ul>
 <h2>Empezar sin complicarse</h2>
 <ol>
@@ -13,3 +15,18 @@
 <li>Si desarrollas, generar SBOM automáticamente.</li>
 <li>Cruzarlo con avisos de vulnerabilidades explotadas (<a href="/blog/post/vigilar-el-catalogo-kev-de-cisa-sin-servidor/">catálogo KEV</a>).</li>
 </ol>
+<p>Una hoja con cuatro columnas basta para el primer paso: equipo, programa, versión y responsable. Pon una fecha de revisión y no intentes llegar a cada librería interna el primer día.</p>
+<p>Si es la primera vez, haz una prueba con un único proyecto propio. Genera su SBOM, ábrelo y busca algo que sepas que usa. Comprobar que aparece te da confianza en la herramienta antes de montarla para todo lo demás.</p>
+<h2>Un ejemplo de cómo se usa</h2>
+<p>Sale un aviso sobre una librería muy extendida. Sin inventario, empiezas a preguntar producto por producto. Con SBOM e inventario buscas el nombre del componente en tus listas y en un par de minutos sabes qué productos lo llevan y quién es el responsable de cada uno.</p>
+<p>Si hay coincidencias, priorizas como con cualquier otra vulnerabilidad: ¿está explotada?, ¿es accesible desde fuera?, ¿hay parche? El SBOM no arregla nada. Te dice dónde mirar, que ya es mucho cuando hay prisa.</p>
+<p>Esto encaja con el <a href="/blog/post/gestion-de-parches-en-una-pyme-un-proceso-mensual/">proceso mensual de parches</a>: el inventario es la primera pieza de los dos.</p>
+<p>Para un negocio sin equipo de desarrollo, la parte de proveedores es la que cambia las cosas. Incluye el SBOM como petición en el contrato o en el cuestionario de seguridad que ya les envías, y revisa lo que te devuelvan una vez al año.</p>
+<p>Para los equipos de usuario, el inventario también sirve para algo muy simple: detectar programas que nadie recuerda haber instalado, versiones antiguas y software sin soporte. Es el mismo punto de partida que el parcheo.</p>
+<h2>Errores frecuentes</h2>
+<ul>
+<li>Generar el SBOM una vez y no volver a mirarlo.</li>
+<li>Pedirlo a los proveedores sin decidir quién lo va a leer.</li>
+<li>Contar solo lo que instalas tú y olvidar plugins, extensiones y componentes que vienen dentro de otros productos.</li>
+<li>Pensar que un SBOM es un informe de vulnerabilidades. Es la lista de ingredientes; las vulnerabilidades las cruzas aparte.</li>
+</ul>

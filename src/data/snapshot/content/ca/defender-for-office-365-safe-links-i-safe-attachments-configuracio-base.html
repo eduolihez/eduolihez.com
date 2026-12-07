@@ -3,13 +3,29 @@
 <li><strong>Safe Links</strong> comprova els enllaços en el moment del clic, no només quan arriba el correu.</li>
 <li><strong>Safe Attachments</strong> obre els adjunts en un entorn aïllat abans de lliurar-los.</li>
 </ul>
+<p>Les dues es controlen amb polítiques. El primer és saber què tens ja aplicat: la política predefinida Built-in protection dona Safe Links i Safe Attachments a tots els destinataris per defecte, tret dels que excloguis o dels que estiguin en una altra política. Les predefinides Estàndard i Estricta, en canvi, no s'apliquen a ningú fins que les actives i tries usuaris.</p>
 <h2>La meva configuració base</h2>
 <ol>
-<li><strong>Comença per les polítiques de seguretat predefinides</strong> (Estàndard o Estricta). Són plantilles amb els ajustos que recomana Microsoft, les manté el servei i gairebé cap es pot canviar. Estricta és més agressiva. És la manera més ràpida de no deixar forats.</li>
+<li><strong>Comença per les polítiques de seguretat predefinides</strong> (Estàndard o Estricta). Són plantilles amb els ajustos que recomana Microsoft, les manté el servei i gairebé cap es pot canviar. Estricta és més agressiva. És la manera més ràpida de no deixar forats. S'activen al portal de Defender, a la pàgina de polítiques de seguretat predefinides. En una pime jo posaria Estàndard per a tothom i Estricta per a direcció, finances i administradors.</li>
 <li>Aplica Safe Links també a <strong>Teams i a les apps d'Office</strong>, no només al correu.</li>
 <li><strong>No permetis</strong> que l'usuari continuï cap a la URL original si es bloqueja.</li>
 <li>A Safe Attachments, l'acció de bloquejar per al maliciós.</li>
 <li>Revisa les <strong>excepcions</strong>: un domini "de confiança" exclòs és la porta que farà servir l'atacant.</li>
 </ol>
+<p>Safe Attachments té quatre accions. Aquesta taula resumeix les tres que faràs servir:</p>
+<table>
+<thead>
+<tr><th>Acció</th><th>Què fa</th><th>Quan fer-la servir</th></tr>
+</thead>
+<tbody>
+<tr><td>Monitor</td><td>Lliura el missatge i segueix què passa amb les amenaces detectades</td><td>Per observar abans de bloquejar</td></tr>
+<tr><td>Block</td><td>No lliura el missatge i el deixa en quarantena</td><td>És l'acció per defecte i la recomanada a Estàndard i Estricta</td></tr>
+<tr><td>Dynamic Delivery</td><td>Lliura el missatge ja i substitueix l'adjunt per un marcador fins que acabi l'anàlisi</td><td>Quan el retard del correu molesta molt</td></tr>
+</tbody>
+</table>
+<p>Block pot endarrerir una mica els missatges amb adjunt mentre s'analitzen. Microsoft indica que l'anàlisi sol acabar en uns 15 minuts. Avisa els usuaris: un correu amb factura que triga a arribar és normal, i és millor que ho sàpiguen que no pas que et truquin.</p>
+<p>Un exemple per revisar les excepcions: obre cada política personalitzada i llegeix la llista d'usuaris, grups i dominis exclosos. Cada línia hauria de tenir un motiu escrit i una data per tornar-hi a mirar. Si no recordes per què és allà, treu-la i observa si hi ha queixes.</p>
+<p>Per comprovar que funciona, envia't a tu mateix un correu amb un enllaç de prova i mira al portal de Defender què registra la detecció. Després revisa la quarantena un cop per setmana al principi: per defecte, els missatges bloquejats per Safe Attachments només els gestionen els administradors i els usuaris no poden alliberar un adjunt maliciós pel seu compte, només demanar que l'alliberin. Decideix qui atén aquestes peticions i en quant de temps.</p>
 <h2>El que no fa</h2>
 <p>No substitueix <a href="/ca/blog/post/spf-dkim-i-dmarc-de-p-none-a-p-reject/">SPF, DKIM i DMARC</a> ni ensenyar la gent a desconfiar. I no detecta el frau sense enllaç ni adjunt, com el <a href="/ca/blog/post/business-email-compromise-senyals-a-microsoft-365/">BEC</a>.</p>
+<p>Tampoc t'avisa de tot el que passa després del clic: si algú introdueix la seva contrasenya en una web que encara no estava marcada, Safe Links no ho sabrà. Per això compensa combinar-ho amb una autenticació resistent al phishing i amb alertes als inicis de sessió. Els ajustos recomanats i les diferències entre perfils són a la documentació oficial sobre <a href="https://learn.microsoft.com/defender-office-365/preset-security-policies">polítiques de seguretat predefinides</a>.</p>

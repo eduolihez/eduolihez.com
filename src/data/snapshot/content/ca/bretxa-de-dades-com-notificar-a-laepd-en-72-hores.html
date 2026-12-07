@@ -1,16 +1,28 @@
-<p>El RGPD (art. 33) obliga el responsable del tractament a notificar a l'autoritat una bretxa de dades personals, tret que sigui improbable que suposi un risc per a les persones, <strong>sense dilació i, si és possible, en 72 hores</strong> des que en té constància.</p>
+<p>El RGPD (art. 33) obliga el responsable del tractament a notificar a l'autoritat una bretxa de dades personals, tret que sigui improbable que suposi un risc per a les persones, <strong>sense dilació i, si és possible, en 72 hores</strong> des que en té constància. Si passes de les 72 hores, la notificació ha d'explicar el motiu del retard. Millor arribar tard i explicat que no arribar.</p>
 <h2>Què compta com a bretxa</h2>
-<p>Pèrdua, accés o difusió no autoritzats de dades personals: un portàtil robat sense xifrar, un ransomware, un correu enviat a qui no era. El que cal fer en les primeres hores: <a href="/ca/blog/post/ransomware-que-fer-en-les-primeres-24-hores/">Ransomware: primeres 24 hores</a>.</p>
+<p>Pèrdua, accés o difusió no autoritzats de dades personals: un portàtil robat sense xifrar, un ransomware, un correu enviat a qui no era. El que cal fer les primeres hores: <a href="/ca/blog/post/ransomware-que-fer-en-les-primeres-24-hores/">Ransomware: primeres 24 hores</a>.</p>
+<p>L'RGPD parla de confidencialitat, integritat i disponibilitat. Una bretxa inclou veure dades que no calia veure, però també perdre'n l'accés (el ransomware que xifra els teus fitxers) o que es modifiquin sense autorització. I si l'incident el pateix un encarregat del tractament, com el teu proveïdor d'allotjament o de nòmines, t'ha d'avisar sense dilació. Per a tu el rellotge comença quan ho saps, però convé que els contractes amb proveïdors ho deixin clar.</p>
 <h2>Passos</h2>
 <ol>
-<li><strong>Anota l'hora</strong> en què te'n vas assabentar. Aquí comença el rellotge, i les 72 hores inclouen festius i caps de setmana.</li>
-<li><strong>Conté i avalua</strong>: quines dades, de quantes persones, quin risc. L'AEPD ofereix l'eina <strong>Asesora Brecha</strong> per decidir si cal notificar.</li>
+<li><strong>Apunta l'hora</strong> en què t'ho vas assabentar. Aquí comença el rellotge, i les 72 hores inclouen festius i caps de setmana.</li>
+<li><strong>Conté i avalua</strong>: quines dades, de quantes persones, quin risc. L'AEPD ofereix l'eina <strong>Asesora Brecha</strong> per decidir si cal notificar. Guarda les evidències des del primer moment (<a href="/ca/blog/post/evidencies-i-cadena-de-custodia-en-un-incident-per-a-no-forenses/">evidències i cadena de custòdia</a>) i no esborris res per "netejar".</li>
 <li><strong>Decideix si notifiques.</strong> Si hi ha risc per a les persones, sí. Si dubtes, notifica.</li>
 <li><strong>Notifica pel formulari de la seu electrònica de l'AEPD.</strong> Permet enviar una notificació inicial i després una de <strong>modificació</strong> quan tinguis més dades, així que no esperis a tenir-ho tot per complir el termini.</li>
-<li><strong>Avisa els afectats sense dilació si el risc és alt</strong> (art. 34). L'eina <strong>Comunica-Brecha RGPD</strong> ajuda a decidir-ho.</li>
+<li><strong>Avisa els afectats sense dilació si el risc és alt</strong> (art. 34). L'eina <strong>Comunica-Brecha RGPD</strong> ajuda a decidir-ho. L'avís ha de ser en llenguatge clar: què ha passat, quines conseqüències pot tenir i què poden fer ells.</li>
 <li><strong>Registra la bretxa</strong> encara que no la notifiquis, amb el que va passar i el que vas decidir.</li>
 </ol>
 <p>Si l'AEPD necessita més informació, escriurà per la Dirección Electrónica Habilitada: revisa-la.</p>
 <p>Font: <a href="https://www.aepd.es/derechos-y-deberes/cumple-tus-deberes/medidas-de-cumplimiento/brechas-de-datos-personales-notificacion">AEPD, notificació de bretxes</a>.</p>
 <h2>Què explicar</h2>
 <p>Naturalesa de la bretxa, categories i nombre aproximat d'afectats, conseqüències probables i mesures preses.</p>
+<p>L'RGPD hi afegeix el contacte de qui pugui donar més informació, que sol ser el delegat de protecció de dades si en tens un. Si no tens totes les dades a les 72 hores, l'article 33 permet facilitar la informació per fases.</p>
+<h3>Un exemple per ordenar el cap</h3>
+<p>Imagina que es perd un portàtil sense xifrar amb un full de càlcul de clients. Apuntes l'hora en què t'avisen. Preguntes què contenia, quantes persones hi surten i si hi havia dades delicades (salut, DNI, comptes bancaris). Amb això valores el risc. Si creus que pot perjudicar aquestes persones, notifiques a l'AEPD amb el que tinguis i ho completes després. Si el risc és alt, avises també els afectats. I en qualsevol cas ho deixes registrat, amb el teu raonament.</p>
+<h3>Preparació prèvia</h3>
+<ul>
+<li>Un nom i un telèfon de qui decideix si es notifica.</li>
+<li>Una plantilla del registre de bretxes, amb hora de coneixement, dades afectades, decisió i motius.</li>
+<li>L'accés a la seu electrònica de l'AEPD i a la Dirección Electrónica Habilitada provat d'avantmà. És millor descobrir que el certificat ha caducat abans de la bretxa que durant.</li>
+<li>Xifratge en portàtils i mòbils: si les dades estaven xifrades de manera que ningú no les pugui llegir, el risc baixa i l'RGPD ho contempla com a excepció a l'avís als afectats.</li>
+</ul>
+<p>Si l'origen és un compte de Microsoft 365 compromès, mira el <a href="/ca/blog/post/compte-de-microsoft-365-compromes-playbook-de-resposta/">playbook de resposta</a>: et dirà quines dades van poder sortir.</p>

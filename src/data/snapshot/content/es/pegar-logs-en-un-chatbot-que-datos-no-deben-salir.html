@@ -1,4 +1,4 @@
-<p>Pegar un log en un chatbot para que te lo explique es tentador y muchas veces útil. El problema es lo que va dentro del log.</p>
+<p>Pegar un log en un chatbot para que te lo explique es tentador y muchas veces útil. Ahorra tiempo cuando una línea no te cuadra o cuando un formato te resulta nuevo. El problema es lo que va dentro del log, porque en el momento de pegar lo has olvidado.</p>
 <h2>Lo que suele ir dentro sin que te des cuenta</h2>
 <ul>
 <li>Nombres de usuario, correos y direcciones IP internas.</li>
@@ -6,13 +6,32 @@
 <li>Tokens, cookies o claves en una URL o una cabecera.</li>
 <li>Datos de clientes en el asunto de un correo o en una ruta de fichero.</li>
 </ul>
+<p>Los dos últimos son los que más se escapan. Una URL con un parámetro <code>token=</code> o una ruta como <code>\\servidor\clientes\NombreDelCliente\factura.pdf</code> parecen texto inocente, pero cuentan mucho de tu empresa. Y un log de proxy o de servidor web guarda las URL completas, con su parte de consulta.</p>
+<p>Una vez que el texto sale de tu equipo, ya no controlas dónde se guarda, quién lo revisa ni si se usa para algo más. Eso depende de las condiciones de cada servicio, y las condiciones de una cuenta personal no son las de una cuenta de empresa.</p>
 <h2>Mi regla</h2>
 <ol>
-<li><strong>Usa solo herramientas aprobadas</strong> por tu empresa, con contrato y condiciones de tratamiento de datos.</li>
+<li><strong>Usa solo herramientas aprobadas</strong> por tu empresa, con contrato y condiciones de tratamiento de datos. Si no sabes cuáles son, pregunta antes de pegar nada. Si no hay ninguna aprobada, la respuesta es que no pegas.</li>
 <li><strong>Anonimiza antes de pegar</strong>: sustituye usuarios, IP y nombres por etiquetas. Un script local lo hace en segundos.</li>
-<li><strong>Nunca secretos</strong>: si hay un token, revócalo aunque lo borres del texto.</li>
+<li><strong>Nunca secretos</strong>: si hay un token, revócalo aunque lo borres del texto. Lo que ya has pegado ya no lo puedes recuperar.</li>
 <li><strong>Prefiere hashes e indicadores</strong> a extractos con datos personales.</li>
 </ol>
+<h3>Cómo anonimizar en local</h3>
+<p>Lo importante es que la sustitución sea coherente: el mismo usuario siempre con la misma etiqueta. Así el chatbot sigue pudiendo seguir la historia (quién hizo qué y en qué orden) sin saber quién es. Una forma de hacerlo:</p>
+<ul>
+<li>Sustituye cada IP interna por <code>IP-1</code>, <code>IP-2</code>… y guarda la tabla de equivalencias en un fichero local que no se comparte.</li>
+<li>Haz lo mismo con usuarios, correos y nombres de equipo.</li>
+<li>Recorta el log: pega solo las líneas que necesitas, no el fichero entero.</li>
+<li>Relee el resultado antes de enviarlo, buscando a mano cadenas como <code>token</code>, <code>password</code>, <code>key</code> o <code>Authorization</code>.</li>
+</ul>
+<p>Si tienes que repetirlo a menudo, vale la pena escribir un pequeño script que haga las sustituciones y guarde la tabla. Es el mismo tipo de trabajo que cuento en <a href="/blog/post/secretos-en-repositorios-como-se-filtran-y-como-evitarlo/">secretos en repositorios</a>: lo que no está en el texto no se puede filtrar.</p>
+<h2>Errores frecuentes</h2>
+<ul>
+<li>Pensar que borrar el token del texto basta. Si ya lo has enviado, trátalo como expuesto.</li>
+<li>Anonimizar el nombre de usuario pero dejar el correo completo en otra línea.</li>
+<li>Pegar una captura de pantalla: el texto de una imagen también cuenta como dato compartido.</li>
+<li>Usar una cuenta personal del chatbot para una duda del trabajo porque es más cómodo.</li>
+</ul>
 <h2>Y si ya ha pasado</h2>
 <p>Comprueba qué se compartió, revoca credenciales expuestas y avisa a quien corresponda. Si hay datos personales, puede ser una brecha que haya que notificar: mira <a href="/blog/post/brecha-de-datos-como-notificar-a-la-aepd-en-72-horas/">cómo notificar a la AEPD en 72 horas</a>.</p>
+<p>Un orden razonable: primero las credenciales (revocar y rotar), después anotar qué texto se envió y cuándo, y por último avisar a tu responsable de seguridad o al delegado de protección de datos. No esperes a tener todo claro para avisar: cuanto antes lo sepan, más opciones hay.</p>
 <p>Más sobre lo que la IA sí y no hace en un SOC: <a href="/blog/post/ia-en-el-soc-que-automatiza-hoy-y-que-sigue-siendo-humano/">IA en el SOC</a>.</p>

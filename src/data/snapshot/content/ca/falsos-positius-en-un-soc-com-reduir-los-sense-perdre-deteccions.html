@@ -1,18 +1,30 @@
-<p>Un fals positiu és una alerta que salta sense que hi hagi atac. El problema no és un, és que siguin el 80 % de la teva cua: acabes ignorant la que importa.</p>
+<p>Un fals positiu és una alerta que salta sense que hi hagi atac. El problema no és un, és que siguin el 80 % de la teva cua: acabes ignorant la que importa. Reduir-los no és un projecte que es fa un cop i s'oblida. És manteniment continu, com netejar el filtre d'una màquina.</p>
 <h2>Per què passen</h2>
 <ul>
 <li>Regles genèriques que no coneixen el teu entorn (un admin que viatja, un script de còpia de seguretat, un escàner propi).</li>
 <li>Llindars posats a ull i mai revisats.</li>
 <li>Alertes duplicades: diverses eines avisant del mateix.</li>
 </ul>
+<p>Darrere de gairebé tots hi ha la mateixa causa: la regla no sap què és normal a la teva organització. Per això la solució poques vegades és apagar-la. El normal és ensenyar-li context: qui és l'usuari, quin host és, què fa a aquella hora. Si encara no tens clar quina eina recull i correlaciona tot això, mira <a href="/ca/blog/post/que-es-un-siem-i-com-triar-ne-un-per-a-una-pime/">Què és un SIEM i com triar-ne un per a una pime</a>.</p>
+<p>Un últim origen que s'oblida: els canvis de la mateixa empresa. Una migració, un programari nou o un canvi de proveïdor generen alertes noves d'un dia per l'altre. Pregunta a TI què canvia abans que canviï.</p>
 <h2>Què faig, per ordre</h2>
 <ol>
-<li><strong>Mesura abans de tocar.</strong> Compta quines regles generen més alertes i quantes acaben tancades com a "no maliciós". Amb deu regles sol haver-hi el gruix.</li>
-<li><strong>Documenta el motiu del tancament.</strong> "FP: tasca programada de la còpia de seguretat" val or d'aquí a tres mesos.</li>
-<li><strong>Exclou amb precisió, no amb brotxa.</strong> Excloure un usuari, un host i una ruta concrets és una excepció. Excloure una carpeta sencera és un forat.</li>
-<li><strong>Afegeix context a la regla</strong>, no només excepcions: exigir dos senyals junts en lloc d'un sol sol baixar el soroll a la meitat sense perdre cobertura.</li>
-<li><strong>Revisa les excepcions</strong> cada trimestre. El que era legítim pot deixar de ser-ho.</li>
+<li><strong>Mesura abans de tocar.</strong> Compta quines regles generen més alertes i quantes acaben tancades com a "no maliciós". Amb deu regles sol haver-hi el gruix. Comença per aquestes i deixa la resta per més endavant. Amb un full de càlcul amb la regla, el nombre d'alertes i el nombre de tancaments com a fals positiu ja pots començar.</li>
+<li><strong>Documenta el motiu del tancament.</strong> "FP: tasca programada de la còpia de seguretat" val or d'aquí a tres mesos. Fes servir sempre les mateixes etiquetes de motiu per poder comptar-les després.</li>
+<li><strong>Exclou amb precisió, no amb brotxa.</strong> Excloure un usuari, un host i una ruta concrets és una excepció. Excloure una carpeta sencera és un forat. Anota qui ha demanat l'excepció i per què.</li>
+<li><strong>Afegeix context a la regla</strong>, no només excepcions: exigir dos senyals junts en lloc d'un de sol sol baixar el soroll a la meitat sense perdre cobertura.</li>
+<li><strong>Revisa les excepcions</strong> cada trimestre. El que era legítim pot deixar de ser-ho: l'script es reescriu, l'equip canvia de propietari, el proveïdor deixa d'existir.</li>
 </ol>
+<h3>Un exemple amb una regla d'inici de sessió</h3>
+<p>Imagina una regla que avisa quan algú entra des d'un país nou. Salta cada cop que un comercial viatja. En lloc d'excloure l'usuari, pots demanar un segon senyal: país nou i a més un dispositiu que no s'havia vist mai, o país nou i un error de MFA just abans. L'alerta del comercial que viatja amb el seu portàtil de sempre desapareix. La de l'atacant que entra amb un equip desconegut continua aquí. Després d'ajustar, vigila una setmana el volum i els tancaments per comprovar que el canvi ha fet el que esperaves.</p>
 <h2>Compte amb l'altre error</h2>
 <p>Baixar soroll a cegues crea falsos negatius, que són pitjors. Si dubtes, deixa l'alerta i baixa'n la prioritat en lloc d'apagar-la. I prova la regla amb un cas real abans de tancar-la.</p>
+<p>Abans de donar per bona una exclusió, fes-te tres preguntes:</p>
+<ul>
+<li>Quin atac deixaria de veure amb aquesta excepció?</li>
+<li>Pot un atacant imitar el que estic excloent (mateix nom de fitxer, mateixa ruta)?</li>
+<li>Qui la revisarà i quan?</li>
+</ul>
+<p>Si no saps respondre la segona, l'excepció és massa àmplia. Una ruta on pot escriure qualsevol usuari és un mal candidat per excloure, perquè l'atacant també hi pot escriure.</p>
+<p>Per últim, lliga la feina a la tècnica que cobreix la regla. Saber què detecta cada una et diu què perds si la toques, i per això serveix <a href="/ca/blog/post/mitre-attack-per-a-analistes-junior-com-fer-lo-servir-de-debo/">MITRE ATT&amp;CK per a analistes junior</a>.</p>
 <p>Per saber en quin ordre mirar el que queda, mira <a href="/ca/blog/post/triatge-alertes-en-un-soc-en-quin-ordre-mirar/">Triatge d'alertes en un SOC</a>.</p>

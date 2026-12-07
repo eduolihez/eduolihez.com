@@ -1,18 +1,35 @@
-<p>Per a un lloc júnior, un portfoli pesa de vegades més que el títol: demostra que saps fer alguna cosa i que saps explicar-la. Jo vaig passar de <a href="/ca/blog/post/de-suport-tecnic-a-soc-el-que-va-canviar-no-va-ser-el-lloc/">suport tècnic a SOC</a> i el que més em va ajudar va ser tenir coses per ensenyar.</p>
+<p>Per a un lloc júnior, un portfoli pesa de vegades més que el títol: demostra que saps fer alguna cosa i que saps explicar-la. Jo vaig passar de <a href="/ca/blog/post/de-suport-tecnic-a-soc-el-que-va-canviar-no-va-ser-el-lloc/">suport tècnic a SOC</a> i el que més em va ajudar va ser tenir coses per ensenyar. Qui revisa portfolis sol tenir poc temps, així que cada peça ha d'ensenyar alguna cosa concreta.</p>
 <h2>Què sí</h2>
 <ul>
-<li><strong>Un laboratori documentat</strong>: què vas muntar, què vas atacar al teu entorn aïllat, què vas detectar i quina regla vas escriure.</li>
-<li><strong>Investigacions escrites</strong> de casos públics o de reptes tipus CTF defensiu, amb les teves conclusions.</li>
-<li><strong>Petites eines</strong> que resolen alguna cosa real (un script d'enriquiment, un informe automàtic) amb un README clar.</li>
-<li><strong>Consultes de detecció</strong> comentades: què cerquen i per què.</li>
-<li><strong>Un blog</strong>: escriure obliga a entendre.</li>
+<li><strong>Un laboratori documentat</strong>: què vas muntar, què vas atacar al teu entorn aïllat, què vas detectar i quina regla vas escriure. Inclou captures del resultat i els passos per repetir-lo.</li>
+<li><strong>Investigacions escrites</strong> de casos públics o de reptes tipus CTF defensiu, amb les teves conclusions. Separa el que has observat del que suposes.</li>
+<li><strong>Petites eines</strong> que resolen alguna cosa real (un script d'enriquiment, un informe automàtic) amb un README clar. Amb tres apartats val: què fa, com s'instal·la i un exemple de sortida.</li>
+<li><strong>Consultes de detecció</strong> comentades: què cerquen i per què. Afegeix també quan poden donar falsos positius i com els reduiries.</li>
+<li><strong>Un blog</strong>: escriure obliga a entendre. Una entrada curta i ben raonada val més que deu copiades d'un tutorial.</li>
 </ul>
+<p>Un exemple de bona peça: una consulta KQL que detecta un comportament concret, amb la hipòtesi a dalt, la consulta comentada línia a línia, els falsos positius que esperes i què faries amb un resultat. Costa una tarda i es llegeix en dos minuts.</p>
+<p>Si no tens experiència laboral en un SOC, el laboratori és el teu millor argument. Mostra iniciativa, mètode i que saps documentar, que és bona part de la feina.</p>
 <h2>Què no</h2>
 <ul>
 <li>Res de clients, de la teva empresa actual ni de dades reals. Ni anonimitzat a mitges.</li>
 <li>Eines ofensives sense context ni autorització.</li>
 <li>Vint repositoris buits o forks sense canvis.</li>
 <li>Certificats en lloc de feina. Les <a href="/ca/blog/post/certificacions-per-comencar-com-a-analista-soc-quines-valen-la-pena/">certificacions</a> sumen, però no substitueixen.</li>
+<li>Captures amb IP, noms d'usuari o dominis reals que no siguin teus. Revisa cada imatge abans de pujar-la, i les metadades també.</li>
 </ul>
 <h2>Com presentar-ho</h2>
 <p>Una pàgina amb 3-5 projectes, cadascun amb: problema, què has fet, resultat i què has après. La resta, enllaçat.</p>
+<p>Una fitxa per projecte pot seguir aquesta plantilla:</p>
+<ol>
+<li>Una frase amb el problema i l'entorn (un laboratori propi, un repte públic).</li>
+<li>Què has fet, en passos que algú pugui repetir.</li>
+<li>Quin resultat has obtingut: què has detectat, què has automatitzat.</li>
+<li>Què faries diferent si ho repetissis.</li>
+</ol>
+<p>Ordena els projectes per allò que més s'assembli al lloc al qual aspires. Si busques un SOC, posa a dalt la detecció i la investigació. Si el lloc és més d'administració, a dalt l'automatització.</p>
+<p>Un últim filtre abans de publicar: llegeix-ho com si fossis qui t'entrevista i pregunta't què et preguntaria. Si no saps respondre alguna cosa del teu propi portfoli, treu-ho o estudia-ho abans d'enviar-lo.</p>
+<p>Cuida la forma: ortografia, captures llegibles i un índex clar. Un portfoli descuidat fa dubtar de com escriuràs un informe d'incident. Publica en un lloc que puguis mantenir, sigui un repositori amb README o un blog senzill, i revisa els enllaços de tant en tant.</p>
+<p>I evita el farciment. Tres projectes que s'entenen valen més que dotze que obliguen a desxifrar el codi. Cada README hauria de respondre a qui arriba sense context: què és això, per a què serveix i com ho provo.</p>
+<p>Si participes en reptes o laboratoris públics, enllaça el teu perfil, però acompanya'l d'una explicació pròpia de què has après. Un rànquing sense text no explica com penses.</p>
+<h2>Per on començar</h2>
+<p>No cal tenir els cinc tipus de peça. Jo començaria per un laboratori petit que acabis i documentis, i una consulta de detecció ben comentada. Amb això ja tens un projecte complet i alguna cosa per ensenyar en una entrevista. La resta es va sumant amb el temps.</p>

@@ -1,18 +1,30 @@
-<p>Un falso positivo es una alerta que salta sin que haya ataque. El problema no es uno, es que sean el 80 % de tu cola: acabas ignorando la que importa.</p>
+<p>Un falso positivo es una alerta que salta sin que haya ataque. El problema no es uno, es que sean el 80 % de tu cola: acabas ignorando la que importa. Reducirlos no es un proyecto que se hace una vez y se olvida. Es mantenimiento continuo, como limpiar el filtro de una máquina.</p>
 <h2>Por qué ocurren</h2>
 <ul>
 <li>Reglas genéricas que no conocen tu entorno (un admin que viaja, un script de backup, un escáner propio).</li>
 <li>Umbrales puestos a ojo y nunca revisados.</li>
 <li>Alertas duplicadas: varias herramientas avisando de lo mismo.</li>
 </ul>
+<p>Detrás de casi todos hay la misma causa: la regla no sabe qué es normal en tu organización. Por eso la solución rara vez es apagarla. Lo normal es enseñarle contexto: quién es el usuario, qué host es, qué hace a esa hora. Si aún no tienes claro qué herramienta recoge y correlaciona todo esto, mira <a href="/blog/post/que-es-un-siem-y-como-elegir-uno-para-una-pyme/">Qué es un SIEM y cómo elegir uno para una pyme</a>.</p>
+<p>Un último origen que se olvida: los cambios de la propia empresa. Una migración, un software nuevo o un cambio de proveedor generan alertas nuevas de un día para otro. Pregunta a TI qué cambia antes de que cambie.</p>
 <h2>Qué hago, en orden</h2>
 <ol>
-<li><strong>Mide antes de tocar.</strong> Cuenta qué reglas generan más alertas y cuántas acaban cerradas como "no malicioso". Con diez reglas suele estar el grueso.</li>
-<li><strong>Documenta el motivo del cierre.</strong> "FP: tarea programada del backup" vale oro dentro de tres meses.</li>
-<li><strong>Excluye con precisión, no con brocha.</strong> Excluir un usuario, un host y una ruta concretos es una excepción. Excluir una carpeta entera es un agujero.</li>
+<li><strong>Mide antes de tocar.</strong> Cuenta qué reglas generan más alertas y cuántas acaban cerradas como "no malicioso". Con diez reglas suele estar el grueso. Empieza por esas y deja el resto para más adelante. Una hoja de cálculo con regla, número de alertas y número de cierres como falso positivo basta para empezar.</li>
+<li><strong>Documenta el motivo del cierre.</strong> "FP: tarea programada del backup" vale oro dentro de tres meses. Usa siempre las mismas etiquetas de motivo para poder contarlas después.</li>
+<li><strong>Excluye con precisión, no con brocha.</strong> Excluir un usuario, un host y una ruta concretos es una excepción. Excluir una carpeta entera es un agujero. Apunta quién pidió la excepción y por qué.</li>
 <li><strong>Añade contexto a la regla</strong>, no solo excepciones: exigir dos señales juntas en lugar de una suele bajar el ruido a la mitad sin perder cobertura.</li>
-<li><strong>Revisa las excepciones</strong> cada trimestre. Lo que era legítimo puede dejar de serlo.</li>
+<li><strong>Revisa las excepciones</strong> cada trimestre. Lo que era legítimo puede dejar de serlo: el script se reescribe, el equipo cambia de dueño, el proveedor deja de existir.</li>
 </ol>
+<h3>Un ejemplo con una regla de inicio de sesión</h3>
+<p>Imagina una regla que avisa cuando alguien entra desde un país nuevo. Salta cada vez que un comercial viaja. En vez de excluir al usuario, puedes pedir una segunda señal: país nuevo y además un dispositivo que nunca se había visto, o país nuevo y un fallo de MFA justo antes. La alerta del comercial que viaja con su portátil de siempre desaparece. La del atacante que entra con un equipo desconocido sigue ahí. Después de ajustar, vigila una semana el volumen y los cierres para comprobar que el cambio hizo lo que esperabas.</p>
 <h2>Cuidado con el otro error</h2>
 <p>Bajar ruido a ciegas crea falsos negativos, que son peores. Si dudas, deja la alerta y baja su prioridad en lugar de apagarla. Y prueba la regla con un caso real antes de cerrarla.</p>
+<p>Antes de dar por buena una exclusión, hazte tres preguntas:</p>
+<ul>
+<li>¿Qué ataque dejaría de ver con esta excepción?</li>
+<li>¿Puede un atacante imitar lo que estoy excluyendo (mismo nombre de fichero, misma ruta)?</li>
+<li>¿Quién la revisará y cuándo?</li>
+</ul>
+<p>Si no sabes responder a la segunda, la excepción es demasiado amplia. Una ruta escribible por cualquier usuario es un mal candidato para excluir, porque el atacante también puede escribir ahí.</p>
+<p>Por último, ata el trabajo a la técnica que cubre la regla. Saber qué detecta cada una te dice qué pierdes si la tocas, y para eso sirve <a href="/blog/post/mitre-attack-para-analistas-junior-como-usarlo/">MITRE ATT&amp;CK para analistas junior</a>.</p>
 <p>Para saber en qué orden mirar lo que queda, mira <a href="/blog/post/triaje-de-alertas-en-un-soc-en-que-orden-mirar/">Triaje de alertas en un SOC</a>.</p>

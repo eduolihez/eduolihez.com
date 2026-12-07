@@ -1,11 +1,13 @@
-<p>When Log4Shell came out in December 2021, almost every company asked the same question: "do we have it?". Many took days to answer because the library came bundled inside other products.</p>
+<p>When Log4Shell came out in December 2021, almost every company asked the same question: "do we have it?". Many took days to answer because the library came bundled inside other products. Nobody had installed it on purpose, so nobody had it written down.</p>
 <h2>What an SBOM is</h2>
-<p>An SBOM (Software Bill of Materials) is the list of components in a piece of software: libraries, versions and where they come from. Common formats: SPDX and CycloneDX.</p>
+<p>An SBOM (Software Bill of Materials) is the list of components in a piece of software: libraries, versions and where they come from. Common formats: SPDX and CycloneDX. Both are machine-readable, so they can be cross-checked against vulnerability databases without copying anything by hand.</p>
+<p>A useful entry usually carries the component name, its version, who supplies it and which other component it depends on. With that you can already answer "do we have the affected version?" without opening every product.</p>
+<p>An SBOM is a snapshot of the moment it was generated. If it isn't regenerated, it goes stale, just like an inventory in a spreadsheet nobody touches.</p>
 <h2>What it's for in a small business</h2>
 <ul>
-<li><strong>If you develop</strong>: generate the SBOM of your product on every build and watch its dependencies. There are free tools that do it in CI, just like you scan for <a href="/en/blog/post/secrets-in-repositories-how-they-leak-and-how-to-prevent-it/">secrets in the repository</a>.</li>
-<li><strong>If you buy software</strong>: ask your critical suppliers for the SBOM, especially if you have NIS2 requirements.</li>
-<li><strong>Always</strong>: an inventory of which software and versions you have installed, even if it's a spreadsheet.</li>
+<li><strong>If you develop</strong>: generate the SBOM of your product on every build and watch its dependencies. There are free tools that do it in CI, just like you scan for <a href="/en/blog/post/secrets-in-repositories-how-they-leak-and-how-to-prevent-it/">secrets in the repository</a>. Syft and Trivy are two examples that generate SPDX and CycloneDX. Store the SBOM as an artifact of every published version, so you can check what the one from six months ago contained.</li>
+<li><strong>If you buy software</strong>: ask your critical suppliers for the SBOM, especially if you have NIS2 requirements. If they don't have one, that answer also tells you something about how they manage their dependencies. Note down who gave it to you and who didn't.</li>
+<li><strong>Always</strong>: an inventory of which software and versions you have installed, even if it's a spreadsheet. For most small businesses, which develop nothing, this is the only thing that really matters.</li>
 </ul>
 <h2>Starting without overcomplicating it</h2>
 <ol>
@@ -13,3 +15,18 @@
 <li>If you develop, generate the SBOM automatically.</li>
 <li>Cross-check it against exploited-vulnerability alerts (<a href="/en/blog/post/monitoring-the-cisa-kev-catalog-without-keeping-a-server-running/">KEV catalog</a>).</li>
 </ol>
+<p>A sheet with four columns is enough for the first step: machine, program, version and owner. Set a review date and don't try to reach every internal library on day one.</p>
+<p>If it's your first time, run a test with a single project of your own. Generate its SBOM, open it and look for something you know it uses. Checking that it shows up gives you confidence in the tool before you set it up for everything else.</p>
+<h2>An example of how it's used</h2>
+<p>A warning comes out about a very widespread library. Without an inventory, you start asking product by product. With an SBOM and an inventory, you search for the component name in your lists and within a couple of minutes you know which products carry it and who is responsible for each.</p>
+<p>If there are matches, you prioritize as with any other vulnerability: is it exploited? Is it reachable from outside? Is there a patch? The SBOM fixes nothing. It tells you where to look, which is a lot when you're in a hurry.</p>
+<p>This fits with the <a href="/en/blog/post/patch-management-small-business-monthly-process/">monthly patch process</a>: the inventory is the first piece of both.</p>
+<p>For a business with no development team, the supplier side is what changes things. Include the SBOM as a request in the contract or in the security questionnaire you already send them, and review what they return once a year.</p>
+<p>For user machines, the inventory also serves a very simple purpose: spotting programs nobody remembers installing, old versions and unsupported software. It's the same starting point as patching.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Generating the SBOM once and never looking at it again.</li>
+<li>Asking suppliers for it without deciding who will read it.</li>
+<li>Counting only what you install yourself and forgetting plugins, extensions and components that come bundled inside other products.</li>
+<li>Thinking an SBOM is a vulnerability report. It's the ingredients list; you cross-check vulnerabilities separately.</li>
+</ul>

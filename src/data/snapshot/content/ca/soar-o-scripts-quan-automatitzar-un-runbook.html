@@ -1,17 +1,39 @@
-<p>Un SOAR és una plataforma per orquestrar respostes: rep una alerta, consulta fonts, pren accions i deixa registre. Un script fa part d'això amb menys peces. Cap és millor per defecte.</p>
+<p>Un SOAR és una plataforma per orquestrar respostes: rep una alerta, consulta fonts, pren accions i deixa registre. Un script fa part d'això amb menys peces. Cap és millor per defecte. La pregunta útil no és quina eina fer servir, sinó quin pas del runbook et pren més temps i quin risc té automatitzar-lo.</p>
 <h2>Quan n'hi ha prou amb un script</h2>
 <ul>
 <li>Una tasca repetida que fas tu i que no toca res crític: enriquir una IP, generar un informe (<a href="/ca/blog/post/automatitzar-informe-setmanal-del-soc-amb-python/">així vaig automatitzar el setmanal</a>).</li>
 <li>Pocs sistemes implicats.</li>
 <li>Pots mantenir-lo i és en un repositori, sense <a href="/ca/blog/post/secrets-en-repositoris-com-es-filtren-i-com-evitar-ho/">secrets a dins</a>.</li>
 </ul>
+<p>Un script té un avantatge: l'escrius en una tarda i l'entens sencer. Però convé que tingui quatre coses des del primer dia: un README de tres línies, les credencials fora del codi, un log del que ha fet i un nom clar. Sense això, el dia que canviïs de torn o de lloc ningú sabrà si es pot esborrar.</p>
 <h2>Quan compensa un SOAR</h2>
 <ul>
 <li>Moltes fonts i accions encadenades.</li>
 <li>Diverses persones o torns que necessiten veure què ha passat i aprovar passos.</li>
 <li>Auditoria: qui ha llançat quina acció i quan.</li>
 </ul>
+<p>Un SOAR també té cost: cal instal·lar-lo o contractar-lo, configurar connectors, mantenir-los quan canvia una API i formar qui l'hagi de fer servir. Si tens dues o tres tasques soltes, l'esforç probablement no compensa. Si en tens vint i diverses persones que hi toquen, un script per tasca acaba sent un calaix de sastre.</p>
+<p>Una regla senzilla: quan et trobes escrivint en un script la gestió d'aprovacions, el registre de qui ha fet què i els reintents, estàs construint un SOAR a mitges.</p>
+<p>Abans de comprar res, prova amb un cas real: agafa un runbook que ja fas a mà, mesura quant tardes i quantes vegades al mes el repeteixes. Si l'estalvi és petit, no necessites una plataforma. Si és gran i ho fan diverses persones, tens un argument per demanar-la.</p>
 <h2>Què automatitzar primer</h2>
 <p>El que és <strong>freqüent, repetitiu i reversible</strong>: enriquir, etiquetar, obrir tiquets. El que talla servei (aïllar equips, bloquejar comptes) millor amb un humà que aprovi, almenys al principi.</p>
+<p>Per decidir, jo seguiria aquests passos:</p>
+<ol>
+<li>Escriu el runbook a mà, pas a pas, com ho faria un company nou.</li>
+<li>Marca els passos que sempre són iguals i que no requereixen criteri.</li>
+<li>Automatitza només aquests, començant pels que només llegeixen informació.</li>
+<li>Deixa que el resultat es guardi al tiquet perquè quedi rastre.</li>
+<li>Afegeix més tard les accions que canvien coses, sempre amb un pas d'aprovació.</li>
+</ol>
+<p>Un exemple amb un correu sospitós: extreure les URL i les capçaleres, consultar-ne la reputació i adjuntar el resultat al tiquet es pot automatitzar amb poc risc. Els passos manuals d'<a href="/ca/blog/post/com-analitzar-un-correu-sospitos-pas-a-pas-capcaleres-i-enllacos/">analitzar un correu sospitós</a> et serveixen de guia. Esborrar el missatge de totes les bústies ja canvia coses: aquí demanaria una confirmació humana. Amb un compte compromès passa igual: la consulta d'inicis de sessió s'automatitza, però el bloqueig i el restabliment els decideix una persona (<a href="/ca/blog/post/compte-de-microsoft-365-compromes-playbook-de-resposta/">el playbook de resposta</a> els detalla).</p>
 <h2>Senyal d'alarma</h2>
 <p>Si ningú sap què fa el playbook o el script, no està automatitzat: està amagat.</p>
+<p>Alguns senyals concrets que ha arribat el moment de revisar:</p>
+<ul>
+<li>Només una persona sap com funciona.</li>
+<li>Falla en silenci i ningú ho nota fins setmanes després.</li>
+<li>Fa accions sobre comptes o equips sense deixar registre.</li>
+<li>Ningú no ha mirat en mesos si continua fent el que hauria de fer.</li>
+</ul>
+<p>Un bon hàbit: que cada automatització tingui un responsable amb nom i una data de revisió al calendari. I mesura el temps d'abans i el de després, perquè sense aquesta dada no sabràs si ha valgut la pena.</p>
+<p>Revisa de tant en tant quines automatitzacions tens, qui és el responsable de cadascuna i si el runbook escrit continua coincidint amb el que fa el codi.</p>

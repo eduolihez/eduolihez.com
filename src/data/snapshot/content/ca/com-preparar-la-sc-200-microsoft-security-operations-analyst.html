@@ -1,13 +1,33 @@
-<p>La SC-200 és la certificació de Microsoft per a analistes d'operacions de seguretat: Defender XDR, Microsoft Sentinel i KQL. Surt a la meva guia de <a href="/ca/blog/post/certificacions-per-comencar-com-a-analista-soc-quines-valen-la-pena/">certificacions per començar com a analista SOC</a>, que és la que millor posiciona del blog.</p>
+<p>La SC-200 és la certificació de Microsoft per a analistes d'operacions de seguretat: Defender XDR, Microsoft Sentinel i KQL. Surt a la meva guia de <a href="/ca/blog/post/certificacions-per-comencar-com-a-analista-soc-quines-valen-la-pena/">certificacions per començar com a analista SOC</a>, que és la que millor posiciona del blog. Aquí t'explico com plantejaria jo la preparació, amb el temari oficial al davant.</p>
 <h2>Què s'examina</h2>
-<p>Tres blocs: mitigar amenaces amb Defender XDR, amb Defender for Cloud, i caçar i detectar amb Sentinel i KQL. El pes exacte de cada àrea canvia: mira'l a la guia oficial de l'examen.</p>
+<p>Tres àrees, segons la <a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/sc-200">guia d'estudi oficial</a> amb els objectius vigents des del 21 d'octubre de 2026:</p>
+<ul>
+<li><strong>Gestionar un entorn d'operacions de seguretat</strong> (40-45 %): automatització a Defender XDR i Sentinel, configuració de la plataforma, ingesta de dades amb connectors i regles de detecció.</li>
+<li><strong>Respondre a incidents de seguretat</strong> (35-40 %): investigar alertes i incidents a Defender XDR, Defender for Endpoint i Microsoft 365, inclosos Defender for Cloud, Entra ID i Purview.</li>
+<li><strong>Caçar amenaces</strong> (20-25 %): consultes d'Advanced Hunting i de Sentinel amb KQL.</li>
+</ul>
+<p>Els percentatges i els objectius es revisen de tant en tant: abans de començar, obre la guia i compara amb el que veus aquí. Per aprovar cal una puntuació de 700 o més, segons aquesta mateixa guia.</p>
+<p>Sentinel és un SIEM. Si el concepte et sona llunyà, llegeix abans <a href="/ca/blog/post/que-es-un-siem-i-com-triar-ne-un-per-a-una-pime/">què és un SIEM</a>.</p>
 <h2>Com la prepararia</h2>
 <ol>
-<li><strong>Ruta oficial gratuïta a Microsoft Learn</strong>, completa.</li>
-<li><strong>KQL cada dia.</strong> És el que més es nota a l'examen i a la feina. Comença amb <a href="/ca/blog/post/kql-per-a-analistes-soc-consultes-base-a-defender/">consultes base a Defender</a>.</li>
-<li><strong>Tenant de proves</strong>: practica amb dades de demostració.</li>
-<li><strong>Exàmens de pràctica oficials</strong> i repassar els errors, no els encerts.</li>
+<li><strong>Ruta oficial gratuïta a Microsoft Learn</strong>, completa. Ves amb la guia d'estudi al costat i marca cada objectiu quan l'hagis practicat, no quan l'hagis llegit.</li>
+<li><strong>KQL cada dia.</strong> És el que més es nota a l'examen i a la feina. Comença amb <a href="/ca/blog/post/kql-per-a-analistes-soc-consultes-base-a-defender/">consultes base a Defender</a>. Practica escollir la taula adequada per a cada pregunta, que és una habilitat que la mateixa guia enumera, i llegir una consulta aliena abans d'escriure la teva.</li>
+<li><strong>Tenant de proves</strong>: practica amb dades de demostració. Crea una regla d'anàlisi, una regla d'automatització i un playbook senzill. Fer-ho una vegada ensenya més que llegir-ho tres.</li>
+<li><strong>Exàmens de pràctica oficials</strong> i repassar els errors, no els encerts. La guia enllaça amb el Practice Assessment oficial. Cada error et diu quin objectiu no domines.</li>
 <li><strong>Data tancada</strong>: reserva l'examen per tenir un termini.</li>
 </ol>
+<p>Un repartiment raonable de les setmanes segueix el pes de les àrees. Dedica més temps a la gestió de l'entorn i a la resposta a incidents, i no deixis la caça d'amenaces per al darrer cap de setmana, perquè allà s'usa la KQL més fina.</p>
+<h2>Errors freqüents</h2>
+<ul>
+<li>Estudiar amb material de fa anys. El temari canvia i la guia marca la data de la versió vigent.</li>
+<li>Llegir molt i escriure poca KQL.</li>
+<li>Quedar-te a Defender XDR i deixar Sentinel per al final. Sentinel apareix a les tres àrees de l'examen.</li>
+<li>Quedar-te en la teoria de cada producte i no practicar les accions concretes: què fas davant d'una alerta, un dispositiu o una identitat compromesa.</li>
+<li>Passar de les àrees amb menys pes. Pesen menys, però entren.</li>
+</ul>
+<p>Quan acabis cada mòdul de Learn, escriu tres preguntes que et faries a tu mateix i respon-les una setmana després sense mirar. Si no et surt, torna al mòdul. És lent al principi i ràpid després.</p>
+<p>Si treballes amb Defender o Sentinel cada dia, aprofita la teva pròpia feina: quan resolguis un incident, repassa després quin objectiu de la guia tocava. Així el que estudies i el que fas es reforcen entre si.</p>
 <h2>Quant de temps</h2>
-<p>Depèn de la teva base. Amb experiència prèvia en Microsoft 365 són setmanes; des de zero, bastantes més.</p>
+<p>Depèn de la teva base. Amb experiència prèvia en Microsoft 365 són setmanes; des de zero, bastantes més. Un pla que funciona és repartir les tres àrees per setmanes, deixar l'última per als exàmens de pràctica i apuntar cada tema fluix per tornar-hi.</p>
+<h2>Després de l'examen</h2>
+<p>Les certificacions de nivell associate caduquen cada any, segons Microsoft. Es renoven amb una avaluació gratuïta en línia a Microsoft Learn, així que no cal tornar a pagar l'examen. Mantén la teva pràctica de KQL: la certificació sola no convenç tant com una consulta ben explicada.</p>

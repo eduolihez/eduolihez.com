@@ -1,19 +1,31 @@
-<p>Antes de abrir nada, una regla: no hagas clic en el enlace ni descargues el adjunto para "ver qué es". El análisis se hace sin tocar.</p>
+<p>Antes de abrir nada, una regla: no hagas clic en el enlace ni descargues el adjunto para "ver qué es". El análisis se hace sin tocar. Casi todo lo que necesitas está en el propio mensaje: quién lo envía, por dónde pasó y a dónde apuntan sus enlaces. Trabaja siempre sobre una copia o con el correo en cuarentena, y apunta lo que encuentres según avanzas.</p>
 <h2>1. El remitente</h2>
-<p>Compara el nombre visible con la dirección real. Fíjate en dominios casi iguales (<code>rnicrosoft</code> con "rn", un guion de más, otra terminación).</p>
+<p>Compara el nombre visible con la dirección real. Fíjate en dominios casi iguales (<code>rnicrosoft</code> con "rn", un guion de más, otra terminación). Mira también la dirección de respuesta: si el correo dice venir de un proveedor pero las respuestas van a otro dominio, es una señal clara. Un nombre conocido con una dirección que no te suena es el truco más repetido. Ojo con el caso contrario: si el correo sale de una cuenta real que ha sido comprometida, el remitente parecerá legítimo. Por eso no te quedes solo en este paso.</p>
 <h2>2. Las cabeceras</h2>
 <p>Pide "ver original" o "mostrar cabeceras". Mira:</p>
 <ul>
 <li><strong>Authentication-Results</strong>: busca <code>spf</code>, <code>dkim</code> y <code>dmarc</code>. Un fallo no prueba fraude, pero un fallo en un correo que dice venir de tu banco es una alarma. Cómo funcionan estos tres, en <a href="/blog/post/spf-dkim-dmarc-de-p-none-a-p-reject/">SPF, DKIM y DMARC</a>.</li>
-<li><strong>Return-Path y From</strong>: si no coinciden, pregúntate por qué.</li>
+<li><strong>Return-Path y From</strong>: si no coinciden, pregúntate por qué. Hay motivos legítimos (envíos masivos, herramientas de marketing), así que no concluyas solo con esto.</li>
 <li><strong>Received</strong>: de abajo arriba, la ruta real del correo y su primera IP.</li>
 </ul>
+<p>Un ejemplo con valores de documentación, para que veas qué buscar:</p>
+<pre><code>Authentication-Results: mx.example.com;
+  spf=fail smtp.mailfrom=otro-dominio.test;
+  dkim=none;
+  dmarc=fail header.from=banco-ejemplo.test
+Return-Path: &lt;alguien@otro-dominio.test&gt;
+From: "Atención al cliente" &lt;soporte@banco-ejemplo.test&gt;
+Received: from servidor.desconocido.test (203.0.113.25)</code></pre>
+<p>Aquí no hay firma DKIM, SPF y DMARC fallan, y el <code>Return-Path</code> es de otro dominio. Cada dato por separado se puede explicar. Los cuatro juntos, en un mensaje que pide algo urgente, no.</p>
 <h2>3. Los enlaces</h2>
-<p>Pasa el ratón sin hacer clic y compara el destino con el texto. Desconfía de acortadores y de dominios recién creados.</p>
+<p>Pasa el ratón sin hacer clic y compara el destino con el texto. Desconfía de acortadores y de dominios recién creados. Si necesitas ver adónde lleva un enlace sin visitarlo, puedes revisarlo sin enviarlo a nadie, como cuento en <a href="/blog/post/clasificar-phishing-en-el-navegador-sin-mandar-la-url/">Clasificar phishing en el navegador sin mandar la URL</a>. Fíjate en que el dominio real es lo que queda justo antes de la primera barra: <code>https://login.microsoft.com.ejemplo.test/</code> pertenece a <code>ejemplo.test</code>, no a Microsoft.</p>
 <h2>4. El adjunto</h2>
-<p>Tipos de riesgo: ofimática con macros, <code>.iso</code>, <code>.html</code>, <code>.lnk</code>, comprimidos con contraseña. Calcula su hash y consúltalo en un servicio público; no subas documentos con datos de clientes.</p>
+<p>Tipos de riesgo: ofimática con macros, <code>.iso</code>, <code>.html</code>, <code>.lnk</code>, comprimidos con contraseña. Calcula su hash y consúltalo en un servicio público; no subas documentos con datos de clientes. En PowerShell basta con una línea:</p>
+<pre><code>Get-FileHash -Algorithm SHA256 .\adjunto.bin</code></pre>
+<p>Un hash que el servicio no conoce no significa que sea inocente. Solo quiere decir que nadie lo ha subido antes, algo habitual en ataques dirigidos. Si el sistema de correo de tu empresa abre adjuntos en un entorno aislado antes de entregarlos, como hace <a href="/blog/post/defender-for-office-365-safe-links-y-safe-attachments/">Defender for Office 365 con Safe Attachments</a>, mira también su veredicto.</p>
 <h2>5. Decide y actúa</h2>
 <ul>
 <li>Si es malicioso: borra de todos los buzones afectados, bloquea el dominio y la IP y avisa a quien lo recibió.</li>
 <li>Si alguien ya hizo clic: <a href="/blog/post/he-hecho-clic-en-un-phishing-que-hacer-ahora/">He hecho clic en un phishing</a>.</li>
 </ul>
+<p>Antes de borrar, busca si más usuarios recibieron el mismo mensaje (mismo asunto, mismo remitente, mismo enlace). Guarda el correo original y los indicadores (dominio, IP, hash) en el ticket para que otro analista pueda repetir tu análisis. Si el mensaje te lo reenvió un usuario, contesta aunque sea con una línea: saber que su aviso sirvió hace que la próxima vez avise antes. Y si dudas, trátalo como malicioso hasta demostrar lo contrario: es más barato pedir disculpas por un correo legítimo bloqueado que limpiar una cuenta comprometida.</p>

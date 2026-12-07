@@ -1,14 +1,18 @@
-<p>Si la teva pime ja paga Microsoft 365 amb Intune, pots deixar els portàtils en un estat raonable sense anar equip per equip.</p>
+<p>Si la teva pime ja paga Microsoft 365 amb Intune, pots deixar els portàtils en un estat raonable sense anar equip per equip. La idea és senzilla: defineixes cada ajust una vegada, l'assignes a un grup i Intune fa que es compleixi a tots els equips inscrits. Per configurar antivirus, xifratge de disc i tallafoc, el node Seguretat dels punts de connexió del centre d'administració d'Intune et dona polítiques amb només els ajustos de cada àrea, sense perdre't entre centenars d'opcions.</p>
 <h2>El que configuraria primer</h2>
 <ol>
-<li><strong>Xifratge de disc (BitLocker)</strong> amb la clau guardada a Entra ID. Un portàtil robat deixa de ser una bretxa.</li>
-<li><strong>Actualitzacions de Windows</strong> amb anells: un grup pilot i la resta uns dies després.</li>
-<li><strong>Defender Antivirus</strong> actiu i sense exclusions heretades.</li>
+<li><strong>Xifratge de disc (BitLocker)</strong> amb la clau guardada a Entra ID. Un portàtil robat deixa de ser una bretxa. Activa l'ajust que exigeix copiar la informació de recuperació a Entra abans de completar el xifratge: per defecte no està configurat i el xifratge pot acabar sense que en quedi cap còpia.</li>
+<li><strong>Actualitzacions de Windows</strong> amb anells: un grup pilot i la resta uns dies després. Posa al pilot gent amb equips variats, no només IT.</li>
+<li><strong>Defender Antivirus</strong> actiu i sense exclusions heretades. Si algú va afegir una carpeta a mà fa anys, pregunta per què.</li>
 <li><strong>Tallafoc</strong> activat a tots els perfils.</li>
-<li><strong>Usuari sense permisos d'administrador</strong> en el dia a dia.</li>
-<li><strong>Polítiques de compliment</strong>: equip sense xifrar o desactualitzat = sense accés a dades, via <a href="/ca/blog/post/acces-condicional-microsoft-365-politiques-base/">accés condicional</a>.</li>
+<li><strong>Usuari sense permisos d'administrador</strong> en el dia a dia. Si alguna aplicació necessita elevar-se, és millor resoldre aquest cas concret que donar drets a tothom.</li>
+<li><strong>Polítiques de compliment</strong>: equip sense xifrar o desactualitzat = sense accés a dades, via <a href="/ca/blog/post/acces-condicional-microsoft-365-politiques-base/">accés condicional</a>. Les accions per incompliment permeten avisar l'usuari i donar un termini abans de marcar l'equip com a no conforme.</li>
 </ol>
+<p>Un ordre de feina que em sembla assenyat: primer xifratge i antivirus, que no solen trencar res; després tallafoc i actualitzacions, amb pilot; al final compliment i accés condicional, quan ja saps que els equips ho poden complir. Si ho actives al revés, bloqueges gent per una cosa que encara no li havies demanat arreglar.</p>
+<p>Errors freqüents: deixar equips fora del grup al qual assignes les polítiques, barrejar la mateixa configuració en una línia base i en una política de punt de connexió (els conflictes donen resultats estranys), i oblidar els portàtils que es van inscriure abans de tenir tot això. Fes un inventari de dispositius en començar i comprova que cadascun apareix en algun grup amb polítiques assignades.</p>
 <h2>Les línies base de seguretat d'Intune</h2>
 <p>Microsoft publica línies base amb centenars d'ajustos. Estan bé com a referència, però aplica-les primer a un grup pilot: alguna trenca aplicacions antigues.</p>
+<p>Les línies base es poden desplegar amb els seus valors per defecte o personalitzar-les. El meu consell és copiar el perfil, treure el que sàpigues que trenca el teu entorn i apuntar cada canvi. Si una línia base entra en conflicte amb una altra política, per exemple la de BitLocker, Intune ho mostra com a conflicte al perfil. Revisa-ho abans d'ampliar el desplegament, i torna a mirar els informes passats uns dies per veure quins equips no han aplicat el perfil.</p>
 <h2>Com comprovar que funciona</h2>
-<p>L'informe de compliment et diu quins equips fallen i per què. Revisar-lo un cop al mes és suficient en una pime. És una de les <a href="/ca/blog/post/ciberseguretat-per-a-pimes-a-barcelona-i-badalona-deu-mesures/">deu mesures per a pimes</a>.</p>
+<p>L'informe de compliment et diu quins equips fallen i per què. Revisar-lo un cop al mes és suficient en una pime. Apunta la data de cada revisió i els equips que vas arreglar, així tindràs un historial simple si algú te'l demana. És una de les <a href="/ca/blog/post/ciberseguretat-per-a-pimes-a-barcelona-i-badalona-deu-mesures/">deu mesures per a pimes</a>.</p>
+<p>Mira també l'informe de xifratge, a Dispositius &gt; Supervisar &gt; Informe de xifratge, i comprova que cada portàtil té la seva clau de recuperació a Entra. Fes-ho amb un equip de prova: busca la clau als detalls del dispositiu i confirma que qui dona suport als usuaris la pot veure. Cada consulta d'una clau queda registrada al registre d'auditoria, així que sabràs qui l'ha demanada. Més detalls a la guia oficial de <a href="https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-bitlocker-windows">xifratge de dispositius Windows amb BitLocker a Intune</a>.</p>

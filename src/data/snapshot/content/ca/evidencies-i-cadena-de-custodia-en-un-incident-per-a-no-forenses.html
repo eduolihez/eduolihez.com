@@ -1,10 +1,22 @@
-<p>Si un incident pot acabar en denúncia, en una assegurança o en un judici, el que guardis en les primeres hores importa. No cal ser forense per no espatllar-ho.</p>
+<p>Si un incident pot acabar en denúncia, en una assegurança o en un judici, el que guardis en les primeres hores importa. No cal ser forense per no espatllar-ho. N'hi ha prou amb actuar amb ordre i deixar escrit el que fas.</p>
 <h2>El bàsic</h2>
 <ul>
 <li><strong>No apaguis l'equip</strong> sense pensar-hi: la memòria es perd. Desconnecta'l de la xarxa.</li>
 <li><strong>No "netegis"</strong> abans de guardar: esborrar el malware també esborra la prova.</li>
 <li><strong>Anota-ho tot</strong>: qui ha tocat què, quan i per què. Aquesta llista és la cadena de custòdia.</li>
 </ul>
+<p>Abans de tocar res, fes fotos o captures del que veus a la pantalla: missatges de rescat, finestres obertes, l'hora del sistema. Comprova també si el rellotge de l'equip coincideix amb el teu i anota la diferència, perquè les hores dels logs es llegiran contra aquest rellotge.</p>
+<p>Desconnectar de la xarxa vol dir treure el cable o apagar el wifi, no l'equip. Així talles la comunicació de l'atacant i conserves el que hi ha a la memòria. Si el teu EDR permet aïllar l'equip, aquesta opció també manté la màquina encesa. I si decideixes apagar-lo igualment, anota per què i a quina hora.</p>
+<p>La cadena de custòdia no és un tràmit complicat: és una taula que respon a "qui ha tingut això i quan". Una versió mínima:</p>
+<table>
+<thead>
+<tr><th>Element</th><th>Què és</th><th>Qui l'ha obtingut</th><th>Data i hora</th><th>On és</th></tr>
+</thead>
+<tbody>
+<tr><td>Còpia 1</td><td>Exportació de logs del tallafoc</td><td>Nom i cognoms</td><td>Amb zona horària</td><td>Carpeta xifrada amb accés restringit</td></tr>
+</tbody>
+</table>
+<p>Cada vegada que l'element canvia de mans, s'afegeix una fila. El que importa és que no hi hagi buits entre una persona i una altra.</p>
 <h2>Què guardar</h2>
 <ul>
 <li>Logs del tallafoc, del correu i d'inici de sessió del període afectat, exportats com més aviat millor (se sobreescriuen).</li>
@@ -12,5 +24,19 @@
 <li>Captures amb data i hora.</li>
 <li>Si es fa còpia d'un disc, el seu <strong>hash</strong> per demostrar que no ha canviat.</li>
 </ul>
+<p>Algunes idees per fer-ho bé. Exporta els logs en el format original i no els editis. Guarda els correus com a fitxer (per exemple .eml) per conservar les capçaleres: per llegir-les, mira <a href="/ca/blog/post/com-analitzar-un-correu-sospitos-pas-a-pas-capcaleres-i-enllacos/">com analitzar un correu sospitós</a>. En un compte compromès, els registres d'inici de sessió són dels primers que convé exportar; <a href="/ca/blog/post/compte-de-microsoft-365-compromes-playbook-de-resposta/">el playbook de resposta</a> en dona el context.</p>
+<p>El hash és una empremta del fitxer: si canvia un sol byte, canvia l'empremta. Calcula'l en guardar i torna a calcular-lo quan el lliuris. A Windows, PowerShell ho fa amb una sola ordre:</p>
+<pre><code>Get-FileHash -Path .\copia-logs.zip -Algorithm SHA256</code></pre>
+<p>Apunta el resultat a la taula de custòdia, juntament amb la data. Treballa sempre sobre una còpia i deixa l'original intacte i guardat.</p>
+<p>Guarda també el context: nom de l'equip, usuari amb la sessió oberta i versió del sistema. I pensa en la privacitat: l'evidència pot incloure dades personals, així que limita qui hi accedeix i no l'enviïs per canals sense protegir.</p>
+<h2>Errors freqüents</h2>
+<ul>
+<li>Guardar l'evidència al mateix equip compromès.</li>
+<li>Obrir els fitxers sospitosos per "veure què són" i modificar així les dates d'accés.</li>
+<li>Recuperar la còpia de seguretat abans d'haver guardat res de l'estat infectat.</li>
+<li>Deixar les anotacions per després: demà ja no recordaràs l'hora.</li>
+</ul>
+<p>Un darrer consell: si no estàs segur que alguna cosa sigui evidència, guarda-la. És molt més fàcil descartar material de més que lamentar el que no vas guardar.</p>
 <h2>Quan trucar a professionals</h2>
-<p>Ransomware, sospita de robatori de dades o si vas a denunciar. Mentre arriben, segueix <a href="/ca/blog/post/ransomware-que-fer-en-les-primeres-24-hores/">les primeres 24 hores</a>. Contactes útils a <a href="/ca/blog/post/ciberatac-o-ciberestafa-a-badalona-a-qui-trucar-i-que-fer/">a qui trucar</a>.</p>
+<p>Ransomware, sospita de robatori de dades o si vas a denunciar. Si dubtes, truca abans de tocar res més: cada acció addicional pot alterar la prova. Mentre arriben, segueix <a href="/ca/blog/post/ransomware-que-fer-en-les-primeres-24-hores/">les primeres 24 hores</a>. Contactes útils a <a href="/ca/blog/post/ciberatac-o-ciberestafa-a-badalona-a-qui-trucar-i-que-fer/">a qui trucar</a>.</p>
+<p>Quan arribin, lliura'ls la taula de custòdia, els hashes i la cronologia del que vas fer. Com més ordenat estigui, menys temps perden.</p>

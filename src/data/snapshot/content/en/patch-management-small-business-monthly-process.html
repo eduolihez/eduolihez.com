@@ -1,4 +1,4 @@
-<p>Patching doesn't fail for lack of tools. It fails because there is no fixed day and no one responsible.</p>
+<p>Patching doesn't fail for lack of tools. It fails because there is no fixed day and no one responsible. When a patch depends on someone remembering, it ends up applied late, halfway, or only on the machines of whoever pushes hardest.</p>
 <h2>The cycle I propose</h2>
 <table>
 <thead><tr><th>When</th><th>What</th></tr></thead>
@@ -10,11 +10,34 @@
 <tr><td>End of month</td><td>Report: what is missing and why</td></tr>
 </tbody>
 </table>
+<p>The pilot is what protects you from a patch that breaks something. Pick machines with different profiles: one from administration, one running the most delicate program you use, and your own. If nobody has complained after three days, you carry on. If someone has a problem, you pause the rollout and write it down.</p>
+<p>If you manage your machines with Intune or Windows Update for Business, you can set those groups up as deployment rings. If not, a list in a spreadsheet and a calendar reminder do the same job.</p>
+<p>On Patch Tuesday, take a moment to read what each update fixes. You don't need to understand every CVE. It's enough to see whether any of them touches something you use, such as Exchange, remote desktop or Office, and to warn the team if the month looks heavy.</p>
 <h2>Outside the cycle</h2>
 <ul>
-<li><strong>Exploited vulnerabilities</strong> (KEV catalog): they don't wait for the month. I explain it in <a href="/en/blog/post/prioritizing-cves-without-relying-on-cvss-alone/">prioritizing CVEs</a>.</li>
-<li><strong>Browsers</strong> and apps with automatic updates: leave them on.</li>
-<li><strong>Firewalls, VPNs and NAS devices</strong>: they are what gets attacked most from outside and what gets forgotten most (<a href="/en/blog/post/fortigate-hardening-what-i-check-before-signing-off-a-deployment/">FortiGate hardening</a>).</li>
+<li><strong>Exploited vulnerabilities</strong> (KEV catalog): they don't wait for the month. If one of them affects something you have, you patch it that same week, even if the pilot is a single machine. I explain it in <a href="/en/blog/post/prioritizing-cves-without-relying-on-cvss-alone/">prioritizing CVEs</a>, and the <a href="/en/blog/post/epss-explained-probability-a-cve-will-be-exploited/">probability of exploitation (EPSS)</a> helps you order the rest.</li>
+<li><strong>Browsers</strong> and apps with automatic updates: leave them on. Patching by hand what already patches itself is wasted work.</li>
+<li><strong>Firewalls, VPNs and NAS devices</strong>: they are what gets attacked most from outside and what gets forgotten most (<a href="/en/blog/post/fortigate-hardening-what-i-check-before-signing-off-a-deployment/">FortiGate hardening</a>). Give them their own date on the calendar and subscribe to the vendor's security advisories.</li>
+<li><strong>Unsupported machines</strong>: no cycle fixes a system that no longer receives patches. See what to do in <a href="/en/blog/post/windows-10-end-of-support-what-to-do-with-the-machines-you-have-left/">the Windows 10 end of support</a>.</li>
+</ul>
+<p>Warn users in advance that there will be restarts. A machine that restarts without notice in the middle of a presentation is the best way to make people start postponing updates.</p>
+<h2>What to measure each month</h2>
+<p>The end-of-month report doesn't need charts. Four figures are enough:</p>
+<ul>
+<li>How many machines and servers are in the inventory.</li>
+<li>How many have the month's patches applied.</li>
+<li>Which ones are missing, with the reason: switched off, traveling, a patch that causes problems, incompatible software.</li>
+<li>Which exceptions have been open for more than one cycle and who accepted them.</li>
+</ul>
+<p>What matters is the list of pending items. A machine that skips two months in a row has an underlying problem, and the report shows it.</p>
+<p>Keep the reports from the last few months. If someone asks one day how long a flaw had been open, or an audit asks for evidence that you patch, you will have the answer in a minute.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Patching only the operating system and forgetting third-party software: PDF readers, remote access tools, drivers.</li>
+<li>Having no inventory. You can't patch what you don't know exists.</li>
+<li>Touching a server with no recent backup and no plan to roll back.</li>
+<li>Postponing without limit. An exception needs an expiry date and someone to sign it off.</li>
+<li>A single owner with no backup: on vacation, the cycle stops.</li>
 </ul>
 <h2>The minimum to get started</h2>
-<p>An inventory, an owner, a date on the calendar and a backup before touching servers.</p>
+<p>An inventory, an owner, a date on the calendar and a backup before touching servers. I would start this very week with the inventory, even by hand: without it, the rest of the process rests on guesses. Next month you add the pilot, and the one after that the report.</p>

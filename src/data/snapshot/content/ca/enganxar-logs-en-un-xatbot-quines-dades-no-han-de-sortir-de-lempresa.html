@@ -1,4 +1,4 @@
-<p>Enganxar un log en un xatbot perquè te l'expliqui és temptador i moltes vegades útil. El problema és el que hi ha dins del log.</p>
+<p>Enganxar un log en un xatbot perquè te l'expliqui és temptador i moltes vegades útil. Estalvia temps quan una línia no et quadra o quan un format et resulta nou. El problema és el que hi ha dins del log, perquè en el moment d'enganxar ja ho has oblidat.</p>
 <h2>El que sol anar-hi dins sense adonar-te'n</h2>
 <ul>
 <li>Noms d'usuari, correus i adreces IP internes.</li>
@@ -6,13 +6,32 @@
 <li>Tokens, cookies o claus en una URL o una capçalera.</li>
 <li>Dades de clients a l'assumpte d'un correu o en una ruta de fitxer.</li>
 </ul>
+<p>Els dos últims són els que més se't escapen. Una URL amb un paràmetre <code>token=</code> o una ruta com <code>\\servidor\clientes\NombreDelCliente\factura.pdf</code> semblen text innocent, però diuen molt de la teva empresa. I un log de servidor intermediari (proxy) o de servidor web desa les URL completes, amb la part de consulta.</p>
+<p>Un cop el text surt del teu equip, ja no controles on es desa, qui el revisa ni si s'utilitza per a alguna cosa més. Això depèn de les condicions de cada servei, i les condicions d'un compte personal no són les d'un compte d'empresa.</p>
 <h2>La meva regla</h2>
 <ol>
-<li><strong>Fes servir només eines aprovades</strong> per la teva empresa, amb contracte i condicions de tractament de dades.</li>
+<li><strong>Fes servir només eines aprovades</strong> per la teva empresa, amb contracte i condicions de tractament de dades. Si no saps quines són, pregunta abans d'enganxar res. Si no n'hi ha cap d'aprovada, la resposta és que no enganxes.</li>
 <li><strong>Anonimitza abans d'enganxar</strong>: substitueix usuaris, IP i noms per etiquetes. Un script local ho fa en segons.</li>
-<li><strong>Mai secrets</strong>: si hi ha un token, revoca'l encara que l'esborris del text.</li>
+<li><strong>Mai secrets</strong>: si hi ha un token, revoca'l encara que l'esborris del text. El que ja has enganxat no ho pots recuperar.</li>
 <li><strong>Prefereix hashes i indicadors</strong> a extractes amb dades personals.</li>
 </ol>
+<h3>Com anonimitzar en local</h3>
+<p>El que importa és que la substitució sigui coherent: el mateix usuari sempre amb la mateixa etiqueta. Així el xatbot pot seguir la història (qui ha fet què i en quin ordre) sense saber qui és. Una manera de fer-ho:</p>
+<ul>
+<li>Substitueix cada IP interna per <code>IP-1</code>, <code>IP-2</code>… i desa la taula d'equivalències en un fitxer local que no es comparteix.</li>
+<li>Fes el mateix amb usuaris, correus i noms d'equip.</li>
+<li>Retalla el log: enganxa només les línies que necessites, no el fitxer sencer.</li>
+<li>Rellegeix el resultat abans d'enviar-lo, buscant a mà cadenes com <code>token</code>, <code>password</code>, <code>key</code> o <code>Authorization</code>.</li>
+</ul>
+<p>Si ho has de repetir sovint, val la pena escriure un petit script que faci les substitucions i desi la taula. És el mateix tipus de feina que explico a <a href="/ca/blog/post/secrets-en-repositoris-com-es-filtren-i-com-evitar-ho/">secrets en repositoris</a>: el que no és al text no es pot filtrar.</p>
+<h2>Errors freqüents</h2>
+<ul>
+<li>Pensar que n'hi ha prou d'esborrar el token del text. Si ja l'has enviat, tracta'l com a exposat.</li>
+<li>Anonimitzar el nom d'usuari però deixar el correu complet en una altra línia.</li>
+<li>Enganxar una captura de pantalla: el text d'una imatge també compta com a dada compartida.</li>
+<li>Fer servir un compte personal del xatbot per a un dubte de la feina perquè és més còmode.</li>
+</ul>
 <h2>I si ja ha passat</h2>
 <p>Comprova què es va compartir, revoca les credencials exposades i avisa qui correspongui. Si hi ha dades personals, pot ser una bretxa que s'hagi de notificar: mira <a href="/ca/blog/post/bretxa-de-dades-com-notificar-a-laepd-en-72-hores/">com notificar a l'AEPD en 72 hores</a>.</p>
+<p>Un ordre raonable: primer les credencials (revocar i rotar), després anotar quin text es va enviar i quan, i finalment avisar el teu responsable de seguretat o el delegat de protecció de dades. No esperis a tenir-ho tot clar per avisar: com abans ho sàpiguen, més opcions hi ha.</p>
 <p>Més sobre el que la IA sí que fa i el que no en un SOC: <a href="/ca/blog/post/ia-al-soc-que-automatitza-avui-i-que-continua-sent-huma/">IA en el SOC</a>.</p>

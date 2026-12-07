@@ -1,21 +1,36 @@
-<p>El catálogo KEV (Known Exploited Vulnerabilities) de CISA lista vulnerabilidades que ya se están explotando. Si una afecta a algo tuyo, no es un parche más. Yo lo vigilo de forma automática: <a href="/blog/post/vigilar-el-catalogo-kev-de-cisa-sin-servidor/">así lo monté sin servidor</a>.</p>
+<p>El catálogo KEV (Known Exploited Vulnerabilities) de CISA lista vulnerabilidades que ya se están explotando. Si una afecta a algo tuyo, no es un parche más. Yo lo vigilo de forma automática: <a href="/blog/post/vigilar-el-catalogo-kev-de-cisa-sin-servidor/">así lo monté sin servidor</a>. Cuando salta un aviso, lo que ayuda es tener un orden claro, así que esto es lo que haría yo en las primeras 48 horas.</p>
+<p>Cada entrada del <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">catálogo KEV</a> trae la fecha en que se añadió, una fecha límite, la acción requerida y un campo que indica si se sabe que se usa en campañas de ransomware. El catálogo se puede descargar en CSV y JSON. La fecha límite va dirigida a las agencias federales de EE. UU., pero a ti te sirve como referencia de urgencia.</p>
 <h2>Horas 0-4: ¿me afecta?</h2>
 <ul>
-<li>Busca el producto y la versión en tu inventario.</li>
+<li>Busca el producto y la versión en tu inventario. Si no tienes inventario, esta es la mejor razón para empezar uno.</li>
 <li>¿Está expuesto a Internet? Eso cambia la urgencia.</li>
 <li>Lee el aviso del fabricante: a veces hace falta una configuración concreta.</li>
 </ul>
+<p>Mira también los sitios donde el producto se esconde: appliances, software de terceros, servicios que gestiona un proveedor. Si no estás seguro de que lo usas, pregunta a quien lo instaló antes de descartarlo.</p>
 <h2>Horas 4-24: mitigar</h2>
 <ul>
 <li><strong>Parchea</strong> si hay parche y puedes.</li>
 <li>Si no, aplica la <strong>mitigación</strong> del fabricante, restringe el acceso o apaga el servicio expuesto.</li>
 <li>Avisa a quien tenga que aprobar un corte.</li>
 </ul>
+<p>Un ejemplo de decisión. Imagina una pasarela expuesta a Internet que no tiene parche todavía. Puedes limitar el acceso a unas pocas IP de confianza, poner un filtro delante o apagar el servicio hasta que haya solución. Cada opción tiene un coste para el negocio, y por eso conviene avisar pronto a quien decide.</p>
 <h2>Horas 24-48: comprobar que no llegaste tarde</h2>
 <ul>
 <li>Busca indicios de explotación previa en los logs (el aviso suele traer indicadores).</li>
 <li>Si hay rastro, pasa a modo incidente.</li>
 <li>Documenta qué hiciste y cuándo.</li>
 </ul>
+<p>Cuando busques, no te limites a mirar desde el momento en que se publicó el aviso. La explotación pudo empezar antes, así que retrocede en los logs todo lo que te permita la retención. Guarda copia de lo que encuentres antes de que rote.</p>
+<p>Si hay rastro, no basta con parchear: toca preguntarse qué pudo hacer el atacante dentro, rotar credenciales que pasaron por ese sistema y avisar a quien lleve la respuesta a incidentes.</p>
+<h2>Qué dejar preparado antes del próximo aviso</h2>
+<ul>
+<li><strong>Un inventario consultable</strong>: producto, versión, dueño y si está expuesto a Internet.</li>
+<li><strong>Un responsable por sistema</strong>, con un suplente, para saber a quién llamar un viernes por la tarde.</li>
+<li><strong>Una ventana de cambios de urgencia</strong> acordada de antemano, para no negociarla en pleno aviso.</li>
+<li><strong>Retención de logs</strong> suficiente para mirar atrás más de unos pocos días.</li>
+</ul>
 <h2>Por qué no esperar al ciclo mensual</h2>
 <p>Porque en estas, el atacante ya tiene el exploit. Cómo encaja con el resto de prioridades: <a href="/blog/post/priorizar-cves-sin-fiarse-solo-del-cvss/">priorizar CVEs</a>.</p>
+<p>Un ciclo mensual está pensado para el volumen normal de parches, no para algo que ya se explota. Mi regla es sencilla: si está en KEV y lo tengo, sale del ciclo normal y entra en una lista corta con responsable y fecha.</p>
+<p>Un error frecuente es dar el aviso por resuelto al instalar el parche, sin comprobar que el sistema realmente se actualizó. Verifica la versión instalada después del cambio, y si el servicio estuvo expuesto durante el aviso, no saltes el paso de revisar los logs. Parchear y comprobar son dos tareas distintas.</p>
+<p>Antes de cerrar el aviso, anota en un registro el producto, el estado (parcheado, mitigado o no afectado), quién lo hizo y la fecha. Dentro de unos meses te lo agradecerás.</p>

@@ -1,4 +1,4 @@
-<p>Los registros nativos de Windows se quedan cortos en cuanto investigas algo serio. Sysmon, de Sysinternals, añade lo que falta: qué proceso lanzó qué, con qué línea de comandos y a dónde se conectó.</p>
+<p>Los registros nativos de Windows se quedan cortos en cuanto investigas algo serio. Sysmon, de Sysinternals, añade lo que falta: qué proceso lanzó qué, con qué línea de comandos y a dónde se conectó. Eso sí, no analiza nada por ti ni se esconde de un atacante: solo escribe eventos en el registro de Windows. El trabajo de interpretarlos es tuyo, y por eso conviene que sean pocos y buenos.</p>
 <h2>Los eventos que más uso</h2>
 <table>
 <thead><tr><th>ID</th><th>Qué registra</th><th>Para qué me sirve</th></tr></thead>
@@ -9,13 +9,35 @@
 <tr><td>22</td><td>Consulta DNS</td><td>Dominios que resuelve un proceso</td></tr>
 </tbody>
 </table>
-<p>Complementan a los <a href="/blog/post/eventos-de-windows-para-triaje-soc-4624-4625-4688/">eventos de Windows que miro primero</a>.</p>
+<p>Complementan a los <a href="/blog/post/eventos-de-windows-para-triaje-soc-4624-4625-4688/">eventos de Windows que miro primero</a>. Los eventos de Sysmon se guardan en <code>Applications and Services Logs/Microsoft/Windows/Sysmon/Operational</code>. Ten en cuenta que la conexión de red (evento 3) viene desactivada por defecto, así que tendrás que activarla en tu configuración. Es el que más volumen genera, por eso conviene filtrarlo desde el principio. Si tuviera que empezar con uno solo, sería el 1: sin él no hay cadena de procesos y el resto de eventos pierden contexto.</p>
 <h2>Por dónde empezar</h2>
 <ol>
-<li>No escribas la configuración desde cero. Parte de una plantilla pública conocida y mantenida por la comunidad.</li>
-<li>Despliégala en pocos equipos y <strong>mide el volumen</strong> durante una semana.</li>
+<li>No escribas la configuración desde cero. Parte de una plantilla pública conocida y mantenida por la comunidad. Léela entera antes de desplegarla: es la forma más rápida de aprender qué filtra cada regla.</li>
+<li>Despliégala en pocos equipos y <strong>mide el volumen</strong> durante una semana. Un equipo de oficina, un servidor y un portátil de un administrador dan una muestra bastante representativa.</li>
 <li>Excluye ruido concreto (tu antivirus, tu agente de backup), nunca carpetas enteras como <code>C:\Windows</code>.</li>
-<li>Envía los eventos a tu SIEM; en local se sobrescriben rápido.</li>
+<li>Envía los eventos a tu SIEM; en local se sobrescriben rápido. Si aún no tienes uno elegido, mira <a href="/blog/post/que-es-un-siem-y-como-elegir-uno-para-una-pyme/">Qué es un SIEM y cómo elegir uno para una pyme</a>.</li>
 </ol>
+<p>La instalación con un fichero de configuración es una línea, y para cambiar la configuración de un Sysmon ya instalado se usa el parámetro <code>-c</code>:</p>
+<pre><code>sysmon64 -accepteula -i sysmonconfig.xml
+sysmon64 -c sysmonconfig.xml</code></pre>
+<p>Dentro del fichero, cada evento tiene su bloque de filtrado. Con <code>exclude</code> se registra todo salvo lo que coincide con la regla. Este fragmento ignora las conexiones de un agente de backup concreto y nada más:</p>
+<pre><code>&lt;EventFiltering&gt;
+  &lt;RuleGroup name="" groupRelation="or"&gt;
+    &lt;NetworkConnect onmatch="exclude"&gt;
+      &lt;Image condition="end with"&gt;backupagent.exe&lt;/Image&gt;
+    &lt;/NetworkConnect&gt;
+  &lt;/RuleGroup&gt;
+&lt;/EventFiltering&gt;</code></pre>
+<p>Cuanto más específica sea la condición, mejor. Una exclusión por nombre de fichero se puede imitar, así que si puedes añade la ruta completa o la firma del ejecutable.</p>
+<h3>Errores frecuentes</h3>
+<ul>
+<li>Activarlo todo el primer día y ahogar el SIEM en eventos que nadie mira.</li>
+<li>Desplegar sin una semana de pruebas y descubrir el volumen cuando ya es un problema.</li>
+<li>Copiar una plantilla sin leerla y no saber qué está dejando fuera.</li>
+<li>No revisar la configuración después. Cuando cambia el software de la empresa, las exclusiones quedan viejas igual que las reglas.</li>
+</ul>
 <h2>Un ejemplo de por qué merece la pena</h2>
-<p>Un Word que lanza PowerShell, que a su vez descarga algo: con el evento 1 ves la cadena completa en una sola búsqueda. Sin Sysmon, ves un PowerShell suelto y tienes que adivinar el resto.</p>
+<p>Un Word que lanza PowerShell, que a su vez descarga algo: con el evento 1 ves la cadena completa en una sola búsqueda. Sin Sysmon, ves un PowerShell suelto y tienes que adivinar el resto. Para comprobar en local que está funcionando puedes leer los últimos eventos de creación de proceso desde PowerShell (más comandos útiles en <a href="/blog/post/powershell-para-analistas-soc-comandos-de-cada-semana/">PowerShell para analistas SOC</a>):</p>
+<pre><code>Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Sysmon/Operational'; Id=1} -MaxEvents 10 |
+  Select-Object TimeCreated, Message</code></pre>
+<p>Una vez tengas la cadena, el evento 3 te dice a qué IP se conectó el PowerShell y el 22 qué dominio resolvió antes. El 11 completa la historia con el fichero que dejó en disco. Con esos cuatro eventos reconstruyes la mayor parte de un caso de triaje en pocos minutos.</p>

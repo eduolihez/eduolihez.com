@@ -1,19 +1,23 @@
-<p>La teva empresa potser no està obligada per NIS2, però el teu client sí, i et demanarà garanties. Això és el que solen preguntar. L'estat de la llei a Espanya el vaig resumir a <a href="/ca/blog/post/nis2-a-espanya-estat-octubre-2026/">NIS2 a Espanya: què se sap</a>.</p>
+<p>La teva empresa potser no està obligada per NIS2, però el teu client sí, i et demanarà garanties. Això és el que solen preguntar. L'estat de la llei a Espanya el vaig resumir a <a href="/ca/blog/post/nis2-a-espanya-estat-octubre-2026/">NIS2 a Espanya: què se sap</a>. Sol arribar com un qüestionari de seguretat dins del contracte o en una renovació, amb preguntes de sí o no i la petició de proves.</p>
 <h2>Checklist pràctica</h2>
+<p>Marca el que ja tens, anota qui és responsable del que falta i posa-hi data. Jo començaria pels tres primers punts.</p>
 <ul>
-<li>[ ] <strong>Inventari</strong> d'equips, comptes i serveis al núvol.</li>
-<li>[ ] <strong>MFA</strong> al correu, la VPN i l'administració.</li>
-<li>[ ] <strong>Còpies de seguretat</strong> provades, amb una còpia fora de línia.</li>
-<li>[ ] <strong>Pegats</strong> amb procés mensual i terminis per als crítics.</li>
-<li>[ ] <strong>Pla de resposta a incidents</strong> amb responsables i telèfons.</li>
-<li>[ ] <strong>Avís d'incidents</strong> al teu client en el termini acordat per contracte.</li>
-<li>[ ] <strong>Registres</strong> (logs) desats el temps suficient per investigar.</li>
-<li>[ ] <strong>Control de proveïdors</strong>: qui té accés als teus sistemes?</li>
-<li>[ ] <strong>Formació</strong> bàsica del personal i registre que es va fer.</li>
-<li>[ ] <strong>Política</strong> escrita, curta i revisada un cop a l'any.</li>
+<li><strong>Inventari</strong> d'equips, comptes i serveis al núvol. Un full de càlcul n'hi ha prou: què és, qui l'usa i qui en respon.</li>
+<li><strong>MFA</strong> al correu, la VPN i l'administració. Revisa que no quedin comptes d'administració ni comptes de servei sense protegir.</li>
+<li><strong>Còpies de seguretat</strong> provades, amb una còpia fora de línia. Provades vol dir que has restaurat alguna cosa de debò i has anotat quant va tardar.</li>
+<li><strong>Pegats</strong> amb procés mensual i terminis per als crítics (<a href="/ca/blog/post/gestio-de-pedacos-en-una-pime-un-proces-mensual-que-es-soste/">un procés mensual</a>). Defineix un termini més curt per a tot el que està exposat a internet.</li>
+<li><strong>Pla de resposta a incidents</strong> amb responsables i telèfons. Una o dues pàgines: qui decideix, a qui es truca i què s'aïlla primer.</li>
+<li><strong>Avís d'incidents</strong> al teu client en el termini acordat per contracte. Llegeix el contracte, anota el termini i deixa clar qui avisa i per quin canal.</li>
+<li><strong>Registres</strong> (logs) desats el temps suficient per investigar. Comprova què es desa avui, on i durant quant de temps, i qui ho pot esborrar.</li>
+<li><strong>Control de proveïdors</strong>: qui té accés als teus sistemes? Inclou el teu informàtic extern, la teva gestoria i qualsevol eina amb accés a les teves dades.</li>
+<li><strong>Formació</strong> bàsica del personal i registre que es va fer. Una sessió curta sobre phishing i contrasenyes, amb llista d'assistents i data.</li>
+<li><strong>Política</strong> escrita, curta i revisada un cop a l'any. Dues pàgines que el personal pugui llegir valen més que quaranta que ningú no obre.</li>
 </ul>
 <h2>Com demostrar-ho</h2>
 <p>No necessites una certificació per començar. Necessites evidències: captures de la configuració, l'acta del simulacre, el registre de formació.</p>
+<p>Crea una carpeta compartida amb una subcarpeta per cada punt de la checklist. Desa-hi la captura amb data, el document i el nom de qui ho va revisar. Quan arribi el qüestionari d'un client, contestes i adjuntes, sense haver de buscar res a darrera hora. Si alguna cosa s'ha fet però no hi ha prova, per al client és com si no s'hagués fet.</p>
+<p>Per al simulacre n'hi ha prou amb una hora: es planteja un cas (un correu amb un fitxer adjunt sospitós, per exemple), es recorre el pla i s'anota què ha fallat. Aquestes notes són una bona evidència, perquè ensenyen que el pla es prova i es corregeix. Ordena les proves des del principi i conserva la informació sobre qui va fer què i quan (<a href="/ca/blog/post/evidencies-i-cadena-de-custodia-en-un-incident-per-a-no-forenses/">evidències i cadena de custòdia</a>).</p>
+<p>Un error comú és contestar que sí a tot per no perdre el client. Si alguna cosa encara no la tens, digues la data en què la tindràs. Una resposta honesta amb un pla es creu més que un sí que no es pot demostrar.</p>
 <h2>On és la llei a Espanya</h2>
 <p>L'únic confirmat amb font oficial: el Consell de Ministres va aprovar el 14 de gener de 2025 l'avantprojecte de Ley de Coordinación y Gobernanza de la Ciberseguridad (<a href="https://www.lamoncloa.gob.es/consejodeministros/resumenes/paginas/2025/140125-rueda-de-prensa-ministos.aspx">Moncloa</a>). No he trobat cap llei publicada al BOE ni cap projecte de llei registrat al Congrés. Sí que consta al Congrés un altre text relacionat: el projecte de llei de protecció i resiliència de les entitats crítiques (març de 2026). Mentrestant continua vigent el RDL 12/2018, que va transposar la primera directiva NIS.</p>
 <p>La checklist d'amunt no depèn de la llei: és el que un client obligat et demanarà per contracte.</p>

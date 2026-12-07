@@ -1,13 +1,33 @@
-<p>SC-200 is Microsoft's certification for security operations analysts: Defender XDR, Microsoft Sentinel and KQL. It appears in my guide to <a href="/en/blog/post/certifications-to-start-as-soc-analyst/">certifications for starting as a SOC analyst</a>, which is the best-ranking post on the blog.</p>
+<p>SC-200 is Microsoft's certification for security operations analysts: Defender XDR, Microsoft Sentinel and KQL. It appears in my guide to <a href="/en/blog/post/certifications-to-start-as-soc-analyst/">certifications for starting as a SOC analyst</a>, which is the best-ranking post on the blog. Here is how I would plan the preparation, with the official syllabus in front of me.</p>
 <h2>What the exam covers</h2>
-<p>Three blocks: mitigating threats with Defender XDR, with Defender for Cloud, and hunting and detecting with Sentinel and KQL. The exact weight of each area changes: check it in the official exam guide.</p>
+<p>Three areas, according to the <a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/sc-200">official study guide</a>, with the objectives in force since October 21, 2026:</p>
+<ul>
+<li><strong>Manage a security operations environment</strong> (40-45%): automation in Defender XDR and Sentinel, platform configuration, data ingestion with connectors and detection rules.</li>
+<li><strong>Respond to security incidents</strong> (35-40%): investigating alerts and incidents in Defender XDR, Defender for Endpoint and Microsoft 365, including Defender for Cloud, Entra ID and Purview.</li>
+<li><strong>Perform threat hunting</strong> (20-25%): Advanced Hunting and Sentinel queries with KQL.</li>
+</ul>
+<p>The percentages and objectives are revised from time to time: before you start, open the guide and compare it with what you see here. To pass you need a score of 700 or higher, according to that same guide.</p>
+<p>Sentinel is a SIEM. If the concept feels distant, read <a href="/en/blog/post/what-is-a-siem-and-how-to-choose-one-for-a-small-business/">what a SIEM is</a> first.</p>
 <h2>How I would prepare</h2>
 <ol>
-<li><strong>The free official path on Microsoft Learn</strong>, all of it.</li>
-<li><strong>KQL every day.</strong> It's what shows most in the exam and at work. Start with <a href="/en/blog/post/kql-for-soc-analysts-base-queries-in-defender/">basic queries in Defender</a>.</li>
-<li><strong>Test tenant</strong>: practice with demo data.</li>
-<li><strong>Official practice exams</strong>, and review the mistakes, not the right answers.</li>
+<li><strong>The free official path on Microsoft Learn</strong>, all of it. Keep the study guide next to you and tick off each objective when you have practiced it, not when you have read it.</li>
+<li><strong>KQL every day.</strong> It's what shows most in the exam and at work. Start with <a href="/en/blog/post/kql-for-soc-analysts-base-queries-in-defender/">basic queries in Defender</a>. Practice choosing the right table for each question, a skill the guide itself lists, and reading someone else's query before writing yours.</li>
+<li><strong>Test tenant</strong>: practice with demo data. Create an analytics rule, an automation rule and a simple playbook. Doing it once teaches more than reading it three times.</li>
+<li><strong>Official practice exams</strong>, and review the mistakes, not the right answers. The guide links to the official Practice Assessment. Every miss tells you which objective you haven't mastered.</li>
 <li><strong>A fixed date</strong>: book the exam so you have a deadline.</li>
 </ol>
+<p>A reasonable split of your weeks follows the weight of the areas. Spend more time on managing the environment and on incident response, and don't leave hunting for the last weekend, because that's where the sharpest KQL is used.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Studying with material from years ago. The syllabus changes, and the guide shows the date of the current version.</li>
+<li>Reading a lot and writing little KQL.</li>
+<li>Staying in Defender XDR and leaving Sentinel for the end. Sentinel appears in all three areas of the exam.</li>
+<li>Staying with the theory of each product and not practicing the concrete actions: what you do when facing an alert, a device or a compromised identity.</li>
+<li>Skipping the areas with less weight. They weigh less, but they are in the exam.</li>
+</ul>
+<p>After each Learn module, write three questions you would ask yourself and answer them a week later without looking. If you can't, go back to the module. It's slow at first and fast later.</p>
+<p>If you work with Defender or Sentinel every day, use your own work: when you resolve an incident, check afterwards which objective in the guide it touched. That way what you study and what you do reinforce each other.</p>
 <h2>How long it takes</h2>
-<p>It depends on your background. With previous Microsoft 365 experience it's weeks; from scratch, quite a few more.</p>
+<p>It depends on your background. With previous Microsoft 365 experience it's weeks; from scratch, quite a few more. A plan that works is to spread the three areas across weeks, leave the last one for practice exams and note down each weak topic to come back to.</p>
+<h2>After the exam</h2>
+<p>Associate-level certifications expire after a year, according to Microsoft. They are renewed with a free online assessment on Microsoft Learn, so you don't have to pay for the exam again. Keep up your KQL practice: the certification alone is less convincing than a well-explained query.</p>

@@ -1,4 +1,4 @@
-<p>Els registres natius de Windows es queden curts en el moment que investigues alguna cosa seriosa. Sysmon, de Sysinternals, afegeix el que falta: quin procés va llançar què, amb quina línia d'ordres i on es va connectar.</p>
+<p>Els registres natius de Windows es queden curts en el moment que investigues alguna cosa seriosa. Sysmon, de Sysinternals, afegeix el que falta: quin procés va llançar què, amb quina línia d'ordres i on es va connectar. Això sí, no analitza res per tu ni s'amaga d'un atacant: només escriu esdeveniments al registre de Windows. La feina d'interpretar-los és teva, i per això convé que siguin pocs i bons.</p>
 <h2>Els esdeveniments que més faig servir</h2>
 <table>
 <thead><tr><th>ID</th><th>Què registra</th><th>Per a què em serveix</th></tr></thead>
@@ -9,13 +9,35 @@
 <tr><td>22</td><td>Consulta DNS</td><td>Dominis que resol un procés</td></tr>
 </tbody>
 </table>
-<p>Complementen els <a href="/ca/blog/post/esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688/">esdeveniments de Windows que miro primer</a>.</p>
+<p>Complementen els <a href="/ca/blog/post/esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688/">esdeveniments de Windows que miro primer</a>. Els esdeveniments de Sysmon es desen a <code>Applications and Services Logs/Microsoft/Windows/Sysmon/Operational</code>. Tingues en compte que la connexió de xarxa (esdeveniment 3) ve desactivada per defecte, així que l'hauràs d'activar a la teva configuració. És el que genera més volum, per això convé filtrar-lo des del principi. Si hagués de començar amb un de sol, seria l'1: sense ell no hi ha cadena de processos i la resta d'esdeveniments perden context.</p>
 <h2>Per on començar</h2>
 <ol>
-<li>No escriguis la configuració des de zero. Parteix d'una plantilla pública coneguda i mantinguda per la comunitat.</li>
-<li>Desplega-la en pocs equips i <strong>mesura el volum</strong> durant una setmana.</li>
+<li>No escriguis la configuració des de zero. Parteix d'una plantilla pública coneguda i mantinguda per la comunitat. Llegeix-la sencera abans de desplegar-la: és la manera més ràpida d'aprendre què filtra cada regla.</li>
+<li>Desplega-la en pocs equips i <strong>mesura el volum</strong> durant una setmana. Un equip d'oficina, un servidor i un portàtil d'un administrador donen una mostra prou representativa.</li>
 <li>Exclou soroll concret (el teu antivirus, el teu agent de còpia de seguretat), mai carpetes senceres com <code>C:\Windows</code>.</li>
-<li>Envia els esdeveniments al teu SIEM; en local se sobreescriuen ràpid.</li>
+<li>Envia els esdeveniments al teu SIEM; en local se sobreescriuen ràpid. Si encara no en tens un d'escollit, mira <a href="/ca/blog/post/que-es-un-siem-i-com-triar-ne-un-per-a-una-pime/">Què és un SIEM i com triar-ne un per a una pime</a>.</li>
 </ol>
+<p>La instal·lació amb un fitxer de configuració és una línia, i per canviar la configuració d'un Sysmon ja instal·lat es fa servir el paràmetre <code>-c</code>:</p>
+<pre><code>sysmon64 -accepteula -i sysmonconfig.xml
+sysmon64 -c sysmonconfig.xml</code></pre>
+<p>Dins del fitxer, cada esdeveniment té el seu bloc de filtratge. Amb <code>exclude</code> es registra tot excepte el que coincideix amb la regla. Aquest fragment ignora les connexions d'un agent de còpia de seguretat concret i res més:</p>
+<pre><code>&lt;EventFiltering&gt;
+  &lt;RuleGroup name="" groupRelation="or"&gt;
+    &lt;NetworkConnect onmatch="exclude"&gt;
+      &lt;Image condition="end with"&gt;backupagent.exe&lt;/Image&gt;
+    &lt;/NetworkConnect&gt;
+  &lt;/RuleGroup&gt;
+&lt;/EventFiltering&gt;</code></pre>
+<p>Com més específica sigui la condició, millor. Una exclusió per nom de fitxer es pot imitar, així que si pots afegeix la ruta completa o la signatura de l'executable.</p>
+<h3>Errors freqüents</h3>
+<ul>
+<li>Activar-ho tot el primer dia i ofegar el SIEM amb esdeveniments que ningú mira.</li>
+<li>Desplegar sense una setmana de proves i descobrir el volum quan ja és un problema.</li>
+<li>Copiar una plantilla sense llegir-la i no saber què està deixant fora.</li>
+<li>No revisar la configuració després. Quan canvia el programari de l'empresa, les exclusions queden velles igual que les regles.</li>
+</ul>
 <h2>Un exemple de per què val la pena</h2>
-<p>Un Word que llança PowerShell, que al seu torn descarrega alguna cosa: amb l'esdeveniment 1 veus la cadena completa en una sola cerca. Sense Sysmon, veus un PowerShell solt i has d'endevinar la resta.</p>
+<p>Un Word que llança PowerShell, que al seu torn descarrega alguna cosa: amb l'esdeveniment 1 veus la cadena completa en una sola cerca. Sense Sysmon, veus un PowerShell solt i has d'endevinar la resta. Per comprovar en local que està funcionant pots llegir els darrers esdeveniments de creació de procés des de PowerShell (més ordres útils a <a href="/ca/blog/post/powershell-per-a-analistes-soc-10-comandes-que-faig-servir-cada-setmana/">PowerShell per a analistes SOC</a>):</p>
+<pre><code>Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Sysmon/Operational'; Id=1} -MaxEvents 10 |
+  Select-Object TimeCreated, Message</code></pre>
+<p>Un cop tinguis la cadena, l'esdeveniment 3 et diu a quina IP es va connectar el PowerShell i el 22 quin domini va resoldre abans. L'11 completa la història amb el fitxer que va deixar al disc. Amb aquests quatre esdeveniments reconstrueixes la major part d'un cas de triatge en pocs minuts.</p>

@@ -1,12 +1,12 @@
-<p>L'accés condicional és l'eina més potent d'Entra ID i també la que més fàcil deixa tothom fora, inclòs qui la configura. Les polítiques que activaria primer són en <a href="/ca/blog/post/acces-condicional-microsoft-365-politiques-base/">aquest post</a>. Aquí van els errors.</p>
+<p>L'accés condicional és l'eina més potent d'Entra ID i també la que més fàcilment deixa tothom fora, inclòs qui la configura. Les polítiques que activaria primer són a <a href="/ca/blog/post/acces-condicional-microsoft-365-politiques-base/">aquest post</a>. Aquí van els errors.</p>
 <h2>Els que més veig</h2>
 <ol>
-<li><strong>No excloure els comptes d'emergència.</strong> Si la política falla, no hi ha manera d'entrar a arreglar-la.</li>
-<li><strong>Activar directament a "Activat"</strong> sense passar per <strong>només informe</strong>.</li>
+<li><strong>No excloure els comptes d'emergència.</strong> Si la política falla, no hi ha manera d'entrar a arreglar-la. Microsoft recomana un grup de seguretat propi per a ells i excloure'l de tota política que bloquegi o restringeixi l'inici de sessió. Les plantilles de polítiques només exclouen qui crea la política, així que afegeix-hi tu el grup. Més sobre com muntar-los a <a href="/ca/blog/post/comptes-break-glass-a-entra-id-com-crear-los-i-vigilar-los/">comptes break-glass</a>.</li>
+<li><strong>Activar directament a "Activat"</strong> sense passar per <strong>només informe</strong>. En aquest mode la política s'avalua a cada inici de sessió, però no s'aplica.</li>
 <li><strong>"Tots els usuaris" + "Totes les aplicacions" + bloquejar</strong> sense pensar en les excepcions.</li>
-<li><strong>Bloquejar per país</strong> sense comptar amb viatges, VPN o proveïdors.</li>
-<li><strong>Exigir equip conforme</strong> abans que els equips estiguin inscrits.</li>
-<li><strong>Oblidar els comptes de servei</strong> que no poden fer MFA.</li>
+<li><strong>Bloquejar per país</strong> sense comptar amb viatges, VPN o proveïdors. La ubicació surt de la IP, i una VPN corporativa o un proveïdor que treballa des de fora canvien el resultat.</li>
+<li><strong>Exigir equip conforme</strong> abans que els equips estiguin inscrits. Si cap no està inscrit, cap no compleix.</li>
+<li><strong>Oblidar els comptes de servei</strong> que no poden fer MFA. Un compte de servei que inicia sessió com a usuari sí que cau a les polítiques d'usuaris. Si l'uses en scripts, valora substituir-lo per una identitat administrada.</li>
 </ol>
 <h2>Com ho faig</h2>
 <ul>
@@ -15,4 +15,22 @@
 <li>Activar per a un grup pilot, després per a tothom.</li>
 <li>Documentar cada exclusió i revisar-la.</li>
 </ul>
+<h3>Com es llegeix el només informe</h3>
+<p>Obre un inici de sessió als registres d'Entra i ves a la pestanya <strong>Report-only</strong>. Cada política hi apareix amb el seu resultat:</p>
+<ul>
+<li><strong>Report-only: Failure</strong> vol dir que, amb la política activada, aquest accés s'hauria bloquejat o no hauria complert el control.</li>
+<li><strong>Report-only: Not applied</strong> vol dir que no complia les condicions (per exemple, l'usuari estava exclòs).</li>
+<li><strong>Report-only: User action required</strong> vol dir que caldria demanar alguna cosa a l'usuari, com ara MFA.</li>
+</ul>
+<p>Entra també té una vista d'impacte de la política (en versió preliminar) i un llibre d'Insights and Reporting, que necessita Azure Monitor i els registres enviats a un espai de Log Analytics. Per a una pime, amb la pestanya del registre sol bastar.</p>
+<p>Un detall amb equip conforme: en mode només informe, macOS, iOS i Android poden mostrar a l'usuari un selector de certificat de dispositiu encara que la conformitat no s'apliqui. Exclou aquestes plataformes de la política de prova.</p>
+<h3>Abans de prémer Activat</h3>
+<ol>
+<li>Comprova al registre que els comptes d'emergència surten com a "Not applied".</li>
+<li>Busca als resultats de només informe qualsevol Failure de comptes de servei o d'ubicacions que no esperaves.</li>
+<li>Tingues a mà una altra persona amb rol d'accés condicional: si t'equivoques, algú l'ha de poder desactivar.</li>
+</ol>
+<p>Dues proteccions més: posa-li un nom que s'entengui sense obrir-la i activa les accions protegides, que demanen una autenticació recent abans de crear, canviar o esborrar una política.</p>
+<h3>Un exemple amb el bloqueig per país</h3>
+<p>Vols bloquejar els inicis de sessió des de fora d'Espanya. Crees una ubicació amb els països des dels quals no hauria d'entrar ningú, una política que bloqueja aquesta ubicació per a tots els usuaris i tots els recursos, i excloes el grup d'emergència. La deixes en només informe. Al cap d'una setmana filtres els resultats per Failure: si apareix algú que viatja, un proveïdor amb accés o un servei que surt per una IP d'un altre país, ja saps quina excepció falta abans que truqui ningú. Si no apareix res d'estrany, passes la política a Activat amb un grup pilot primer.</p>
 <p>I amb el <a href="/ca/blog/post/minim-privilegi-a-microsoft-entra-id/">mínim privilegi</a> en ment: com menys administradors, menys risc que algú toqui la política equivocada.</p>

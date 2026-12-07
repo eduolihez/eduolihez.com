@@ -1,18 +1,27 @@
-<p>Un compte break-glass (d'accés d'emergència) és el que fas servir quan tota la resta falla: una política d'accés condicional mal posada, el MFA caigut o l'únic administrador sense accés.</p>
+<p>Un compte break-glass (d'accés d'emergència) és el que fas servir quan tota la resta falla: una política d'accés condicional mal posada, el MFA caigut o l'únic administrador sense accés. Microsoft els descriu com a comptes per a casos en què no es poden fer servir els comptes d'administració normals, per exemple una caiguda de la federació o dels dispositius on els administradors tenen registrat el MFA. No són per al dia a dia, ni tan sols per a tasques urgents.</p>
 <h2>Com els munto</h2>
 <ul>
 <li><strong>Almenys dos comptes</strong>, només al núvol, amb domini <code>onmicrosoft.com</code> per no dependre de la federació.</li>
-<li><strong>Rol d'Administrador global</strong> assignat de manera permanent (no elegible), perquè no depengui d'activar res.</li>
+<li><strong>Rol d'Administrador global</strong> assignat de manera permanent (no elegible), perquè no depengui d'activar res. Si fas servir Privileged Identity Management, que figuri com a actiu permanent.</li>
 <li><strong>Autenticació forta diferent de la dels administradors normals</strong>: passkey FIDO2 (la recomanada) o autenticació per certificat si ja tens PKI. Les credencials, en caixes fortes separades.</li>
-<li><strong>Excloses de les polítiques d'accés condicional</strong> que podrien bloquejar-les, i documentat per què (<a href="/ca/blog/post/acces-condicional-microsoft-365-politiques-base/">polítiques base</a>).</li>
+<li><strong>Excloses de les polítiques d'accés condicional</strong> que podrien bloquejar-les, i documentat per què (<a href="/ca/blog/post/acces-condicional-microsoft-365-politiques-base/">polítiques base</a>). Les polítiques en mode només informe no necessiten exclusió.</li>
 <li>Sense bústia, sense llicències d'usuari i sense ús diari.</li>
 </ul>
+<p>Un detall pràctic: fes servir noms que no cridin l'atenció ni indiquin que són administradors, i res que s'assembli a una persona real. Que el compte no estigui lligat a ningú evita que desaparegui quan algú se'n va de l'empresa. I comprova que les seves credencials no caduquin ni entrin en una neteja automàtica de comptes inactius.</p>
 <h2>Com els vigilo</h2>
 <ul>
 <li><strong>Alerta immediata</strong> davant qualsevol inici de sessió amb ells. Mai haurien d'usar-se sense motiu.</li>
 <li><strong>Validació almenys cada 90 dies</strong>, amb registre de qui l'ha feta.</li>
 </ul>
+<p>Per a l'alerta necessites enviar els registres d'inici de sessió d'Entra a un espai de treball de Log Analytics. Després crees una regla d'alerta a Azure Monitor amb una consulta com aquesta, amb l'identificador d'objecte de cada compte, i la condició que el resultat sigui més gran que 0:</p>
+<pre><code>SigninLogs
+| where UserId == "00000000-0000-0000-0000-000000000001"
+   or UserId == "00000000-0000-0000-0000-000000000002"
+| project TimeGenerated, UserPrincipalName, UserId, IPAddress, ResultType, ResultDescription</code></pre>
+<p>Dona-li gravetat crítica i que avisi per correu i SMS més d'una persona. Vigila també els canvis: contrasenya, rols i mètodes d'autenticació d'aquests comptes. Si toquen alguna cosa i ningú ho ha planificat, és una alerta tan seriosa com un inici de sessió.</p>
+<p>La validació cada 90 dies va més enllà d'entrar. Comprova que les persones autoritzades continuen sent les correctes, que el procediment està escrit i al dia, que el compte pot iniciar sessió i fer tasques d'administració, i que salten les alertes. Avisa abans l'equip que mira les alertes perquè no escali una prova. Canvia també les combinacions de les caixes fortes quan algú amb accés deixi l'empresa.</p>
 <h2>L'error típic</h2>
 <p>Crear-los i oblidar-los. Un compte d'emergència que ningú prova no funciona quan el necessites, i un que ningú vigila és un regal per a l'atacant. Encaixa amb el <a href="/ca/blog/post/minim-privilegi-a-microsoft-entra-id/">mínim privilegi a Entra ID</a>.</p>
+<p>Un altre error freqüent: registrar el MFA d'aquests comptes al mòbil personal d'un administrador. Si aquesta persona no hi és o no té cobertura, el compte no serveix. I després de cada ús real, fes una revisió: què ha passat, qui l'ha fet servir i si el que ha fet coincideix amb el que estava autoritzat. Rota les credencials després.</p>
 <h2>El MFA obligatori també els arriba</h2>
-<p>El MFA obligatori d'Azure i Entra s'aplica als comptes d'emergència: la FAQ de Microsoft diu que no hi ha excepcions, tampoc per estar excloses de l'accés condicional. Per això es recomana una passkey FIDO2 o autenticació per certificat, que compleixen el requisit. Afecta els portals d'administració i, des de la fase 2 (octubre de 2025, gradual), la CLI, PowerShell i l'API per crear, modificar o esborrar. Font: <a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication">Microsoft Learn</a>.</p>
+<p>El MFA obligatori d'Azure i Entra s'aplica als comptes d'emergència: la FAQ de Microsoft diu que no hi ha excepcions, tampoc per estar excloses de l'accés condicional. Per això es recomana una passkey FIDO2 o autenticació per certificat, que compleixen el requisit. Afecta els portals d'administració i, des de la fase 2 (octubre de 2025, gradual), la CLI, PowerShell i l'API per crear, modificar o esborrar. Font: <a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication">Microsoft Learn</a>. La guia completa dels comptes d'emergència és a <a href="https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access">Manage emergency access accounts in Microsoft Entra ID</a>.</p>

@@ -1,10 +1,22 @@
-<p>If an incident can end in a police report, an insurance claim or a trial, what you preserve in the first hours matters. You don't need to be a forensics expert to avoid ruining it.</p>
+<p>If an incident can end in a police report, an insurance claim or a trial, what you preserve in the first hours matters. You don't need to be a forensics expert to avoid ruining it. It is enough to act in an orderly way and write down what you do.</p>
 <h2>The basics</h2>
 <ul>
 <li><strong>Don't power off the machine</strong> without thinking: memory is lost. Disconnect it from the network.</li>
 <li><strong>Don't "clean up"</strong> before preserving: deleting the malware also deletes the evidence.</li>
 <li><strong>Write everything down</strong>: who touched what, when and why. That list is the chain of custody.</li>
 </ul>
+<p>Before touching anything, take photos or screenshots of what is on screen: ransom messages, open windows, the system time. Also check whether the machine's clock matches yours and note the difference, because the log timestamps will be read against that clock.</p>
+<p>Disconnecting from the network means pulling the cable or turning off wifi, not shutting down the machine. That cuts the attacker's communication and keeps what is in memory. If your EDR can isolate the machine, that option also keeps it powered on. And if you decide to shut it down anyway, note why and at what time.</p>
+<p>The chain of custody is not a complicated formality: it is a table that answers "who had this, and when". A minimal version:</p>
+<table>
+<thead>
+<tr><th>Item</th><th>What it is</th><th>Who collected it</th><th>Date and time</th><th>Where it is</th></tr>
+</thead>
+<tbody>
+<tr><td>Copy 1</td><td>Firewall log export</td><td>Full name</td><td>With time zone</td><td>Encrypted folder with restricted access</td></tr>
+</tbody>
+</table>
+<p>Every time the item changes hands, add a row. What matters is that there are no gaps between one person and the next.</p>
 <h2>What to keep</h2>
 <ul>
 <li>Firewall, email and sign-in logs for the affected period, exported as soon as possible (they get overwritten).</li>
@@ -12,5 +24,19 @@
 <li>Screenshots with date and time.</li>
 <li>If you make a copy of a disk, its <strong>hash</strong> to prove it hasn't changed.</li>
 </ul>
+<p>A few ideas to do it right. Export logs in their original format and don't edit them. Save emails as a file (for example .eml) to keep the headers: to read them, see <a href="/en/blog/post/how-to-analyze-a-suspicious-email-step-by-step-headers-and-links/">how to analyze a suspicious email</a>. For a compromised account, sign-in records are among the first things worth exporting; <a href="/en/blog/post/compromised-microsoft-365-account-response-playbook/">the response playbook</a> gives the context.</p>
+<p>A hash is a fingerprint of the file: if a single byte changes, the fingerprint changes. Calculate it when you save the file and again when you hand it over. On Windows, PowerShell does it with one command:</p>
+<pre><code>Get-FileHash -Path .\copia-logs.zip -Algorithm SHA256</code></pre>
+<p>Write the result in the custody table, along with the date. Always work on a copy and keep the original untouched and stored.</p>
+<p>Keep the context too: machine name, the user logged in and the system version. And think about privacy: evidence can contain personal data, so limit who can access it and don't send it over unprotected channels.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Saving the evidence on the compromised machine itself.</li>
+<li>Opening suspicious files to "see what they are" and changing their access dates in the process.</li>
+<li>Restoring from backup before saving anything of the infected state.</li>
+<li>Leaving the notes for later: tomorrow you won't remember the time.</li>
+</ul>
+<p>One last piece of advice: if you are not sure whether something is evidence, keep it. It is much easier to discard extra material than to regret what you didn't save.</p>
 <h2>When to call professionals</h2>
-<p>Ransomware, suspected data theft, or if you are going to file a police report. While they arrive, follow <a href="/en/blog/post/ransomware-what-to-do-first-24-hours/">the first 24 hours</a>. Useful contacts are in <a href="/en/blog/post/cyberattack-or-online-scam-in-badalona-who-to-call-and-what-to-do/">who to call</a>.</p>
+<p>Ransomware, suspected data theft, or if you are going to file a police report. If in doubt, call before touching anything else: every extra action can alter the evidence. While they arrive, follow <a href="/en/blog/post/ransomware-what-to-do-first-24-hours/">the first 24 hours</a>. Useful contacts are in <a href="/en/blog/post/cyberattack-or-online-scam-in-badalona-who-to-call-and-what-to-do/">who to call</a>.</p>
+<p>When they arrive, hand over the custody table, the hashes and the timeline of what you did. The tidier it is, the less time they lose.</p>

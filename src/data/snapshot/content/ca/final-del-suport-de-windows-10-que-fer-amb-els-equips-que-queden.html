@@ -1,11 +1,34 @@
-<p>Windows 10 va deixar de tenir suport el 14 d'octubre de 2025 (<a href="https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro">Microsoft Lifecycle</a>). Si encara tens equips amb ell, ja no són un tema de "més endavant".</p>
+<p>Windows 10 va deixar de tenir suport el 14 d'octubre de 2025 (<a href="https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro">Microsoft Lifecycle</a>). Des d'aquella data no rep actualitzacions de qualitat ni de seguretat, ni suport tècnic. Els equips continuen arrencant, però cada vulnerabilitat nova es queda sense pedaç. Si encara tens equips amb ell, ja no és un tema de "més endavant".</p>
 <h2>Opcions</h2>
+<p>No hi ha una resposta única. Jo classificaria cada equip en una d'aquestes quatre vies i decidiria amb l'inventari al davant.</p>
 <ol>
 <li><strong>Actualitzar a Windows 11</strong> els equips compatibles (primer aquests).</li>
 <li><strong>Substituir</strong> els que no compleixen els requisits.</li>
 <li><strong>ESU</strong> com a pont. Per a empreses es compra per anys i és acumulatiu, només per a la versió 22H2: 61 USD per dispositiu el primer any, el doble cada any següent, màxim tres anys (<a href="https://learn.microsoft.com/en-us/windows/whats-new/extended-security-updates">Microsoft Learn</a>). És gratuït a Windows 365, Azure Virtual Desktop i màquines virtuals d'Azure.</li>
-<li><strong>Aïllar</strong> els que no es puguin moure: sense Internet directe, sense usuaris amb privilegis, segmentats.</li>
+<li><strong>Aïllar</strong> els que no es poden moure: sense Internet directe, sense usuaris amb privilegis, segmentats.</li>
 </ol>
-<p>Per a ús domèstic i autònoms sense llicències d'empresa, Microsoft ofereix un ESU de consum que, segons la seva <a href="https://www.microsoft.com/es-es/windows/extended-security-updates">pàgina oficial</a>, dura fins al <strong>12 d'octubre de 2027</strong>. Cal un compte Microsoft i una llicència serveix per a fins a 10 dispositius. A l'Espai Econòmic Europeu hi ha una opció gratuïta iniciant sessió amb el compte Microsoft al PC (si deixes de fer-ho, les actualitzacions es poden interrompre passats 60 dies com a màxim) i una altra de pagament únic de 30 USD amb compte local.</p>
+<h3>Quins equips poden passar a Windows 11</h3>
+<p>Els requisits mínims són a la <a href="https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements">documentació de Microsoft</a>: processador d'1 GHz o més amb dos o més nuclis i compatible, 4 GB de memòria, 64 GB d'emmagatzematge, microprogramari UEFI amb Arrencada segura, TPM 2.0 i targeta gràfica compatible amb DirectX 12 i WDDM 2.0. El que més sol bloquejar és el TPM o l'Arrencada segura desactivats a la BIOS, no el maquinari en si.</p>
+<p>Per saber-ho equip per equip pots fer servir l'aplicació PC Health Check. Si diu que no compleix, mira primer si el TPM està apagat al microprogramari: en alguns equips n'hi ha prou d'activar-lo. En un parc gran fes-ho amb la teva eina d'inventari o de gestió, no a mà.</p>
+<h3>Com decidir entre substituir i aguantar</h3>
+<ul>
+<li>Si l'equip compleix els requisits, actualitza. És l'opció més barata.</li>
+<li>Si no els compleix i és d'ús diari amb Internet, substitueix-lo. Pagar ESU per un equip que canviaràs igualment són diners perduts.</li>
+<li>Si no els compleix però el necessites uns mesos més (un programari concret, un projecte a mitges), ESU com a pont amb data de sortida escrita.</li>
+<li>Si és un equip que no pots tocar (maquinària, un programa que no funciona a Windows 11), aïlla'l.</li>
+</ul>
+<p>Abans de comprar ESU, comprova que l'equip és a la versió 22H2: és un requisit. I recorda que ESU només inclou actualitzacions de seguretat, sense funcions noves ni suport tècnic general.</p>
+<p>Per a ús domèstic i autònoms sense llicències d'empresa, Microsoft ofereix un ESU de consum que, segons la seva <a href="https://www.microsoft.com/es-es/windows/extended-security-updates">pàgina oficial</a>, dura fins al <strong>12 d'octubre de 2027</strong>. Cal un compte Microsoft d'administrador i una llicència serveix per a fins a 10 dispositius. Hi ha diverses maneres d'activar-lo: sincronitzant els paràmetres del PC, bescanviant punts de Microsoft Rewards o amb un pagament únic de 30 USD. Les opcions i els terminis poden variar segons la regió, per exemple a l'Espai Econòmic Europeu, així que mira la pàgina abans de decidir.</p>
+<h3>Com aïllar un equip que no es pot moure</h3>
+<ul>
+<li>Posa'l a la seva pròpia VLAN, amb regles que només permetin parlar amb els servidors que necessita.</li>
+<li>Bloqueja la sortida directa a Internet. Si necessita alguna cosa concreta, que passi per un servidor intermediari amb llista de destinacions permeses.</li>
+<li>Treu els permisos d'administrador als usuaris i no deixis sessions d'administració obertes.</li>
+<li>Desactiva el que no facis servir: ports USB, ús compartit, serveis d'escriptori remot.</li>
+<li>Vigila'l amb l'EDR o amb registres centralitzats. Un equip sense pedaços i sense vigilància és el primer per on entra algú.</li>
+</ul>
 <h2>Mentrestant</h2>
-<p>Inventari de quins equips hi ha i qui els fa servir, <a href="/ca/blog/post/prioritzar-cve-sense-refiar-se-nomes-del-cvss/">gestió de pegats</a> i còpies de seguretat provades.</p>
+<p>Inventari de quins equips hi ha i qui els fa servir, <a href="/ca/blog/post/prioritzar-cve-sense-refiar-se-nomes-del-cvss/">gestió de pedaços</a> i còpies de seguretat provades.</p>
+<p>Per on començaria jo: un full amb una fila per equip i les columnes versió de Windows, compleix o no compleix Windows 11, usuari, funció i decisió (actualitzar, substituir, ESU o aïllar). Amb això veus en una tarda quanta feina hi ha i quant costa cada via.</p>
+<p>Errors freqüents: donar per bona una llista d'equips que no s'ha revisat des de fa mesos, oblidar els portàtils que gairebé mai es connecten a la xarxa de l'oficina, i moure primer els equips difícils en comptes dels fàcils. Comença pels que s'actualitzen sense dolor i deixa els complicats per quan hagis agafat el ritme.</p>
+<p>Finalment, fes una còpia de seguretat abans de cada actualització i comprova que la restauració funciona. Una còpia que mai has restaurat és una suposició.</p>

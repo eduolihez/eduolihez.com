@@ -1,11 +1,13 @@
-<p>Los permisos se acumulan. Alguien cambia de puesto, entra un proveedor para un proyecto, se crea un grupo "temporal". Un año después nadie sabe por qué siguen ahí. Es el problema que conté en <a href="/blog/post/joiner-mover-leaver-cuentas-huerfanas/">cuentas huérfanas y joiner-mover-leaver</a>.</p>
+<p>Los permisos se acumulan. Alguien cambia de puesto, entra un proveedor para un proyecto, se crea un grupo "temporal". Un año después nadie sabe por qué siguen ahí, y nadie se atreve a quitarlos por si algo deja de funcionar. Es el problema que conté en <a href="/blog/post/joiner-mover-leaver-cuentas-huerfanas/">cuentas huérfanas y joiner-mover-leaver</a>.</p>
 <h2>Qué son</h2>
 <p>Las revisiones de acceso de Entra ID piden a una persona (el responsable del grupo, el jefe del usuario o el propio usuario) que confirme si cada acceso sigue haciendo falta. Lo que no se confirma, se puede retirar automáticamente.</p>
+<p>Las encuentras en el centro de administración de Entra, en <strong>ID Governance</strong>, apartado <strong>Access reviews</strong>. Una revisión se puede repetir cada cierto tiempo, así que la configuras una vez y se lanza sola cada trimestre. Los revisores reciben un correo con un enlace para decidir, y por defecto Entra les manda un recordatorio a mitad del plazo.</p>
 <h2>Qué se puede revisar</h2>
 <p>Grupos de seguridad y de Microsoft 365, aplicaciones empresariales, roles de Entra y de recursos de Azure (desde PIM) y paquetes de acceso. Los invitados no tienen un tipo de revisión aparte: se revisan como miembros de grupos o aplicaciones.</p>
+<p>Para los invitados hay una opción útil: puedes pedir que cada invitado revise su propia pertenencia al grupo. Si quien tiene el acceso dice que ya no lo necesita, la decisión te llega hecha. Y si el invitado deniega o no responde, puedes elegir entre quitarle solo la pertenencia o bloquear su inicio de sesión durante 30 días y después eliminarlo del tenant.</p>
 <h2>Qué revisaría cada trimestre</h2>
 <ol>
-<li><strong>Roles de administrador</strong>, empezando por los más privilegiados.</li>
+<li><strong>Roles de administrador</strong>, empezando por los más privilegiados. Aquí menos es más: cada rol que sobra es una puerta abierta. Ojo con las <a href="/blog/post/cuentas-break-glass-en-entra-id/">cuentas break-glass</a>: tienen que seguir ahí, aunque no se usen.</li>
 <li><strong>Invitados</strong> (cuentas externas) en los grupos y equipos de Teams.</li>
 <li><strong>Grupos con acceso a datos sensibles.</strong></li>
 <li><strong>Aplicaciones</strong> con permisos amplios.</li>
@@ -16,5 +18,14 @@
 <li>Pocas decisiones por revisor.</li>
 <li>Retirada automática si no hay respuesta.</li>
 </ul>
+<p>Esta última tiene truco. En los ajustes de finalización hay dos opciones que se combinan: <strong>Auto apply results to resource</strong> aplica las denegaciones al terminar, y <strong>If reviewers don't respond</strong> decide qué pasa con lo que nadie ha revisado (sin cambios, quitar acceso, aprobar o seguir la recomendación del sistema). Microsoft avisa de que, si eliges quitar acceso con aplicación automática y los revisores no contestan, se podría retirar todo el acceso al recurso. Mi consejo: la primera vez, sin aplicación automática, y mira los resultados antes de aplicarlos.</p>
+<h3>Errores frecuentes</h3>
+<ul>
+<li>Revisar un grupo dinámico: las decisiones no cambian su pertenencia, porque la manda la regla. Hay que cambiar la regla.</li>
+<li>Revisar un grupo sincronizado desde Active Directory local o un grupo con correo habilitado: Entra no puede aplicar los cambios. Descarga los resultados y aplícalos en origen.</li>
+<li>Revisar una aplicación que usa asignación por grupos: no quita a los miembros de esos grupos, así que conservan el acceso.</li>
+</ul>
+<h2>Un primer ejemplo para empezar</h2>
+<p>Yo empezaría por algo pequeño: una revisión de invitados sobre los grupos de Microsoft 365, con los propietarios como revisores y un plazo de dos semanas. Sin aplicación automática la primera vez. Cuando veas que los revisores responden y las decisiones tienen sentido, activas la aplicación automática y la dejas recurrente cada trimestre. Después añades los roles de administrador, y por último las aplicaciones.</p>
 <p>Si no tienes la licencia, hazlo a mano con un informe exportado; <a href="/blog/post/auditar-permisos-de-microsoft-365-en-una-tarde/">así audito los permisos de M365 en una tarde</a>.</p>
 <p>Licencia: las revisiones de acceso requieren Microsoft Entra ID Governance o Entra Suite; algunas capacidades están disponibles con P2. Mira la <a href="https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview">página oficial</a> para tu caso.</p>

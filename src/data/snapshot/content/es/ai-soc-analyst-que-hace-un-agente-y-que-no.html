@@ -1,18 +1,38 @@
 <p>"AI SOC analyst" se usa para casi todo. Lo que hay detrás, en la práctica, son agentes que resumen alertas, buscan contexto y proponen una conclusión. Lo he visto de cerca desde el SOC, y encaja con lo que conté en <a href="/blog/post/ia-en-el-soc-que-automatiza-hoy-y-que-sigue-siendo-humano/">IA en el SOC: qué automatiza hoy</a>.</p>
 <h2>Qué hace bien</h2>
+<p>Donde más se nota es en el volumen. Una alerta con veinte eventos encadenados lleva su tiempo leerla entera, y un resumen bien hecho te dice por dónde empezar.</p>
 <ul>
 <li>Resumir una alerta y su cadena de eventos.</li>
 <li>Reunir contexto (usuario, equipo, reputación) en segundos.</li>
 <li>Redactar el borrador del ticket.</li>
 <li>Proponer consultas de búsqueda.</li>
 </ul>
+<p>Todo esto comparte una característica: son tareas de lectura y de redacción, no de decisión. El agente ahorra el tiempo de abrir cinco pestañas y copiar datos de una a otra. La persona sigue siendo quien decide qué significa lo que ha reunido.</p>
+<p>Un uso razonable es tratar el resumen como un primer borrador. Lo lees, compruebas los datos importantes contra el evento original y solo entonces lo aceptas. Si el resumen cita una IP, un usuario o una hora, verifica que existen en el log.</p>
+<p>Un buen criterio para decidir qué delegar: cuanto más fácil sea deshacer una acción, más cómodo es automatizarla. Redactar un borrador o proponer una consulta se corrige en segundos. Bloquear una cuenta o aislar un equipo, no tanto.</p>
 <h2>Qué no debería hacer solo</h2>
 <ul>
 <li><strong>Decidir contener</strong> (aislar un equipo, bloquear una cuenta) sin revisión.</li>
 <li>Cerrar alertas como falso positivo sin que alguien audite el criterio.</li>
 <li>Tratar datos de clientes en servicios sin aprobación.</li>
 </ul>
+<p>La contención tiene coste: aislar un equipo puede parar a una persona o a un servicio. Un cierre automático como falso positivo es peor, porque no deja rastro: si el criterio falla, nadie lo ve. Si dejas que el agente cierre alertas, revisa una muestra periódica de las cerradas y guarda el motivo en el ticket. Para afinar el criterio, te sirve <a href="/blog/post/falsos-positivos-en-un-soc-como-reducirlos/">falsos positivos en un SOC: cómo reducirlos</a>.</p>
+<p>Sobre los datos: antes de pegar nada en un servicio de IA, comprueba si tu organización lo ha aprobado. Si no, trabaja con hashes, indicadores y extractos sin datos personales.</p>
 <h2>Riesgos propios</h2>
 <p>Alucinaciones, inyección de instrucciones en el contenido analizado y exceso de confianza en el resumen.</p>
+<ul>
+<li><strong>Alucinaciones</strong>: el agente puede inventar un detalle que suena creíble. Contrasta siempre con el log original.</li>
+<li><strong>Inyección de instrucciones</strong>: un correo, una página o un fichero analizado puede contener texto que intente darle órdenes al agente. Trata ese contenido como datos, no como instrucciones, y limita lo que el agente puede hacer por su cuenta.</li>
+<li><strong>Exceso de confianza</strong>: un resumen bien escrito parece correcto aunque no lo sea. Que esté bien redactado no prueba nada.</li>
+</ul>
 <h2>Qué significa para quien empieza</h2>
 <p>Se automatiza la parte repetitiva; se valora más entender el entorno, preguntar bien y verificar. Eso es <a href="/blog/post/que-hace-un-analista-soc-un-dia-de-trabajo-real/">lo que hace un analista SOC</a>.</p>
+<p>Una pauta práctica para tu equipo: define qué puede hacer el agente sin preguntar, qué necesita aprobación y qué tiene prohibido. Ponlo por escrito y revisa los resultados de vez en cuando. Sin esas reglas, la herramienta acaba tomando decisiones por defecto, y casi nadie se entera.</p>
+<h3>Qué practicar</h3>
+<ol>
+<li>Investiga alertas a mano al menos una vez, para saber qué debería salir en el resumen.</li>
+<li>Aprende a escribir preguntas concretas: usuario, ventana de tiempo, fuente de datos.</li>
+<li>Verifica siempre una afirmación del agente contra el dato original antes de ponerla en un ticket.</li>
+<li>Escribe tú la conclusión final, con tus palabras y tu criterio.</li>
+</ol>
+<p>Quien sabe leer una alerta y comprobar una conclusión sigue siendo necesario, con o sin agente.</p>

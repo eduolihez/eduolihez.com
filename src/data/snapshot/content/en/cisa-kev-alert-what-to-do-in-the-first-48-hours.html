@@ -1,21 +1,36 @@
-<p>CISA's KEV (Known Exploited Vulnerabilities) catalog lists vulnerabilities that are already being exploited. If one affects something you run, it skips the regular patch queue. I monitor it automatically: <a href="/en/blog/post/monitoring-the-cisa-kev-catalog-without-keeping-a-server-running/">here is how I built it without a server</a>.</p>
+<p>CISA's KEV (Known Exploited Vulnerabilities) catalog lists vulnerabilities that are already being exploited. If one affects something of yours, it isn't just another patch. I monitor it automatically: <a href="/en/blog/post/monitoring-the-cisa-kev-catalog-without-keeping-a-server-running/">here is how I set it up without a server</a>. When an alert fires, what helps is a clear order of work, so this is what I would do in the first 48 hours.</p>
+<p>Each entry in the <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">KEV catalog</a> carries the date it was added, a due date, the required action and a field saying whether it is known to be used in ransomware campaigns. The catalog can be downloaded as CSV and JSON. The due date is aimed at US federal agencies, but for you it works as a reference for urgency.</p>
 <h2>Hours 0-4: does it affect me?</h2>
 <ul>
-<li>Look up the product and version in your inventory.</li>
+<li>Look up the product and version in your inventory. If you don't have an inventory, this is the best reason to start one.</li>
 <li>Is it exposed to the Internet? That changes the urgency.</li>
 <li>Read the vendor's advisory: sometimes a specific configuration is required.</li>
 </ul>
+<p>Check the places where a product hides too: appliances, third-party software, services a supplier manages. If you aren't sure you use it, ask whoever installed it before ruling it out.</p>
 <h2>Hours 4-24: mitigate</h2>
 <ul>
 <li><strong>Patch</strong> if there is a patch and you can.</li>
-<li>If not, apply the vendor's <strong>mitigation</strong>, restrict access or shut down the exposed service.</li>
-<li>Tell whoever has to approve an outage.</li>
+<li>If not, apply the vendor's <strong>mitigation</strong>, restrict access or switch off the exposed service.</li>
+<li>Warn whoever has to approve an outage.</li>
 </ul>
+<p>An example of a decision. Imagine a gateway exposed to the Internet that has no patch yet. You can limit access to a few trusted IPs, put a filter in front of it or switch the service off until there is a fix. Each option has a cost for the business, which is why you should warn the decision-maker early.</p>
 <h2>Hours 24-48: check you weren't too late</h2>
 <ul>
-<li>Look for signs of earlier exploitation in the logs (the advisory usually includes indicators).</li>
-<li>If there is a trace, switch to incident mode.</li>
+<li>Look for signs of earlier exploitation in the logs (the advisory usually comes with indicators).</li>
+<li>If you find a trace, switch to incident mode.</li>
 <li>Document what you did and when.</li>
 </ul>
+<p>When you search, don't just look from the moment the advisory was published. Exploitation may have started earlier, so go back in the logs as far as your retention allows. Keep a copy of what you find before it rotates out.</p>
+<p>If there is a trace, patching is not enough: ask what the attacker could have done inside, rotate credentials that went through that system and alert whoever runs incident response.</p>
+<h2>What to have ready before the next alert</h2>
+<ul>
+<li><strong>A searchable inventory</strong>: product, version, owner and whether it is exposed to the Internet.</li>
+<li><strong>An owner for each system</strong>, with a backup, so you know who to call on a Friday afternoon.</li>
+<li><strong>An emergency change window</strong> agreed in advance, so you don't negotiate it in the middle of an alert.</li>
+<li><strong>Enough log retention</strong> to look back more than a few days.</li>
+</ul>
 <h2>Why not wait for the monthly cycle</h2>
-<p>Because with these, the attacker already has the exploit. How it fits with the rest of the priorities: <a href="/en/blog/post/prioritizing-cves-without-relying-on-cvss-alone/">prioritizing CVEs</a>.</p>
+<p>Because with these, the attacker already has the exploit. How it fits with the rest of your priorities: <a href="/en/blog/post/prioritizing-cves-without-relying-on-cvss-alone/">prioritizing CVEs</a>.</p>
+<p>A monthly cycle is designed for the normal volume of patches, not for something that is already being exploited. My rule is simple: if it is in KEV and I have it, it leaves the normal cycle and goes onto a short list with an owner and a date.</p>
+<p>A common mistake is to treat the alert as solved once the patch is installed, without checking that the system really updated. Verify the installed version after the change, and if the service was exposed during the alert, don't skip the step of reviewing the logs. Patching and checking are two separate tasks.</p>
+<p>Before you close the alert, record the product, the status (patched, mitigated or not affected), who did it and the date. In a few months you will be glad you did.</p>

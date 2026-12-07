@@ -1,20 +1,26 @@
-<p>MITRE ATT&amp;CK is a public catalog of how attackers operate, organized by goals (tactics) and specific methods (techniques). It is not a checklist to "complete": it is a shared language.</p>
-<h2>How it is organized</h2>
+<p>MITRE ATT&amp;CK is a public catalog of how attackers operate, organized by goals (tactics) and by specific methods (techniques). It isn't a checklist you have to "complete": it's a shared language. When a colleague says "this is initial access through phishing", everyone understands the same thing without a long explanation.</p>
+<h2>How it's organized</h2>
 <ul>
-<li><strong>Tactics</strong>: the why (initial access, persistence, lateral movement, exfiltration…).</li>
-<li><strong>Techniques and sub-techniques</strong>: the how (for example, phishing with a malicious attachment). Each one has an identifier like <code>T1566</code>.</li>
+<li><strong>Tactics</strong>: the why (initial access, persistence, lateral movement, exfiltration…). They are the columns of the matrix.</li>
+<li><strong>Techniques and sub-techniques</strong>: the how (for example, phishing with a malicious attachment). Each has an identifier like <code>T1566</code>. Sub-techniques add a dot and a number: <code>T1566.001</code> is phishing with an attachment.</li>
 <li><strong>Detection and mitigation</strong> for each technique.</li>
 </ul>
-<h2>Three uses that actually help day to day</h2>
+<p>The matrix you'll use most is <a href="https://attack.mitre.org/matrices/enterprise/">Enterprise</a>, which covers, among others, Windows, Linux, macOS and cloud services. Each technique has its own page with a description, real-world usage examples, mitigations and the data to build the detection from. That last part interests me most: it tells you which logs you need switched on.</p>
+<p>Besides techniques, ATT&amp;CK lists attacker groups and specific tools or malware, with the techniques they've been seen using. That helps when a threat intelligence report mentions a group and you want to know what to look for in your logs. You don't need to memorize them: look them up when you need them.</p>
+<h2>Three uses that help in daily work</h2>
 <ol>
-<li><strong>Tag alerts and incidents.</strong> If you say "T1110, brute force", any analyst knows what you mean.</li>
-<li><strong>See what you detect and what you don't.</strong> Mark on a map the techniques covered by your rules; the gaps are your to-do list.</li>
+<li><strong>Tag alerts and incidents.</strong> If you say "T1110, brute force", any analyst knows what you mean. Add the identifier to the ticket and, over time, you can count which techniques you see most.</li>
+<li><strong>See what you detect and what you don't.</strong> Mark the techniques covered by your rules on a map; the gaps are your to-do list. A spreadsheet with one row per technique and a column for the rule that covers it is enough to start. ATT&amp;CK Navigator does the same with colors if you prefer something visual.</li>
 <li><strong>Prepare hunting hypotheses.</strong> Pick a technique, look at the data it needs and write the query. Examples in <a href="/en/blog/post/kql-for-soc-analysts-base-queries-in-defender/">KQL for SOC analysts</a>.</li>
 </ol>
+<h3>An example from start to finish</h3>
+<p>Say an alert arrives for many failed sign-ins against the same account. You open technique <code>T1110</code> (brute force) and read its sub-techniques: password guessing, password spraying, credential stuffing. That tells you which pattern to look for in the logs: one user with many failures, or many users with a few failures each. Then you tag the ticket and note which rule caught it. It takes a few minutes and leaves the case well described. You now have a record, a shared language and a data point for the coverage map.</p>
+<p>One habit I recommend: every time you close an incident, note which techniques showed up and whether any rule saw them in time. If the answer is no, you already have a documented gap and a concrete task for the next rule review.</p>
 <h2>Typical mistakes</h2>
 <ul>
-<li>Trying to cover every technique. Cover the ones used by the attackers who actually affect you.</li>
+<li>Trying to cover every technique. Cover the ones used by the attackers that actually affect you.</li>
 <li>Confusing "I have a rule" with "I detect the technique". A new variant can slip past it.</li>
-<li>Using it as an exam. It's a reference, not a grade.</li>
+<li>Treating it like an exam. It's a reference, not a grade.</li>
+<li>Tagging out of habit. If you hesitate between two techniques, read both pages and pick the one that matches what you saw in the logs, not what you suspect.</li>
 </ul>
-<p>If you're just starting, open the Enterprise matrix, pick the 5 most relevant initial access techniques for a small business and work out which logs you would need to see them.</p>
+<p>If you're just starting, open the Enterprise matrix, pick the 5 most relevant initial access techniques for a small business and work out which logs you'd need to see them. The <a href="https://attack.mitre.org/tactics/TA0001/">initial access</a> tactic is a good starting point, because it's the first thing that reaches your alert queue. Then repeat the exercise with persistence and lateral movement. With three tactics reviewed you'll have a useful map and a clear idea of which logs you're missing.</p>

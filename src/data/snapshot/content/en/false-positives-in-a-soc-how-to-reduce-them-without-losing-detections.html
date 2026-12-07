@@ -1,18 +1,30 @@
-<p>A false positive is an alert that fires with no attack behind it. The problem isn't one of them, it's when they make up 80% of your queue: you end up ignoring the one that matters.</p>
+<p>A false positive is an alert that fires with no attack behind it. The problem isn't one of them, it's when they make up 80% of your queue: you end up ignoring the one that matters. Reducing them isn't a project you finish once and forget. It's ongoing maintenance, like cleaning the filter on a machine.</p>
 <h2>Why they happen</h2>
 <ul>
 <li>Generic rules that don't know your environment (an admin who travels, a backup script, your own scanner).</li>
 <li>Thresholds set by eye and never reviewed.</li>
 <li>Duplicate alerts: several tools warning about the same thing.</li>
 </ul>
+<p>Almost all of them share the same cause: the rule doesn't know what's normal in your organization. That's why the fix is rarely to switch it off. Usually you teach it context: who the user is, which host it is, what it does at that hour. If you're not sure yet which tool collects and correlates all this, see <a href="/en/blog/post/what-is-a-siem-and-how-to-choose-one-for-a-small-business/">What is a SIEM and how to choose one for a small business</a>.</p>
+<p>One last source that gets forgotten: changes made by the company itself. A migration, new software or a change of vendor can produce new alerts overnight. Ask IT what's about to change before it changes.</p>
 <h2>What I do, in order</h2>
 <ol>
-<li><strong>Measure before touching anything.</strong> Count which rules generate the most alerts and how many end up closed as "not malicious". Ten rules usually account for the bulk.</li>
-<li><strong>Document the reason for closing.</strong> "FP: scheduled backup task" is worth gold three months from now.</li>
-<li><strong>Exclude precisely, not with a broad brush.</strong> Excluding one specific user, host and path is an exception. Excluding a whole folder is a hole.</li>
+<li><strong>Measure before touching anything.</strong> Count which rules generate the most alerts and how many end up closed as "not malicious". Ten rules usually account for the bulk. Start with those and leave the rest for later. A spreadsheet with the rule, the number of alerts and the number closed as false positive is enough to begin.</li>
+<li><strong>Document the reason for closing.</strong> "FP: scheduled backup task" is worth gold three months from now. Always use the same reason labels so you can count them later.</li>
+<li><strong>Exclude precisely, not with a broad brush.</strong> Excluding one specific user, host and path is an exception. Excluding a whole folder is a hole. Write down who asked for the exception and why.</li>
 <li><strong>Add context to the rule</strong>, not just exceptions: requiring two signals together instead of one usually halves the noise without losing coverage.</li>
-<li><strong>Review the exceptions</strong> every quarter. What was legitimate may stop being so.</li>
+<li><strong>Review the exceptions</strong> every quarter. What was legitimate may stop being so: the script gets rewritten, the machine changes owner, the vendor disappears.</li>
 </ol>
+<h3>An example with a sign-in rule</h3>
+<p>Picture a rule that alerts when someone signs in from a new country. It fires every time a sales rep travels. Instead of excluding the user, you can ask for a second signal: new country and also a device never seen before, or new country and an MFA failure just before. The alert for the rep traveling with their usual laptop goes away. The one for the attacker signing in from an unknown machine stays. After tuning, watch the volume and the closures for a week to check that the change did what you expected.</p>
 <h2>Watch out for the opposite mistake</h2>
 <p>Cutting noise blindly creates false negatives, which are worse. If in doubt, keep the alert and lower its priority instead of switching it off. And test the rule against a real case before closing it.</p>
+<p>Before accepting an exclusion, ask yourself three questions:</p>
+<ul>
+<li>Which attack would I stop seeing with this exception?</li>
+<li>Can an attacker imitate what I'm excluding (same file name, same path)?</li>
+<li>Who will review it, and when?</li>
+</ul>
+<p>If you can't answer the second one, the exception is too broad. A path any user can write to is a poor candidate for exclusion, because the attacker can write there too.</p>
+<p>Finally, tie the work to the technique each rule covers. Knowing what each one detects tells you what you lose if you touch it, and that's what <a href="/en/blog/post/mitre-attack-for-junior-analysts-how-to-actually-use-it/">MITRE ATT&amp;CK for junior analysts</a> is for.</p>
 <p>To decide in what order to look at what's left, see <a href="/en/blog/post/soc-alert-triage-what-to-look-at-first/">Alert triage in a SOC</a>.</p>

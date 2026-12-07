@@ -1,18 +1,32 @@
-<p>Són tres maneres de descriure un atac, de la més concreta a la més general.</p>
+<p>Són tres maneres de descriure un atac, de la més concreta a la més general. Confondre-les porta a errors típics: caçar només amb llistes de hashes o escriure deteccions que deixen de servir en una setmana.</p>
 <table>
 <thead><tr><th></th><th>Què és</th><th>Exemple</th><th>Quant dura</th></tr></thead>
 <tbody>
 <tr><td><strong>IOC</strong> (indicador de compromís)</td><td>Un rastre concret</td><td>Un hash, una IP, un domini</td><td>Poc: l'atacant el canvia en minuts</td></tr>
 <tr><td><strong>IOA</strong> (indicador d'atac)</td><td>Un comportament en curs</td><td>Un Word que llança PowerShell i descarrega alguna cosa</td><td>Més: canviar de tècnica costa</td></tr>
-<tr><td><strong>TTP</strong> (tàctiques, tècniques i procediments)</td><td>El mode d'operar d'un grup</td><td>Accedeix per phishing, persisteix amb tasques programades</td><td>Molt: és la seva manera de treballar</td></tr>
+<tr><td><strong>TTP</strong> (tàctiques, tècniques i procediments)</td><td>La manera d'operar d'un grup</td><td>Accedeix per phishing, persisteix amb tasques programades</td><td>Molt: és la seva manera de treballar</td></tr>
 </tbody>
 </table>
+<p>La diferència pràctica és en el que et demanen que canviïs. Si l'atacant vol esquivar un IOC, en té prou de recompilar el fitxer o registrar un altre domini. Per esquivar un IOA ha de canviar com fa les coses, i això li porta temps.</p>
 <h2>Quan fer servir cadascun</h2>
 <ul>
 <li><strong>IOC</strong>: per respondre ràpid a alguna cosa coneguda (bloquejar, buscar si ja ha estat aquí).</li>
 <li><strong>IOA</strong>: per a deteccions que aguanten encara que canviï el hash.</li>
 <li><strong>TTP</strong>: per decidir quines deteccions construir. Es descriuen amb <a href="/ca/blog/post/mitre-attack-per-a-analistes-junior-com-fer-lo-servir-de-debo/">MITRE ATT&amp;CK</a>.</li>
 </ul>
+<p>Un IOC té un inconvenient més: caduca. Una IP que avui serveix programari maliciós demà pot ser d'un altre client del mateix proveïdor. Per això convé desar amb cada IOC d'on ve i quan el vas veure, i revisar la llista de tant en tant en comptes d'acumular-la.</p>
+<p>Cap dels tres no substitueix els altres. Un equip madur fa servir els IOC per actuar de pressa, els IOA per detectar i les TTP per planificar. Si tens poc temps, comença per convertir en IOA els comportaments que més es repeteixen en els incidents que ja has vist.</p>
+<h2>Un exemple amb els tres</h2>
+<p>Imagina una campanya que arriba per correu amb un adjunt d'Office. Mira com canvia cada nivell:</p>
+<ul>
+<li>L'<strong>IOC</strong> és el hash de l'adjunt i el domini des d'on descarrega. El bloqueges i busques si algú més l'ha rebut.</li>
+<li>L'<strong>IOA</strong> és el comportament: Word llança PowerShell, PowerShell descarrega alguna cosa i crea una tasca programada. Una detecció sobre això salta encara que l'adjunt sigui un altre.</li>
+<li>La <strong>TTP</strong> és la descripció general: accés inicial per phishing i persistència amb tasques programades. A ATT&amp;CK són tècniques amb identificador propi (per exemple T1566 per al phishing i T1053.005 per a les tasques programades).</li>
+</ul>
+<p>Amb l'IOC reacciones. Amb l'IOA detectes. Amb la TTP decideixes on invertir el teu temps d'enginyeria de detecció.</p>
 <h2>La meva regla</h2>
 <p>Un IOC t'ajuda amb l'atac d'avui. Un bon IOA t'ajuda amb el de demà. Si només tens llistes d'IOC, vas sempre darrere de l'atacant.</p>
+<p>Quan rebis un informe d'intel·ligència, fes dos passos. Primer, extreu els IOC i cerca'ls als teus logs per saber si ja t'ha afectat. Segon, llegeix-lo una altra vegada buscant comportaments: quin procés en llança quin, què s'escriu al registre, quina connexió surt. D'aquí en surten les deteccions que duren.</p>
 <p>Per vigilar fonts públiques de vulnerabilitats explotades sense muntar infraestructura: <a href="/ca/blog/post/vigilar-el-cataleg-kev-de-cisa-sense-servidor/">el catàleg KEV de CISA</a>.</p>
+<p>I un advertiment sobre els IOA: un comportament també pot ser legítim. Un Word que llança PowerShell és estrany, però alguna macro de l'empresa pot fer-ho. Prova la detecció amb dades reals abans d'activar-la i documenta les excepcions.</p>
+<p>Per anar guanyant nivell, prova aquest exercici amb cada incident tancat. Anota els IOC que van aparèixer, escriu en una frase el comportament que els unia i busca a ATT&amp;CK quina tècnica descriu aquest comportament. Al cap d'uns quants casos veuràs quines tècniques es repeteixen al teu entorn, i aquí és on més rendeix una detecció nova.</p>

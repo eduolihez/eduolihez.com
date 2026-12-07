@@ -1,4 +1,4 @@
-<p>Caçar no és llançar consultes a l'atzar. És partir d'una hipòtesi ("si algú fes X, ho veuríem a Y") i comprovar-la. Si encara no et defenses amb KQL, comença per les <a href="/ca/blog/post/kql-per-a-analistes-soc-consultes-base-a-defender/">consultes base a Defender</a>.</p>
+<p>Caçar no és llançar consultes a l'atzar. És partir d'una hipòtesi ("si algú fes X, ho veuríem a Y") i comprovar-la. Una bona hipòtesi et diu quina taula obrir, quines columnes mirar i quan parar. Si encara no et defenses amb KQL, comença per les <a href="/ca/blog/post/kql-per-a-analistes-soc-consultes-base-a-defender/">consultes base a Defender</a>.</p>
 <h2>Cinc hipòtesis per a la teva primera setmana</h2>
 <ol>
 <li><strong>Office llança intèrprets.</strong> Word o Excel com a pare de <code>powershell.exe</code>, <code>cmd.exe</code> o <code>wscript.exe</code>. Taula: <code>DeviceProcessEvents</code>.</li>
@@ -7,6 +7,22 @@
 <li><strong>Eines d'accés remot</strong> que ningú ha aprovat instal·lades en equips d'usuari.</li>
 <li><strong>PowerShell codificat</strong> (<code>-enc</code>, <code>-EncodedCommand</code>) fora dels scripts coneguts.</li>
 </ol>
+<p>Les he ordenat de més fàcil a més sorollosa. La primera i la cinquena surten d'una sola taula i solen donar resultats aviat. La segona exigeix decidir quins comptes de servei i quines VPN corporatives descartes abans de mirar res.</p>
+<p>Un exemple per a la primera, amb finestra de set dies:</p>
+<pre><code>// Office com a procés pare d'intèrprets
+DeviceProcessEvents
+| where Timestamp &gt; ago(7d)
+| where InitiatingProcessFileName in~ ("winword.exe", "excel.exe")
+| where FileName in~ ("powershell.exe", "cmd.exe", "wscript.exe")
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine</code></pre>
+<p>I un altre per a la cinquena. Aquí interessa agrupar, perquè un administrador que llança la mateixa comanda en cinquanta equips és molt diferent d'un sol equip amb una comanda estranya.</p>
+<pre><code>// PowerShell amb comandes codificades, agrupat per origen
+DeviceProcessEvents
+| where Timestamp &gt; ago(30d)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where ProcessCommandLine has_any ("-enc", "-EncodedCommand")
+| summarize Executions = count(), Devices = dcount(DeviceName) by InitiatingProcessFileName, AccountName</code></pre>
+<p>Per a les hipòtesis que no tenen consulta aquí, l'enfocament és semblant. En les regles de bústia, busca la creació de regles de safata d'entrada i fixa't en les que reenvien a adreces externes o mouen missatges a carpetes poc habituals. Amb les eines d'accés remot, parteix d'una llista curta de les que sí que estan aprovades i busca qualsevol altra a l'inventari de programari i als processos. I en els inicis de sessió impossibles, descarta primer les VPN i els servidors intermediaris corporatius, que són la causa més habitual de falsos positius.</p>
 <h2>Com treballo cadascuna</h2>
 <ul>
 <li>Escric la hipòtesi en una frase.</li>
@@ -15,3 +31,13 @@
 <li>Si trobo alguna cosa útil, la converteixo en regla de detecció.</li>
 <li>Si no trobo res, també ho apunto: és cobertura comprovada.</li>
 </ul>
+<p>Apuntar el motiu importa més del que sembla. Si descartes un resultat perquè és l'script d'inventari de TI, escriu-ho al costat de la consulta. La propera vegada no hauràs de tornar-ho a investigar, i qui hereti la cacera entendrà per què hi ha una exclusió.</p>
+<h2>Errors freqüents</h2>
+<ul>
+<li>Començar sense hipòtesi i revisar milers de files sense saber què busques.</li>
+<li>Finestres de temps enormes que triguen, es tallen i fan venir ganes d'abandonar.</li>
+<li>Filtres tan estrictes que amaguen just el que volies veure. Si una consulta no retorna res, comprova abans que la taula té dades del període.</li>
+<li>No desar la consulta ni el resultat. Una cacera que no queda escrita es repeteix de zero.</li>
+</ul>
+<p>El meu consell per a la primera setmana: una hipòtesi per dia, una nota curta per a cadascuna i, al final, una llista del que es converteix en regla i del que es queda com a cerca periòdica.</p>
+<p>Si una hipòtesi no dona res després de revisar el període i els filtres, tanca-la amb data. D'aquí a uns mesos pots repetir-la amb una altra finestra o amb dades noves. Si dona alguna cosa, el pas següent és portar-la a una regla de detecció amb un llindar raonable i una llista d'exclusions documentada.</p>

@@ -1,4 +1,4 @@
-<p>Hunting is not running random queries. It starts from a hypothesis ("if someone did X, we would see it in Y") and tests it. If you're not yet comfortable with KQL, start with the <a href="/en/blog/post/kql-for-soc-analysts-base-queries-in-defender/">basic queries in Defender</a>.</p>
+<p>Hunting is not running random queries. It starts from a hypothesis ("if someone did X, we would see it in Y") and tests it. A good hypothesis tells you which table to open, which columns to look at and when to stop. If you're not yet comfortable with KQL, start with the <a href="/en/blog/post/kql-for-soc-analysts-base-queries-in-defender/">basic queries in Defender</a>.</p>
 <h2>Five hypotheses for your first week</h2>
 <ol>
 <li><strong>Office launches interpreters.</strong> Word or Excel as the parent of <code>powershell.exe</code>, <code>cmd.exe</code> or <code>wscript.exe</code>. Table: <code>DeviceProcessEvents</code>.</li>
@@ -7,6 +7,22 @@
 <li><strong>Remote access tools</strong> that nobody approved, installed on user machines.</li>
 <li><strong>Encoded PowerShell</strong> (<code>-enc</code>, <code>-EncodedCommand</code>) outside known scripts.</li>
 </ol>
+<p>I've ordered them from easiest to noisiest. The first and the fifth come from a single table and usually return results quickly. The second one needs you to decide which service accounts and corporate VPNs to exclude before you look at anything.</p>
+<p>An example for the first one, over a seven-day window:</p>
+<pre><code>// Office as the parent process of interpreters
+DeviceProcessEvents
+| where Timestamp &gt; ago(7d)
+| where InitiatingProcessFileName in~ ("winword.exe", "excel.exe")
+| where FileName in~ ("powershell.exe", "cmd.exe", "wscript.exe")
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine</code></pre>
+<p>And one for the fifth. Grouping matters here, because an admin running the same command on fifty machines is very different from a single machine running a strange one.</p>
+<pre><code>// PowerShell with encoded commands, grouped by origin
+DeviceProcessEvents
+| where Timestamp &gt; ago(30d)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where ProcessCommandLine has_any ("-enc", "-EncodedCommand")
+| summarize Executions = count(), Devices = dcount(DeviceName) by InitiatingProcessFileName, AccountName</code></pre>
+<p>For the hypotheses that don't have a query here, the approach is similar. For mailbox rules, look for the creation of inbox rules and pay attention to the ones that forward to external addresses or move messages to unusual folders. For remote access tools, start from a short list of the approved ones and look for any other in the software inventory and in running processes. And for impossible sign-ins, first rule out corporate VPNs and proxies, which are the most common cause of false positives.</p>
 <h2>How I work each one</h2>
 <ul>
 <li>I write the hypothesis in one sentence.</li>
@@ -15,3 +31,13 @@
 <li>If I find something useful, I turn it into a detection rule.</li>
 <li>If I find nothing, I note that too: it's verified coverage.</li>
 </ul>
+<p>Writing down the reason matters more than it seems. If you dismiss a result because it's the IT inventory script, write that next to the query. Next time you won't have to investigate it again, and whoever inherits the hunt will understand why there's an exclusion.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Starting without a hypothesis and reviewing thousands of rows without knowing what you're after.</li>
+<li>Huge time windows that run slowly, get cut off and make you want to give up.</li>
+<li>Filters so strict they hide exactly what you wanted to see. If a query returns nothing, first check that the table has data for the period.</li>
+<li>Not saving the query or the result. A hunt that isn't written down gets repeated from scratch.</li>
+</ul>
+<p>My advice for the first week: one hypothesis per day, a short note for each, and at the end a list of what becomes a rule and what stays as a periodic search.</p>
+<p>If a hypothesis gives nothing after you check the period and the filters, close it with a date. In a few months you can repeat it with another window or with new data. If it does give something, the next step is to take it to a detection rule with a reasonable threshold and a documented list of exclusions.</p>

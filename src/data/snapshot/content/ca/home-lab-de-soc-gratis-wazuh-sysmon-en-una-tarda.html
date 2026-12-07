@@ -1,11 +1,13 @@
-<p>Un laboratori propi és la millor resposta a "quina experiència tens?" quan comences. No cal maquinari car: un portàtil amb virtualització n'hi ha prou.</p>
+<p>Un laboratori propi és la millor resposta a "quina experiència tens?" quan comences. No cal maquinari car: un portàtil amb virtualització n'hi ha prou. El que necessites és prou memòria per a dues màquines virtuals alhora i un parell d'hores sense interrupcions.</p>
 <h2>Què muntar</h2>
 <ul>
 <li><strong>Servidor Wazuh</strong> (SIEM/XDR de codi obert) en una màquina virtual Linux.</li>
 <li><strong>Un client Windows</strong> amb l'agent de Wazuh i <strong>Sysmon</strong> per veure processos i connexions.</li>
 <li>Opcional: una VM atacant per generar activitat.</li>
 </ul>
+<p>La guia d'inici ràpid de Wazuh indica com a mínim 4 vCPU, 8 GiB de RAM i 50 GB de disc per a una instal·lació de servidor, indexador i tauler en un sol equip amb pocs agents (<a href="https://documentation.wazuh.com/current/quickstart.html">documentació oficial</a>). Revisa aquests requisits abans de crear la VM, perquè amb menys recursos el tauler va lent o no arrenca.</p>
 <h2>Passos</h2>
+<p>Planifica la tarda en blocs. Una hora per a les màquines i la xarxa, una altra per a Wazuh, una altra per a Sysmon i l'agent, i la resta per generar activitat i escriure la regla. Si alguna cosa es bloqueja, apunta l'error i la solució: aquestes notes són contingut per a un post.</p>
 <ol>
 <li>Crea les VM en xarxa aïllada (només interna o NAT, mai pontejada a la LAN).</li>
 <li>Instal·la Wazuh seguint la seva guia oficial.</li>
@@ -13,6 +15,27 @@
 <li><strong>Genera activitat controlada</strong> (inici de sessió fallit, execució de PowerShell) i cerca-la. Els <a href="/ca/blog/post/esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688/">esdeveniments de Windows per al triatge</a> són un bon guió.</li>
 <li><strong>Escriu una regla</strong> i ajusta-la.</li>
 </ol>
+<h3>Sysmon, just el que cal</h3>
+<p>Sysmon s'instal·la des de la línia d'ordres amb un fitxer de configuració. Segons la documentació de Microsoft, el format és aquest:</p>
+<pre><code>sysmon64 -accepteula -i config.xml
+sysmon64 -c config.xml</code></pre>
+<p>La primera línia instal·la el servei amb la teva configuració i la segona actualitza una instal·lació existent. Els esdeveniments queden al registre Microsoft-Windows-Sysmon/Operational. El que més t'interessarà al principi: l'esdeveniment 1 (creació de procés, amb línia d'ordres completa), el 3 (connexió de xarxa, desactivat per defecte) i el 22 (consulta DNS). Per no ofegar-te en soroll, comença amb una configuració mínima: <a href="/ca/blog/post/sysmon-la-configuracio-minima-que-si-aporta-en-un-triatge/">Sysmon: la configuració mínima que sí aporta</a>.</p>
+<h3>Connectar Sysmon amb Wazuh</h3>
+<p>L'agent de Wazuh a Windows ha de llegir aquest canal d'esdeveniments. S'afegeix com un bloc localfile a la configuració de l'agent, indicant el nom del canal i el format eventchannel. Reinicia l'agent i comprova al tauler que arriben esdeveniments nous abans de continuar.</p>
+<h3>Idees per generar activitat</h3>
+<ul>
+<li>Falla un inici de sessió diverses vegades seguides i cerca els esdeveniments a Wazuh.</li>
+<li>Executa una ordre de PowerShell amb paràmetres inusuals i mira què veu Sysmon a la línia d'ordres.</li>
+<li>Obre un navegador, visita un domini inventat i localitza la consulta DNS.</li>
+</ul>
+<p>Per a cada prova, anota què vas fer, quin esdeveniment esperaves i quin va aparèixer. Aquesta taula és material directe per al teu portfoli.</p>
+<h3>Errors freqüents</h3>
+<ul>
+<li>Deixar la xarxa de la VM pontejada a la LAN de casa.</li>
+<li>Instal·lar Sysmon amb una configuració enorme copiada sense llegir-la i no entendre el soroll que genera.</li>
+<li>No fer una instantània de la VM abans de començar, i haver-ho de refer tot després d'un error.</li>
+</ul>
 <h2>Què ensenyar al teu portfoli</h2>
 <p>Captures, què vas detectar, la regla que vas escriure i què canviaries. Més a <a href="/ca/blog/post/portfoli-d-analista-soc-junior-que-ensenyar-i-que-no/">portfoli d'analista SOC júnior: què ensenyar i què no</a>.</p>
+<p>Una regla ben explicada val més que deu captures del tauler. Explica quin comportament volies detectar, quin camp vas fer servir, quins falsos positius et van sortir i com els vas reduir. Puja la regla i la configuració de Sysmon a un repositori, sense contrasenyes ni dades que no siguin teves.</p>
 <p>Important: només atacs al teu propi laboratori aïllat.</p>

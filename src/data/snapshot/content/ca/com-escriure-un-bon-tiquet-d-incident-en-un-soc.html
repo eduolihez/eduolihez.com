@@ -1,20 +1,37 @@
-<p>Un tiquet el llegirà algú amb pressa: el torn següent, el client o tu d'aquí a tres mesos. Si no s'entén en un minut, està mal escrit.</p>
+<p>Un tiquet el llegirà algú amb pressa: el torn següent, el client o tu d'aquí a tres mesos. Si no s'entén en un minut, està mal escrit. I un tiquet clar estalvia trucades, preguntes repetides i feina duplicada.</p>
 <h2>Estructura que faig servir</h2>
 <ol>
-<li><strong>Resum en una frase.</strong> "Inici de sessió sospitós al compte de X des d'un país no habitual; contingut, sense accés a dades."</li>
-<li><strong>Cronologia</strong> amb hora i zona horària: primer senyal, accions i tancament.</li>
-<li><strong>Evidències</strong>: quines consultes vas llançar i què vas veure. Enllaços o captures, no "ho vaig revisar".</li>
+<li><strong>Resum en una frase.</strong> "Inici de sessió sospitós al compte de X des d'un país no habitual; contingut, sense accés a dades." Si algú llegeix només això, ha de saber en quin punt som.</li>
+<li><strong>Cronologia</strong> amb hora i zona horària: primer senyal, accions i tancament. Tria una zona (UTC, per exemple) i fes-la servir sempre a tot el tiquet.</li>
+<li><strong>Evidències</strong>: quines consultes vas llançar i què vas veure. Enllaços o captures, no "ho vaig revisar". Enganxa la consulta tal qual, perquè una altra persona la pugui repetir.</li>
 <li><strong>Accions preses</strong> i qui les va autoritzar.</li>
 <li><strong>Conclusió</strong>: vertader positiu, fals positiu o no concloent, i per què.</li>
 <li><strong>Pas següent</strong> per a qui hagi d'actuar.</li>
 </ol>
+<p>Dos hàbits que estalvien problemes. Primer, escriu el tiquet mentre treballes, no al final: la cronologia surt sola i no depens de la memòria. Segon, posa l'estat al principi (obert, esperant el client, contingut, tancat) perquè qui filtri la cua no l'hagi de llegir sencer.</p>
+<p>Així es veu a la pràctica un tiquet curt (les dades són inventades, només serveixen de plantilla):</p>
+<pre><code>Resum: inici de sessió des de país no habitual al compte d'ejemplo@empresa.test.
+       Sessió revocada, contrasenya restablerta, sense accés a dades.
+Cronologia (UTC):
+  09:12  Alerta del SIEM per inici de sessió inusual.
+  09:20  Revisats els inicis de sessió de les últimes 24 h (consulta adjunta).
+  09:35  Confirmat amb l'usuari: no reconeix l'accés.
+  09:40  Sessió revocada i contrasenya restablerta (autoritza: responsable del client).
+Conclusió: vertader positiu, contingut.
+Pas següent: el client activa MFA al compte; revisar regles de reenviament de la bústia.</code></pre>
+<p>Fixa't que cada línia respon una pregunta que algú faria després: què ha passat, quan, qui ho va aprovar i què falta.</p>
+<p>Si el cas és un fals positiu, el tiquet també mereix tres línies: quina regla ha saltat, per què no era maliciós i què caldria canviar (una excepció, un llindar, un enriquiment) perquè no torni a saltar. És poca feina i evita que el torn següent repeteixi l'anàlisi des de zero.</p>
 <h2>Errors freqüents</h2>
 <ul>
-<li>Opinions sense evidència ("sembla normal").</li>
-<li>Copiar logs sencers en lloc de la línia que importa.</li>
+<li>Opinions sense evidència ("sembla normal"). Si ho penses, anota què t'ho fa pensar.</li>
+<li>Copiar logs sencers en lloc de la línia que importa. Cita l'esdeveniment rellevant i guarda la resta com a adjunt.</li>
 <li>Dades personals que no calen. Com menys, millor.</li>
+<li>Hores sense zona horària o amb zones barrejades: la cronologia deixa de servir.</li>
 <li>Tancar sense dir el motiu. Aquest motiu és el que després redueix <a href="/ca/blog/post/triatge-alertes-en-un-soc-en-quin-ordre-mirar/">falsos positius</a>.</li>
 </ul>
+<p>Abans de tancar, fes una prova ràpida: podria una altra persona continuar el cas llegint només el tiquet? Si t'ha de preguntar alguna cosa, falta informació. Si t'interessa afinar quines alertes arriben al tiquet, mira <a href="/ca/blog/post/falsos-positius-en-un-soc-com-reduir-los-sense-perdre-deteccions/">com reduir falsos positius</a>.</p>
+<p>Si has de triar entre un tiquet llarg i un de clar, tria el clar. Els detalls tècnics van en adjunts o en una secció a part, i el resum de dalt s'escriu per a algú que no obrirà res més. Per últim, rellegeix el tiquet abans de tancar-lo: gairebé sempre hi sobra una frase i hi falta una hora.</p>
 <h2>Per al client</h2>
-<p>To sobri: què ha passat, què hem fet, què ha de fer. Sense dramatitzar ni adjectius.</p>
+<p>To sobri: què ha passat, què hem fet, què ha de fer. Sense dramatitzar ni adjectius. Evita la jerga que el client no fa servir: si escrius "IOC", explica en una frase què és la primera vegada.</p>
+<p>Separa els fets de les hipòtesis. Una frase com "s'ha accedit a la bústia" necessita evidència; "creiem que podrien haver llegit correus" és una hipòtesi i s'ha de dir així. I si encara no saps una cosa, digues-ho i indica quan ho sabràs.</p>
 <p>Si et repeteixes cada setmana amb el mateix, potser toca <a href="/ca/blog/post/automatitzar-informe-setmanal-del-soc-amb-python/">automatitzar l'informe</a>.</p>

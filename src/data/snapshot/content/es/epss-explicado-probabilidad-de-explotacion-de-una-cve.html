@@ -1,18 +1,38 @@
-<p>El CVSS dice cómo de grave sería una vulnerabilidad si la explotan. El EPSS (Exploit Prediction Scoring System, de FIRST) estima <strong>la probabilidad de que se explote en los próximos 30 días</strong>. Son preguntas distintas.</p>
+<p>El CVSS dice cómo de grave sería una vulnerabilidad si la explotan. El EPSS (Exploit Prediction Scoring System, de FIRST) estima <strong>la probabilidad de que se explote en los próximos 30 días</strong>. Son preguntas distintas, y las dos hacen falta cuando tienes una lista de CVE larga y poco tiempo para parchear.</p>
 <h2>Cómo se lee</h2>
 <ul>
-<li>Un valor entre 0 y 1 (o en porcentaje): la probabilidad estimada.</li>
-<li>Un <strong>percentil</strong>: en qué posición queda frente al resto de CVE.</li>
+<li>Un valor entre 0 y 1 (o en porcentaje): la probabilidad estimada. Un 0,25 equivale a un 25 % de probabilidad de explotación en esa ventana de 30 días.</li>
+<li>Un <strong>percentil</strong>: en qué posición queda frente al resto de CVE. Un percentil de 0,95 significa que la CVE puntúa por encima del 95 % de las demás.</li>
 <li>Se recalcula a diario con datos de explotación observada.</li>
 </ul>
+<p>Mira siempre los dos números. La probabilidad te dice cuánto riesgo hay en términos absolutos, y el percentil te sitúa frente al resto. Si un valor suelto te dice poco, el percentil te ayuda a interpretarlo.</p>
+<p>FIRST publica los datos en <a href="https://www.first.org/epss/">first.org/epss</a>, con descarga diaria y una API pública. Consultar una CVE desde la terminal es una línea:</p>
+<pre><code>curl "https://api.first.org/data/v1/epss?cve=CVE-2021-40438"
+# Devuelve los campos cve, epss, percentile y date
+# (los valores llegan como cadenas de texto)</code></pre>
 <h2>Por qué ayuda</h2>
 <p>Hay muchísimas CVE con CVSS alto y no da tiempo a parchear todas a la vez. Cruzar gravedad con probabilidad te dice por dónde empezar. Lo explico con más detalle en <a href="/blog/post/priorizar-cves-sin-fiarse-solo-del-cvss/">priorizar CVEs sin fiarse solo del CVSS</a>.</p>
+<p>Un ejemplo con números inventados para ilustrar la idea. Tienes dos CVE con CVSS 9,8. Una tiene un EPSS muy bajo y la otra un EPSS alto. Con solo el CVSS las tratarías igual. Con EPSS ordenas: parcheas antes la de probabilidad alta y planificas la otra sin prisa, salvo que esté expuesta a Internet.</p>
 <h2>Cómo lo combino</h2>
 <ol>
 <li><strong>Está en el catálogo KEV de CISA</strong> → ya se está explotando: primero.</li>
-<li><strong>EPSS alto</strong> → siguiente.</li>
+<li><strong>EPSS alto</strong> → siguiente. Decide tu propio umbral (por percentil o por probabilidad) y revísalo cada cierto tiempo.</li>
 <li><strong>CVSS alto y expuesto a Internet</strong> → después.</li>
 <li>El resto, en el ciclo normal de parches.</li>
 </ol>
+<p>Para aplicarlo, exporta tu lista de vulnerabilidades del escáner con el identificador de CVE, añade una columna con el EPSS y otra con el aviso de KEV, y ordena por ese criterio. Con una hoja de cálculo basta para empezar. Automatizarlo es el segundo paso, no el primero.</p>
+<h2>Cómo empezar a usarlo</h2>
+<ul>
+<li><strong>Quédate con tres columnas</strong>: CVE, EPSS y percentil. No hace falta más para ordenar.</li>
+<li><strong>Cruza con tu inventario</strong>: ordena solo las CVE que afectan a productos que tienes de verdad. Una lista de miles de CVE ajenas no te sirve.</li>
+<li><strong>Anota qué decidiste y por qué</strong>, sobre todo cuando pospones un parche con EPSS bajo. Si algo sale mal, tendrás el razonamiento a mano.</li>
+</ul>
 <h2>Límites</h2>
 <p>Es una predicción, no una certeza. Una CVE con EPSS bajo puede ser justo la que usen contra ti. Y no sabe si el sistema afectado está expuesto en tu red.</p>
+<p>Otros límites que conviene tener presentes:</p>
+<ul>
+<li>El EPSS puntúa la CVE, no tu activo. Un servidor crítico con una CVE de EPSS bajo sigue siendo crítico.</li>
+<li>La puntuación cambia con el tiempo: lo que hoy sale bajo puede subir mañana, así que no la consultes una sola vez.</li>
+<li>No sustituye al KEV: si la explotación ya está confirmada, no esperes a que el EPSS lo refleje.</li>
+</ul>
+<p>Úsalo como un criterio más para ordenar la cola, no como un semáforo que decide solo. Revisa el orden cuando salgan avisos nuevos o cambie la exposición de un sistema, porque lo que ayer era segundo puede pasar a primero hoy.</p>

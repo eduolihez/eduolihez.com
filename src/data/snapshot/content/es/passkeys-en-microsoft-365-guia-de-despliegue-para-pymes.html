@@ -1,16 +1,21 @@
-<p>Una passkey es una credencial que vive en tu dispositivo o en una llave de seguridad y no se puede teclear en una web falsa. Por eso resiste al phishing, que es el motivo por el que ya no recomiendo quedarse en SMS (<a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">MFA resistente a phishing</a>).</p>
+<p>Una passkey es una credencial que vive en tu dispositivo o en una llave de seguridad y no se puede teclear en una web falsa. Por eso resiste al phishing, que es el motivo por el que ya no recomiendo quedarse en SMS (<a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">MFA resistente a phishing</a>). Antes de empezar conviene distinguir dos tipos. Las passkeys <strong>device-bound</strong> viven en un dispositivo concreto: una llave de seguridad FIDO2 o Microsoft Authenticator. Las <strong>sincronizadas</strong> se guardan cifradas en un proveedor en la nube, como iCloud o Google Password Manager, y se pueden usar desde otros dispositivos de esa cuenta. En Entra ID las dos se gestionan dentro del método Passkey (FIDO2).</p>
 <h2>Plan en cuatro pasos</h2>
 <ol>
-<li><strong>Piloto con un grupo pequeño</strong>: tú, IT y dos usuarios de confianza.</li>
-<li><strong>Habilitar el método</strong> en Entra ID (métodos de autenticación) para ese grupo. Elige si aceptas llaves FIDO2, passkeys en el móvil con Microsoft Authenticator, o ambas.</li>
-<li><strong>Registrar y probar</strong> en los equipos reales que usan, incluidos los casos raros (compartidos, sin móvil).</li>
-<li><strong>Ampliar por oleadas</strong> y, cuando haya cobertura, exigirlo con acceso condicional (<a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">las políticas base</a>).</li>
+<li><strong>Piloto con un grupo pequeño</strong>: tú, IT y dos usuarios de confianza. Apunta qué dispositivos usan, dónde se atascan y cuánto tarda cada registro. Esa lista será tu guía para el resto.</li>
+<li><strong>Habilitar el método</strong> en Entra ID (métodos de autenticación) para ese grupo. Lo encuentras en el centro de administración de Entra, en Seguridad &gt; Métodos de autenticación &gt; Directivas &gt; Passkey (FIDO2). Elige si aceptas llaves FIDO2, passkeys en el móvil con Microsoft Authenticator, o ambas. Ojo con la atestación: si la exiges, solo se admiten passkeys device-bound y las sincronizadas quedan fuera. Decídelo antes de registrar a nadie.</li>
+<li><strong>Registrar y probar</strong> en los equipos reales que usan, incluidos los casos raros (compartidos, sin móvil). Cada usuario registra su passkey desde la página de información de seguridad de su cuenta, siempre que el autoservicio esté permitido en la directiva. Pídele que cierre sesión y entre de nuevo con ella, delante de ti.</li>
+<li><strong>Ampliar por oleadas</strong> y, cuando haya cobertura, exigirlo con acceso condicional (<a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">las políticas base</a>). Para exigirlo sin inventar nada, usa una fuerza de autenticación resistente al phishing (hay una integrada) en lugar de pedir un MFA genérico.</li>
 </ol>
+<p>Antes de exigirlo a todos, mira en los registros de inicio de sesión cuántos usuarios ya entran con passkey y cuántos siguen con contraseña y código. Esa proporción te dice si puedes pasar a la siguiente oleada o si hay que insistir en la actual.</p>
+<p>Un ejemplo de calendario razonable en una pyme: la semana uno, el piloto; la semana dos, administradores y dirección; después, el resto por departamentos. No hace falta que todos lleguen a la vez, pero sí que nadie se quede sin fecha.</p>
 <h2>Lo que suele fallar</h2>
 <ul>
-<li>No tener <strong>plan de recuperación</strong>: si alguien pierde la llave, ¿cómo vuelve a entrar sin abrir un agujero?</li>
+<li>No tener <strong>plan de recuperación</strong>: si alguien pierde la llave, ¿cómo vuelve a entrar sin abrir un agujero? Define quién verifica la identidad y por qué canal, y cómo se le da un acceso temporal para registrar una passkey nueva. Si usas un Temporary Access Pass, que caduque pronto.</li>
 <li>Cuentas de <strong>administrador</strong> sin llave física de respaldo.</li>
 <li>Dejar el método débil activo para siempre: sin retirarlo, el atacante pide ese.</li>
+<li>Registrar una sola passkey por persona. Yo pediría siempre un segundo método, por ejemplo una llave física guardada en un cajón de IT, porque el móvil se rompe o se pierde.</li>
+<li>No probar con las aplicaciones de escritorio y los equipos viejos. Algunos flujos antiguos no piden passkey y siguen aceptando contraseña: revísalos en los registros de inicio de sesión.</li>
 </ul>
 <h2>Qué comunicar al usuario</h2>
 <p>Una pantalla de instrucciones y 10 minutos de soporte la primera semana ahorran más tickets que cualquier política.</p>
+<p>El mensaje cabe en tres líneas: qué cambia al iniciar sesión, dónde se registra la passkey y a quién llamar si algo no funciona. Añade una captura del paso más confuso y una fecha límite clara. Si los usuarios entienden que es más rápido que la contraseña más el código, lo adoptan sin pelea. Si alguien se atasca, no le des vueltas: pide que lo intente en otro navegador o en otro dispositivo y anota qué combinación falla, porque ese dato te sirve para ajustar la guía antes de la siguiente oleada. La documentación oficial detalla todos los ajustes en <a href="https://learn.microsoft.com/entra/identity/authentication/how-to-authentication-passkeys-fido2">cómo habilitar passkeys (FIDO2) en Microsoft Entra ID</a>.</p>

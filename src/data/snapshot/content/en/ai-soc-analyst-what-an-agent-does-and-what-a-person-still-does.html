@@ -1,18 +1,38 @@
 <p>"AI SOC analyst" gets used for almost everything. In practice it means agents that summarize alerts, gather context and propose a conclusion. I've seen it up close in the SOC, and it fits with what I wrote in <a href="/en/blog/post/ai-in-the-soc-what-it-automates-today-and-what-stays-human/">AI in the SOC: what gets automated today</a>.</p>
 <h2>What it does well</h2>
+<p>You notice it most in volume. An alert with twenty chained events takes a while to read in full, and a good summary tells you where to start.</p>
 <ul>
 <li>Summarizing an alert and its chain of events.</li>
 <li>Gathering context (user, device, reputation) in seconds.</li>
 <li>Drafting the ticket.</li>
 <li>Suggesting hunting queries.</li>
 </ul>
+<p>All of this has one thing in common: they're reading and writing tasks, not decisions. The agent saves you the time of opening five tabs and copying data from one to another. The person is still the one who decides what the gathered information means.</p>
+<p>A reasonable approach is to treat the summary as a first draft. You read it, check the important details against the original event and only then accept it. If the summary mentions an IP, a user or a time, verify that they exist in the log.</p>
 <h2>What it shouldn't do on its own</h2>
+<p>A good rule for deciding what to delegate: the easier an action is to undo, the more comfortable it is to automate. A draft or a suggested query gets fixed in seconds. Blocking an account or isolating a device, not so much.</p>
 <ul>
 <li><strong>Decide to contain</strong> (isolate a device, block an account) without review.</li>
 <li>Close alerts as false positives without someone auditing the criteria.</li>
 <li>Process customer data in services that haven't been approved.</li>
 </ul>
+<p>Containment has a cost: isolating a device can stop a person or a service. An automatic close as a false positive is worse, because it leaves no trace: if the criteria fail, nobody sees it. If you let the agent close alerts, review a periodic sample of the closed ones and keep the reason in the ticket. To tune the criteria, <a href="/en/blog/post/false-positives-in-a-soc-how-to-reduce-them-without-losing-detections/">false positives in a SOC: how to reduce them</a> can help.</p>
+<p>On data: before pasting anything into an AI service, check whether your organization has approved it. If not, work with hashes, indicators and excerpts that contain no personal data.</p>
 <h2>Its own risks</h2>
 <p>Hallucinations, instruction injection in the content being analyzed, and overconfidence in the summary.</p>
+<ul>
+<li><strong>Hallucinations</strong>: the agent can invent a detail that sounds believable. Always check against the original log.</li>
+<li><strong>Instruction injection</strong>: an email, a page or a file being analyzed can contain text that tries to give orders to the agent. Treat that content as data, not instructions, and limit what the agent can do on its own.</li>
+<li><strong>Overconfidence</strong>: a well-written summary looks correct even when it isn't. Good wording proves nothing.</li>
+</ul>
 <h2>What this means if you're starting out</h2>
 <p>The repetitive part gets automated; what's valued more is understanding the environment, asking good questions and verifying. That is <a href="/en/blog/post/what-does-a-soc-analyst-do-a-real-workday/">what a SOC analyst does</a>.</p>
+<p>A practical guideline for your team: define what the agent can do without asking, what needs approval and what is off limits. Put it in writing and review the results now and then. Without those rules, the tool ends up making decisions by default, and almost nobody notices.</p>
+<h3>What to practice</h3>
+<ol>
+<li>Investigate alerts by hand at least once, so you know what the summary should contain.</li>
+<li>Learn to write specific questions: user, time window, data source.</li>
+<li>Always verify an agent's claim against the original data before putting it in a ticket.</li>
+<li>Write the final conclusion yourself, in your own words and with your own judgment.</li>
+</ol>
+<p>Someone who can read an alert and check a conclusion is still needed, with or without an agent.</p>

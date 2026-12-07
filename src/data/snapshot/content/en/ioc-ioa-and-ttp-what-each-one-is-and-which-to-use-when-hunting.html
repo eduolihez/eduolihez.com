@@ -1,18 +1,32 @@
-<p>They are three ways to describe an attack, from the most specific to the most general.</p>
+<p>These are three ways of describing an attack, from the most specific to the most general. Mixing them up leads to typical mistakes: hunting only with hash lists, or writing detections that stop being useful within a week.</p>
 <table>
 <thead><tr><th></th><th>What it is</th><th>Example</th><th>How long it lasts</th></tr></thead>
 <tbody>
-<tr><td><strong>IOC</strong> (indicator of compromise)</td><td>A specific trace</td><td>A hash, an IP, a domain</td><td>Briefly: the attacker changes it in minutes</td></tr>
+<tr><td><strong>IOC</strong> (indicator of compromise)</td><td>A concrete trace</td><td>A hash, an IP, a domain</td><td>Briefly: the attacker changes it in minutes</td></tr>
 <tr><td><strong>IOA</strong> (indicator of attack)</td><td>Behavior in progress</td><td>A Word document that launches PowerShell and downloads something</td><td>Longer: changing technique is costly</td></tr>
 <tr><td><strong>TTP</strong> (tactics, techniques and procedures)</td><td>A group's way of operating</td><td>Gets in through phishing, persists with scheduled tasks</td><td>A long time: it's how they work</td></tr>
 </tbody>
 </table>
+<p>The practical difference is in what you're asking the attacker to change. To dodge an IOC, they only need to recompile the file or register another domain. To dodge an IOA, they have to change how they do things, and that takes time.</p>
 <h2>When to use each one</h2>
 <ul>
 <li><strong>IOC</strong>: to respond quickly to something known (block it, check whether it was already here).</li>
-<li><strong>IOA</strong>: for detections that hold up even if the hash changes.</li>
-<li><strong>TTP</strong>: to decide which detections to build. They are described with <a href="/en/blog/post/mitre-attack-for-junior-analysts-how-to-actually-use-it/">MITRE ATT&amp;CK</a>.</li>
+<li><strong>IOA</strong>: for detections that hold up even when the hash changes.</li>
+<li><strong>TTP</strong>: to decide which detections to build. They're described with <a href="/en/blog/post/mitre-attack-for-junior-analysts-how-to-actually-use-it/">MITRE ATT&amp;CK</a>.</li>
 </ul>
+<p>An IOC has one more drawback: it expires. An IP serving malware today may belong to another customer of the same provider tomorrow. So keep where each IOC came from and when you saw it, and review the list from time to time instead of piling it up.</p>
+<p>None of the three replaces the others. A mature team uses IOCs to act fast, IOAs to detect and TTPs to plan. If you are short on time, start by turning into IOAs the behaviors that repeat most in the incidents you have already seen.</p>
+<h2>An example with all three</h2>
+<p>Picture a campaign that arrives by email with an Office attachment. See how each level changes:</p>
+<ul>
+<li>The <strong>IOC</strong> is the attachment's hash and the domain it downloads from. You block it and check whether anyone else received it.</li>
+<li>The <strong>IOA</strong> is the behavior: Word launches PowerShell, PowerShell downloads something and creates a scheduled task. A detection on that fires even if the attachment is a different one.</li>
+<li>The <strong>TTP</strong> is the general description: initial access through phishing and persistence with scheduled tasks. In ATT&amp;CK these are techniques with their own identifiers (for example T1566 for phishing and T1053.005 for scheduled tasks).</li>
+</ul>
+<p>With the IOC you react. With the IOA you detect. With the TTP you decide where to spend your detection engineering time.</p>
 <h2>My rule</h2>
 <p>An IOC helps you with today's attack. A good IOA helps you with tomorrow's. If all you have are IOC lists, you're always behind the attacker.</p>
+<p>When you get an intelligence report, do two passes. First, extract the IOCs and search for them in your logs to see whether it already hit you. Second, read it again looking for behaviors: which process launches which, what gets written to the registry, which connection goes out. That's where the detections that last come from.</p>
 <p>To keep an eye on public sources of exploited vulnerabilities without setting up infrastructure: <a href="/en/blog/post/monitoring-the-cisa-kev-catalog-without-keeping-a-server-running/">the CISA KEV catalog</a>.</p>
+<p>And a warning about IOAs: a behavior can also be legitimate. A Word document launching PowerShell is unusual, but some company macro might do it. Test the detection against real data before turning it on and document the exceptions.</p>
+<p>To level up, try this exercise with every closed incident. Note the IOCs that showed up, write in one sentence the behavior that tied them together, and look up in ATT&amp;CK which technique describes that behavior. After a few cases you will see which techniques repeat in your environment, and that is where a new detection pays off most.</p>

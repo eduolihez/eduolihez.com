@@ -1,18 +1,35 @@
-<p>Para un puesto junior, un portfolio pesa a veces más que el título: demuestra que sabes hacer algo y que sabes explicarlo. Yo pasé de <a href="/blog/post/de-soporte-tecnico-a-soc-lo-que-cambio-no-fue-el-puesto/">soporte técnico a SOC</a> y lo que más me ayudó fue tener cosas que enseñar.</p>
+<p>Para un puesto junior, un portfolio pesa a veces más que el título: demuestra que sabes hacer algo y que sabes explicarlo. Yo pasé de <a href="/blog/post/de-soporte-tecnico-a-soc-lo-que-cambio-no-fue-el-puesto/">soporte técnico a SOC</a> y lo que más me ayudó fue tener cosas que enseñar. Quien revisa portfolios suele tener poco tiempo, así que cada pieza tiene que enseñar algo concreto.</p>
 <h2>Qué sí</h2>
 <ul>
-<li><strong>Un laboratorio documentado</strong>: qué montaste, qué atacaste en tu entorno aislado, qué detectaste y qué regla escribiste.</li>
-<li><strong>Investigaciones escritas</strong> de casos públicos o de retos tipo CTF defensivo, con tus conclusiones.</li>
-<li><strong>Pequeñas herramientas</strong> que resuelven algo real (un script de enriquecimiento, un informe automático) con README claro.</li>
-<li><strong>Consultas de detección</strong> comentadas: qué buscan y por qué.</li>
-<li><strong>Un blog</strong>: escribir obliga a entender.</li>
+<li><strong>Un laboratorio documentado</strong>: qué montaste, qué atacaste en tu entorno aislado, qué detectaste y qué regla escribiste. Incluye capturas del resultado y los pasos para repetirlo.</li>
+<li><strong>Investigaciones escritas</strong> de casos públicos o de retos tipo CTF defensivo, con tus conclusiones. Separa lo que has observado de lo que supones.</li>
+<li><strong>Pequeñas herramientas</strong> que resuelven algo real (un script de enriquecimiento, un informe automático) con README claro. Con tres apartados vale: qué hace, cómo se instala y un ejemplo de salida.</li>
+<li><strong>Consultas de detección</strong> comentadas: qué buscan y por qué. Añade también cuándo pueden dar falsos positivos y cómo los reducirías.</li>
+<li><strong>Un blog</strong>: escribir obliga a entender. Una entrada corta y bien razonada vale más que diez copiadas de un tutorial.</li>
 </ul>
+<p>Un ejemplo de buena pieza: una consulta KQL que detecta un comportamiento concreto, con la hipótesis arriba, la consulta comentada línea a línea, los falsos positivos que esperas y qué harías con un resultado. Cuesta una tarde y se lee en dos minutos.</p>
+<p>Si no tienes experiencia laboral en un SOC, el laboratorio es tu mejor argumento. Muestra iniciativa, método y que sabes documentar, que es buena parte del trabajo.</p>
 <h2>Qué no</h2>
 <ul>
 <li>Nada de clientes, de tu empresa actual ni de datos reales. Ni anonimizado a medias.</li>
 <li>Herramientas ofensivas sin contexto ni autorización.</li>
 <li>Veinte repositorios vacíos o forks sin cambios.</li>
 <li>Certificados en lugar de trabajo. Las <a href="/blog/post/certificaciones-para-empezar-como-analista-soc/">certificaciones</a> suman, pero no sustituyen.</li>
+<li>Capturas con IP, nombres de usuario o dominios reales que no sean tuyos. Revisa cada imagen antes de subirla, y los metadatos también.</li>
 </ul>
 <h2>Cómo presentarlo</h2>
 <p>Una página con 3-5 proyectos, cada uno con: problema, qué hiciste, resultado y qué aprendiste. Lo demás, enlazado.</p>
+<p>Una ficha por proyecto puede seguir esta plantilla:</p>
+<ol>
+<li>Una frase con el problema y el entorno (un laboratorio propio, un reto público).</li>
+<li>Qué hiciste, en pasos que alguien pueda repetir.</li>
+<li>Qué resultado obtuviste: qué detectaste, qué automatizaste.</li>
+<li>Qué harías distinto si lo repitieras.</li>
+</ol>
+<p>Ordena los proyectos por lo que más se parezca al puesto al que aspiras. Si buscas un SOC, pon arriba la detección y la investigación. Si el puesto es más de administración, arriba la automatización.</p>
+<p>Un último filtro antes de publicar: léelo como si fueras quien te entrevista y pregúntate qué te preguntaría. Si no sabes responder a algo de tu propio portfolio, quítalo o estúdialo antes de enviarlo.</p>
+<p>Cuida la forma: ortografía, capturas legibles y un índice claro. Un portfolio descuidado hace dudar de cómo escribirás un informe de incidente. Publica en un sitio que puedas mantener, sea un repositorio con README o un blog sencillo, y revisa los enlaces de vez en cuando.</p>
+<p>Y evita el relleno. Tres proyectos que se entienden valen más que doce que obligan a descifrar el código. Cada README debería responder a quien llega sin contexto: qué es esto, para qué sirve y cómo lo pruebo.</p>
+<p>Si participas en retos o laboratorios públicos, enlaza tu perfil, pero acompáñalo de una explicación propia de qué aprendiste. Un ranking sin texto no cuenta cómo piensas.</p>
+<h2>Por dónde empezar</h2>
+<p>No hace falta tener los cinco tipos de pieza. Yo empezaría por un laboratorio pequeño que acabes y documentes, y una consulta de detección bien comentada. Con eso ya tienes un proyecto completo y algo que enseñar en una entrevista. El resto se va sumando con el tiempo.</p>

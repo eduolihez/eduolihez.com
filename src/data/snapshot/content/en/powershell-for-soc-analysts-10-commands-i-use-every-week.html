@@ -1,4 +1,4 @@
-<p>You don't need to master PowerShell to get value from it during triage. About ten commands cover a good part of what you need to look at on a Windows machine.</p>
+<p>You don't need to master PowerShell to get value from it during triage. About ten commands cover a good part of what you need to look at on a Windows machine. What does help is keeping them at hand and knowing which question each one answers.</p>
 <h2>The ten</h2>
 <table>
 <thead><tr><th>Command</th><th>What it's for</th></tr></thead>
@@ -16,9 +16,36 @@
 </tbody>
 </table>
 <p>To know which IDs to look for with the first one: <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events for triage</a>.</p>
+<h3>Two examples to copy</h3>
+<p>The first pulls failed logons (4625) from the last 24 hours and saves them to a CSV. The Security log requires a console with administrator rights. Filtering with <code>-FilterHashtable</code> is faster than fetching everything and filtering afterwards with <code>Where-Object</code>, because the filter is applied at read time.</p>
+<pre><code>Get-WinEvent -FilterHashtable @{
+    LogName   = 'Security'
+    Id        = 4625
+    StartTime = (Get-Date).AddHours(-24)
+} | Select-Object TimeCreated, Id, Message |
+  Export-Csv .\fallidos.csv -NoTypeInformation
+</code></pre>
+<p>The second ties processes to the network: it lists established connections with the PID of the owning process, so you can then look that PID up in the process table with its command line and parent.</p>
+<pre><code>Get-NetTCPConnection -State Established |
+  Select-Object LocalAddress, LocalPort, RemoteAddress, RemotePort, OwningProcess
+
+Get-CimInstance Win32_Process |
+  Select-Object ProcessId, ParentProcessId, Name, CommandLine
+</code></pre>
+<p>A process with an external connection, an odd parent (an Office document launching <code>powershell.exe</code>, for example) and a long, obfuscated command line deserves a calm look. The same goes for scheduled tasks and services you don't recognize: follow the lead even if it proves nothing yet.</p>
+<p>The rest of the commands in the table are just as simple to use. <code>Get-ScheduledTask</code> and <code>Get-Service</code> return many objects: filter with <code>Where-Object</code> by state and review first what is active and unfamiliar. <code>Get-LocalGroupMember -Group Administrators</code> tells you who has local administrator rights, and a user who shouldn't be there is a direct finding. For a suspicious file, <code>Get-FileHash</code> computes SHA256 by default; that hash is what you paste into a reputation lookup, without uploading the file. For recent files, narrow the folder and filter on <code>CreationTime</code> with <code>Where-Object</code>, for example using <code>(Get-Date).AddDays(-2)</code>.</p>
 <h2>Precautions</h2>
 <ul>
 <li>Run in read-only mode: triage shouldn't change anything.</li>
 <li>Save the output with a date and time as evidence.</li>
 <li>In a real incident, prefer your EDR's response tool, which keeps a record.</li>
 </ul>
+<p>If the machine belongs to a customer or someone else, tell them before you run anything and note which commands you launch and at what time. That way the triage can be repeated and explained later.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Opening PowerShell without administrator rights and concluding "there are no events" because the Security log couldn't be read.</li>
+<li>Running <code>Get-ChildItem -Recurse</code> over the whole disk without narrowing the folder or the date: it takes ages and returns noise.</li>
+<li>Copying the output by hand instead of exporting it. With <code>Export-Csv</code> the data stays as it is and can be reviewed later.</li>
+<li>Drawing conclusions from a single command. Cross-check processes, network and events before deciding.</li>
+</ul>
+<p>To put the result in the ticket with just the right level of detail, see <a href="/en/blog/post/how-to-write-a-good-incident-ticket-in-a-soc/">how to write a good incident ticket</a>. I'd start by memorizing the first three in the table: they answer most of the opening questions. Then add one per week and keep your queries in a text file so you can reuse them.</p>

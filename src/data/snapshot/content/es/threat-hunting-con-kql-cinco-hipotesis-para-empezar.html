@@ -1,4 +1,4 @@
-<p>Cazar no es lanzar consultas al azar. Es partir de una hipótesis ("si alguien hiciera X, lo veríamos en Y") y comprobarla. Si aún no te manejas con KQL, empieza por las <a href="/blog/post/kql-para-analistas-soc-consultas-base-defender/">consultas base en Defender</a>.</p>
+<p>Cazar no es lanzar consultas al azar. Es partir de una hipótesis ("si alguien hiciera X, lo veríamos en Y") y comprobarla. Una buena hipótesis te dice qué tabla abrir, qué columnas mirar y cuándo parar. Si aún no te manejas con KQL, empieza por las <a href="/blog/post/kql-para-analistas-soc-consultas-base-defender/">consultas base en Defender</a>.</p>
 <h2>Cinco hipótesis para tu primera semana</h2>
 <ol>
 <li><strong>Office lanza intérpretes.</strong> Word o Excel como padre de <code>powershell.exe</code>, <code>cmd.exe</code> o <code>wscript.exe</code>. Tabla: <code>DeviceProcessEvents</code>.</li>
@@ -7,6 +7,22 @@
 <li><strong>Herramientas de acceso remoto</strong> que nadie ha aprobado instaladas en equipos de usuario.</li>
 <li><strong>PowerShell codificado</strong> (<code>-enc</code>, <code>-EncodedCommand</code>) fuera de los scripts conocidos.</li>
 </ol>
+<p>Las he ordenado de más fácil a más ruidosa. La primera y la quinta salen de una sola tabla y suelen dar resultados pronto. La segunda exige decidir qué cuentas de servicio y qué VPN corporativas descartas antes de mirar nada.</p>
+<p>Un ejemplo para la primera, con ventana de siete días:</p>
+<pre><code>// Office como proceso padre de intérpretes
+DeviceProcessEvents
+| where Timestamp &gt; ago(7d)
+| where InitiatingProcessFileName in~ ("winword.exe", "excel.exe")
+| where FileName in~ ("powershell.exe", "cmd.exe", "wscript.exe")
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine</code></pre>
+<p>Y otro para la quinta. Aquí interesa agrupar, porque un administrador que lanza el mismo comando en cincuenta equipos es muy distinto de un solo equipo con un comando raro.</p>
+<pre><code>// PowerShell con comandos codificados, agrupado por origen
+DeviceProcessEvents
+| where Timestamp &gt; ago(30d)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where ProcessCommandLine has_any ("-enc", "-EncodedCommand")
+| summarize Ejecuciones = count(), Equipos = dcount(DeviceName) by InitiatingProcessFileName, AccountName</code></pre>
+<p>Para las hipótesis que no tienen consulta aquí, el enfoque es parecido. En las reglas de buzón, busca la creación de reglas de bandeja de entrada y fíjate en las que reenvían a direcciones externas o mueven mensajes a carpetas poco habituales. Con las herramientas de acceso remoto, parte de una lista corta de las que sí están aprobadas y busca cualquier otra en el inventario de software y en los procesos. Y en los inicios de sesión imposibles, descarta primero las VPN y los proxies corporativos, que son la causa más habitual de falsos positivos.</p>
 <h2>Cómo trabajo cada una</h2>
 <ul>
 <li>Escribo la hipótesis en una frase.</li>
@@ -15,3 +31,13 @@
 <li>Si encuentro algo útil, lo convierto en regla de detección.</li>
 <li>Si no encuentro nada, también lo apunto: es cobertura comprobada.</li>
 </ul>
+<p>Lo de apuntar el motivo importa más de lo que parece. Si descartas un resultado porque es el script de inventario de TI, escríbelo junto a la consulta. La próxima vez no tendrás que volver a investigarlo, y quien herede la caza entenderá por qué hay una exclusión.</p>
+<h2>Errores frecuentes</h2>
+<ul>
+<li>Empezar sin hipótesis y revisar miles de filas sin saber qué buscas.</li>
+<li>Ventanas de tiempo enormes que tardan, se cortan y dan ganas de abandonar.</li>
+<li>Filtros tan estrictos que ocultan justo lo que querías ver. Si una consulta no devuelve nada, comprueba antes que la tabla tiene datos del periodo.</li>
+<li>No guardar la consulta ni el resultado. Una caza que no queda escrita se repite desde cero.</li>
+</ul>
+<p>Mi consejo para la primera semana: una hipótesis por día, una nota corta por cada una y, al final, una lista de qué se convierte en regla y qué se queda como búsqueda periódica.</p>
+<p>Si una hipótesis no da nada tras revisar el periodo y los filtros, ciérrala con fecha. Dentro de unos meses puedes repetirla con otra ventana o con datos nuevos. Si da algo, el siguiente paso es llevarla a una regla de detección con un umbral razonable y una lista de exclusiones documentada.</p>

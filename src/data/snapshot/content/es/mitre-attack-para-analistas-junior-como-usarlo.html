@@ -1,20 +1,26 @@
-<p>MITRE ATT&amp;CK es un catálogo público de cómo actúan los atacantes, ordenado por objetivos (tácticas) y por métodos concretos (técnicas). No es una checklist que haya que "cumplir": es un lenguaje común.</p>
+<p>MITRE ATT&amp;CK es un catálogo público de cómo actúan los atacantes, ordenado por objetivos (tácticas) y por métodos concretos (técnicas). No es una checklist que haya que "cumplir": es un lenguaje común. Cuando un compañero dice "esto es acceso inicial por phishing", todos entienden lo mismo sin explicaciones largas.</p>
 <h2>Cómo está organizado</h2>
 <ul>
-<li><strong>Tácticas</strong>: el para qué (acceso inicial, persistencia, movimiento lateral, exfiltración…).</li>
-<li><strong>Técnicas y subtécnicas</strong>: el cómo (por ejemplo, phishing con adjunto malicioso). Cada una tiene identificador tipo <code>T1566</code>.</li>
+<li><strong>Tácticas</strong>: el para qué (acceso inicial, persistencia, movimiento lateral, exfiltración…). Son las columnas de la matriz.</li>
+<li><strong>Técnicas y subtécnicas</strong>: el cómo (por ejemplo, phishing con adjunto malicioso). Cada una tiene identificador tipo <code>T1566</code>. Las subtécnicas añaden un punto y un número: <code>T1566.001</code> es el phishing con adjunto.</li>
 <li><strong>Detección y mitigación</strong> para cada técnica.</li>
 </ul>
+<p>La matriz que más te va a servir es la <a href="https://attack.mitre.org/matrices/enterprise/">Enterprise</a>, que cubre, entre otros, Windows, Linux, macOS y servicios en la nube. Cada técnica tiene su página con una descripción, ejemplos de uso real, mitigaciones y de qué datos sacar la detección. Esa última parte es la que más me interesa: te dice qué logs necesitas tener activados.</p>
+<p>Además de técnicas, ATT&amp;CK recoge grupos de atacantes y herramientas o malware concretos, con las técnicas que se les han visto usar. Es útil cuando un informe de inteligencia menciona un grupo y quieres saber qué mirar en tus logs. No hace falta que te los aprendas: consúltalos cuando los necesites.</p>
 <h2>Tres usos que sí te sirven en el día a día</h2>
 <ol>
-<li><strong>Etiquetar alertas e incidentes.</strong> Si dices "T1110, fuerza bruta", cualquier analista sabe de qué hablas.</li>
-<li><strong>Ver qué detectas y qué no.</strong> Marca en un mapa las técnicas cubiertas por tus reglas; los huecos son tu lista de trabajo.</li>
+<li><strong>Etiquetar alertas e incidentes.</strong> Si dices "T1110, fuerza bruta", cualquier analista sabe de qué hablas. Añade el identificador al ticket y, con el tiempo, podrás contar qué técnicas ves más.</li>
+<li><strong>Ver qué detectas y qué no.</strong> Marca en un mapa las técnicas cubiertas por tus reglas; los huecos son tu lista de trabajo. Una hoja de cálculo con una fila por técnica y una columna con la regla que la cubre es suficiente para empezar. ATT&amp;CK Navigator hace lo mismo con colores si prefieres algo visual.</li>
 <li><strong>Preparar hipótesis de caza.</strong> Eliges una técnica, miras sus datos necesarios y escribes la consulta. Ejemplos en <a href="/blog/post/kql-para-analistas-soc-consultas-base-defender/">KQL para analistas SOC</a>.</li>
 </ol>
+<h3>Un ejemplo de principio a fin</h3>
+<p>Supón que te llega una alerta por muchos inicios de sesión fallidos contra una misma cuenta. Abres la técnica <code>T1110</code> (fuerza bruta) y lees sus subtécnicas: adivinar contraseñas, rociado de contraseñas, relleno de credenciales. Eso te dice qué patrón buscar en los logs: un usuario con muchos fallos, o muchos usuarios con pocos fallos cada uno. Después etiquetas el ticket y anotas qué regla lo detectó. Tarda unos minutos y deja el caso bien descrito. Con eso ya tienes registro, lenguaje común y un dato para el mapa de cobertura.</p>
+<p>Un hábito que recomiendo: cada vez que cierres un incidente, anota qué técnicas aparecieron y si alguna regla las vio a tiempo. Si la respuesta es no, ya tienes un hueco documentado y una tarea concreta para la próxima revisión de reglas.</p>
 <h2>Errores típicos</h2>
 <ul>
 <li>Querer cubrir todas las técnicas. Cubre las que usan los atacantes que de verdad te afectan.</li>
 <li>Confundir "tengo una regla" con "detecto la técnica". Una variante nueva puede esquivarla.</li>
 <li>Usarlo como examen. Es una referencia, no una nota.</li>
+<li>Etiquetar por inercia. Si dudas entre dos técnicas, lee las dos páginas y elige la que encaja con lo que viste en los logs, no con lo que sospechas.</li>
 </ul>
-<p>Si estás empezando, abre la matriz Enterprise, elige las 5 técnicas de acceso inicial más relevantes para una pyme y busca qué logs necesitarías para verlas.</p>
+<p>Si estás empezando, abre la matriz Enterprise, elige las 5 técnicas de acceso inicial más relevantes para una pyme y busca qué logs necesitarías para verlas. La táctica de <a href="https://attack.mitre.org/tactics/TA0001/">acceso inicial</a> es buen punto de partida, porque es lo primero que llega a tu cola de alertas. Después, repite el ejercicio con persistencia y movimiento lateral. Con tres tácticas revisadas ya tendrás un mapa útil y una idea clara de qué logs te faltan.</p>

@@ -1,17 +1,39 @@
-<p>Un SOAR es una plataforma para orquestar respuestas: recibe una alerta, consulta fuentes, toma acciones y deja registro. Un script hace parte de eso con menos piezas. Ninguno es mejor por defecto.</p>
+<p>Un SOAR es una plataforma para orquestar respuestas: recibe una alerta, consulta fuentes, toma acciones y deja registro. Un script hace parte de eso con menos piezas. Ninguno es mejor por defecto. La pregunta útil no es qué herramienta usar, sino qué paso del runbook te quita más tiempo y cuánto riesgo tiene automatizarlo.</p>
 <h2>Cuándo basta un script</h2>
 <ul>
 <li>Una tarea repetida que haces tú y que no toca nada crítico: enriquecer una IP, generar un informe (<a href="/blog/post/automatizar-el-informe-semanal-del-soc-con-python/">así automaticé el semanal</a>).</li>
 <li>Pocos sistemas implicados.</li>
 <li>Puedes mantenerlo y está en un repositorio, sin <a href="/blog/post/secretos-en-repositorios-como-se-filtran-y-como-evitarlo/">secretos dentro</a>.</li>
 </ul>
+<p>Un script tiene una ventaja: lo escribes en una tarde y lo entiendes entero. Pero conviene que tenga cuatro cosas desde el primer día: un README de tres líneas, las credenciales fuera del código, un log de lo que ha hecho y un nombre claro. Sin eso, el día que cambies de turno o de puesto nadie sabrá si se puede borrar.</p>
 <h2>Cuándo compensa un SOAR</h2>
 <ul>
 <li>Muchas fuentes y acciones encadenadas.</li>
 <li>Varias personas o turnos que necesitan ver qué pasó y aprobar pasos.</li>
 <li>Auditoría: quién lanzó qué acción y cuándo.</li>
 </ul>
+<p>Un SOAR también tiene coste: hay que instalarlo o contratarlo, configurar conectores, mantenerlos cuando cambia una API y formar a quien lo use. Si tienes dos o tres tareas sueltas, el esfuerzo probablemente no compensa. Si tienes veinte y varias personas tocándolas, un script por tarea acaba siendo un cajón desastre.</p>
+<p>Una regla sencilla: cuando te pillas escribiendo en un script la gestión de aprobaciones, el registro de quién hizo qué y los reintentos, estás construyendo un SOAR a medias.</p>
+<p>Antes de comprar nada, prueba con un caso real: toma un runbook que ya haces a mano, mide cuánto tardas y cuántas veces al mes lo repites. Si el ahorro es pequeño, no necesitas una plataforma. Si es grande y lo hacen varias personas, tienes un argumento para pedirla.</p>
 <h2>Qué automatizar primero</h2>
 <p>Lo que es <strong>frecuente, repetitivo y reversible</strong>: enriquecer, etiquetar, abrir tickets. Lo que corta servicio (aislar equipos, bloquear cuentas) mejor con un humano que aprueba, al menos al principio.</p>
+<p>Para decidir, yo seguiría estos pasos:</p>
+<ol>
+<li>Escribe el runbook a mano, paso a paso, como lo haría un compañero nuevo.</li>
+<li>Marca los pasos que son siempre iguales y que no requieren criterio.</li>
+<li>Automatiza solo esos, empezando por los que solo leen información.</li>
+<li>Deja que el resultado se guarde en el ticket para que quede rastro.</li>
+<li>Añade las acciones que cambian cosas más tarde, siempre con un paso de aprobación.</li>
+</ol>
+<p>Un ejemplo con un correo sospechoso: extraer las URL y las cabeceras, consultar su reputación y adjuntar el resultado al ticket se puede automatizar con poco riesgo. Los pasos manuales de <a href="/blog/post/como-analizar-un-correo-sospechoso-paso-a-paso/">analizar un correo sospechoso</a> te sirven de guía. Borrar el mensaje de todos los buzones ya cambia cosas: ahí pediría una confirmación humana. Con una cuenta comprometida pasa igual: la consulta de inicios de sesión se automatiza, pero el bloqueo y el restablecimiento los decide una persona (<a href="/blog/post/cuenta-microsoft-365-comprometida-playbook-de-respuesta/">el playbook de respuesta</a> los detalla).</p>
 <h2>Señal de alarma</h2>
 <p>Si nadie sabe qué hace el playbook o el script, no está automatizado: está escondido.</p>
+<p>Algunas señales concretas de que ha llegado el momento de revisar:</p>
+<ul>
+<li>Solo una persona sabe cómo funciona.</li>
+<li>Falla en silencio y nadie lo nota hasta semanas después.</li>
+<li>Hace acciones sobre cuentas o equipos sin dejar registro.</li>
+<li>Nadie ha mirado en meses si sigue haciendo lo que debería.</li>
+</ul>
+<p>Un buen hábito: que cada automatización tenga un responsable con nombre y una fecha de revisión en el calendario. Y mide el tiempo de antes y el de después, porque sin ese dato no sabrás si ha merecido la pena.</p>
+<p>Revisa cada cierto tiempo qué automatizaciones tienes, quién es responsable de cada una y si el runbook escrito sigue coincidiendo con lo que hace el código.</p>

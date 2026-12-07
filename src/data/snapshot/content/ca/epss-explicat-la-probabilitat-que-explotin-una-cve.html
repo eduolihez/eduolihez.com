@@ -1,18 +1,38 @@
-<p>El CVSS diu com de greu seria una vulnerabilitat si l'exploten. L'EPSS (Exploit Prediction Scoring System, de FIRST) estima <strong>la probabilitat que s'exploti en els propers 30 dies</strong>. Són preguntes diferents.</p>
+<p>El CVSS diu com de greu seria una vulnerabilitat si l'exploten. L'EPSS (Exploit Prediction Scoring System, de FIRST) estima <strong>la probabilitat que s'exploti en els propers 30 dies</strong>. Són preguntes diferents, i calen les dues quan tens una llista de CVE llarga i poc temps per aplicar pedaços.</p>
 <h2>Com es llegeix</h2>
 <ul>
-<li>Un valor entre 0 i 1 (o en percentatge): la probabilitat estimada.</li>
-<li>Un <strong>percentil</strong>: en quina posició queda davant de la resta de CVE.</li>
+<li>Un valor entre 0 i 1 (o en percentatge): la probabilitat estimada. Un 0,25 equival a un 25 % de probabilitat d'explotació en aquesta finestra de 30 dies.</li>
+<li>Un <strong>percentil</strong>: en quina posició queda davant de la resta de CVE. Un percentil de 0,95 vol dir que la CVE puntua per sobre del 95 % de les altres.</li>
 <li>Es recalcula cada dia amb dades d'explotació observada.</li>
 </ul>
+<p>Mira sempre els dos números. La probabilitat et diu quant de risc hi ha en termes absoluts, i el percentil et situa davant de la resta. Si un valor sol et diu poca cosa, el percentil t'ajuda a interpretar-lo.</p>
+<p>FIRST publica les dades a <a href="https://www.first.org/epss/">first.org/epss</a>, amb descàrrega diària i una API pública. Consultar una CVE des del terminal és una línia:</p>
+<pre><code>curl "https://api.first.org/data/v1/epss?cve=CVE-2021-40438"
+# Retorna els camps cve, epss, percentile i date
+# (els valors arriben com a cadenes de text)</code></pre>
 <h2>Per què ajuda</h2>
-<p>Hi ha moltíssimes CVE amb CVSS alt i no hi ha temps de pegar-les totes alhora. Creuar gravetat amb probabilitat et diu per on començar. Ho explico amb més detall a <a href="/ca/blog/post/prioritzar-cve-sense-refiar-se-nomes-del-cvss/">prioritzar CVE sense refiar-se només del CVSS</a>.</p>
+<p>Hi ha moltíssimes CVE amb CVSS alt i no hi ha temps d'aplicar pedaços a totes alhora. Creuar gravetat amb probabilitat et diu per on començar. Ho explico amb més detall a <a href="/ca/blog/post/prioritzar-cve-sense-refiar-se-nomes-del-cvss/">prioritzar CVE sense refiar-se només del CVSS</a>.</p>
+<p>Un exemple amb números inventats per il·lustrar la idea. Tens dues CVE amb CVSS 9,8. Una té un EPSS molt baix i l'altra un EPSS alt. Només amb el CVSS les tractaries igual. Amb l'EPSS ordenes: apliques abans el pedaç de la de probabilitat alta i planifiques l'altra sense pressa, tret que estigui exposada a Internet.</p>
 <h2>Com ho combino</h2>
 <ol>
 <li><strong>És al catàleg KEV de CISA</strong> → ja s'està explotant: primer.</li>
-<li><strong>EPSS alt</strong> → següent.</li>
+<li><strong>EPSS alt</strong> → el següent. Decideix el teu propi llindar (per percentil o per probabilitat) i revisa'l de tant en tant.</li>
 <li><strong>CVSS alt i exposat a Internet</strong> → després.</li>
-<li>La resta, al cicle normal de pedaços.</li>
+<li>La resta, en el cicle normal de pedaços.</li>
 </ol>
+<p>Per aplicar-ho, exporta la llista de vulnerabilitats de l'escàner amb l'identificador de CVE, afegeix una columna amb l'EPSS i una altra amb l'avís de KEV, i ordena per aquest criteri. Amb un full de càlcul n'hi ha prou per començar. Automatitzar-ho és el segon pas, no el primer.</p>
+<h2>Com començar a fer-lo servir</h2>
+<ul>
+<li><strong>Queda't amb tres columnes</strong>: CVE, EPSS i percentil. No cal res més per ordenar.</li>
+<li><strong>Creua amb el teu inventari</strong>: ordena només les CVE que afecten productes que tens de debò. Una llista de milers de CVE alienes no et serveix.</li>
+<li><strong>Anota què vas decidir i per què</strong>, sobretot quan ajornes un pedaç amb EPSS baix. Si alguna cosa surt malament, tindràs el raonament a mà.</li>
+</ul>
 <h2>Límits</h2>
-<p>És una predicció, no una certesa. Una CVE amb EPSS baix pot ser justament la que facin servir contra tu. I no sap si el sistema afectat és exposat a la teva xarxa.</p>
+<p>És una predicció, no una certesa. Una CVE amb EPSS baix pot ser justament la que facin servir contra tu. I no sap si el sistema afectat està exposat a la teva xarxa.</p>
+<p>Altres límits que convé tenir presents:</p>
+<ul>
+<li>L'EPSS puntua la CVE, no el teu actiu. Un servidor crític amb una CVE d'EPSS baix continua sent crític.</li>
+<li>La puntuació canvia amb el temps: el que avui surt baix pot pujar demà, així que no la consultis una sola vegada.</li>
+<li>No substitueix el KEV: si l'explotació ja està confirmada, no esperis que l'EPSS ho reflecteixi.</li>
+</ul>
+<p>Fes-lo servir com un criteri més per ordenar la cua, no com un semàfor que decideix tot sol. Revisa l'ordre quan surtin avisos nous o canviï l'exposició d'un sistema, perquè el que ahir era segon pot passar a primer avui.</p>

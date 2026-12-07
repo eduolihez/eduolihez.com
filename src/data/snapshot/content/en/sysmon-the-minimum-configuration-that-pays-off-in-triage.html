@@ -1,4 +1,4 @@
-<p>Native Windows logs fall short once you investigate something serious. Sysmon, from Sysinternals, adds what's missing: which process launched what, with what command line and where it connected.</p>
+<p>Native Windows logs fall short once you investigate something serious. Sysmon, from Sysinternals, adds what's missing: which process launched what, with what command line and where it connected. That said, it doesn't analyze anything for you and doesn't hide from an attacker: it only writes events to the Windows event log. Interpreting them is your job, which is why you want few, good ones.</p>
 <h2>The events I use most</h2>
 <table>
 <thead><tr><th>ID</th><th>What it records</th><th>What it's useful for</th></tr></thead>
@@ -9,13 +9,35 @@
 <tr><td>22</td><td>DNS query</td><td>Domains a process resolves</td></tr>
 </tbody>
 </table>
-<p>They complement the <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events I look at first</a>.</p>
+<p>They complement the <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events I look at first</a>. Sysmon events are stored in <code>Applications and Services Logs/Microsoft/Windows/Sysmon/Operational</code>. Keep in mind that network connection (event 3) is disabled by default, so you'll have to turn it on in your configuration. It's the noisiest one, which is why it's worth filtering from day one. If I had to start with a single event, it would be 1: without it there's no process chain, and the other events lose context.</p>
 <h2>Where to start</h2>
 <ol>
-<li>Don't write the configuration from scratch. Start from a well-known public template maintained by the community.</li>
-<li>Deploy it on a few machines and <strong>measure the volume</strong> for a week.</li>
+<li>Don't write the configuration from scratch. Start from a well-known public template maintained by the community. Read it in full before deploying it: it's the fastest way to learn what each rule filters.</li>
+<li>Deploy it on a few machines and <strong>measure the volume</strong> for a week. An office PC, a server and an admin's laptop give a fairly representative sample.</li>
 <li>Exclude specific noise (your antivirus, your backup agent), never whole folders like <code>C:\Windows</code>.</li>
-<li>Send the events to your SIEM; locally they get overwritten fast.</li>
+<li>Send the events to your SIEM; locally they get overwritten fast. If you haven't picked one yet, see <a href="/en/blog/post/what-is-a-siem-and-how-to-choose-one-for-a-small-business/">What is a SIEM and how to choose one for a small business</a>.</li>
 </ol>
+<p>Installing with a configuration file is one line, and to change the configuration of an already installed Sysmon you use the <code>-c</code> parameter:</p>
+<pre><code>sysmon64 -accepteula -i sysmonconfig.xml
+sysmon64 -c sysmonconfig.xml</code></pre>
+<p>Inside the file, each event has its own filtering block. With <code>exclude</code>, everything is logged except what matches the rule. This fragment ignores the connections of one specific backup agent and nothing else:</p>
+<pre><code>&lt;EventFiltering&gt;
+  &lt;RuleGroup name="" groupRelation="or"&gt;
+    &lt;NetworkConnect onmatch="exclude"&gt;
+      &lt;Image condition="end with"&gt;backupagent.exe&lt;/Image&gt;
+    &lt;/NetworkConnect&gt;
+  &lt;/RuleGroup&gt;
+&lt;/EventFiltering&gt;</code></pre>
+<p>The more specific the condition, the better. An exclusion by file name can be imitated, so if you can, add the full path or the executable's signature.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Turning everything on the first day and drowning the SIEM in events nobody looks at.</li>
+<li>Deploying without a week of testing and discovering the volume once it's already a problem.</li>
+<li>Copying a template without reading it and not knowing what it leaves out.</li>
+<li>Not reviewing the configuration afterwards. When the company's software changes, exclusions go stale just like rules do.</li>
+</ul>
 <h2>An example of why it's worth it</h2>
-<p>A Word document that launches PowerShell, which in turn downloads something: with event 1 you see the whole chain in a single search. Without Sysmon, you see a lone PowerShell and have to guess the rest.</p>
+<p>A Word document that launches PowerShell, which in turn downloads something: with event 1 you see the whole chain in a single search. Without Sysmon, you see a lone PowerShell and have to guess the rest. To check locally that it's working, you can read the latest process creation events from PowerShell (more useful commands in <a href="/en/blog/post/powershell-for-soc-analysts-10-commands-i-use-every-week/">PowerShell for SOC analysts</a>):</p>
+<pre><code>Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Sysmon/Operational'; Id=1} -MaxEvents 10 |
+  Select-Object TimeCreated, Message</code></pre>
+<p>Once you have the chain, event 3 tells you which IP the PowerShell connected to and event 22 which domain it resolved first. Event 11 completes the story with the file it dropped on disk. With those four events you rebuild most of a triage case in a few minutes.</p>

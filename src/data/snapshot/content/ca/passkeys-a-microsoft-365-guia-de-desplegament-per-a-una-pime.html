@@ -1,16 +1,21 @@
-<p>Una passkey és una credencial que viu al teu dispositiu o en una clau de seguretat i no es pot teclejar en una web falsa. Per això resisteix el phishing, que és el motiu pel qual ja no recomano quedar-se en l'SMS (<a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">MFA resistent al phishing</a>).</p>
+<p>Una passkey és una credencial que viu al teu dispositiu o en una clau de seguretat i no es pot teclejar en una web falsa. Per això resisteix el phishing, que és el motiu pel qual ja no recomano quedar-se en l'SMS (<a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">MFA resistent al phishing</a>). Abans de començar convé distingir dos tipus. Les passkeys <strong>device-bound</strong> viuen en un dispositiu concret: una clau de seguretat FIDO2 o Microsoft Authenticator. Les <strong>sincronitzades</strong> es guarden xifrades en un proveïdor al núvol, com iCloud o Google Password Manager, i es poden fer servir des d'altres dispositius d'aquell compte. A Entra ID les dues es gestionen dins del mètode Passkey (FIDO2).</p>
 <h2>Pla en quatre passos</h2>
 <ol>
-<li><strong>Pilot amb un grup petit</strong>: tu, IT i dos usuaris de confiança.</li>
-<li><strong>Habilitar el mètode</strong> a Entra ID (mètodes d'autenticació) per a aquest grup. Tria si acceptes claus FIDO2, passkeys al mòbil amb Microsoft Authenticator, o totes dues.</li>
-<li><strong>Registrar i provar</strong> als equips reals que fan servir, inclosos els casos rars (compartits, sense mòbil).</li>
-<li><strong>Ampliar per onades</strong> i, quan hi hagi cobertura, exigir-ho amb accés condicional (<a href="/ca/blog/post/acces-condicional-microsoft-365-politiques-base/">les polítiques base</a>).</li>
+<li><strong>Pilot amb un grup petit</strong>: tu, IT i dos usuaris de confiança. Apunta quins dispositius fan servir, on es queden encallats i quant triga cada registre. Aquesta llista serà la teva guia per a la resta.</li>
+<li><strong>Habilitar el mètode</strong> a Entra ID (mètodes d'autenticació) per a aquest grup. El trobes al centre d'administració d'Entra, a Seguretat &gt; Mètodes d'autenticació &gt; Polítiques &gt; Passkey (FIDO2). Tria si acceptes claus FIDO2, passkeys al mòbil amb Microsoft Authenticator, o totes dues. Compte amb l'atestació: si l'exigeixes, només s'admeten passkeys device-bound i les sincronitzades queden fora. Decideix-ho abans de registrar ningú.</li>
+<li><strong>Registrar i provar</strong> als equips reals que fan servir, inclosos els casos rars (compartits, sense mòbil). Cada usuari registra la seva passkey des de la pàgina d'informació de seguretat del seu compte, sempre que l'autoservei estigui permès a la política. Demana-li que tanqui la sessió i hi torni a entrar amb ella, davant teu.</li>
+<li><strong>Ampliar per onades</strong> i, quan hi hagi cobertura, exigir-ho amb accés condicional (<a href="/ca/blog/post/acces-condicional-microsoft-365-politiques-base/">les polítiques base</a>). Per exigir-ho sense inventar res, fes servir una força d'autenticació resistent al phishing (n'hi ha una d'integrada) en lloc de demanar un MFA genèric.</li>
 </ol>
+<p>Abans d'exigir-ho a tothom, mira als registres d'inici de sessió quants usuaris ja entren amb passkey i quants continuen amb contrasenya i codi. Aquesta proporció et diu si pots passar a la següent onada o si cal insistir en l'actual.</p>
+<p>Un exemple de calendari raonable en una pime: la setmana u, el pilot; la setmana dues, administradors i direcció; després, la resta per departaments. No cal que tothom hi arribi alhora, però sí que ningú es quedi sense data.</p>
 <h2>El que sol fallar</h2>
 <ul>
-<li>No tenir <strong>pla de recuperació</strong>: si algú perd la clau, com torna a entrar sense obrir un forat?</li>
+<li>No tenir <strong>pla de recuperació</strong>: si algú perd la clau, com torna a entrar sense obrir un forat? Defineix qui verifica la identitat i per quin canal, i com se li dona un accés temporal per registrar una passkey nova. Si fas servir un Temporary Access Pass, que caduqui aviat.</li>
 <li>Comptes d'<strong>administrador</strong> sense clau física de reserva.</li>
 <li>Deixar el mètode feble actiu per sempre: si no el retires, l'atacant demana aquest.</li>
+<li>Registrar una sola passkey per persona. Jo demanaria sempre un segon mètode, per exemple una clau física guardada en un calaix d'IT, perquè el mòbil es trenca o es perd.</li>
+<li>No provar amb les aplicacions d'escriptori i els equips vells. Alguns fluxos antics no demanen passkey i continuen acceptant contrasenya: revisa'ls als registres d'inici de sessió.</li>
 </ul>
 <h2>Què comunicar a l'usuari</h2>
 <p>Una pantalla d'instruccions i 10 minuts de suport la primera setmana estalvien més tiquets que qualsevol política.</p>
+<p>El missatge cap en tres línies: què canvia en iniciar sessió, on es registra la passkey i a qui trucar si alguna cosa no funciona. Afegeix una captura del pas més confús i una data límit clara. Si els usuaris entenen que és més ràpid que la contrasenya més el codi, l'adopten sense baralla. Si algú s'encalla, no hi donis voltes: demana que ho provi en un altre navegador o en un altre dispositiu i apunta quina combinació falla, perquè aquesta dada et serveix per ajustar la guia abans de la següent onada. La documentació oficial detalla tots els ajustos a <a href="https://learn.microsoft.com/entra/identity/authentication/how-to-authentication-passkeys-fido2">com habilitar passkeys (FIDO2) a Microsoft Entra ID</a>.</p>

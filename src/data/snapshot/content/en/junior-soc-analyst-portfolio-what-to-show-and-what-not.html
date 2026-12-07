@@ -1,18 +1,35 @@
-<p>For a junior role, a portfolio sometimes weighs more than a degree: it shows you can do something and that you can explain it. I went from <a href="/en/blog/post/from-tech-support-to-soc-what-changed-was-not-the-job-title/">tech support to SOC</a>, and what helped me most was having things to show.</p>
+<p>For a junior role, a portfolio sometimes weighs more than a degree: it shows you can do something and that you can explain it. I went from <a href="/en/blog/post/from-tech-support-to-soc-what-changed-was-not-the-job-title/">tech support to SOC</a>, and what helped me most was having things to show. Whoever reviews portfolios usually has little time, so every piece has to show something concrete.</p>
 <h2>What to include</h2>
 <ul>
-<li><strong>A documented lab</strong>: what you built, what you attacked in your isolated environment, what you detected and what rule you wrote.</li>
-<li><strong>Written investigations</strong> of public cases or defensive CTF-style challenges, with your conclusions.</li>
-<li><strong>Small tools</strong> that solve something real (an enrichment script, an automated report) with a clear README.</li>
-<li><strong>Commented detection queries</strong>: what they look for and why.</li>
-<li><strong>A blog</strong>: writing forces you to understand.</li>
+<li><strong>A documented lab</strong>: what you built, what you attacked in your isolated environment, what you detected and what rule you wrote. Include screenshots of the result and the steps to repeat it.</li>
+<li><strong>Written investigations</strong> of public cases or defensive CTF-style challenges, with your conclusions. Separate what you observed from what you assume.</li>
+<li><strong>Small tools</strong> that solve something real (an enrichment script, an automated report) with a clear README. Three sections are enough: what it does, how to install it and an example of the output.</li>
+<li><strong>Commented detection queries</strong>: what they look for and why. Add when they may produce false positives and how you would reduce them.</li>
+<li><strong>A blog</strong>: writing forces you to understand. A short, well-reasoned post is worth more than ten copied from a tutorial.</li>
 </ul>
+<p>An example of a good piece: a KQL query that detects a specific behavior, with the hypothesis at the top, the query commented line by line, the false positives you expect and what you would do with a result. It takes an afternoon and reads in two minutes.</p>
+<p>If you have no work experience in a SOC, the lab is your best argument. It shows initiative, method and that you can document, which is a big part of the job.</p>
 <h2>What to leave out</h2>
 <ul>
 <li>Nothing from clients, your current employer or real data. Not even half-anonymized.</li>
 <li>Offensive tools without context or authorization.</li>
 <li>Twenty empty repositories or unmodified forks.</li>
 <li>Certificates instead of work. <a href="/en/blog/post/certifications-to-start-as-soc-analyst/">Certifications</a> add value, but they don't replace it.</li>
+<li>Screenshots with IPs, usernames or domains that are real and not yours. Check every image before uploading it, and the metadata too.</li>
 </ul>
 <h2>How to present it</h2>
 <p>One page with 3-5 projects, each with: the problem, what you did, the result and what you learned. Link the rest.</p>
+<p>A card for each project can follow this template:</p>
+<ol>
+<li>One sentence with the problem and the environment (your own lab, a public challenge).</li>
+<li>What you did, in steps someone can repeat.</li>
+<li>The result you got: what you detected, what you automated.</li>
+<li>What you would do differently if you did it again.</li>
+</ol>
+<p>Order the projects by how closely they match the role you are aiming for. If you want a SOC job, put detection and investigation first. If the role leans toward administration, put automation first.</p>
+<p>One last filter before publishing: read it as if you were the interviewer and ask yourself what you would be asked. If you can't answer something in your own portfolio, remove it or study it before sending it.</p>
+<p>Take care of the form: spelling, readable screenshots and a clear index. A sloppy portfolio makes people doubt how you will write an incident report. Publish somewhere you can maintain, whether a repository with a README or a simple blog, and check the links from time to time.</p>
+<p>And avoid filler. Three projects that can be understood are worth more than twelve that force people to decipher the code. Each README should answer for someone arriving with no context: what is this, what is it for and how do I try it.</p>
+<p>If you take part in public challenges or labs, link your profile, but add your own explanation of what you learned. A ranking with no text doesn't show how you think.</p>
+<h2>Where to start</h2>
+<p>You don't need all five kinds of piece. I would start with one small lab that you finish and document, and one well-commented detection query. With that you already have a complete project and something to show in an interview. The rest builds up over time.</p>

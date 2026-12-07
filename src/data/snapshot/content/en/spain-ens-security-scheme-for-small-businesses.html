@@ -1,21 +1,39 @@
-<p>The ENS (Royal Decree 311/2022) is the security framework for the public sector in Spain. It affects a small business when it provides services or solutions to public administrations, and more and more contracts require it.</p>
+<p>The ENS (Royal Decree 311/2022) is the security framework for the public sector in Spain. It affects a small business when it provides services or solutions to public administrations, and more and more contracts require it. If a tender has landed on your desk with the word "ENS" in it and you don't know where to begin, here is a sensible order of work, without going through the legal text article by article.</p>
 <h2>The categories</h2>
 <p>Systems are classified as <strong>basic, medium or high</strong> depending on the impact of an incident. The category sets which measures apply and how compliance is demonstrated:</p>
 <ul>
 <li><strong>Basic</strong>: self-assessment and a declaration of conformity (you can certify voluntarily).</li>
 <li><strong>Medium and high</strong>: a certification audit. The ordinary audit takes place at least every two years.</li>
 </ul>
+<p>You don't pick the category for convenience. It comes from assessing what would happen if the confidentiality, integrity, traceability, authenticity or availability of the system failed, and in general the most demanding dimension decides. That is why it's worth doing this exercise calmly before you promise anything.</p>
+<p>An example to picture it. Imagine you host a web application for booking appointments for a town council. Ask yourself what happens if citizens' data leaks, what happens if someone changes an appointment without leaving a trace, and how long the service can stay down. The answers give you an idea of the category, but you agree the final assessment with your public-sector client.</p>
 <h2>If you are a private supplier</h2>
 <p>Article 2.3 of the ENS covers the systems of private companies that provide services or solutions to public bodies. Tender documents must require ENS conformity, and the requirement can extend to your supply chain depending on the risk analysis.</p>
+<p>In practice, three questions before anything else:</p>
+<ul>
+<li>Which of your systems fall exactly inside the service you provide? Your whole business doesn't have to be in scope.</li>
+<li>Which category does the client ask for, and where does the tender say so?</li>
+<li>Which of your suppliers (hosting, cloud, support) touch those systems? Ask them whether they can already demonstrate ENS conformity.</li>
+</ul>
 <p>Source: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191">BOE (Spain's official gazette), RD 311/2022</a>.</p>
 <h2>Where to start</h2>
 <ol>
-<li><strong>Confirm whether it applies to you</strong> and in which category, together with your public-sector client.</li>
-<li><strong>Inventory</strong> of the systems and services in scope.</li>
-<li><strong>Risk analysis.</strong></li>
+<li><strong>Confirm whether it applies to you</strong> and in which category, together with your public-sector client. Get the scope in writing.</li>
+<li><strong>Inventory</strong> of the systems and services in scope: servers, applications, data, people with access and suppliers.</li>
+<li><strong>Risk analysis.</strong> You don't need a huge tool: a sheet with assets, threats, impact and what you do about each risk is enough to start.</li>
 <li><strong>Statement of applicability</strong>: which measures you apply and which you don't, with the reason.</li>
-<li><strong>Policies and procedures</strong>, short and actually followed.</li>
-<li><strong>Evidence</strong> for the audit or the self-assessment.</li>
+<li><strong>Policies and procedures</strong>, short and actually followed. A policy nobody follows is worse than none, because the auditor spots it quickly.</li>
+<li><strong>Evidence</strong> for the audit or the self-assessment: logs, minutes, screenshots, change tickets and training records.</li>
 </ol>
+<p>The CCN-STIC guides from the National Cryptologic Centre (CCN) cover each of these pieces. Use them as a reference rather than inventing your own format.</p>
 <h2>What takes the most effort</h2>
 <p>It isn't the technical side: it's documenting and keeping it alive. You probably already have many of the measures if you do the basics (<a href="/en/blog/post/cybersecurity-for-small-businesses-in-barcelona-ten-measures/">ten measures for small businesses</a>).</p>
+<p>The most common mistakes:</p>
+<ul>
+<li>Writing the policies once and never reviewing them.</li>
+<li>Declaring measures as applied without being able to show any evidence.</li>
+<li>Leaving cloud services or personal devices with access out of the inventory.</li>
+<li>Leaving the risk analysis for the end, when it should drive everything else.</li>
+</ul>
+<p>Once you have a draft, go through each measure and ask what proof you would show an auditor tomorrow. If you have no answer, that is your to-do list.</p>
+<p>My advice: start with a small, well-defined scope that you can defend. It is easier to widen it later than to fix a huge, empty one.</p>

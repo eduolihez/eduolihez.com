@@ -1,17 +1,36 @@
-<p>"SOC 24x7" sona a pel·lícula. A la realitat és una organització de torns perquè sempre hi hagi algú que miri les alertes i sàpiga a qui trucar.</p>
+<p>"SOC 24x7" sona a pel·lícula. A la realitat és una organització de torns perquè sempre hi hagi algú que miri les alertes i sàpiga a qui trucar. Al darrere hi ha un quadrant, unes regles de relleu i molta disciplina amb el paperam.</p>
 <h2>Models habituals</h2>
 <ul>
-<li><strong>Torns rotatius</strong> de matí, tarda i nit.</li>
-<li><strong>Torn d'oficina + guàrdia localitzable</strong>: fora d'horari, algú amb el mòbil que respon si salta alguna cosa crítica.</li>
+<li><strong>Torns rotatius</strong> de matí, tarda i nit. Cobreixen les 24 hores amb persones diferents, i l'equip rota perquè ningú faci sempre la nit.</li>
+<li><strong>Torn d'oficina + guàrdia localitzable</strong>: fora d'horari, algú amb el mòbil que respon si salta alguna cosa crítica. És més barat, però la resposta depèn que aquella persona vegi l'avís a temps.</li>
 <li><strong>Follow the sun</strong>: equips en fusos horaris diferents es passen el relleu. Més típic en empreses grans.</li>
 </ul>
+<p>Cap és millor en abstracte. Depèn de la mida de l'equip, del volum d'alertes i del que el client espera que passi a les tres de la matinada. Un SOC petit sol tirar d'oficina més guàrdia; un amb molts clients necessita torns.</p>
 <h2>El que més importa</h2>
 <ul>
 <li><strong>El relleu.</strong> Cinc minuts ben fets en canviar de torn eviten que un incident es perdi entre dues persones.</li>
 <li><strong>Escalat clar</strong>: què es resol al torn i què s'escala, i a qui.</li>
 <li><strong>Runbooks</strong> per al de matinada: ningú decideix bé a les 4:00 sense guió.</li>
 </ul>
+<p>Un relleu útil cap en una llista curta:</p>
+<ol>
+<li>Incidents oberts, amb estat i pas següent de cadascun.</li>
+<li>Què està esperant resposta d'algú (client, un altre equip) i des de quan.</li>
+<li>Canvis que afecten les alertes: una regla nova, un manteniment programat, una excepció temporal.</li>
+<li>Qualsevol cosa estranya que vas veure i no va arribar a ser incident.</li>
+</ol>
+<p>Si el tiquet està ben escrit, el relleu gairebé es fa sol. El que no és al tiquet es perd amb el canvi de torn.</p>
+<p>Per a l'escalat, el més pràctic és una taula enganxada on tothom la vegi: tipus d'incident, qui decideix, com se'l localitza i quant s'espera abans de provar amb el següent. En una guàrdia, a més, convé saber per endavant què compta com a "crític" perquè ningú ho hagi de decidir mig adormit.</p>
+<p>Un runbook de matinada ha de poder seguir-se mig adormit: què comprovar primer, quines decisions pots prendre tu sol, a qui trucar i en quin ordre, amb els telèfons a mà. Prova'l amb algú que no l'hagi escrit. Si s'encalla en un pas, aquest pas està mal explicat.</p>
 <h2>El que no t'expliquen</h2>
-<p>Les nits tranquil·les existeixen i cansen igual. Dormir i menjar bé és part de la feina, no un detall.</p>
+<p>Les nits tranquil·les existeixen i cansen igual. Dormir i menjar bé és part de la feina, no un detall. Canviar de torn afecta la son i l'ànim, i un analista cansat tanca alertes massa de pressa.</p>
+<p>Algunes coses que ajuden, i que jo demanaria que estiguin cuidades:</p>
+<ul>
+<li>Quadrants publicats amb antelació, per poder organitzar la vida fora.</li>
+<li>Descansos reals entre torns, sense encadenar nit amb matí.</li>
+<li>Canvis de torn entre companys amb un procediment clar, no a base de missatges solts.</li>
+</ul>
+<p>De nit sol haver-hi menys alertes, però cal atendre-les igual de bé. La temptació de tancar de pressa a les 5:00 és real, i per això una llista de comprovació importa més de nit que de dia. Si alguna cosa no la tens clara, escala: ningú no et retraurà una consulta a temps.</p>
 <h2>Si estàs començant</h2>
-<p>Molts llocs júnior inclouen torns o guàrdies; pregunta a l'entrevista com s'organitzen i com es compensen. El que passa en una jornada ho explico a <a href="/ca/blog/post/que-fa-un-analista-soc-un-dia-de-feina-real/">què fa un analista SOC</a>.</p>
+<p>Molts llocs júnior inclouen torns o guàrdies; pregunta a l'entrevista com s'organitzen i com es compensen. Tres preguntes concretes: quantes persones hi ha per torn, què passa si hi ha un incident gran a mitja nit i qui t'acompanya les primeres setmanes. Si a la nit hauràs d'estar sol des del primer dia, és un senyal a tenir en compte.</p>
+<p>El que passa en una jornada ho explico a <a href="/ca/blog/post/que-fa-un-analista-soc-un-dia-de-feina-real/">què fa un analista SOC</a>.</p>

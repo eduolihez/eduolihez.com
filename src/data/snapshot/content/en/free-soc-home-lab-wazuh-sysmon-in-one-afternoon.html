@@ -1,11 +1,13 @@
-<p>A lab of your own is the best answer to "what experience do you have?" when you're starting out. You don't need expensive hardware: a laptop with virtualization is enough.</p>
+<p>A lab of your own is the best answer to "what experience do you have?" when you're starting out. You don't need expensive hardware: a laptop with virtualization is enough. What you do need is enough memory for two virtual machines at once and a couple of uninterrupted hours.</p>
 <h2>What to build</h2>
 <ul>
 <li><strong>A Wazuh server</strong> (open-source SIEM/XDR) on a Linux virtual machine.</li>
 <li><strong>A Windows client</strong> with the Wazuh agent and <strong>Sysmon</strong> to see processes and connections.</li>
 <li>Optional: an attacker VM to generate activity.</li>
 </ul>
+<p>The Wazuh quickstart guide lists at least 4 vCPU, 8 GiB of RAM and 50 GB of disk for a server, indexer and dashboard install on a single machine with few agents (<a href="https://documentation.wazuh.com/current/quickstart.html">official documentation</a>). Check those requirements before creating the VM, because with fewer resources the dashboard is slow or won't start.</p>
 <h2>Steps</h2>
+<p>Plan the afternoon in blocks. One hour for the machines and the network, another for Wazuh, another for Sysmon and the agent, and the rest for generating activity and writing the rule. If something gets stuck, write down the error and the fix: those notes are material for a post.</p>
 <ol>
 <li>Create the VMs on an isolated network (internal-only or NAT, never bridged to the LAN).</li>
 <li>Install Wazuh following its official guide.</li>
@@ -13,6 +15,27 @@
 <li><strong>Generate controlled activity</strong> (a failed sign-in, running PowerShell) and hunt for it. The <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events for triage</a> make a good script.</li>
 <li><strong>Write a rule</strong> and tune it.</li>
 </ol>
+<h3>Sysmon, just enough</h3>
+<p>Sysmon is installed from the command line with a configuration file. According to Microsoft's documentation, the format is this:</p>
+<pre><code>sysmon64 -accepteula -i config.xml
+sysmon64 -c config.xml</code></pre>
+<p>The first line installs the service with your configuration and the second updates an existing install. Events end up in the Microsoft-Windows-Sysmon/Operational log. What you'll care about most at first: event 1 (process creation, with the full command line), event 3 (network connection, disabled by default) and event 22 (DNS query). To avoid drowning in noise, start with a minimal configuration: <a href="/en/blog/post/sysmon-the-minimum-configuration-that-pays-off-in-triage/">Sysmon: the minimum configuration that pays off</a>.</p>
+<h3>Connecting Sysmon to Wazuh</h3>
+<p>The Wazuh agent on Windows has to read that event channel. You add it as a localfile block in the agent configuration, giving the channel name and the eventchannel format. Restart the agent and check in the dashboard that new events arrive before moving on.</p>
+<h3>Ideas for generating activity</h3>
+<ul>
+<li>Fail a sign-in several times in a row and look for the events in Wazuh.</li>
+<li>Run a PowerShell command with unusual parameters and see what Sysmon records in the command line.</li>
+<li>Open a browser, visit a made-up domain and find the DNS query.</li>
+</ul>
+<p>For each test, write down what you did, which event you expected and which one showed up. That table is direct material for your portfolio.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Leaving the VM network bridged to your home LAN.</li>
+<li>Installing Sysmon with a huge configuration copied without reading it, then not understanding the noise it produces.</li>
+<li>Not taking a VM snapshot before starting, and having to redo everything after a failure.</li>
+</ul>
 <h2>What to show in your portfolio</h2>
 <p>Screenshots, what you detected, the rule you wrote and what you would change. More in <a href="/en/blog/post/junior-soc-analyst-portfolio-what-to-show-and-what-not/">junior SOC analyst portfolio: what to show and what to leave out</a>.</p>
+<p>A well-explained rule is worth more than ten dashboard screenshots. Say which behavior you wanted to detect, which field you used, which false positives you got and how you reduced them. Upload the rule and the Sysmon configuration to a repository, with no passwords or data that isn't yours.</p>
 <p>Important: only attack inside your own isolated lab.</p>

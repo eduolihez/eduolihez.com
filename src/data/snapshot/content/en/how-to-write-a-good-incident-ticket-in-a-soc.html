@@ -1,20 +1,37 @@
-<p>Someone in a hurry will read a ticket: the next shift, the client, or you three months from now. If it can't be understood in a minute, it's badly written.</p>
+<p>Someone in a hurry will read a ticket: the next shift, the client, or you three months from now. If it can't be understood in a minute, it's badly written. And a clear ticket saves calls, repeated questions and duplicated work.</p>
 <h2>The structure I use</h2>
 <ol>
-<li><strong>One-sentence summary.</strong> "Suspicious sign-in on X's account from an unusual country; contained, no data accessed."</li>
-<li><strong>Timeline</strong> with time and time zone: first signal, actions and closure.</li>
-<li><strong>Evidence</strong>: which queries you ran and what you saw. Links or screenshots, not "I checked it".</li>
+<li><strong>One-sentence summary.</strong> "Suspicious sign-in on X's account from an unusual country; contained, no data accessed." If someone reads only this, they should know where we stand.</li>
+<li><strong>Timeline</strong> with time and time zone: first signal, actions and closure. Pick one zone (UTC, for example) and use it throughout the ticket.</li>
+<li><strong>Evidence</strong>: which queries you ran and what you saw. Links or screenshots, not "I checked it". Paste the query as it is, so someone else can rerun it.</li>
 <li><strong>Actions taken</strong> and who authorized them.</li>
 <li><strong>Conclusion</strong>: true positive, false positive or inconclusive, and why.</li>
 <li><strong>Next step</strong> for whoever has to act.</li>
 </ol>
+<p>Two habits that save trouble. First, write the ticket while you work, not at the end: the timeline writes itself and you don't depend on memory. Second, put the status at the top (open, waiting for the client, contained, closed) so whoever filters the queue doesn't have to read all of it.</p>
+<p>Here is what a short ticket looks like in practice (the data is made up and only serves as a template):</p>
+<pre><code>Summary: sign-in from an unusual country on the account ejemplo@empresa.test.
+         Session revoked, password reset, no data accessed.
+Timeline (UTC):
+  09:12  SIEM alert for unusual sign-in.
+  09:20  Reviewed sign-ins for the last 24 h (query attached).
+  09:35  Confirmed with the user: they don't recognize the access.
+  09:40  Session revoked and password reset (authorized by: client manager).
+Conclusion: true positive, contained.
+Next step: client enables MFA on the account; review the mailbox forwarding rules.</code></pre>
+<p>Notice that each line answers a question someone will ask later: what happened, when, who approved it and what is missing.</p>
+<p>If the case is a false positive, the ticket still deserves three lines: which rule fired, why it wasn't malicious and what should change (an exception, a threshold, an enrichment) so it doesn't fire again. It is little work and stops the next shift from repeating the analysis from scratch.</p>
 <h2>Common mistakes</h2>
 <ul>
-<li>Opinions without evidence ("looks normal").</li>
-<li>Pasting whole logs instead of the line that matters.</li>
+<li>Opinions without evidence ("looks normal"). If you think so, note what makes you think so.</li>
+<li>Pasting whole logs instead of the line that matters. Quote the relevant event and keep the rest as an attachment.</li>
 <li>Personal data that isn't needed. The less, the better.</li>
+<li>Times without a time zone, or with mixed zones: the timeline stops being useful.</li>
 <li>Closing without stating the reason. That reason is what later reduces <a href="/en/blog/post/soc-alert-triage-what-to-look-at-first/">false positives</a>.</li>
 </ul>
+<p>Before closing, run a quick test: could someone else pick up the case by reading only the ticket? If they have to ask you something, information is missing. If you want to tune which alerts reach the ticket queue, see <a href="/en/blog/post/false-positives-in-a-soc-how-to-reduce-them-without-losing-detections/">how to reduce false positives</a>.</p>
+<p>If you have to choose between a long ticket and a clear one, choose the clear one. Technical details go in attachments or a separate section, and the summary at the top is written for someone who won't open anything else. Finally, reread the ticket before closing it: almost always a sentence is too many and a time is missing.</p>
 <h2>For the client</h2>
-<p>Sober tone: what happened, what we did, what they need to do. No drama and no adjectives.</p>
+<p>Sober tone: what happened, what we did, what they need to do. No drama and no adjectives. Avoid jargon the client doesn't use: if you write "IOC", explain in one sentence what it is the first time.</p>
+<p>Keep facts apart from hypotheses. A sentence like "the mailbox was accessed" needs evidence; "we think they may have read emails" is a hypothesis and should be labeled as one. And if you don't know something yet, say so and say when you will.</p>
 <p>If you repeat the same thing every week, it may be time to <a href="/en/blog/post/automating-the-weekly-soc-report-with-python/">automate the report</a>.</p>

@@ -1,4 +1,4 @@
-<p>Son tres formas de describir un ataque, de la más concreta a la más general.</p>
+<p>Son tres formas de describir un ataque, de la más concreta a la más general. Confundirlas lleva a errores típicos: cazar solo con listas de hashes o escribir detecciones que dejan de servir en una semana.</p>
 <table>
 <thead><tr><th></th><th>Qué es</th><th>Ejemplo</th><th>Cuánto dura</th></tr></thead>
 <tbody>
@@ -7,12 +7,26 @@
 <tr><td><strong>TTP</strong> (tácticas, técnicas y procedimientos)</td><td>El modo de operar de un grupo</td><td>Accede por phishing, persiste con tareas programadas</td><td>Mucho: es su forma de trabajar</td></tr>
 </tbody>
 </table>
+<p>La diferencia práctica está en lo que te piden que cambies. Si el atacante quiere esquivar un IOC, le basta con recompilar el fichero o registrar otro dominio. Para esquivar un IOA tiene que cambiar cómo hace las cosas, y eso le lleva tiempo.</p>
 <h2>Cuándo usar cada uno</h2>
 <ul>
 <li><strong>IOC</strong>: para responder rápido a algo conocido (bloquear, buscar si ya estuvo aquí).</li>
 <li><strong>IOA</strong>: para detecciones que aguantan aunque cambie el hash.</li>
 <li><strong>TTP</strong>: para decidir qué detecciones construir. Se describen con <a href="/blog/post/mitre-attack-para-analistas-junior-como-usarlo/">MITRE ATT&amp;CK</a>.</li>
 </ul>
+<p>Un IOC tiene una pega más: caduca. Una IP que hoy sirve malware mañana puede ser de otro cliente del mismo proveedor. Por eso conviene guardar con cada IOC de dónde viene y cuándo lo viste, y revisar la lista de vez en cuando en lugar de acumularla.</p>
+<p>Ninguno de los tres sustituye a los otros. Un equipo maduro usa los IOC para actuar deprisa, los IOA para detectar y las TTP para planificar. Si tienes poco tiempo, empieza por convertir en IOA los comportamientos que más se repiten en los incidentes que ya has visto.</p>
+<h2>Un ejemplo con los tres</h2>
+<p>Imagina una campaña que llega por correo con un adjunto de Office. Mira cómo cambia cada nivel:</p>
+<ul>
+<li>El <strong>IOC</strong> es el hash del adjunto y el dominio desde el que descarga. Lo bloqueas y buscas si alguien más lo recibió.</li>
+<li>El <strong>IOA</strong> es el comportamiento: Word lanza PowerShell, PowerShell descarga algo y crea una tarea programada. Una detección sobre eso salta aunque el adjunto sea otro.</li>
+<li>La <strong>TTP</strong> es la descripción general: acceso inicial por phishing y persistencia con tareas programadas. En ATT&amp;CK son técnicas con identificador propio (por ejemplo T1566 para phishing y T1053.005 para tareas programadas).</li>
+</ul>
+<p>Con el IOC reaccionas. Con el IOA detectas. Con la TTP decides dónde invertir tu tiempo de ingeniería de detección.</p>
 <h2>Mi regla</h2>
 <p>Un IOC te ayuda con el ataque de hoy. Un buen IOA te ayuda con el de mañana. Si solo tienes listas de IOC, vas siempre detrás del atacante.</p>
+<p>Cuando recibas un informe de inteligencia, haz dos pasos. Primero, extrae los IOC y búscalos en tus logs para saber si ya te afectó. Segundo, léelo otra vez buscando comportamientos: qué proceso lanza a cuál, qué se escribe en el registro, qué conexión sale. De ahí salen las detecciones que duran.</p>
 <p>Para vigilar fuentes públicas de vulnerabilidades explotadas sin montar infraestructura: <a href="/blog/post/vigilar-el-catalogo-kev-de-cisa-sin-servidor/">el catálogo KEV de CISA</a>.</p>
+<p>Y una advertencia sobre los IOA: un comportamiento también puede ser legítimo. Un Word que lanza PowerShell es raro, pero alguna macro de la empresa puede hacerlo. Prueba la detección contra datos reales antes de activarla y documenta las excepciones.</p>
+<p>Para ir ganando nivel, prueba este ejercicio con cada incidente cerrado. Anota los IOC que aparecieron, escribe en una frase el comportamiento que los unía y busca en ATT&amp;CK qué técnica describe ese comportamiento. Al cabo de unos cuantos casos verás qué técnicas se repiten en tu entorno, y ahí es donde más rinde una detección nueva.</p>

@@ -1,11 +1,13 @@
-<p>Quan va sortir Log4Shell, al desembre de 2021, la pregunta de gairebé totes les empreses va ser la mateixa: "ho tenim?". Moltes van trigar dies a respondre-la perquè la llibreria venia dins d'altres productes.</p>
+<p>Quan va sortir Log4Shell, al desembre de 2021, la pregunta de gairebé totes les empreses va ser la mateixa: "ho tenim?". Moltes van trigar dies a respondre-la perquè la llibreria venia dins d'altres productes. Ningú l'havia instal·lada a propòsit, així que ningú la tenia apuntada.</p>
 <h2>Què és un SBOM</h2>
-<p>Un SBOM (Software Bill of Materials) és la llista de components d'un programari: llibreries, versions i d'on vénen. Formats habituals: SPDX i CycloneDX.</p>
+<p>Un SBOM (Software Bill of Materials) és la llista de components d'un programari: llibreries, versions i d'on vénen. Formats habituals: SPDX i CycloneDX. Tots dos són formats llegibles per màquines, així que es poden creuar amb bases de vulnerabilitats sense copiar res a mà.</p>
+<p>Una entrada útil sol portar el nom del component, la versió, qui el subministra i de quin altre component depèn. Amb això ja pots contestar "tenim la versió afectada?" sense obrir cada producte.</p>
+<p>Un SBOM és una foto del moment en què es va generar. Si no es regenera, es fa vell igual que un inventari en un full de càlcul que ningú toca.</p>
 <h2>Per a què serveix a una pime</h2>
 <ul>
-<li><strong>Si desenvolupes</strong>: generar el SBOM del teu producte a cada build i vigilar-ne les dependències. Hi ha eines gratuïtes que ho fan al CI, igual que se cerquen <a href="/ca/blog/post/secrets-en-repositoris-com-es-filtren-i-com-evitar-ho/">secrets al repositori</a>.</li>
-<li><strong>Si compres programari</strong>: demanar el SBOM als teus proveïdors crítics, sobretot si tens requisits de NIS2.</li>
-<li><strong>Sempre</strong>: un inventari de quin programari i quines versions tens instal·lats, encara que sigui un full de càlcul.</li>
+<li><strong>Si desenvolupes</strong>: generar el SBOM del teu producte a cada build i vigilar-ne les dependències. Hi ha eines gratuïtes que ho fan al CI, igual que se cerquen <a href="/ca/blog/post/secrets-en-repositoris-com-es-filtren-i-com-evitar-ho/">secrets al repositori</a>. Syft i Trivy són dos exemples que generen SPDX i CycloneDX. Desa el SBOM com a artefacte de cada versió publicada, per poder consultar què portava la de fa sis mesos.</li>
+<li><strong>Si compres programari</strong>: demanar el SBOM als teus proveïdors crítics, sobretot si tens requisits de NIS2. Si no el tenen, la resposta també et diu alguna cosa sobre com gestionen les dependències. Apunta qui te l'ha donat i qui no.</li>
+<li><strong>Sempre</strong>: un inventari de quin programari i quines versions tens instal·lats, encara que sigui un full de càlcul. Per a la majoria de pimes, que no desenvolupen res, això és l'únic que importa de debò.</li>
 </ul>
 <h2>Començar sense complicar-se</h2>
 <ol>
@@ -13,3 +15,18 @@
 <li>Si desenvolupes, generar SBOM automàticament.</li>
 <li>Creuar-lo amb avisos de vulnerabilitats explotades (<a href="/ca/blog/post/vigilar-el-cataleg-kev-de-cisa-sense-servidor/">catàleg KEV</a>).</li>
 </ol>
+<p>Un full amb quatre columnes n'hi ha prou per al primer pas: equip, programa, versió i responsable. Posa una data de revisió i no intentis arribar a cada llibreria interna el primer dia.</p>
+<p>Si és la primera vegada, fes una prova amb un sol projecte propi. Genera'n el SBOM, obre'l i busca alguna cosa que sàpigues que fa servir. Comprovar que hi apareix et dona confiança en l'eina abans de muntar-la per a tota la resta.</p>
+<h2>Un exemple de com s'usa</h2>
+<p>Surt un avís sobre una llibreria molt estesa. Sense inventari, comences a preguntar producte per producte. Amb SBOM i inventari cerques el nom del component a les teves llistes i en un parell de minuts saps quins productes el porten i qui és el responsable de cadascun.</p>
+<p>Si hi ha coincidències, prioritzes com amb qualsevol altra vulnerabilitat: està explotada?, és accessible des de fora?, hi ha pedaç? El SBOM no arregla res. Et diu on mirar, que ja és molt quan hi ha pressa.</p>
+<p>Això encaixa amb el <a href="/ca/blog/post/gestio-de-pedacos-en-una-pime-un-proces-mensual-que-es-soste/">procés mensual de pedaços</a>: l'inventari és la primera peça dels dos.</p>
+<p>Per a un negoci sense equip de desenvolupament, la part de proveïdors és la que canvia les coses. Inclou el SBOM com a petició al contracte o al qüestionari de seguretat que ja els envies, i revisa el que et tornin un cop l'any.</p>
+<p>Per als equips d'usuari, l'inventari també serveix per a una cosa molt simple: detectar programes que ningú recorda haver instal·lat, versions antigues i programari sense suport. És el mateix punt de partida que l'aplicació de pedaços.</p>
+<h2>Errors freqüents</h2>
+<ul>
+<li>Generar el SBOM una vegada i no tornar a mirar-lo.</li>
+<li>Demanar-lo als proveïdors sense decidir qui el llegirà.</li>
+<li>Comptar només el que instal·les tu i oblidar connectors, extensions i components que vénen dins d'altres productes.</li>
+<li>Pensar que un SBOM és un informe de vulnerabilitats. És la llista d'ingredients; les vulnerabilitats les creues a part.</li>
+</ul>

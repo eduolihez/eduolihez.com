@@ -1,18 +1,27 @@
-<p>A break-glass (emergency access) account is the one you use when everything else fails: a badly set conditional access policy, MFA down, or your only administrator locked out.</p>
+<p>A break-glass (emergency access) account is the one you use when everything else fails: a badly set conditional access policy, MFA down, or your only administrator locked out. Microsoft describes them as accounts for cases where regular administrative accounts cannot be used, for example an outage of federation or of the devices where administrators registered MFA. They are not for day-to-day work, not even for urgent tasks.</p>
 <h2>How I set them up</h2>
 <ul>
 <li><strong>At least two accounts</strong>, cloud-only, using the <code>onmicrosoft.com</code> domain so they don't depend on federation.</li>
-<li><strong>Global Administrator role</strong> assigned permanently (not eligible), so it doesn't depend on activating anything.</li>
+<li><strong>Global Administrator role</strong> assigned permanently (not eligible), so it doesn't depend on activating anything. If you use Privileged Identity Management, make it permanently active.</li>
 <li><strong>Strong authentication different from regular administrators</strong>: a FIDO2 passkey (recommended) or certificate-based authentication if you already have a PKI. Credentials stored in separate safes.</li>
-<li><strong>Excluded from the conditional access policies</strong> that could lock them out, with the reason documented (<a href="/en/blog/post/conditional-access-microsoft-365-baseline-policies/">baseline policies</a>).</li>
+<li><strong>Excluded from the conditional access policies</strong> that could lock them out, with the reason documented (<a href="/en/blog/post/conditional-access-microsoft-365-baseline-policies/">baseline policies</a>). Policies in report-only mode don't need an exclusion.</li>
 <li>No mailbox, no user licenses and no daily use.</li>
 </ul>
+<p>A practical detail: use names that don't draw attention or reveal they are administrators, and nothing that looks like a real person. An account that isn't tied to anyone won't disappear when someone leaves the company. And check that their credentials don't expire or fall into an automatic cleanup of inactive accounts.</p>
 <h2>How I monitor them</h2>
 <ul>
 <li><strong>Immediate alert</strong> on any sign-in with them. They should never be used without a reason.</li>
 <li><strong>Validation at least every 90 days</strong>, with a record of who did it.</li>
 </ul>
+<p>For the alert you need to send Entra sign-in logs to a Log Analytics workspace. Then you create an alert rule in Azure Monitor with a query like this one, using the object ID of each account, and the condition that the result is greater than 0:</p>
+<pre><code>SigninLogs
+| where UserId == "00000000-0000-0000-0000-000000000001"
+   or UserId == "00000000-0000-0000-0000-000000000002"
+| project TimeGenerated, UserPrincipalName, UserId, IPAddress, ResultType, ResultDescription</code></pre>
+<p>Set it to critical severity and have it notify more than one person by email and SMS. Watch for changes too: password, roles and authentication methods on those accounts. If someone touches them and nobody planned it, that is as serious an alert as a sign-in.</p>
+<p>The 90-day validation goes beyond signing in. Check that the authorized people are still the right ones, that the procedure is written down and current, that the account can sign in and perform administrative tasks, and that the alerts fire. Warn the team that watches alerts beforehand so a test doesn't escalate. Change the safe combinations too when someone with access leaves the company.</p>
 <h2>The typical mistake</h2>
 <p>Creating them and forgetting them. An emergency account nobody tests won't work when you need it, and one nobody watches is a gift to the attacker. It fits with <a href="/en/blog/post/least-privilege-in-microsoft-entra-id-in-practice/">least privilege in Entra ID</a>.</p>
+<p>Another common failure: registering MFA for these accounts on an administrator's personal phone. If that person is away or has no signal, the account is useless. And after every real use, do a review: what happened, who used it and whether what they did matches what was authorized. Rotate the credentials afterward.</p>
 <h2>Mandatory MFA reaches them too</h2>
-<p>Mandatory MFA for Azure and Entra applies to emergency accounts: Microsoft's FAQ says there are no exceptions, not even for accounts excluded from conditional access. That is why a FIDO2 passkey or certificate-based authentication is recommended, as both meet the requirement. It affects the admin portals and, from phase 2 (October 2025, gradual), the CLI, PowerShell and the API for create, update or delete operations. Source: <a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication">Microsoft Learn</a>.</p>
+<p>Mandatory MFA for Azure and Entra applies to emergency accounts: Microsoft's FAQ says there are no exceptions, not even for accounts excluded from conditional access. That is why a FIDO2 passkey or certificate-based authentication is recommended, as both meet the requirement. It affects the admin portals and, from phase 2 (October 2025, gradual), the CLI, PowerShell and the API for create, update or delete operations. Source: <a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication">Microsoft Learn</a>. The full guide to emergency accounts is at <a href="https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access">Manage emergency access accounts in Microsoft Entra ID</a>.</p>

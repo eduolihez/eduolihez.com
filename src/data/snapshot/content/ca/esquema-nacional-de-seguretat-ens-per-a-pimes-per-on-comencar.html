@@ -1,21 +1,39 @@
-<p>L'ENS (Reial decret 311/2022) és el marc de seguretat per al sector públic a Espanya. A una pime l'afecta quan presta serveis o dona solucions a administracions públiques: cada cop més contractes el demanen.</p>
+<p>L'ENS (Reial decret 311/2022) és el marc de seguretat per al sector públic a Espanya. A una pime l'afecta quan presta serveis o dona solucions a administracions públiques: cada cop més contractes el demanen. Si t'ha arribat un plec amb la paraula «ENS» i no saps per on agafar-lo, aquí tens un ordre de treball raonable, sense recórrer el text legal article per article.</p>
 <h2>Les categories</h2>
 <p>Els sistemes es classifiquen com a <strong>bàsica, mitjana o alta</strong> segons l'impacte d'un incident. La categoria marca quines mesures s'apliquen i com s'acredita:</p>
 <ul>
 <li><strong>Bàsica</strong>: autoavaluació i declaració de conformitat (es pot certificar de manera voluntària).</li>
 <li><strong>Mitjana i alta</strong>: auditoria de certificació. L'auditoria ordinària és almenys cada dos anys.</li>
 </ul>
+<p>La categoria no es tria per comoditat. Surt de valorar què passaria si falla la confidencialitat, la integritat, la traçabilitat, l'autenticitat o la disponibilitat del sistema, i en general mana la dimensió més exigent. Per això convé fer aquest exercici amb calma abans de prometre res.</p>
+<p>Un exemple per visualitzar-ho. Imagina que allotges una aplicació web de gestió de cites per a un ajuntament. Pregunta't què passa si es filtren les dades dels ciutadans, què passa si algú modifica una cita sense deixar rastre i quant aguanta el servei caigut. Les respostes et donen una idea de la categoria, però la valoració final l'acordes amb el teu client públic.</p>
 <h2>Si ets proveïdor privat</h2>
 <p>L'article 2.3 de l'ENS arriba als sistemes d'empreses privades que presten serveis o donen solucions a entitats públiques. Els plecs han d'exigir la conformitat amb l'ENS i l'exigència es pot estendre a la teva cadena de subministrament segons l'anàlisi de riscos.</p>
+<p>A la pràctica, tres preguntes abans de res:</p>
+<ul>
+<li>Quins sistemes teus entren exactament en el servei que prestes? No cal que tot el teu negoci hi sigui.</li>
+<li>Quina categoria et demana el client, i on ho posa el plec?</li>
+<li>Quins proveïdors teus (allotjament, núvol, suport) toquen aquests sistemes? Pregunta'ls si ja poden acreditar la conformitat amb l'ENS.</li>
+</ul>
 <p>Font: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191">BOE, RD 311/2022</a>.</p>
 <h2>Per on començar</h2>
 <ol>
-<li><strong>Confirma si t'afecta</strong> i en quina categoria, amb el teu client públic.</li>
-<li><strong>Inventari</strong> de sistemes i serveis dins de l'abast.</li>
-<li><strong>Anàlisi de riscos.</strong></li>
+<li><strong>Confirma si t'afecta</strong> i en quina categoria, amb el teu client públic. Demana l'abast per escrit.</li>
+<li><strong>Inventari</strong> de sistemes i serveis dins de l'abast: servidors, aplicacions, dades, persones amb accés i proveïdors.</li>
+<li><strong>Anàlisi de riscos.</strong> No cal una eina enorme: un full amb actius, amenaces, impacte i què fas amb cada risc serveix per arrencar.</li>
 <li><strong>Declaració d'aplicabilitat</strong>: quines mesures apliques i quines no, amb el motiu.</li>
-<li><strong>Polítiques i procediments</strong>, curts i que es compleixin.</li>
-<li><strong>Evidències</strong> per a l'auditoria o l'autoavaluació.</li>
+<li><strong>Polítiques i procediments</strong>, curts i que es compleixin. Una política que ningú segueix és pitjor que no tenir-ne, perquè l'auditor ho veu de seguida.</li>
+<li><strong>Evidències</strong> per a l'auditoria o l'autoavaluació: registres, actes, captures, tiquets de canvis i formació.</li>
 </ol>
+<p>Les guies CCN-STIC del Centre Criptològic Nacional (CCN) desenvolupen cadascuna d'aquestes peces. Fes-les servir de referència en lloc d'inventar-te el format.</p>
 <h2>El que més costa</h2>
 <p>No és la tècnica: és documentar i mantenir-ho viu. Moltes mesures ja les tens si aplices el bàsic (<a href="/ca/blog/post/ciberseguretat-per-a-pimes-a-barcelona-i-badalona-deu-mesures/">deu mesures per a pimes</a>).</p>
+<p>Els errors més freqüents:</p>
+<ul>
+<li>Escriure les polítiques una vegada i no revisar-les mai.</li>
+<li>Declarar mesures com a aplicades sense poder ensenyar cap evidència.</li>
+<li>Deixar fora de l'inventari els serveis al núvol o els equips personals amb accés.</li>
+<li>Deixar l'anàlisi de riscos per al final, quan hauria de guiar la resta.</li>
+</ul>
+<p>Quan tinguis l'esborrany, repassa cada mesura i pregunta't quina prova ensenyaries demà a un auditor. Si no tens resposta, aquí tens la teva llista de tasques.</p>
+<p>El meu consell: comença per un abast petit i ben definit, que puguis defensar. És més fàcil ampliar-lo després que arreglar un abast enorme i buit.</p>

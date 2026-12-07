@@ -1,15 +1,26 @@
-<p>En este phishing no te piden la contraseña. Te piden que aceptes una aplicación: "Esta app quiere leer tu correo y tus archivos". Si aceptas, la app obtiene acceso aunque cambies la contraseña y tengas MFA.</p>
+<p>En este phishing no te piden la contraseña. Te piden que aceptes una aplicación: "Esta app quiere leer tu correo y tus archivos". Si aceptas, la app obtiene acceso aunque cambies la contraseña y tengas MFA. El atacante registra una aplicación en Entra ID, pide permisos sobre correo, contactos o documentos y engaña al usuario para que se los conceda. Una vez dentro, la app accede a los datos sin necesitar una cuenta en tu organización.</p>
 <h2>Por qué funciona</h2>
 <p>La pantalla de consentimiento es real, de Microsoft. Lo malicioso es la aplicación. Y mucha gente acepta permisos sin leerlos.</p>
+<p>Además, por defecto los usuarios pueden dar consentimiento a cualquier permiso que no exija un administrador. Por ejemplo, una app puede pedir acceso al buzón del propio usuario. No es un permiso para leer todos los archivos de la empresa, pero a un atacante le basta para leer correo, buscar conversaciones con clientes y preparar un fraude. Por eso tampoco sirve de nada resetear la contraseña: el permiso concedido sigue ahí.</p>
 <h2>Cómo prevenirlo</h2>
 <ol>
-<li><strong>Limita el consentimiento de usuarios</strong> a aplicaciones de editores verificados y permisos de bajo riesgo, o quítalo.</li>
-<li>Activa el <strong>flujo de solicitud de consentimiento de administrador</strong>: el usuario pide y alguien revisa.</li>
-<li><strong>Revisa periódicamente</strong> las aplicaciones con permisos concedidos (<a href="/blog/post/auditar-permisos-de-microsoft-365-en-una-tarde/">auditoría de permisos</a>).</li>
+<li><strong>Limita el consentimiento de usuarios</strong> a aplicaciones de editores verificados y permisos de bajo riesgo, o quítalo. En el centro de administración de Entra está en Enterprise applications, Consent and permissions, User consent settings. La opción intermedia (editores verificados y permisos que tú clasificas como de bajo impacto) es la que Microsoft recomienda, pero solo funciona si antes clasificas esos permisos.</li>
+<li>Activa el <strong>flujo de solicitud de consentimiento de administrador</strong>: el usuario pide y alguien revisa. Sin él, el usuario solo ve un mensaje de que necesita permiso de un administrador y no tiene un cauce claro para pedirlo.</li>
+<li><strong>Revisa periódicamente</strong> las aplicaciones con permisos concedidos (<a href="/blog/post/auditar-permisos-de-microsoft-365-en-una-tarde/">auditoría de permisos</a>). Si ya haces <a href="/blog/post/revisiones-de-acceso-en-entra-id-la-limpieza-trimestral/">revisiones de acceso</a> cada trimestre, añade ahí las aplicaciones con permisos amplios.</li>
 </ol>
+<p>Dos detalles que conviene saber. Cambiar los ajustes de consentimiento solo afecta a los consentimientos futuros: lo que ya se concedió se queda como estaba hasta que lo revoques. Y Entra tiene un consentimiento escalonado por riesgo, activo por defecto: si una app nueva, multitenant y sin editor verificado pide permisos no básicos, la petición pasa a requerir a un administrador.</p>
 <h2>Si ya ha pasado</h2>
 <ul>
 <li>Revoca el consentimiento y deshabilita la aplicación.</li>
 <li>Revisa qué hizo con sus permisos en la auditoría.</li>
 <li>Trata la cuenta como comprometida (<a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">señales de BEC</a>).</li>
 </ul>
+<p>Mejor deshabilitar la aplicación que borrarla: si solo la borras, puede volver cuando otro usuario le dé consentimiento. Deshabilitada, no obtiene tokens nuevos y nadie más puede consentirla.</p>
+<h3>Dónde mirar</h3>
+<ol>
+<li>En el registro de auditoría de Purview (portal de Defender, apartado Audit), busca la actividad <strong>Consent to application</strong>. Fíjate sobre todo en los casos con <code>IsAdminConsent</code> en True, porque indican que alguien con rol de administrador global concedió acceso amplio.</li>
+<li>En los registros de auditoría de Entra aparece la misma actividad. Mira qué usuarios dieron el consentimiento (en especial cargos altos), qué permisos pedía la app y si el nombre es genérico o tiene erratas.</li>
+<li>Para ver lo que tiene un usuario concedido, entra en su ficha de Entra y abre Applications. Los propios usuarios pueden revisarlo en myapps.microsoft.com y revocar lo que no reconozcan.</li>
+</ol>
+<p>Ten en cuenta que esa búsqueda solo te servirá si la auditoría de buzones y de actividad de usuarios y administradores estaba activada antes del ataque. Si no lo está, actívala hoy.</p>
+<p>Por dónde empezaría yo: una consulta al registro de auditoría de las últimas semanas por "Consent to application", una lista de las aplicaciones con consentimiento para todos los usuarios y, después, el cambio del ajuste de consentimiento. Primero entender qué hay, luego cerrar la puerta.</p>

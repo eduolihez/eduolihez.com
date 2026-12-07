@@ -1,16 +1,70 @@
-<p>Enriquir un indicador és afegir-li context: de quin país és una IP, si un domini és nou, si un hash és conegut. Fer-ho a mà per a vint indicadors és perdre una hora.</p>
+<p>Enriquir un indicador és afegir-li context: de quin país és una IP, si un domini és nou, si un hash és conegut. Fer-ho a mà per a vint indicadors és perdre una hora. Amb un script d'unes trenta línies ho fas en un minut i sempre igual. Si no tens clar què és cada tipus d'indicador, mira abans <a href="/ca/blog/post/ioc-ioa-i-ttp-que-es-cada-cosa-i-quin-fer-servir-en-cacar/">IOC, IOA i TTP</a>.</p>
 <h2>Disseny de l'script</h2>
 <ol>
 <li><strong>Entrada</strong>: una llista d'IP, dominis o hashes (només indicadors, res de logs amb dades personals).</li>
 <li><strong>Consultes</strong> a serveis públics de reputació amb la seva API, respectant els seus límits d'ús i condicions.</li>
 <li><strong>Sortida</strong>: una taula CSV o Markdown a punt per enganxar al tiquet.</li>
 </ol>
+<p>Com a exemple, aquest script llegeix IP d'un fitxer de text (una per línia), consulta l'endpoint <code>check</code> de l'API v2 d'AbuseIPDB i escriu un CSV. La clau es llegeix d'una variable d'entorn. Abans d'utilitzar-lo, mira a la documentació del servei els límits i les condicions.</p>
+<pre><code>import csv
+import json
+import os
+import sys
+from pathlib import Path
+
+import requests
+
+API_KEY = os.environ["ABUSEIPDB_KEY"]  # mai al codi
+URL = "https://api.abuseipdb.com/api/v2/check"
+CACHE = Path("cache_ips.json")
+
+
+def consultar(ip):
+    cabeceras = {"Key": API_KEY, "Accept": "application/json"}
+    params = {"ipAddress": ip, "maxAgeInDays": 90}
+    r = requests.get(URL, headers=cabeceras, params=params, timeout=15)
+    if r.status_code == 429:
+        return None  # límit diari esgotat
+    r.raise_for_status()
+    return r.json()["data"]
+
+
+cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+ips = Path(sys.argv[1]).read_text().split()
+
+with open("enriquecido.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["ip", "score", "pais", "isp", "reportes"])
+    for ip in ips:
+        if ip not in cache:
+            datos = consultar(ip)
+            if datos is None:
+                print("Límit assolit, paro aquí")
+                break
+            cache[ip] = datos
+        d = cache[ip]
+        w.writerow([ip, d["abuseConfidenceScore"], d["countryCode"],
+                    d["isp"], d["totalReports"]])
+
+CACHE.write_text(json.dumps(cache))
+</code></pre>
+<p>L'executes amb <code>python enriquecer.py ips.txt</code>. El camp que més t'interessa és <code>abuseConfidenceScore</code>, que la mateixa documentació del servei recomana com a base per decidir, abans que l'indicador de llista blanca.</p>
+<p>El mateix patró serveix per a dominis i hashes: canvia l'endpoint i els camps que llegeixes, però l'estructura (llegir, mirar la memòria cau, consultar, escriure una fila) es manté. Amb hashes, tingues en compte que molts serveis accepten el hash sense que pugis el fitxer. Això és just el que vols: consultes l'indicador, no el contingut.</p>
 <h2>Bones pràctiques</h2>
 <ul>
 <li><strong>Claus d'API en variables d'entorn</strong>, mai al codi (<a href="/ca/blog/post/secrets-en-repositoris-com-es-filtren-i-com-evitar-ho/">secrets en repositoris</a>).</li>
-<li><strong>Memòria cau local</strong> per no repetir consultes ni gastar quota.</li>
-<li><strong>Control d'errors i de límits</strong>: un 429 no hauria de trencar tot l'script.</li>
+<li><strong>Memòria cau local</strong> per no repetir consultes ni gastar quota. A l'exemple és un JSON; per a una cosa més gran, SQLite.</li>
+<li><strong>Control d'errors i de límits</strong>: un 429 no hauria de trencar tot l'script. Aquí desa el que ja té i s'atura.</li>
 <li>Revisa els termes: alguns serveis comparteixen el que puges. No pugis mai fitxers amb informació interna.</li>
 </ul>
+<h3>Abans de consultar</h3>
+<p>Filtra la llista. Una IP privada o de loopback no té reputació pública i només gasta quota. El mòdul <code>ipaddress</code> de la biblioteca estàndard et diu si una adreça és privada amb <code>ipaddress.ip_address(ip).is_private</code>. Treu també duplicats i espais, i descarta el que no sigui una IP vàlida.</p>
+<h2>Errors freqüents</h2>
+<ul>
+<li>Refiar-te d'una sola font. Un score alt o baix és una pista, no un veredicte.</li>
+<li>Interpretar "sense reports" com a "neta": pot ser simplement una IP que ningú ha vist encara.</li>
+<li>Pujar a un servei públic un indicador que revela alguna cosa interna, com el nom d'un servidor propi.</li>
+<li>No desar la data de la consulta. La reputació canvia i al tiquet ha de quedar de quan és la dada.</li>
+</ul>
 <h2>Pas següent</h2>
-<p>Integrar-lo a l'informe setmanal (<a href="/ca/blog/post/automatitzar-informe-setmanal-del-soc-amb-python/">com ho vaig fer aquí</a>) o en un SOAR si el volum creix.</p>
+<p>Integrar-lo a l'informe setmanal (<a href="/ca/blog/post/automatitzar-informe-setmanal-del-soc-amb-python/">com ho vaig fer aquí</a>) o en un SOAR si el volum creix. Jo començaria afegint un segon servei i una columna amb la data de consulta, i no tocaria res més fins que l'script porti unes setmanes funcionant sense sorpreses.</p>

@@ -1,4 +1,4 @@
-<p>No cal dominar PowerShell per treure'n profit en un triatge. Amb una desena de comandes cobreixes bona part del que necessites mirar en un equip Windows.</p>
+<p>No cal dominar PowerShell per treure'n profit en un triatge. Amb una desena de comandes cobreixes bona part del que necessites mirar en un equip Windows. El que sí convé és tenir-les a mà i saber quina pregunta respon cadascuna.</p>
 <h2>Les deu</h2>
 <table>
 <thead><tr><th>Comanda</th><th>Per a què</th></tr></thead>
@@ -16,9 +16,36 @@
 </tbody>
 </table>
 <p>Per saber quins IDs buscar amb la primera: <a href="/ca/blog/post/esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688/">esdeveniments de Windows per al triatge</a>.</p>
+<h3>Dos exemples per copiar</h3>
+<p>El primer treu els inicis de sessió fallits (4625) de les últimes 24 hores i els desa en un CSV. El registre Security requereix una consola amb permisos d'administrador. Filtrar amb <code>-FilterHashtable</code> és més ràpid que portar-ho tot i filtrar després amb <code>Where-Object</code>, perquè el filtre s'aplica en llegir.</p>
+<pre><code>Get-WinEvent -FilterHashtable @{
+    LogName   = 'Security'
+    Id        = 4625
+    StartTime = (Get-Date).AddHours(-24)
+} | Select-Object TimeCreated, Id, Message |
+  Export-Csv .\fallidos.csv -NoTypeInformation
+</code></pre>
+<p>El segon uneix processos i xarxa: llista les connexions establertes amb el PID del procés propietari, perquè després busquis aquest PID a la taula de processos amb la seva línia de comandes i el seu pare.</p>
+<pre><code>Get-NetTCPConnection -State Established |
+  Select-Object LocalAddress, LocalPort, RemoteAddress, RemotePort, OwningProcess
+
+Get-CimInstance Win32_Process |
+  Select-Object ProcessId, ParentProcessId, Name, CommandLine
+</code></pre>
+<p>Un procés amb una connexió externa, un pare estrany (un document d'Office llançant <code>powershell.exe</code>, per exemple) i una línia de comandes llarga i ofuscada mereix mirar-se amb calma. El mateix amb les tasques programades i els serveis que no reconeixes: segueix la pista encara que no provi res.</p>
+<p>La resta de comandes de la taula s'utilitzen igual de senzilles. <code>Get-ScheduledTask</code> i <code>Get-Service</code> retornen molts objectes: filtra amb <code>Where-Object</code> per estat i revisa primer el que està actiu i no reconeixes. <code>Get-LocalGroupMember -Group Administrators</code> et diu qui té permisos d'administrador local, i un usuari que no hi hauria de ser és una troballa directa. Per a un fitxer sospitós, <code>Get-FileHash</code> calcula SHA256 per defecte; aquest hash és el que enganxes en una consulta de reputació, sense pujar el fitxer. Per als fitxers recents, acota la carpeta i filtra per <code>CreationTime</code> amb <code>Where-Object</code>, per exemple amb <code>(Get-Date).AddDays(-2)</code>.</p>
 <h2>Precaucions</h2>
 <ul>
 <li>Executa en mode lectura: un triatge no hauria de canviar res.</li>
 <li>Desa la sortida amb data i hora com a evidència.</li>
 <li>En un incident real, prefereix l'eina de resposta del teu EDR, que deixa registre.</li>
 </ul>
+<p>Si l'equip és d'un client o d'una altra persona, avisa abans d'executar res i apunta quines comandes llances i a quina hora. Així el triatge es pot repetir i explicar després.</p>
+<h3>Errors freqüents</h3>
+<ul>
+<li>Obrir PowerShell sense permisos d'administrador i concloure que "no hi ha esdeveniments" perquè el registre Security no s'ha pogut llegir.</li>
+<li>Fer servir <code>Get-ChildItem -Recurse</code> sobre tot el disc sense acotar la carpeta ni la data: triga molt i retorna soroll.</li>
+<li>Copiar la sortida a mà en lloc d'exportar-la. Amb <code>Export-Csv</code> la dada queda tal qual i es pot revisar després.</li>
+<li>Treure conclusions d'una sola comanda. Creua processos, xarxa i esdeveniments abans de decidir.</li>
+</ul>
+<p>Per desar el resultat al tiquet amb el nivell de detall just, mira <a href="/ca/blog/post/com-escriure-un-bon-tiquet-d-incident-en-un-soc/">com escriure un bon tiquet d'incident</a>. Jo començaria per memoritzar les tres primeres de la taula: amb elles respons la majoria de preguntes inicials. Després ves afegint-ne una per setmana i desa les teves consultes en un fitxer de text per reutilitzar-les.</p>

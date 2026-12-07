@@ -1,17 +1,36 @@
-<p>"24x7 SOC" sounds like a movie. In reality it is a shift schedule so someone is always watching the alerts and knows who to call.</p>
+<p>"24x7 SOC" sounds like a movie. In reality it is a shift schedule so someone is always watching the alerts and knows who to call. Behind it there is a roster, a set of handover rules and a lot of discipline with paperwork.</p>
 <h2>Common models</h2>
 <ul>
-<li><strong>Rotating shifts</strong>: morning, afternoon and night.</li>
-<li><strong>Office hours + on-call</strong>: outside working hours, someone with a phone responds if something critical fires.</li>
+<li><strong>Rotating shifts</strong>: morning, afternoon and night. They cover 24 hours with different people, and the team rotates so nobody always works nights.</li>
+<li><strong>Office hours + on-call</strong>: outside working hours, someone with a phone responds if something critical fires. It is cheaper, but the response depends on that person seeing the alert in time.</li>
 <li><strong>Follow the sun</strong>: teams in different time zones hand over to each other. More typical in large companies.</li>
 </ul>
+<p>None is better in the abstract. It depends on team size, alert volume and what the client expects to happen at three in the morning. A small SOC usually relies on office hours plus on-call; one with many clients needs shifts.</p>
 <h2>What matters most</h2>
 <ul>
 <li><strong>The handover.</strong> Five well-spent minutes at shift change keep an incident from getting lost between two people.</li>
 <li><strong>Clear escalation</strong>: what gets resolved during the shift, what gets escalated, and to whom.</li>
 <li><strong>Runbooks</strong> for the middle of the night: nobody decides well at 4:00 a.m. without a script.</li>
 </ul>
+<p>A useful handover fits in a short list:</p>
+<ol>
+<li>Open incidents, with the status and next step of each.</li>
+<li>What is waiting for someone's reply (client, another team) and since when.</li>
+<li>Changes that affect alerts: a new rule, scheduled maintenance, a temporary exception.</li>
+<li>Anything odd you saw that didn't become an incident.</li>
+</ol>
+<p>If the ticket is well written, the handover almost does itself. What isn't in the ticket gets lost at the shift change.</p>
+<p>For escalation, the most practical thing is a table posted where everyone can see it: incident type, who decides, how to reach them and how long to wait before trying the next person. For on-call, it also helps to know in advance what counts as "critical" so nobody has to decide it half asleep.</p>
+<p>A night-time runbook should be followable half asleep: what to check first, which decisions you can make alone, who to call and in what order, with the phone numbers at hand. Test it with someone who didn't write it. If they get stuck on a step, that step is badly explained.</p>
 <h2>What they don't tell you</h2>
-<p>Quiet nights exist, and they are just as tiring. Sleeping and eating well is part of the job, not a detail.</p>
+<p>Quiet nights exist, and they are just as tiring. Sleeping and eating well is part of the job, not a detail. Changing shifts affects sleep and mood, and a tired analyst closes alerts too fast.</p>
+<p>A few things that help, and that I would want to see taken care of:</p>
+<ul>
+<li>Rosters published well in advance, so you can organize your life outside work.</li>
+<li>Real rest between shifts, with no night followed by a morning.</li>
+<li>Shift swaps between colleagues following a clear procedure, not loose messages.</li>
+</ul>
+<p>There are usually fewer alerts at night, but they deserve the same care. The temptation to close quickly at 5:00 a.m. is real, which is why a checklist matters more at night than during the day. If something isn't clear, escalate: nobody will blame you for a timely question.</p>
 <h2>If you're just starting</h2>
-<p>Many junior positions include shifts or on-call duty; ask in the interview how they are organized and how they are compensated. I describe what happens in a working day in <a href="/en/blog/post/what-does-a-soc-analyst-do-a-real-workday/">what a SOC analyst does</a>.</p>
+<p>Many junior positions include shifts or on-call duty; ask in the interview how they are organized and how they are compensated. Three concrete questions: how many people are on each shift, what happens if a big incident hits in the middle of the night, and who supports you during the first weeks. If you will be alone on nights from day one, that is a sign worth weighing.</p>
+<p>I describe what happens in a working day in <a href="/en/blog/post/what-does-a-soc-analyst-do-a-real-workday/">what a SOC analyst does</a>.</p>

@@ -1,20 +1,37 @@
-<p>Un ticket lo va a leer alguien con prisa: el turno siguiente, el cliente o tú dentro de tres meses. Si no se entiende en un minuto, está mal escrito.</p>
+<p>Un ticket lo va a leer alguien con prisa: el turno siguiente, el cliente o tú dentro de tres meses. Si no se entiende en un minuto, está mal escrito. Y un ticket claro ahorra llamadas, preguntas repetidas y trabajo duplicado.</p>
 <h2>Estructura que uso</h2>
 <ol>
-<li><strong>Resumen en una frase.</strong> "Inicio de sesión sospechoso en la cuenta de X desde un país no habitual; contenido, sin acceso a datos."</li>
-<li><strong>Cronología</strong> con hora y zona horaria: primera señal, acciones y cierre.</li>
-<li><strong>Evidencias</strong>: qué consultas lanzaste y qué viste. Enlaces o capturas, no "lo revisé".</li>
+<li><strong>Resumen en una frase.</strong> "Inicio de sesión sospechoso en la cuenta de X desde un país no habitual; contenido, sin acceso a datos." Si alguien lee solo esto, debe saber en qué punto estamos.</li>
+<li><strong>Cronología</strong> con hora y zona horaria: primera señal, acciones y cierre. Elige una zona (UTC, por ejemplo) y úsala siempre en todo el ticket.</li>
+<li><strong>Evidencias</strong>: qué consultas lanzaste y qué viste. Enlaces o capturas, no "lo revisé". Pega la consulta tal cual, para que otra persona pueda repetirla.</li>
 <li><strong>Acciones tomadas</strong> y quién las autorizó.</li>
 <li><strong>Conclusión</strong>: verdadero positivo, falso positivo o no concluyente, y por qué.</li>
 <li><strong>Siguiente paso</strong> para quien tenga que actuar.</li>
 </ol>
+<p>Dos hábitos que ahorran problemas. Primero, escribe el ticket mientras trabajas, no al final: la cronología sale sola y no dependes de la memoria. Segundo, pon el estado al principio (abierto, esperando al cliente, contenido, cerrado) para que quien filtre la cola no tenga que leerlo entero.</p>
+<p>Así se ve en la práctica un ticket corto (los datos son inventados, solo sirven de plantilla):</p>
+<pre><code>Resumen: inicio de sesión desde país no habitual en la cuenta de ejemplo@empresa.test.
+         Sesión revocada, contraseña restablecida, sin acceso a datos.
+Cronología (UTC):
+  09:12  Alerta del SIEM por inicio de sesión inusual.
+  09:20  Revisados los inicios de sesión de las últimas 24 h (consulta adjunta).
+  09:35  Confirmado con el usuario: no reconoce el acceso.
+  09:40  Sesión revocada y contraseña restablecida (autoriza: responsable del cliente).
+Conclusión: verdadero positivo, contenido.
+Siguiente paso: cliente activa MFA en la cuenta; revisar reglas de reenvío del buzón.</code></pre>
+<p>Fíjate en que cada línea responde a una pregunta que alguien haría después: qué pasó, cuándo, quién lo aprobó y qué falta.</p>
+<p>Si el caso es un falso positivo, el ticket también merece tres líneas: qué regla saltó, por qué no era malicioso y qué habría que cambiar (una excepción, un umbral, un enriquecimiento) para que no vuelva a saltar. Es poco trabajo y evita que el siguiente turno repita el análisis desde cero.</p>
 <h2>Errores frecuentes</h2>
 <ul>
-<li>Opiniones sin evidencia ("parece normal").</li>
-<li>Copiar logs enteros en lugar de la línea que importa.</li>
+<li>Opiniones sin evidencia ("parece normal"). Si lo piensas, anota qué te lo hace pensar.</li>
+<li>Copiar logs enteros en lugar de la línea que importa. Cita el evento relevante y guarda el resto como adjunto.</li>
 <li>Datos personales que no hacen falta. Cuanto menos, mejor.</li>
+<li>Horas sin zona horaria o con zonas mezcladas: la cronología deja de servir.</li>
 <li>Cerrar sin decir el motivo. Ese motivo es lo que luego reduce <a href="/blog/post/triaje-de-alertas-en-un-soc-en-que-orden-mirar/">falsos positivos</a>.</li>
 </ul>
+<p>Antes de cerrar, haz una prueba rápida: ¿podría otra persona continuar el caso leyendo solo el ticket? Si necesita preguntarte algo, falta información. Si te interesa afinar qué alertas llegan al ticket, mira <a href="/blog/post/falsos-positivos-en-un-soc-como-reducirlos/">cómo reducir falsos positivos</a>.</p>
+<p>Si tienes que elegir entre un ticket largo y uno claro, elige el claro. Los detalles técnicos van en adjuntos o en una sección aparte, y el resumen de arriba se escribe para alguien que no abrirá nada más. Por último, relee el ticket antes de cerrarlo: casi siempre sobra una frase y falta una hora.</p>
 <h2>Para el cliente</h2>
-<p>Tono sobrio: qué pasó, qué hicimos, qué tiene que hacer. Sin dramatizar ni adjetivos.</p>
+<p>Tono sobrio: qué pasó, qué hicimos, qué tiene que hacer. Sin dramatizar ni adjetivos. Evita la jerga que el cliente no usa: si escribes "IOC", explica en una frase qué es la primera vez.</p>
+<p>Separa los hechos de las hipótesis. Una frase como "se ha accedido al buzón" necesita evidencia; "creemos que podrían haber leído correos" es una hipótesis y debe decirse así. Y si no sabes algo todavía, dilo y indica cuándo lo sabrás.</p>
 <p>Si te repites cada semana con lo mismo, quizá toque <a href="/blog/post/automatizar-el-informe-semanal-del-soc-con-python/">automatizar el informe</a>.</p>

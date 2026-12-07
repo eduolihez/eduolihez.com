@@ -1,12 +1,12 @@
 <p>El acceso condicional es la herramienta más potente de Entra ID y también la que más fácil deja a todos fuera, incluido quien la configura. Las políticas que activaría primero están en <a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">este post</a>. Aquí van los errores.</p>
 <h2>Los que más veo</h2>
 <ol>
-<li><strong>No excluir las cuentas de emergencia.</strong> Si la política falla, no hay forma de entrar a arreglarla.</li>
-<li><strong>Activar directamente en "Activado"</strong> sin pasar por <strong>solo informe</strong>.</li>
+<li><strong>No excluir las cuentas de emergencia.</strong> Si la política falla, no hay forma de entrar a arreglarla. Microsoft recomienda un grupo de seguridad propio para ellas y excluirlo de toda política que bloquee o restrinja el inicio de sesión. Las plantillas de políticas solo excluyen a quien crea la política, así que añade tú el grupo. Más sobre cómo montarlas en <a href="/blog/post/cuentas-break-glass-en-entra-id/">cuentas break-glass</a>.</li>
+<li><strong>Activar directamente en "Activado"</strong> sin pasar por <strong>solo informe</strong>. En ese modo la política se evalúa en cada inicio de sesión, pero no se aplica.</li>
 <li><strong>"Todos los usuarios" + "Todas las aplicaciones" + bloquear</strong> sin pensar en las excepciones.</li>
-<li><strong>Bloquear por país</strong> sin contar con viajes, VPN o proveedores.</li>
-<li><strong>Exigir equipo conforme</strong> antes de que los equipos estén inscritos.</li>
-<li><strong>Olvidar las cuentas de servicio</strong> que no pueden hacer MFA.</li>
+<li><strong>Bloquear por país</strong> sin contar con viajes, VPN o proveedores. La ubicación sale de la IP, y una VPN corporativa o un proveedor que trabaja desde fuera cambian el resultado.</li>
+<li><strong>Exigir equipo conforme</strong> antes de que los equipos estén inscritos. Si ninguno está inscrito, ninguno cumple.</li>
+<li><strong>Olvidar las cuentas de servicio</strong> que no pueden hacer MFA. Una cuenta de servicio que inicia sesión como usuario sí cae en las políticas de usuarios. Si la usas en scripts, valora sustituirla por una identidad administrada.</li>
 </ol>
 <h2>Cómo lo hago</h2>
 <ul>
@@ -15,4 +15,22 @@
 <li>Activar para un grupo piloto, luego para todos.</li>
 <li>Documentar cada exclusión y revisarla.</li>
 </ul>
+<h3>Cómo se lee el solo informe</h3>
+<p>Abre un inicio de sesión en los registros de Entra y ve a la pestaña <strong>Report-only</strong>. Cada política aparece con su resultado:</p>
+<ul>
+<li><strong>Report-only: Failure</strong> significa que, con la política activada, ese acceso se habría bloqueado o no habría cumplido el control.</li>
+<li><strong>Report-only: Not applied</strong> significa que no cumplía las condiciones (por ejemplo, el usuario estaba excluido).</li>
+<li><strong>Report-only: User action required</strong> significa que habría que pedirle algo al usuario, como MFA.</li>
+</ul>
+<p>Entra también tiene una vista de impacto de la política (en versión preliminar) y un libro de Insights and Reporting, que necesita Azure Monitor y los registros enviados a un espacio de Log Analytics. Para una pyme, con la pestaña del registro suele bastar.</p>
+<p>Un detalle con equipo conforme: en modo solo informe, macOS, iOS y Android pueden mostrar al usuario un selector de certificado de dispositivo aunque la conformidad no se aplique. Excluye esas plataformas de la política de prueba.</p>
+<h3>Antes de pulsar Activado</h3>
+<ol>
+<li>Comprueba en el registro que las cuentas de emergencia salen como "Not applied".</li>
+<li>Busca en los resultados de solo informe cualquier Failure de cuentas de servicio o de ubicaciones que no esperabas.</li>
+<li>Ten a mano a otra persona con rol de acceso condicional: si te equivocas, alguien tiene que poder desactivarla.</li>
+</ol>
+<p>Dos protecciones más: ponle un nombre que se entienda sin abrirla y activa las acciones protegidas, que piden una autenticación reciente antes de crear, cambiar o borrar una política.</p>
+<h3>Un ejemplo con el bloqueo por país</h3>
+<p>Quieres bloquear los inicios de sesión desde fuera de España. Creas una ubicación con los países desde los que no debería entrar nadie, una política que bloquea esa ubicación para todos los usuarios y todos los recursos, y excluyes el grupo de emergencia. La dejas en solo informe. A la semana filtras los resultados por Failure: si aparece alguien que viaja, un proveedor con acceso o un servicio que sale por una IP de otro país, ya sabes qué excepción falta antes de que llame nadie. Si no aparece nada raro, pasas la política a Activado con un grupo piloto primero.</p>
 <p>Y con el <a href="/blog/post/minimo-privilegio-en-microsoft-entra-id/">mínimo privilegio</a> en mente: cuantos menos administradores, menos riesgo de que alguien toque la política equivocada.</p>

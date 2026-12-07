@@ -1,10 +1,22 @@
-<p>Si un incidente puede acabar en denuncia, en un seguro o en un juicio, lo que guardes en las primeras horas importa. No hace falta ser forense para no estropearlo.</p>
+<p>Si un incidente puede acabar en denuncia, en un seguro o en un juicio, lo que guardes en las primeras horas importa. No hace falta ser forense para no estropearlo. Basta con actuar con orden y dejar escrito lo que haces.</p>
 <h2>Lo básico</h2>
 <ul>
 <li><strong>No apagues el equipo</strong> sin pensarlo: la memoria se pierde. Desconéctalo de la red.</li>
 <li><strong>No "limpies"</strong> antes de guardar: borrar el malware también borra la prueba.</li>
 <li><strong>Anota todo</strong>: quién tocó qué, cuándo y por qué. Esa lista es la cadena de custodia.</li>
 </ul>
+<p>Antes de tocar nada, haz fotos o capturas de lo que ves en pantalla: mensajes de rescate, ventanas abiertas, la hora del sistema. Comprueba también si el reloj del equipo coincide con el tuyo y anota la diferencia, porque las horas de los logs se leerán contra ese reloj.</p>
+<p>Desconectar de la red significa quitar el cable o apagar el wifi, no el equipo. Así cortas la comunicación del atacante y conservas lo que hay en memoria. Si tu EDR permite aislar el equipo, esa opción también mantiene la máquina encendida. Y si decides apagarlo igualmente, anota por qué y a qué hora.</p>
+<p>La cadena de custodia no es un trámite complicado: es una tabla que responde a "quién tuvo esto y cuándo". Una versión mínima:</p>
+<table>
+<thead>
+<tr><th>Elemento</th><th>Qué es</th><th>Quién lo obtuvo</th><th>Fecha y hora</th><th>Dónde está</th></tr>
+</thead>
+<tbody>
+<tr><td>Copia 1</td><td>Exportación de logs del firewall</td><td>Nombre y apellidos</td><td>Con zona horaria</td><td>Carpeta cifrada con acceso restringido</td></tr>
+</tbody>
+</table>
+<p>Cada vez que el elemento cambia de manos, se añade una fila. Lo que importa es que no haya huecos entre una persona y otra.</p>
 <h2>Qué guardar</h2>
 <ul>
 <li>Logs del firewall, del correo y de inicio de sesión del periodo afectado, exportados cuanto antes (se sobrescriben).</li>
@@ -12,5 +24,19 @@
 <li>Capturas con fecha y hora.</li>
 <li>Si se hace copia de un disco, su <strong>hash</strong> para demostrar que no ha cambiado.</li>
 </ul>
+<p>Algunas ideas para hacerlo bien. Exporta los logs en el formato original y no los edites. Guarda los correos como archivo (por ejemplo .eml) para conservar las cabeceras: para leerlas, mira <a href="/blog/post/como-analizar-un-correo-sospechoso-paso-a-paso/">cómo analizar un correo sospechoso</a>. En una cuenta comprometida, los registros de inicio de sesión son de lo primero que conviene exportar; <a href="/blog/post/cuenta-microsoft-365-comprometida-playbook-de-respuesta/">el playbook de respuesta</a> da el contexto.</p>
+<p>El hash es una huella del fichero: si cambia un solo byte, cambia la huella. Calcúlalo al guardar y vuelve a calcularlo cuando lo entregues. En Windows, PowerShell lo hace con un comando:</p>
+<pre><code>Get-FileHash -Path .\copia-logs.zip -Algorithm SHA256</code></pre>
+<p>Apunta el resultado en la tabla de custodia, junto con la fecha. Trabaja siempre sobre una copia y deja el original intacto y guardado.</p>
+<p>Guarda también el contexto: nombre del equipo, usuario con la sesión abierta y versión del sistema. Y piensa en la privacidad: la evidencia puede incluir datos personales, así que limita quién accede a ella y no la mandes por canales sin proteger.</p>
+<h2>Errores frecuentes</h2>
+<ul>
+<li>Guardar la evidencia en el mismo equipo comprometido.</li>
+<li>Abrir los ficheros sospechosos para "ver qué son" y modificar así sus fechas de acceso.</li>
+<li>Recuperar la copia de seguridad antes de haber guardado nada del estado infectado.</li>
+<li>Dejar las anotaciones para después: mañana ya no te acordarás de la hora.</li>
+</ul>
+<p>Un último consejo: si no estás seguro de si algo es evidencia, guárdalo. Es mucho más fácil descartar material de más que lamentar el que no guardaste.</p>
 <h2>Cuándo llamar a profesionales</h2>
-<p>Ransomware, sospecha de robo de datos o si vas a denunciar. Mientras llegan, sigue <a href="/blog/post/ransomware-que-hacer-en-las-primeras-24-horas/">las primeras 24 horas</a>. Contactos útiles en <a href="/blog/post/ciberataque-o-ciberestafa-en-badalona-a-quien-llamar-y-que-hacer/">a quién llamar</a>.</p>
+<p>Ransomware, sospecha de robo de datos o si vas a denunciar. Si dudas, llama antes de tocar nada más: cada acción extra puede alterar la prueba. Mientras llegan, sigue <a href="/blog/post/ransomware-que-hacer-en-las-primeras-24-horas/">las primeras 24 horas</a>. Contactos útiles en <a href="/blog/post/ciberataque-o-ciberestafa-en-badalona-a-quien-llamar-y-que-hacer/">a quién llamar</a>.</p>
+<p>Cuando lleguen, entrégales la tabla de custodia, los hashes y la cronología de lo que hiciste. Cuanto más ordenado esté eso, menos tiempo pierden.</p>

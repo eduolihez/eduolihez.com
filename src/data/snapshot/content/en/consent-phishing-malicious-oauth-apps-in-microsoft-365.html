@@ -1,15 +1,26 @@
-<p>This phishing doesn't ask for your password. It asks you to accept an app: "This app wants to read your mail and your files." If you accept, the app gets access even if you change your password and have MFA.</p>
+<p>This kind of phishing doesn't ask for your password. It asks you to accept an application: "This app wants to read your email and your files." If you accept, the app gets access even if you change your password and have MFA. The attacker registers an application in Entra ID, requests permissions over email, contacts or documents, and tricks the user into granting them. Once it has them, the app reaches the data without needing an account in your organization.</p>
 <h2>Why it works</h2>
 <p>The consent screen is real, from Microsoft. What's malicious is the application. And many people accept permissions without reading them.</p>
+<p>On top of that, by default users can consent to any permission that doesn't require an administrator. For example, an app can ask for access to the user's own mailbox. That isn't a permission to read every file in the company, but it is enough for an attacker to read email, find conversations with customers and prepare a fraud. That's also why resetting the password doesn't help: the granted permission is still there.</p>
 <h2>How to prevent it</h2>
 <ol>
-<li><strong>Limit user consent</strong> to apps from verified publishers and low-risk permissions, or remove it.</li>
-<li>Enable the <strong>admin consent request workflow</strong>: the user asks and someone reviews.</li>
-<li><strong>Review periodically</strong> the applications with granted permissions (<a href="/en/blog/post/audit-microsoft-365-permissions-in-one-afternoon/">permissions audit</a>).</li>
+<li><strong>Limit user consent</strong> to applications from verified publishers and low-risk permissions, or remove it. In the Entra admin center it is under Enterprise applications, Consent and permissions, User consent settings. The middle option (verified publishers and permissions you classify as low impact) is the one Microsoft recommends, but it only works if you classify those permissions first.</li>
+<li>Turn on the <strong>admin consent request workflow</strong>: the user asks and someone reviews. Without it, the user just sees a message saying they need an administrator's permission and has no clear way to ask for it.</li>
+<li><strong>Review periodically</strong> the applications that have been granted permissions (<a href="/en/blog/post/audit-microsoft-365-permissions-in-one-afternoon/">permissions audit</a>). If you already run <a href="/en/blog/post/access-reviews-in-entra-id-the-quarterly-cleanup/">access reviews</a> every quarter, add the applications with broad permissions there.</li>
 </ol>
+<p>Two details worth knowing. Changing the consent settings only affects future consents: whatever was already granted stays as it was until you revoke it. And Entra has risk-based step-up consent, on by default: if a new, multitenant app without a verified publisher asks for non-basic permissions, the request now needs an administrator.</p>
 <h2>If it has already happened</h2>
 <ul>
 <li>Revoke the consent and disable the application.</li>
-<li>Check in the audit log what it did with its permissions.</li>
+<li>Check in the audit what it did with its permissions.</li>
 <li>Treat the account as compromised (<a href="/en/blog/post/business-email-compromise-signals-in-microsoft-365/">BEC signals</a>).</li>
 </ul>
+<p>It's better to disable the application than to delete it: if you only delete it, it can come back when another user gives it consent. Once disabled, it gets no new tokens and nobody else can consent to it.</p>
+<h3>Where to look</h3>
+<ol>
+<li>In the Purview audit log (Defender portal, Audit section), search for the <strong>Consent to application</strong> activity. Pay special attention to cases with <code>IsAdminConsent</code> set to True, because they mean someone with the Global Administrator role granted broad access.</li>
+<li>The Entra audit logs show the same activity. Look at which users gave consent (especially senior staff), which permissions the app asked for and whether the name is generic or misspelled.</li>
+<li>To see what a user has granted, open their profile in Entra and go to Applications. Users can also review it themselves at myapps.microsoft.com and revoke whatever they don't recognize.</li>
+</ol>
+<p>Keep in mind that this search only helps if mailbox auditing and activity auditing for users and admins were turned on before the attack. If they aren't, turn them on today.</p>
+<p>Where I would start: one query on the audit log for the last few weeks for "Consent to application", a list of the applications with consent for all users, and then the change to the consent setting. First understand what is there, then close the door.</p>

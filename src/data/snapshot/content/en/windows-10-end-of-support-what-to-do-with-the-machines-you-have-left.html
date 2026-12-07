@@ -1,11 +1,34 @@
-<p>Windows 10 went out of support on 14 October 2025 (<a href="https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro">Microsoft Lifecycle</a>). If you still have machines running it, this is no longer a "later" problem.</p>
+<p>Windows 10 went out of support on 14 October 2025 (<a href="https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro">Microsoft Lifecycle</a>). Since that date it gets no quality or security updates and no technical support. The machines still boot, but every new vulnerability goes unpatched. If you still have machines running it, this is no longer a "later" problem.</p>
 <h2>Options</h2>
+<p>There is no single answer. I would sort each machine into one of these four routes and decide with the inventory in front of me.</p>
 <ol>
 <li><strong>Upgrade to Windows 11</strong> the compatible machines (those first).</li>
 <li><strong>Replace</strong> the ones that don't meet the requirements.</li>
 <li><strong>ESU</strong> as a bridge. For businesses it's bought by year and is cumulative, only for version 22H2: 61 USD per device the first year, double each following year, three years at most (<a href="https://learn.microsoft.com/en-us/windows/whats-new/extended-security-updates">Microsoft Learn</a>). It's free on Windows 365, Azure Virtual Desktop and Azure virtual machines.</li>
 <li><strong>Isolate</strong> the ones you can't move: no direct Internet access, no privileged users, segmented.</li>
 </ol>
-<p>For home use and freelancers without business licenses, Microsoft offers a consumer ESU that, according to its <a href="https://www.microsoft.com/es-es/windows/extended-security-updates">official page</a>, runs until <strong>12 October 2027</strong>. You need a Microsoft account, and one license covers up to 10 devices. In the European Economic Area there is a free option by signing in to the PC with your Microsoft account (if you stop doing so, updates may be interrupted after 60 days at most) and another one-time 30 USD payment option with a local account.</p>
-<h2>In the meantime</h2>
-<p>An inventory of which machines exist and who uses them, <a href="/en/blog/post/prioritizing-cves-without-relying-on-cvss-alone/">patch management</a> and tested backups.</p>
+<h3>Which machines can move to Windows 11</h3>
+<p>The minimum requirements are in <a href="https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements">Microsoft's documentation</a>: a compatible processor at 1 GHz or faster with two or more cores, 4 GB of memory, 64 GB of storage, UEFI firmware with Secure Boot, TPM 2.0 and a graphics card compatible with DirectX 12 and WDDM 2.0. What blocks most often is TPM or Secure Boot switched off in the BIOS, not the hardware itself.</p>
+<p>To check machine by machine you can use the PC Health Check app. If it says the machine doesn't qualify, first see whether the TPM is turned off in the firmware: on some machines enabling it is enough. On a large fleet, do it with your inventory or management tool, not by hand.</p>
+<h3>How to decide between replacing and holding on</h3>
+<ul>
+<li>If the machine meets the requirements, upgrade it. It's the cheapest option.</li>
+<li>If it doesn't and it's used daily with Internet access, replace it. Paying for ESU on a machine you will swap anyway is wasted money.</li>
+<li>If it doesn't but you need it a few more months (a specific piece of software, a project half done), use ESU as a bridge with a written exit date.</li>
+<li>If it's a machine you can't touch (machinery, a program that doesn't run on Windows 11), isolate it.</li>
+</ul>
+<p>Before buying ESU, check that the machine is on version 22H2: it's a requirement. And remember ESU only includes security updates, with no new features and no general technical support.</p>
+<p>For home use and self-employed people without business licences, Microsoft offers a consumer ESU that, according to its <a href="https://www.microsoft.com/es-es/windows/extended-security-updates">official page</a>, lasts until <strong>12 October 2027</strong>. You need an administrator Microsoft account, and one licence covers up to 10 devices. There are several ways to enable it: syncing the PC settings, redeeming Microsoft Rewards points or a one-time payment of 30 USD. Options and timing can vary by region, for example in the European Economic Area, so check the page before deciding.</p>
+<h3>How to isolate a machine that can't be moved</h3>
+<ul>
+<li>Put it on its own VLAN, with rules that only allow it to talk to the servers it needs.</li>
+<li>Block direct outbound Internet. If it needs something specific, send it through a proxy with an allowlist of destinations.</li>
+<li>Remove administrator rights from users and don't leave admin sessions open on it.</li>
+<li>Turn off what you don't use: USB ports, file sharing, remote desktop services.</li>
+<li>Watch it with the EDR or centralised logs. An unpatched machine nobody watches is the first one someone gets in through.</li>
+</ul>
+<h2>Meanwhile</h2>
+<p>An inventory of which machines exist and who uses them, <a href="/en/blog/post/prioritizing-cves-without-relying-on-cvss-alone/">patch management</a> and backups you have tested.</p>
+<p>Where I would start: a sheet with one row per machine and the columns Windows version, meets or doesn't meet Windows 11, user, role and decision (upgrade, replace, ESU or isolate). With that you see in one afternoon how much work there is and what each route costs.</p>
+<p>Common mistakes: trusting a list of machines that hasn't been reviewed for months, forgetting the laptops that rarely connect to the office network, and moving the hard machines first instead of the easy ones. Start with the ones that upgrade painlessly and leave the awkward ones until you have found your rhythm.</p>
+<p>Finally, take a backup before each upgrade and check that the restore works. A backup you have never restored is an assumption.</p>

@@ -3,13 +3,29 @@
 <li><strong>Safe Links</strong> comprueba los enlaces en el momento del clic, no solo cuando llega el correo.</li>
 <li><strong>Safe Attachments</strong> abre los adjuntos en un entorno aislado antes de entregarlos.</li>
 </ul>
+<p>Las dos se controlan con directivas. Lo primero es saber qué tienes ya aplicado: la directiva preestablecida Built-in protection da Safe Links y Safe Attachments a todos los destinatarios por defecto, salvo los que excluyas o los que estén en otra directiva. Las preestablecidas Estándar y Estricta, en cambio, no se aplican a nadie hasta que las activas y eliges usuarios.</p>
 <h2>Mi configuración base</h2>
 <ol>
-<li><strong>Empieza por las directivas de seguridad preestablecidas</strong> (Estándar o Estricta). Son plantillas con los ajustes que recomienda Microsoft, las mantiene el servicio y casi ninguno se puede cambiar. Estricta es más agresiva. Es la forma más rápida de no dejar huecos.</li>
+<li><strong>Empieza por las directivas de seguridad preestablecidas</strong> (Estándar o Estricta). Son plantillas con los ajustes que recomienda Microsoft, las mantiene el servicio y casi ninguno se puede cambiar. Estricta es más agresiva. Es la forma más rápida de no dejar huecos. Se activan en el portal de Defender, en la página de directivas de seguridad preestablecidas. En una pyme yo pondría Estándar para todos y Estricta para dirección, finanzas y administradores.</li>
 <li>Aplica Safe Links también a <strong>Teams y a las apps de Office</strong>, no solo al correo.</li>
 <li><strong>No permitas</strong> que el usuario continúe hacia la URL original si se bloquea.</li>
 <li>En Safe Attachments, la acción de bloquear para lo malicioso.</li>
 <li>Revisa las <strong>excepciones</strong>: un dominio "de confianza" excluido es la puerta que usará el atacante.</li>
 </ol>
+<p>Safe Attachments tiene cuatro acciones. Esta tabla resume las tres que vas a usar:</p>
+<table>
+<thead>
+<tr><th>Acción</th><th>Qué hace</th><th>Cuándo usarla</th></tr>
+</thead>
+<tbody>
+<tr><td>Monitor</td><td>Entrega el mensaje y sigue lo que pasa con las amenazas detectadas</td><td>Para observar antes de bloquear</td></tr>
+<tr><td>Block</td><td>No entrega el mensaje y lo deja en cuarentena</td><td>Es la acción por defecto y la recomendada en Estándar y Estricta</td></tr>
+<tr><td>Dynamic Delivery</td><td>Entrega el mensaje ya y sustituye el adjunto por un marcador hasta acabar el análisis</td><td>Cuando el retraso del correo molesta mucho</td></tr>
+</tbody>
+</table>
+<p>Block puede retrasar algo los mensajes con adjunto mientras se analizan. Microsoft indica que el análisis suele terminar en unos 15 minutos. Avisa a los usuarios: un correo con factura que tarda en llegar es normal, y es mejor que lo sepan a que te llamen.</p>
+<p>Un ejemplo para revisar las excepciones: abre cada directiva personalizada y lee la lista de usuarios, grupos y dominios excluidos. Cada línea debería tener un motivo escrito y una fecha para volver a mirarla. Si no recuerdas por qué está ahí, quítala y observa si hay quejas.</p>
+<p>Para comprobar que funciona, envíate a ti mismo un correo con un enlace de prueba y mira en el portal de Defender qué registra la detección. Después revisa la cuarentena una vez por semana al principio: por defecto, los mensajes bloqueados por Safe Attachments solo los gestionan los administradores y los usuarios no pueden liberar un adjunto malicioso por su cuenta, solo pedir que lo liberen. Decide quién atiende esas peticiones y en cuánto tiempo.</p>
 <h2>Lo que no hace</h2>
 <p>No sustituye a <a href="/blog/post/spf-dkim-dmarc-de-p-none-a-p-reject/">SPF, DKIM y DMARC</a> ni a enseñar a la gente a desconfiar. Y no detecta el fraude sin enlace ni adjunto, como el <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">BEC</a>.</p>
+<p>Tampoco te avisa de todo lo que pasa después del clic: si alguien introduce su contraseña en una web que aún no estaba marcada, Safe Links no lo sabrá. Por eso compensa combinarlo con una autenticación resistente al phishing y con alertas en los inicios de sesión. Los ajustes recomendados y las diferencias entre perfiles están en la documentación oficial sobre <a href="https://learn.microsoft.com/defender-office-365/preset-security-policies">directivas de seguridad preestablecidas</a>.</p>

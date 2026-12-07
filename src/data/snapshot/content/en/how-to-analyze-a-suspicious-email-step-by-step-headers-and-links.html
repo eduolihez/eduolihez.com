@@ -1,19 +1,31 @@
-<p>Before opening anything, one rule: don't click the link or download the attachment to "see what it is". The analysis is done without touching it.</p>
+<p>Before opening anything, one rule: don't click the link or download the attachment to "see what it is". The analysis is done without touching. Almost everything you need is in the message itself: who sent it, where it passed through and where its links point. Always work on a copy or with the email in quarantine, and write down what you find as you go.</p>
 <h2>1. The sender</h2>
-<p>Compare the display name with the real address. Watch for near-identical domains (<code>rnicrosoft</code> with "rn", an extra hyphen, a different ending).</p>
+<p>Compare the display name with the real address. Watch for near-identical domains (<code>rnicrosoft</code> with "rn", an extra hyphen, a different ending). Check the reply address too: if the email claims to come from a vendor but replies go to another domain, that's a clear sign. A familiar name with an address you don't recognize is the most repeated trick. Watch out for the opposite case: if the email comes from a real account that has been compromised, the sender will look legitimate. That's why you shouldn't stop at this step.</p>
 <h2>2. The headers</h2>
-<p>Ask for "view original" or "show headers". Look at:</p>
+<p>Ask to "view original" or "show headers". Look at:</p>
 <ul>
 <li><strong>Authentication-Results</strong>: look for <code>spf</code>, <code>dkim</code> and <code>dmarc</code>. A failure doesn't prove fraud, but a failure on an email claiming to come from your bank is an alarm. How these three work is covered in <a href="/en/blog/post/spf-dkim-dmarc-from-p-none-to-p-reject/">SPF, DKIM and DMARC</a>.</li>
-<li><strong>Return-Path and From</strong>: if they don't match, ask yourself why.</li>
-<li><strong>Received</strong>: read bottom to top, it shows the real route of the email and its first IP.</li>
+<li><strong>Return-Path and From</strong>: if they don't match, ask yourself why. There are legitimate reasons (bulk sending, marketing tools), so don't conclude from this alone.</li>
+<li><strong>Received</strong>: read bottom to top, the real route of the email and its first IP.</li>
 </ul>
+<p>An example with documentation values, so you can see what to look for:</p>
+<pre><code>Authentication-Results: mx.example.com;
+  spf=fail smtp.mailfrom=otro-dominio.test;
+  dkim=none;
+  dmarc=fail header.from=banco-ejemplo.test
+Return-Path: &lt;alguien@otro-dominio.test&gt;
+From: "Atención al cliente" &lt;soporte@banco-ejemplo.test&gt;
+Received: from servidor.desconocido.test (203.0.113.25)</code></pre>
+<p>Here there's no DKIM signature, SPF and DMARC fail, and the <code>Return-Path</code> belongs to another domain. Each fact on its own can be explained. All four together, in a message asking for something urgent, can't.</p>
 <h2>3. The links</h2>
-<p>Hover without clicking and compare the destination with the text. Be wary of URL shorteners and newly registered domains.</p>
+<p>Hover without clicking and compare the destination with the text. Be wary of link shorteners and newly created domains. If you need to see where a link leads without visiting it, you can check it without sending it to anyone, as I explain in <a href="/en/blog/post/classifying-phishing-in-the-browser-without-sending-the-url/">Classifying phishing in the browser without sending the URL</a>. Note that the real domain is whatever sits right before the first slash: <code>https://login.microsoft.com.ejemplo.test/</code> belongs to <code>ejemplo.test</code>, not to Microsoft.</p>
 <h2>4. The attachment</h2>
-<p>Risky types: Office files with macros, <code>.iso</code>, <code>.html</code>, <code>.lnk</code>, password-protected archives. Calculate its hash and look it up on a public service; don't upload documents containing client data.</p>
+<p>Risky types: Office files with macros, <code>.iso</code>, <code>.html</code>, <code>.lnk</code>, password-protected archives. Calculate its hash and look it up in a public service; don't upload documents containing customer data. In PowerShell one line is enough:</p>
+<pre><code>Get-FileHash -Algorithm SHA256 .\adjunto.bin</code></pre>
+<p>A hash the service doesn't know doesn't mean the file is harmless. It only means nobody has uploaded it before, which is common in targeted attacks. If your company's mail system opens attachments in an isolated environment before delivering them, as <a href="/en/blog/post/defender-for-office-365-safe-links-safe-attachments-baseline/">Defender for Office 365 does with Safe Attachments</a>, check its verdict too.</p>
 <h2>5. Decide and act</h2>
 <ul>
-<li>If it's malicious: delete it from all affected mailboxes, block the domain and the IP, and warn whoever received it.</li>
-<li>If someone already clicked: <a href="/en/blog/post/clicked-a-phishing-link-what-to-do-now/">I clicked on a phishing link</a>.</li>
+<li>If it's malicious: delete it from all affected mailboxes, block the domain and the IP, and notify whoever received it.</li>
+<li>If someone already clicked: <a href="/en/blog/post/clicked-a-phishing-link-what-to-do-now/">I clicked a phishing link</a>.</li>
 </ul>
+<p>Before deleting, check whether more users received the same message (same subject, same sender, same link). Save the original email and the indicators (domain, IP, hash) in the ticket so another analyst can repeat your analysis. If a user forwarded the message to you, reply even with one line: knowing their report helped makes them report sooner next time. And if in doubt, treat it as malicious until proven otherwise: it's cheaper to apologize for a blocked legitimate email than to clean up a compromised account.</p>

@@ -1,16 +1,28 @@
-<p>GDPR (art. 33; in Spain, the RGPD) requires the controller to notify the supervisory authority of a personal data breach, unless it is unlikely to result in a risk to individuals, <strong>without undue delay and, where feasible, within 72 hours</strong> of becoming aware of it.</p>
+<p>GDPR (art. 33; in Spain, the RGPD) requires the controller to notify the supervisory authority of a personal data breach, unless it is unlikely to result in a risk to individuals, <strong>without undue delay and, where feasible, within 72 hours</strong> of becoming aware of it. If you go past 72 hours, the notification has to explain the reason for the delay. Better late and explained than not at all.</p>
 <h2>What counts as a breach</h2>
 <p>Unauthorized loss, access or disclosure of personal data: an unencrypted stolen laptop, ransomware, an email sent to the wrong person. What to do in the first hours: <a href="/en/blog/post/ransomware-what-to-do-first-24-hours/">Ransomware: first 24 hours</a>.</p>
+<p>The GDPR talks about confidentiality, integrity and availability. A breach covers someone seeing data they shouldn't, but also losing access to the data (ransomware that encrypts your files) or having it modified without authorization. And if the incident hits a processor, such as your hosting or payroll provider, they must tell you without undue delay. For you the clock starts when you know, but your contracts with providers should spell this out.</p>
 <h2>Steps</h2>
 <ol>
 <li><strong>Write down the time</strong> you found out. That is when the clock starts, and the 72 hours include holidays and weekends.</li>
-<li><strong>Contain and assess</strong>: what data, how many people, what risk. The AEPD (Spain's data protection authority) offers the <strong>Asesora Brecha</strong> tool to decide whether you have to notify.</li>
+<li><strong>Contain and assess</strong>: what data, how many people, what risk. The AEPD (Spain's data protection authority) offers the <strong>Asesora Brecha</strong> tool to decide whether you have to notify. Keep the evidence from the first moment (<a href="/en/blog/post/evidence-and-chain-of-custody-in-an-incident/">evidence and chain of custody</a>) and don't delete anything to "clean up".</li>
 <li><strong>Decide whether to notify.</strong> If there is a risk to individuals, yes. If in doubt, notify.</li>
 <li><strong>Notify through the form on the AEPD's electronic office.</strong> It lets you send an initial notification and then a <strong>modification</strong> once you have more data, so don't wait until you have everything to meet the deadline.</li>
-<li><strong>Notify the affected people without undue delay if the risk is high</strong> (art. 34). The <strong>Comunica-Brecha RGPD</strong> tool helps you decide.</li>
+<li><strong>Notify the affected people without undue delay if the risk is high</strong> (art. 34). The <strong>Comunica-Brecha RGPD</strong> tool helps you decide. The notice has to be in plain language: what happened, what consequences it may have and what they can do.</li>
 <li><strong>Record the breach</strong> even if you don't notify, with what happened and what you decided.</li>
 </ol>
 <p>If the AEPD needs more information, it will write through the Dirección Electrónica Habilitada (Spain's official electronic notification mailbox): check it.</p>
 <p>Source: <a href="https://www.aepd.es/derechos-y-deberes/cumple-tus-deberes/medidas-de-cumplimiento/brechas-de-datos-personales-notificacion">AEPD, breach notification</a>.</p>
 <h2>What to include</h2>
 <p>Nature of the breach, categories and approximate number of people affected, likely consequences and measures taken.</p>
+<p>The GDPR adds the contact details of someone who can provide more information, usually the data protection officer if you have one. If you don't have all the data at 72 hours, Article 33 allows you to provide the information in phases.</p>
+<h3>An example to organize your head</h3>
+<p>Say an unencrypted laptop with a spreadsheet of customers goes missing. You write down the time you were told. You ask what it contained, how many people appear in it and whether there was sensitive data (health, ID numbers, bank accounts). With that you assess the risk. If you think it could harm those people, you notify the AEPD with what you have and complete it later. If the risk is high, you notify the affected people too. And either way you record it, with your reasoning.</p>
+<h3>Preparation in advance</h3>
+<ul>
+<li>A name and a phone number for whoever decides whether to notify.</li>
+<li>A breach log template, with time of awareness, data affected, decision and reasons.</li>
+<li>Access to the AEPD's electronic office and to the Dirección Electrónica Habilitada tested beforehand. It is better to find out the certificate has expired before the breach than during it.</li>
+<li>Encryption on laptops and phones: if the data was encrypted so that nobody can read it, the risk goes down and the GDPR treats it as an exception to notifying the affected people.</li>
+</ul>
+<p>If the source is a compromised Microsoft 365 account, see the <a href="/en/blog/post/compromised-microsoft-365-account-response-playbook/">response playbook</a>: it will tell you what data could have gone out.</p>

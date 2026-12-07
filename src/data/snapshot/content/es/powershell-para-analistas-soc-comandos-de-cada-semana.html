@@ -1,4 +1,4 @@
-<p>No hace falta dominar PowerShell para sacarle partido en un triaje. Con una decena de comandos cubres buena parte de lo que necesitas mirar en un equipo Windows.</p>
+<p>No hace falta dominar PowerShell para sacarle partido en un triaje. Con una decena de comandos cubres buena parte de lo que necesitas mirar en un equipo Windows. Lo que sí conviene es tenerlos a mano y saber qué pregunta responde cada uno.</p>
 <h2>Los diez</h2>
 <table>
 <thead><tr><th>Comando</th><th>Para qué</th></tr></thead>
@@ -16,9 +16,36 @@
 </tbody>
 </table>
 <p>Para saber qué IDs buscar con el primero: <a href="/blog/post/eventos-de-windows-para-triaje-soc-4624-4625-4688/">eventos de Windows para triaje</a>.</p>
+<h3>Dos ejemplos para copiar</h3>
+<p>El primero saca los inicios de sesión fallidos (4625) de las últimas 24 horas y los guarda en un CSV. El log Security requiere una consola con permisos de administrador. Filtrar con <code>-FilterHashtable</code> es más rápido que traer todo y filtrar después con <code>Where-Object</code>, porque el filtro se aplica al leer.</p>
+<pre><code>Get-WinEvent -FilterHashtable @{
+    LogName   = 'Security'
+    Id        = 4625
+    StartTime = (Get-Date).AddHours(-24)
+} | Select-Object TimeCreated, Id, Message |
+  Export-Csv .\fallidos.csv -NoTypeInformation
+</code></pre>
+<p>El segundo une procesos y red: lista las conexiones establecidas con el PID del proceso dueño, para que luego busques ese PID en la tabla de procesos con su línea de comandos y su padre.</p>
+<pre><code>Get-NetTCPConnection -State Established |
+  Select-Object LocalAddress, LocalPort, RemoteAddress, RemotePort, OwningProcess
+
+Get-CimInstance Win32_Process |
+  Select-Object ProcessId, ParentProcessId, Name, CommandLine
+</code></pre>
+<p>Un proceso con una conexión externa, un padre raro (un documento de Office lanzando <code>powershell.exe</code>, por ejemplo) y una línea de comandos larga y ofuscada merece mirarse con calma. Lo mismo con las tareas programadas y los servicios que no reconoces: sigue la pista aunque aún no pruebe nada.</p>
+<p>El resto de comandos de la tabla se usan igual de sencillos. <code>Get-ScheduledTask</code> y <code>Get-Service</code> devuelven muchos objetos: filtra con <code>Where-Object</code> por estado y revisa primero lo que está activo y no reconoces. <code>Get-LocalGroupMember -Group Administrators</code> te dice quién tiene permisos de administrador local, y un usuario que no debería estar ahí es un hallazgo directo. Para un fichero sospechoso, <code>Get-FileHash</code> calcula SHA256 por defecto; ese hash es lo que pegas en una consulta de reputación, sin subir el fichero. Para los ficheros recientes, acota la carpeta y filtra por <code>CreationTime</code> con <code>Where-Object</code>, por ejemplo con <code>(Get-Date).AddDays(-2)</code>.</p>
 <h2>Precauciones</h2>
 <ul>
 <li>Ejecuta en modo lectura: un triaje no debería cambiar nada.</li>
 <li>Guarda la salida con fecha y hora como evidencia.</li>
 <li>En un incidente real, prefiere la herramienta de respuesta de tu EDR, que deja registro.</li>
 </ul>
+<p>Si el equipo es de un cliente o de otra persona, avisa antes de ejecutar nada y apunta qué comandos lanzas y a qué hora. Así el triaje se puede repetir y explicar después.</p>
+<h3>Errores frecuentes</h3>
+<ul>
+<li>Abrir PowerShell sin permisos de administrador y concluir que "no hay eventos" porque el log Security no se ha podido leer.</li>
+<li>Usar <code>Get-ChildItem -Recurse</code> sobre todo el disco sin acotar la carpeta ni la fecha: tarda mucho y devuelve ruido.</li>
+<li>Copiar la salida a mano en lugar de exportarla. Con <code>Export-Csv</code> el dato queda tal cual y se puede revisar luego.</li>
+<li>Sacar conclusiones de un solo comando. Cruza procesos, red y eventos antes de decidir.</li>
+</ul>
+<p>Para guardar el resultado en el ticket con el nivel de detalle justo, mira <a href="/blog/post/como-escribir-un-buen-ticket-de-incidente-en-un-soc/">cómo escribir un buen ticket de incidente</a>. Yo empezaría por memorizar los tres primeros de la tabla: con ellos respondes la mayoría de preguntas iniciales. Después ve añadiendo uno por semana y guarda tus consultas en un fichero de texto para reutilizarlas.</p>

@@ -1,16 +1,70 @@
-<p>Enriching an indicator means adding context: which country an IP is in, whether a domain is new, whether a hash is known. Doing it by hand for twenty indicators wastes an hour.</p>
+<p>Enriching an indicator means adding context: which country an IP is in, whether a domain is new, whether a hash is known. Doing it by hand for twenty indicators wastes an hour. With a script of about thirty lines you do it in a minute, and always the same way. If you're not sure what each type of indicator is, read <a href="/en/blog/post/ioc-ioa-and-ttp-what-each-one-is-and-which-to-use-when-hunting/">IOC, IOA and TTP</a> first.</p>
 <h2>Script design</h2>
 <ol>
 <li><strong>Input</strong>: a list of IPs, domains or hashes (indicators only, no logs with personal data).</li>
 <li><strong>Queries</strong> to public reputation services through their API, respecting their usage limits and terms.</li>
 <li><strong>Output</strong>: a CSV or Markdown table ready to paste into the ticket.</li>
 </ol>
-<h2>Good practices</h2>
+<p>As an example, this script reads IPs from a text file (one per line), queries the <code>check</code> endpoint of AbuseIPDB's v2 API and writes a CSV. The key is read from an environment variable. Before using it, check the service's documentation for its limits and terms.</p>
+<pre><code>import csv
+import json
+import os
+import sys
+from pathlib import Path
+
+import requests
+
+API_KEY = os.environ["ABUSEIPDB_KEY"]  # never in the code
+URL = "https://api.abuseipdb.com/api/v2/check"
+CACHE = Path("cache_ips.json")
+
+
+def consultar(ip):
+    cabeceras = {"Key": API_KEY, "Accept": "application/json"}
+    params = {"ipAddress": ip, "maxAgeInDays": 90}
+    r = requests.get(URL, headers=cabeceras, params=params, timeout=15)
+    if r.status_code == 429:
+        return None  # daily limit used up
+    r.raise_for_status()
+    return r.json()["data"]
+
+
+cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+ips = Path(sys.argv[1]).read_text().split()
+
+with open("enriquecido.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["ip", "score", "pais", "isp", "reportes"])
+    for ip in ips:
+        if ip not in cache:
+            datos = consultar(ip)
+            if datos is None:
+                print("Limit reached, stopping here")
+                break
+            cache[ip] = datos
+        d = cache[ip]
+        w.writerow([ip, d["abuseConfidenceScore"], d["countryCode"],
+                    d["isp"], d["totalReports"]])
+
+CACHE.write_text(json.dumps(cache))
+</code></pre>
+<p>You run it with <code>python enriquecer.py ips.txt</code>. The field you care about most is <code>abuseConfidenceScore</code>, which the service's own documentation recommends as the basis for deciding, ahead of the whitelist flag.</p>
+<p>The same pattern works for domains and hashes: change the endpoint and the fields you read, but the structure (read, check the cache, query, write a row) stays the same. With hashes, keep in mind that many services accept the hash without you uploading the file. That's exactly what you want: you query the indicator, not the content.</p>
+<h2>Best practices</h2>
 <ul>
 <li><strong>API keys in environment variables</strong>, never in the code (<a href="/en/blog/post/secrets-in-repositories-how-they-leak-and-how-to-prevent-it/">secrets in repositories</a>).</li>
-<li><strong>Local cache</strong> so you don't repeat queries or burn quota.</li>
-<li><strong>Error and rate-limit handling</strong>: a 429 shouldn't break the whole script.</li>
-<li>Read the terms: some services share what you upload. Never upload files with internal information.</li>
+<li><strong>Local cache</strong> so you don't repeat queries or burn quota. In the example it's a JSON file; for something bigger, SQLite.</li>
+<li><strong>Error and rate-limit handling</strong>: a 429 shouldn't break the whole script. Here it saves what it has and stops.</li>
+<li>Check the terms: some services share what you upload. Never upload files with internal information.</li>
+</ul>
+<h3>Before you query</h3>
+<p>Filter the list. A private or loopback IP has no public reputation and only burns quota. The standard library's <code>ipaddress</code> module tells you whether an address is private with <code>ipaddress.ip_address(ip).is_private</code>. Also remove duplicates and whitespace, and drop anything that isn't a valid IP.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Relying on a single source. A high or low score is a hint, not a verdict.</li>
+<li>Reading "no reports" as "clean": it may simply be an IP nobody has seen yet.</li>
+<li>Uploading to a public service an indicator that reveals something internal, such as the name of your own server.</li>
+<li>Not saving the query date. Reputation changes, and the ticket should show when the data is from.</li>
 </ul>
 <h2>Next step</h2>
-<p>Plug it into the weekly report (<a href="/en/blog/post/automating-the-weekly-soc-report-with-python/">as I did here</a>) or into a SOAR if the volume grows.</p>
+<p>Plug it into the weekly report (<a href="/en/blog/post/automating-the-weekly-soc-report-with-python/">as I did here</a>) or into a SOAR if the volume grows. I'd start by adding a second service and a column with the query date, and I wouldn't touch anything else until the script has run for a few weeks without surprises.</p>

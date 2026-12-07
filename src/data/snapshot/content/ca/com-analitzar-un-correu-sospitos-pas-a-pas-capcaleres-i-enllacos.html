@@ -1,19 +1,31 @@
-<p>Abans d'obrir res, una regla: no facis clic a l'enllaç ni baixis l'adjunt per "veure què és". L'anàlisi es fa sense tocar.</p>
+<p>Abans d'obrir res, una regla: no facis clic a l'enllaç ni baixis l'adjunt per "veure què és". L'anàlisi es fa sense tocar. Gairebé tot el que necessites és al mateix missatge: qui l'envia, per on ha passat i on apunten els seus enllaços. Treballa sempre sobre una còpia o amb el correu en quarantena, i anota el que trobis a mesura que avances.</p>
 <h2>1. El remitent</h2>
-<p>Compara el nom visible amb l'adreça real. Fixa't en dominis gairebé iguals (<code>rnicrosoft</code> amb "rn", un guionet de més, una altra terminació).</p>
+<p>Compara el nom visible amb l'adreça real. Fixa't en dominis gairebé iguals (<code>rnicrosoft</code> amb "rn", un guionet de més, una altra terminació). Mira també l'adreça de resposta: si el correu diu venir d'un proveïdor però les respostes van a un altre domini, és un senyal clar. Un nom conegut amb una adreça que no et sona és el truc més repetit. Ull amb el cas contrari: si el correu surt d'un compte real que ha estat compromès, el remitent semblarà legítim. Per això no et quedis només en aquest pas.</p>
 <h2>2. Les capçaleres</h2>
 <p>Demana "veure l'original" o "mostrar capçaleres". Mira:</p>
 <ul>
 <li><strong>Authentication-Results</strong>: busca <code>spf</code>, <code>dkim</code> i <code>dmarc</code>. Un error no prova frau, però un error en un correu que diu venir del teu banc és una alarma. Com funcionen aquests tres, a <a href="/ca/blog/post/spf-dkim-i-dmarc-de-p-none-a-p-reject/">SPF, DKIM i DMARC</a>.</li>
-<li><strong>Return-Path i From</strong>: si no coincideixen, pregunta't per què.</li>
+<li><strong>Return-Path i From</strong>: si no coincideixen, pregunta't per què. Hi ha motius legítims (enviaments massius, eines de màrqueting), així que no concloguis només amb això.</li>
 <li><strong>Received</strong>: de baix a dalt, la ruta real del correu i la seva primera IP.</li>
 </ul>
+<p>Un exemple amb valors de documentació, perquè vegis què buscar:</p>
+<pre><code>Authentication-Results: mx.example.com;
+  spf=fail smtp.mailfrom=otro-dominio.test;
+  dkim=none;
+  dmarc=fail header.from=banco-ejemplo.test
+Return-Path: &lt;alguien@otro-dominio.test&gt;
+From: "Atención al cliente" &lt;soporte@banco-ejemplo.test&gt;
+Received: from servidor.desconocido.test (203.0.113.25)</code></pre>
+<p>Aquí no hi ha signatura DKIM, SPF i DMARC fallen, i el <code>Return-Path</code> és d'un altre domini. Cada dada per separat es pot explicar. Les quatre juntes, en un missatge que demana alguna cosa urgent, no.</p>
 <h2>3. Els enllaços</h2>
-<p>Passa el ratolí sense fer clic i compara la destinació amb el text. Desconfia dels escurçadors i dels dominis acabats de crear.</p>
+<p>Passa el ratolí sense fer clic i compara la destinació amb el text. Desconfia dels escurçadors i dels dominis acabats de crear. Si necessites veure on porta un enllaç sense visitar-lo, el pots revisar sense enviar-lo a ningú, com explico a <a href="/ca/blog/post/classificar-phishing-al-navegador-sense-enviar-la-url/">Classificar phishing al navegador sense enviar la URL</a>. Fixa't que el domini real és el que queda just abans de la primera barra: <code>https://login.microsoft.com.ejemplo.test/</code> pertany a <code>ejemplo.test</code>, no a Microsoft.</p>
 <h2>4. L'adjunt</h2>
-<p>Tipus de risc: ofimàtica amb macros, <code>.iso</code>, <code>.html</code>, <code>.lnk</code>, comprimits amb contrasenya. Calcula'n el hash i consulta'l en un servei públic; no pugis documents amb dades de clients.</p>
+<p>Tipus de risc: ofimàtica amb macros, <code>.iso</code>, <code>.html</code>, <code>.lnk</code>, comprimits amb contrasenya. Calcula'n el hash i consulta'l en un servei públic; no pugis documents amb dades de clients. A PowerShell n'hi ha prou amb una línia:</p>
+<pre><code>Get-FileHash -Algorithm SHA256 .\adjunto.bin</code></pre>
+<p>Un hash que el servei no coneix no vol dir que sigui innocent. Només vol dir que ningú l'ha pujat abans, cosa habitual en atacs dirigits. Si el sistema de correu de la teva empresa obre adjunts en un entorn aïllat abans de lliurar-los, com fa <a href="/ca/blog/post/defender-for-office-365-safe-links-i-safe-attachments-configuracio-base/">Defender for Office 365 amb Safe Attachments</a>, mira també el seu veredicte.</p>
 <h2>5. Decideix i actua</h2>
 <ul>
 <li>Si és maliciós: esborra'l de totes les bústies afectades, bloqueja el domini i la IP i avisa qui el va rebre.</li>
 <li>Si algú ja hi ha fet clic: <a href="/ca/blog/post/he-fet-clic-a-un-phishing-que-fer-ara-mateix/">He fet clic en un phishing</a>.</li>
 </ul>
+<p>Abans d'esborrar, busca si més usuaris van rebre el mateix missatge (mateix assumpte, mateix remitent, mateix enllaç). Desa el correu original i els indicadors (domini, IP, hash) al tiquet perquè un altre analista pugui repetir la teva anàlisi. Si el missatge te'l va reenviar un usuari, respon-li encara que sigui amb una línia: saber que el seu avís ha servit fa que la propera vegada avisi abans. I si dubtes, tracta'l com a maliciós fins a demostrar el contrari: és més barat demanar disculpes per un correu legítim bloquejat que netejar un compte compromès.</p>

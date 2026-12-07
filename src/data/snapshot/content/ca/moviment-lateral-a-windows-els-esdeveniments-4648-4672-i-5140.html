@@ -1,4 +1,4 @@
-<p>Quan algú ja és a dins, intenta saltar a altres equips. A Windows aquest salt deixa rastre si saps què mirar. Això amplia el que vaig explicar a <a href="/ca/blog/post/esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688/">esdeveniments de Windows per a triatge</a>.</p>
+<p>Quan algú ja és a dins, intenta saltar a altres equips. A Windows aquest salt deixa rastre si saps què mirar. Cap esdeveniment solt no el delata: el que compta és la seqüència, qui la fa i des d'on. Això amplia el que vaig explicar a <a href="/ca/blog/post/esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688/">esdeveniments de Windows per a triatge</a>.</p>
 <h2>Els esdeveniments</h2>
 <table>
 <thead><tr><th>ID</th><th>Què significa</th><th>Per què interessa</th></tr></thead>
@@ -9,12 +9,32 @@
 <tr><td>5140</td><td>Accés a un recurs compartit</td><td>Accés a <code>ADMIN$</code> o <code>C$</code></td></tr>
 </tbody>
 </table>
+<p>Pensa en cadascun com una peça diferent. El 4624 et diu que hi ha hagut una entrada i de quin tipus. El 4648 assenyala que algú ha escrit credencials diferents de les de la seva sessió. El 4672 marca que la sessió nova té privilegis d'administrador. El 5140 indica a quin recurs compartit s'ha accedit, i els d'administració (<code>ADMIN$</code>, <code>C$</code>) són els que fan servir moltes eines d'execució remota.</p>
+<p>Un detall que ajuda en llegir el 4624: fixa't en l'equip d'origen i en el compte, no només en el tipus d'inici de sessió. Un tipus 3 és el més normal del món en una xarxa amb servidors de fitxers. El que és estrany és un tipus 3 amb un compte d'administrador des d'un equip d'usuari que no administra res.</p>
 <h2>El patró sospitós</h2>
 <p>Un compte d'administrador (4672) que inicia sessió per xarxa (4624 tipus 3) en diversos equips en pocs minuts i accedeix a <code>ADMIN$</code> (5140). Si a més aquest compte no sol moure's així, tens un cas.</p>
+<p>Un punt de partida a Sentinel, amb la taula <code>SecurityEvent</code>: comptes que fan inicis de sessió per xarxa en diversos equips diferents en una finestra curta.</p>
+<pre><code>// Mateix compte, diversos equips, finestra de 10 minuts
+SecurityEvent
+| where TimeGenerated &gt; ago(1d)
+| where EventID == 4624 and LogonType == 3
+| where TargetUserName !endswith "$"
+| summarize Equips = dcount(Computer) by TargetUserName, IpAddress, bin(TimeGenerated, 10m)
+| where Equips &gt;= 3</code></pre>
+<p>Exclouc els comptes d'equip (els que acaben en <code>$</code>) perquè generen molt soroll. El llindar de tres equips és orientatiu. El normal és que et surtin comptes de servei i d'eines de gestió: apunta quins són i per què són legítims, i el que quedi és el que mires.</p>
 <h2>Què cal per veure-ho</h2>
 <ul>
 <li>Auditoria de recursos compartits activada (el 5140 no ve sempre encès).</li>
 <li>Logs centralitzats: l'atacant esborra els locals.</li>
 <li>Una línia base de quins comptes administren quins equips.</li>
 </ul>
+<p>L'auditoria del 5140 s'activa a la subcategoria Audit File Share de la directiva d'auditoria avançada. Compte amb el volum: aquesta auditoria registra l'accés a tots els recursos compartits del sistema, i en servidors de fitxers i controladors de domini genera molts esdeveniments. Comença pels equips que més t'interessen i amplia a poc a poc.</p>
+<p>La línia base no ha de ser sofisticada. Un full amb els comptes d'administració, els equips que gestionen i els horaris habituals ja et permet decidir en segons si un 4672 és normal o val una pregunta.</p>
 <p>Per enfortir el domini i que aquest salt costi més: <a href="/ca/blog/post/active-directory-els-deu-primers-canvis-en-qualsevol-domini-nou/">els primers deu canvis a Active Directory</a>.</p>
+<h2>Errors freqüents</h2>
+<ul>
+<li>Alertar per un 4672 aïllat: els administradors el generen cada vegada que inicien sessió.</li>
+<li>Ignorar l'equip d'origen. El mateix administrador entrant des del seu lloc habitual i des d'un servidor que mai no fa servir són casos molt diferents.</li>
+<li>Donar per bo el silenci sense comprovar que l'auditoria estava activada i els logs arribaven.</li>
+</ul>
+<p>Si et toca investigar un cas, ordena els esdeveniments per hora i per equip. Dibuixar el camí (d'on va sortir el compte, a quins equips va anar i què va fer a cadascun) sol aclarir més que mirar cada esdeveniment per separat.</p>

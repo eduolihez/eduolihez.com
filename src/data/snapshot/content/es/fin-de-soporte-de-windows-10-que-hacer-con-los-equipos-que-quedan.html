@@ -1,11 +1,34 @@
-<p>Windows 10 dejó de tener soporte el 14 de octubre de 2025 (<a href="https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro">Microsoft Lifecycle</a>). Si aún tienes equipos con él, ya no son un tema de "más adelante".</p>
+<p>Windows 10 dejó de tener soporte el 14 de octubre de 2025 (<a href="https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro">Microsoft Lifecycle</a>). Desde esa fecha no recibe actualizaciones de calidad ni de seguridad, ni soporte técnico. Los equipos siguen arrancando, pero cada vulnerabilidad nueva se queda sin parche. Si aún tienes equipos con él, ya no son un tema de "más adelante".</p>
 <h2>Opciones</h2>
+<p>No hay una respuesta única. Yo clasificaría cada equipo en una de estas cuatro vías y decidiría con el inventario delante.</p>
 <ol>
 <li><strong>Actualizar a Windows 11</strong> los equipos compatibles (primero esos).</li>
 <li><strong>Sustituir</strong> los que no cumplen los requisitos.</li>
 <li><strong>ESU</strong> como puente. Para empresas se compra por años y es acumulativo, solo para la versión 22H2: 61 USD por dispositivo el primer año, el doble cada año siguiente, máximo tres años (<a href="https://learn.microsoft.com/en-us/windows/whats-new/extended-security-updates">Microsoft Learn</a>). Es gratis en Windows 365, Azure Virtual Desktop y máquinas virtuales de Azure.</li>
 <li><strong>Aislar</strong> los que no se puedan mover: sin Internet directo, sin usuarios con privilegios, segmentados.</li>
 </ol>
-<p>Para uso doméstico y autónomos sin licencias de empresa, Microsoft ofrece un ESU de consumo que, según su <a href="https://www.microsoft.com/es-es/windows/extended-security-updates">página oficial</a>, dura hasta el <strong>12 de octubre de 2027</strong>. Hace falta una cuenta Microsoft y una licencia sirve para hasta 10 dispositivos. En el Espacio Económico Europeo hay una opción gratuita iniciando sesión con la cuenta Microsoft en el PC (si dejas de hacerlo, las actualizaciones pueden interrumpirse pasados 60 días como máximo) y otra de pago único de 30 USD con cuenta local.</p>
+<h3>Qué equipos pueden pasar a Windows 11</h3>
+<p>Los requisitos mínimos están en la <a href="https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements">documentación de Microsoft</a>: procesador de 1 GHz o más con dos o más núcleos y compatible, 4 GB de memoria, 64 GB de almacenamiento, firmware UEFI con Arranque seguro, TPM 2.0 y tarjeta gráfica compatible con DirectX 12 y WDDM 2.0. Lo que más suele bloquear es el TPM o el Arranque seguro desactivados en la BIOS, no el hardware en sí.</p>
+<p>Para saberlo equipo a equipo puedes usar la aplicación PC Health Check. Si dice que no cumple, mira antes si el TPM está apagado en el firmware: en algunos equipos basta con activarlo. En un parque grande hazlo con tu herramienta de inventario o de gestión, no a mano.</p>
+<h3>Cómo decidir entre sustituir y aguantar</h3>
+<ul>
+<li>Si el equipo cumple los requisitos, actualiza. Es la opción más barata.</li>
+<li>Si no los cumple y es de uso diario con Internet, sustitúyelo. Pagar ESU por un equipo que vas a cambiar igualmente es dinero perdido.</li>
+<li>Si no los cumple pero lo necesitas unos meses más (un software concreto, un proyecto a medias), ESU como puente con fecha de salida escrita.</li>
+<li>Si es un equipo que no puedes tocar (maquinaria, un programa que no funciona en Windows 11), aíslalo.</li>
+</ul>
+<p>Antes de comprar ESU, comprueba que el equipo está en la versión 22H2: es requisito. Y recuerda que ESU solo incluye actualizaciones de seguridad, sin funciones nuevas ni soporte técnico general.</p>
+<p>Para uso doméstico y autónomos sin licencias de empresa, Microsoft ofrece un ESU de consumo que, según su <a href="https://www.microsoft.com/es-es/windows/extended-security-updates">página oficial</a>, dura hasta el <strong>12 de octubre de 2027</strong>. Hace falta una cuenta Microsoft de administrador y una licencia sirve para hasta 10 dispositivos. Hay varias formas de activarlo: sincronizando los ajustes del PC, canjeando puntos de Microsoft Rewards o con un pago único de 30 USD. Las opciones y los plazos pueden variar según la región, por ejemplo en el Espacio Económico Europeo, así que mira la página antes de decidir.</p>
+<h3>Cómo aislar un equipo que no se puede mover</h3>
+<ul>
+<li>Ponlo en su propia VLAN, con reglas que solo permitan hablar con los servidores que necesita.</li>
+<li>Bloquea la salida directa a Internet. Si necesita algo concreto, que pase por un proxy con lista de destinos permitidos.</li>
+<li>Quita los permisos de administrador a los usuarios y no dejes sesiones de administración abiertas en él.</li>
+<li>Desactiva lo que no uses: puertos USB, uso compartido, servicios de escritorio remoto.</li>
+<li>Vigílalo con el EDR o con registros centralizados. Un equipo sin parches y sin vigilancia es el primero por el que entra alguien.</li>
+</ul>
 <h2>Mientras tanto</h2>
 <p>Inventario de qué equipos y quién los usa, <a href="/blog/post/priorizar-cves-sin-fiarse-solo-del-cvss/">gestión de parches</a> y copias de seguridad probadas.</p>
+<p>Por dónde empezaría yo: una hoja con una fila por equipo y las columnas versión de Windows, cumple o no cumple Windows 11, usuario, función y decisión (actualizar, sustituir, ESU o aislar). Con eso ves en una tarde cuánto trabajo hay y cuánto cuesta cada vía.</p>
+<p>Errores frecuentes: dar por buena una lista de equipos que no se ha revisado desde hace meses, olvidar los portátiles que casi nunca se conectan a la red de la oficina, y mover primero los equipos difíciles en vez de los fáciles. Empieza por los que se actualizan sin dolor y deja los complicados para cuando tengas el ritmo cogido.</p>
+<p>Por último, haz una copia de seguridad antes de cada actualización y comprueba que la restauración funciona. Una copia que nunca has restaurado es una suposición.</p>

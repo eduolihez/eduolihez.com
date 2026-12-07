@@ -1,17 +1,36 @@
-<p>"SOC 24x7" suena a película. En la realidad es una organización de turnos para que siempre haya alguien que mire las alertas y sepa a quién llamar.</p>
+<p>"SOC 24x7" suena a película. En la realidad es una organización de turnos para que siempre haya alguien que mire las alertas y sepa a quién llamar. Detrás hay un cuadrante, unas reglas de relevo y mucha disciplina con el papeleo.</p>
 <h2>Modelos habituales</h2>
 <ul>
-<li><strong>Turnos rotativos</strong> de mañana, tarde y noche.</li>
-<li><strong>Turno de oficina + guardia localizable</strong>: fuera de horario, alguien con el móvil que responde si salta algo crítico.</li>
+<li><strong>Turnos rotativos</strong> de mañana, tarde y noche. Cubren las 24 horas con personas distintas, y el equipo rota para que nadie haga siempre la noche.</li>
+<li><strong>Turno de oficina + guardia localizable</strong>: fuera de horario, alguien con el móvil que responde si salta algo crítico. Es más barato, pero la respuesta depende de que esa persona vea el aviso a tiempo.</li>
 <li><strong>Follow the sun</strong>: equipos en distintos husos horarios se pasan el relevo. Más típico en empresas grandes.</li>
 </ul>
+<p>Ninguno es mejor en abstracto. Depende del tamaño del equipo, del volumen de alertas y de lo que el cliente espera que pase a las tres de la madrugada. Un SOC pequeño suele tirar de oficina más guardia; uno con muchos clientes necesita turnos.</p>
 <h2>Lo que más importa</h2>
 <ul>
 <li><strong>El relevo.</strong> Cinco minutos bien hechos al cambiar de turno evitan que un incidente se pierda entre dos personas.</li>
 <li><strong>Escalado claro</strong>: qué se resuelve en el turno y qué se escala, y a quién.</li>
 <li><strong>Runbooks</strong> para lo de madrugada: nadie decide bien a las 4:00 sin guion.</li>
 </ul>
+<p>Un relevo útil cabe en una lista corta:</p>
+<ol>
+<li>Incidentes abiertos, con estado y siguiente paso de cada uno.</li>
+<li>Qué está esperando respuesta de alguien (cliente, otro equipo) y desde cuándo.</li>
+<li>Cambios que afectan a las alertas: una regla nueva, un mantenimiento programado, una excepción temporal.</li>
+<li>Cualquier cosa rara que viste y no llegó a ser incidente.</li>
+</ol>
+<p>Si el ticket está bien escrito, el relevo casi se hace solo. Lo que no está en el ticket se pierde con el cambio de turno.</p>
+<p>Para el escalado, lo más práctico es una tabla pegada donde todos la vean: tipo de incidente, quién decide, cómo se le localiza y cuánto se espera antes de probar con el siguiente. En una guardia, además, conviene saber de antemano qué cuenta como "crítico" para que nadie tenga que decidirlo medio dormido.</p>
+<p>Un runbook de madrugada debe poder seguirse medio dormido: qué comprobar primero, qué decisiones puedes tomar solo, a quién llamar y en qué orden, con los teléfonos a mano. Pruébalo con alguien que no lo haya escrito. Si se atasca en un paso, ese paso está mal explicado.</p>
 <h2>Lo que no te cuentan</h2>
-<p>Las noches tranquilas existen y cansan igual. Dormir y comer bien es parte del trabajo, no un detalle.</p>
+<p>Las noches tranquilas existen y cansan igual. Dormir y comer bien es parte del trabajo, no un detalle. Cambiar de turno afecta al sueño y al ánimo, y un analista cansado cierra alertas demasiado deprisa.</p>
+<p>Algunas cosas que ayudan, y que yo pediría que estén cuidadas:</p>
+<ul>
+<li>Cuadrantes publicados con antelación, para poder organizar la vida fuera.</li>
+<li>Descansos reales entre turnos, sin encadenar noche con mañana.</li>
+<li>Cambios de turno entre compañeros con un procedimiento claro, no a base de mensajes sueltos.</li>
+</ul>
+<p>De noche suele haber menos alertas, pero hay que atenderlas igual de bien. La tentación de cerrar rápido a las 5:00 es real, y por eso una lista de comprobación importa más de noche que de día. Si algo no lo tienes claro, escala: nadie te va a reprochar una consulta a tiempo.</p>
 <h2>Si estás empezando</h2>
-<p>Muchos puestos junior incluyen turnos o guardias; pregunta en la entrevista cómo se organizan y cómo se compensan. Lo que pasa en una jornada lo cuento en <a href="/blog/post/que-hace-un-analista-soc-un-dia-de-trabajo-real/">qué hace un analista SOC</a>.</p>
+<p>Muchos puestos junior incluyen turnos o guardias; pregunta en la entrevista cómo se organizan y cómo se compensan. Tres preguntas concretas: cuántas personas hay por turno, qué pasa si hay un incidente grande a mitad de la noche y quién te acompaña las primeras semanas. Si en la noche vas a estar solo desde el primer día, es una señal a tener en cuenta.</p>
+<p>Lo que pasa en una jornada lo cuento en <a href="/blog/post/que-hace-un-analista-soc-un-dia-de-trabajo-real/">qué hace un analista SOC</a>.</p>

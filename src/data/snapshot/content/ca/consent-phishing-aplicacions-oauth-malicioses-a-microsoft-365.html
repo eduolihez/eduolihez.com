@@ -1,15 +1,26 @@
-<p>En aquest phishing no et demanen la contrasenya. Et demanen que acceptis una aplicació: "Aquesta app vol llegir el teu correu i els teus fitxers". Si acceptes, l'app obté accés encara que canviïs la contrasenya i tinguis MFA.</p>
+<p>En aquest phishing no et demanen la contrasenya. Et demanen que acceptis una aplicació: "Aquesta app vol llegir el teu correu i els teus fitxers". Si acceptes, l'app obté accés encara que canviïs la contrasenya i tinguis MFA. L'atacant registra una aplicació a Entra ID, demana permisos sobre correu, contactes o documents i enganya l'usuari perquè els hi concedeixi. Un cop dins, l'app accedeix a les dades sense necessitar un compte a la teva organització.</p>
 <h2>Per què funciona</h2>
-<p>La pantalla de consentiment és real, de Microsoft. El maliciós és l'aplicació. I molta gent accepta permisos sense llegir-los.</p>
+<p>La pantalla de consentiment és real, de Microsoft. El que és maliciós és l'aplicació. I molta gent accepta permisos sense llegir-los.</p>
+<p>A més, per defecte els usuaris poden donar consentiment a qualsevol permís que no exigeixi un administrador. Per exemple, una app pot demanar accés a la bústia del mateix usuari. No és un permís per llegir tots els fitxers de l'empresa, però a un atacant li n'hi ha prou per llegir correu, buscar converses amb clients i preparar un frau. Per això tampoc serveix de res canviar la contrasenya: el permís concedit continua allà.</p>
 <h2>Com prevenir-ho</h2>
 <ol>
-<li><strong>Limita el consentiment d'usuaris</strong> a aplicacions d'editors verificats i permisos de baix risc, o lleva'l.</li>
-<li>Activa el <strong>flux de sol·licitud de consentiment d'administrador</strong>: l'usuari ho demana i algú ho revisa.</li>
-<li><strong>Revisa periòdicament</strong> les aplicacions amb permisos concedits (<a href="/ca/blog/post/auditar-els-permisos-de-microsoft-365-en-una-tarda/">auditoria de permisos</a>).</li>
+<li><strong>Limita el consentiment dels usuaris</strong> a aplicacions d'editors verificats i permisos de baix risc, o treu-lo. Al centre d'administració d'Entra és a Enterprise applications, Consent and permissions, User consent settings. L'opció intermèdia (editors verificats i permisos que tu classifiques com de baix impacte) és la que Microsoft recomana, però només funciona si abans classifiques aquests permisos.</li>
+<li>Activa el <strong>flux de sol·licitud de consentiment d'administrador</strong>: l'usuari demana i algú ho revisa. Sense ell, l'usuari només veu un missatge que diu que necessita permís d'un administrador i no té una via clara per demanar-lo.</li>
+<li><strong>Revisa periòdicament</strong> les aplicacions amb permisos concedits (<a href="/ca/blog/post/auditar-els-permisos-de-microsoft-365-en-una-tarda/">auditoria de permisos</a>). Si ja fas <a href="/ca/blog/post/revisions-dacces-a-entra-id-la-neteja-trimestral/">revisions d'accés</a> cada trimestre, afegeix-hi les aplicacions amb permisos amplis.</li>
 </ol>
+<p>Dos detalls que convé saber. Canviar els paràmetres de consentiment només afecta els consentiments futurs: el que ja es va concedir es queda tal com estava fins que ho revoquis. I Entra té un consentiment escalonat per risc, actiu per defecte: si una app nova, multitenant i sense editor verificat demana permisos no bàsics, la petició passa a requerir un administrador.</p>
 <h2>Si ja ha passat</h2>
 <ul>
 <li>Revoca el consentiment i deshabilita l'aplicació.</li>
 <li>Revisa què va fer amb els seus permisos a l'auditoria.</li>
 <li>Tracta el compte com a compromès (<a href="/ca/blog/post/business-email-compromise-senyals-a-microsoft-365/">senyals de BEC</a>).</li>
 </ul>
+<p>Millor deshabilitar l'aplicació que esborrar-la: si només l'esborres, pot tornar quan un altre usuari li doni consentiment. Deshabilitada, no obté tokens nous i ningú més no pot consentir-la.</p>
+<h3>On mirar</h3>
+<ol>
+<li>Al registre d'auditoria de Purview (portal de Defender, apartat Audit), cerca l'activitat <strong>Consent to application</strong>. Fixa't sobretot en els casos amb <code>IsAdminConsent</code> a True, perquè indiquen que algú amb rol d'administrador global va concedir un accés ampli.</li>
+<li>Als registres d'auditoria d'Entra apareix la mateixa activitat. Mira quins usuaris van donar el consentiment (sobretot càrrecs alts), quins permisos demanava l'app i si el nom és genèric o té errates.</li>
+<li>Per veure què té concedit un usuari, entra a la seva fitxa d'Entra i obre Applications. Els mateixos usuaris ho poden revisar a myapps.microsoft.com i revocar el que no reconeguin.</li>
+</ol>
+<p>Tingues en compte que aquesta cerca només et servirà si l'auditoria de bústies i d'activitat d'usuaris i administradors estava activada abans de l'atac. Si no ho està, activa-la avui.</p>
+<p>Per on començaria jo: una consulta al registre d'auditoria de les últimes setmanes per "Consent to application", una llista de les aplicacions amb consentiment per a tots els usuaris i, després, el canvi del paràmetre de consentiment. Primer entendre què hi ha, després tancar la porta.</p>

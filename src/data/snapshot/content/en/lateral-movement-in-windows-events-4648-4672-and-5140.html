@@ -1,20 +1,40 @@
-<p>When someone is already inside, they try to jump to other machines. In Windows that jump leaves a trail if you know what to look for. This expands on what I covered in <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events for triage</a>.</p>
+<p>Once someone is inside, they try to jump to other machines. In Windows that jump leaves a trace if you know what to look at. No single event gives it away: what counts is the sequence, who does it and from where. This builds on what I covered in <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events for triage</a>.</p>
 <h2>The events</h2>
 <table>
 <thead><tr><th>ID</th><th>What it means</th><th>Why it matters</th></tr></thead>
 <tbody>
 <tr><td>4624 type 3 / type 10</td><td>Network logon / RDP logon</td><td>Who enters a machine from another one</td></tr>
-<tr><td>4648</td><td>Logon using explicit credentials</td><td>Someone is using other credentials (runas, remote tools)</td></tr>
+<tr><td>4648</td><td>Logon using explicit credentials</td><td>Someone uses different credentials (runas, remote tools)</td></tr>
 <tr><td>4672</td><td>Special privileges assigned to a new logon</td><td>Administrator session</td></tr>
 <tr><td>5140</td><td>A network share was accessed</td><td>Access to <code>ADMIN$</code> or <code>C$</code></td></tr>
 </tbody>
 </table>
+<p>Think of each one as a different piece. The 4624 tells you there was a logon and of what type. The 4648 shows that someone typed credentials different from those of their own session. The 4672 marks that the new session has administrator privileges. The 5140 tells you which share was accessed, and the administrative ones (<code>ADMIN$</code>, <code>C$</code>) are what many remote execution tools use.</p>
+<p>One detail that helps when reading the 4624: look at the source machine and the account, not just the logon type. A type 3 is perfectly normal on a network with file servers. What's odd is a type 3 with an administrator account coming from a user workstation that doesn't administer anything.</p>
 <h2>The suspicious pattern</h2>
-<p>An administrator account (4672) that logs on over the network (4624 type 3) to several machines within a few minutes and accesses <code>ADMIN$</code> (5140). If that account doesn't normally move like that, you have a case.</p>
+<p>An administrator account (4672) logging on over the network (4624 type 3) to several machines within a few minutes and accessing <code>ADMIN$</code> (5140). If that account doesn't normally move like that, you have a case.</p>
+<p>A starting point in Sentinel, using the <code>SecurityEvent</code> table: accounts that make network logons to several different machines in a short window.</p>
+<pre><code>// Same account, several machines, 10-minute window
+SecurityEvent
+| where TimeGenerated &gt; ago(1d)
+| where EventID == 4624 and LogonType == 3
+| where TargetUserName !endswith "$"
+| summarize Devices = dcount(Computer) by TargetUserName, IpAddress, bin(TimeGenerated, 10m)
+| where Devices &gt;= 3</code></pre>
+<p>I exclude machine accounts (the ones ending in <code>$</code>) because they generate a lot of noise. The threshold of three machines is a rough guide. Expect service accounts and management tools to show up: write down which ones they are and why they're legitimate, and what's left is what you look at.</p>
 <h2>What you need to see it</h2>
 <ul>
 <li>Share auditing turned on (5140 isn't always enabled).</li>
 <li>Centralized logs: the attacker deletes the local ones.</li>
 <li>A baseline of which accounts administer which machines.</li>
 </ul>
-<p>To harden the domain and make this jump more costly: <a href="/en/blog/post/active-directory-first-ten-changes-on-any-new-domain/">the first ten changes in Active Directory</a>.</p>
+<p>The 5140 audit is enabled in the Audit File Share subcategory of the advanced audit policy. Watch the volume: that audit records access to every share on the system, and on file servers and domain controllers it generates a lot of events. Start with the machines you care about most and widen gradually.</p>
+<p>The baseline doesn't need to be sophisticated. A sheet with the admin accounts, the machines they manage and their usual hours already lets you decide in seconds whether a 4672 is normal or deserves a question.</p>
+<p>To harden the domain and make this jump cost more: <a href="/en/blog/post/active-directory-first-ten-changes-on-any-new-domain/">the first ten changes in Active Directory</a>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Alerting on an isolated 4672: administrators generate it every time they sign in.</li>
+<li>Ignoring the source machine. The same administrator coming from their usual workstation and from a server they never use are very different cases.</li>
+<li>Taking silence as good news without checking that auditing was on and the logs were arriving.</li>
+</ul>
+<p>If you have to investigate a case, sort the events by time and by machine. Drawing the path (where the account came from, which machines it went to and what it did on each) usually clarifies more than looking at each event separately.</p>

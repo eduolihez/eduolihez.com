@@ -1,4 +1,4 @@
-<p>Aplicar pedaços no falla per falta d'eines. Falla perquè no hi ha un dia fix ni una persona responsable.</p>
+<p>Aplicar pedaços no falla per falta d'eines. Falla perquè no hi ha un dia fix ni una persona responsable. Quan el pedaç depèn que algú se'n recordi, s'acaba aplicant tard, a mitges o només als equips de qui més insisteix.</p>
 <h2>El cicle que proposo</h2>
 <table>
 <thead><tr><th>Quan</th><th>Què</th></tr></thead>
@@ -10,11 +10,34 @@
 <tr><td>Final de mes</td><td>Informe: què falta i per què</td></tr>
 </tbody>
 </table>
+<p>El pilot és el que et protegeix d'un pedaç que trenca alguna cosa. Tria equips de perfils diferents: un d'administració, un amb el programa més delicat que facis servir i el teu. Si als tres dies ningú s'ha queixat, continues. Si algú té un problema, atures el desplegament i ho apuntes.</p>
+<p>Si gestiones els equips amb Intune o Windows Update for Business, pots muntar aquests grups com a anells de desplegament. Si no, una llista en un full de càlcul i un recordatori al calendari fan la mateixa feina.</p>
+<p>El dia de Patch Tuesday, dedica una estona a llegir què corregeix cada actualització. No cal entendre cada CVE. N'hi ha prou amb veure si alguna toca alguna cosa que fas servir, com Exchange, l'escriptori remot o Office, i avisar l'equip si el mes ve carregat.</p>
 <h2>Fora del cicle</h2>
 <ul>
-<li><strong>Vulnerabilitats explotades</strong> (catàleg KEV): no esperen al mes. Ho explico a <a href="/ca/blog/post/prioritzar-cve-sense-refiar-se-nomes-del-cvss/">prioritzar CVE</a>.</li>
-<li><strong>Navegadors</strong> i aplicacions amb actualització automàtica: deixa-la activada.</li>
-<li><strong>Tallafocs, VPN i NAS</strong>: són el que més s'ataca des de fora i el que més s'oblida (<a href="/ca/blog/post/hardening-de-fortigate-abans-de-donar-un-desplegament-per-bo/">hardening de FortiGate</a>).</li>
+<li><strong>Vulnerabilitats explotades</strong> (catàleg KEV): no esperen al mes. Si una d'elles afecta alguna cosa que tens, es corregeix aquella setmana, encara que el pilot sigui d'un sol equip. Ho explico a <a href="/ca/blog/post/prioritzar-cve-sense-refiar-se-nomes-del-cvss/">prioritzar CVE</a>, i la <a href="/ca/blog/post/epss-explicat-la-probabilitat-que-explotin-una-cve/">probabilitat d'explotació (EPSS)</a> t'ajuda a ordenar la resta.</li>
+<li><strong>Navegadors</strong> i aplicacions amb actualització automàtica: deixa-la activada. Aplicar a mà el que ja s'actualitza sol és feina perduda.</li>
+<li><strong>Tallafocs, VPN i NAS</strong>: són el que més s'ataca des de fora i el que més s'oblida (<a href="/ca/blog/post/hardening-de-fortigate-abans-de-donar-un-desplegament-per-bo/">hardening de FortiGate</a>). Posa'ls una data pròpia al calendari i subscriu-te als avisos de seguretat del fabricant.</li>
+<li><strong>Equips sense suport</strong>: cap cicle arregla un sistema que ja no rep pedaços. Mira què fer a <a href="/ca/blog/post/final-del-suport-de-windows-10-que-fer-amb-els-equips-que-queden/">el final del suport de Windows 10</a>.</li>
+</ul>
+<p>Avisa els usuaris amb antelació que hi haurà reinicis. Un equip que es reinicia sense avís enmig d'una presentació és la millor manera que la gent comenci a ajornar les actualitzacions.</p>
+<h2>Què mesurar cada mes</h2>
+<p>L'informe de final de mes no necessita gràfics. Amb quatre dades n'hi ha prou:</p>
+<ul>
+<li>Quants equips i servidors hi ha a l'inventari.</li>
+<li>Quants tenen aplicats els pedaços del mes.</li>
+<li>Quins en falten, amb el motiu: apagat, de viatge, pedaç que dona problemes, programari incompatible.</li>
+<li>Quines excepcions porten més d'un cicle obertes i qui les ha acceptat.</li>
+</ul>
+<p>El que importa és la llista de pendents. Un equip que se salta dos mesos seguits té un problema de fons, i l'informe ho ensenya.</p>
+<p>Guarda els informes dels últims mesos. Si un dia algú pregunta des de quan era obert un error, o una auditoria demana evidències que apliques els pedaços, tindràs la resposta en un minut.</p>
+<h2>Errors freqüents</h2>
+<ul>
+<li>Aplicar pedaços només al sistema operatiu i oblidar el programari de tercers: lectors de PDF, eines d'accés remot, drivers.</li>
+<li>No tenir inventari. No es pedaceja el que no se sap que existeix.</li>
+<li>Tocar un servidor sense còpia recent ni pla per tornar enrere.</li>
+<li>Ajornar sense límit. Una excepció necessita data de caducitat i algú que la signi.</li>
+<li>Un únic responsable sense suplent: de vacances, el cicle s'atura.</li>
 </ul>
 <h2>El mínim per començar</h2>
-<p>Un inventari, un responsable, una data al calendari i una còpia de seguretat abans de tocar servidors.</p>
+<p>Un inventari, un responsable, una data al calendari i una còpia de seguretat abans de tocar servidors. Jo començaria aquesta mateixa setmana per l'inventari, encara que sigui a mà: sense ell, la resta del procés es recolza en suposicions. El mes següent afegeixes el pilot, i el següent l'informe.</p>

@@ -1,4 +1,4 @@
-<p>Pasting a log into a chatbot so it explains it to you is tempting and often useful. The problem is what's inside the log.</p>
+<p>Pasting a log into a chatbot so it explains it to you is tempting and often useful. It saves time when a line doesn't add up or a format is new to you. The problem is what's inside the log, because by the time you paste it you've forgotten.</p>
 <h2>What's usually in there without you noticing</h2>
 <ul>
 <li>Usernames, email addresses and internal IP addresses.</li>
@@ -6,13 +6,32 @@
 <li>Tokens, cookies or keys in a URL or a header.</li>
 <li>Customer data in an email subject or a file path.</li>
 </ul>
+<p>The last two are the ones that slip through most. A URL with a <code>token=</code> parameter or a path like <code>\\servidor\clientes\NombreDelCliente\factura.pdf</code> looks like harmless text, but it says a lot about your company. And a proxy or web server log stores the full URLs, query string included.</p>
+<p>Once the text leaves your machine, you no longer control where it's stored, who reviews it or whether it's used for anything else. That depends on each service's terms, and the terms of a personal account aren't those of a company account.</p>
 <h2>My rule</h2>
 <ol>
-<li><strong>Use only tools your company has approved</strong>, with a contract and data processing terms.</li>
+<li><strong>Use only tools your company has approved</strong>, with a contract and data processing terms. If you don't know which ones they are, ask before you paste anything. If none is approved, the answer is that you don't paste.</li>
 <li><strong>Anonymize before you paste</strong>: replace users, IPs and names with labels. A local script does it in seconds.</li>
-<li><strong>Never secrets</strong>: if there's a token, revoke it even if you delete it from the text.</li>
+<li><strong>Never secrets</strong>: if there's a token, revoke it even if you delete it from the text. What you've already pasted can't be taken back.</li>
 <li><strong>Prefer hashes and indicators</strong> over excerpts with personal data.</li>
 </ol>
+<h3>How to anonymize locally</h3>
+<p>What matters is that the replacement is consistent: the same user always gets the same label. That way the chatbot can still follow the story (who did what, and in which order) without knowing who anyone is. One way to do it:</p>
+<ul>
+<li>Replace each internal IP with <code>IP-1</code>, <code>IP-2</code>… and keep the lookup table in a local file that isn't shared.</li>
+<li>Do the same with users, email addresses and device names.</li>
+<li>Trim the log: paste only the lines you need, not the whole file.</li>
+<li>Reread the result before sending it, searching by hand for strings like <code>token</code>, <code>password</code>, <code>key</code> or <code>Authorization</code>.</li>
+</ul>
+<p>If you have to do this often, it's worth writing a small script that makes the replacements and saves the table. It's the same kind of work I describe in <a href="/en/blog/post/secrets-in-repositories-how-they-leak-and-how-to-prevent-it/">secrets in repositories</a>: what isn't in the text can't leak.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Thinking that deleting the token from the text is enough. If you've already sent it, treat it as exposed.</li>
+<li>Anonymizing the username but leaving the full email address on another line.</li>
+<li>Pasting a screenshot: the text in an image counts as shared data too.</li>
+<li>Using a personal chatbot account for a work question because it's more convenient.</li>
+</ul>
 <h2>And if it has already happened</h2>
 <p>Check what was shared, revoke any exposed credentials and tell whoever needs to know. If personal data is involved, it may be a breach that has to be reported: see <a href="/en/blog/post/data-breach-how-to-notify-the-aepd-within-72-hours/">how to notify the AEPD (Spain's data protection authority) within 72 hours</a>.</p>
+<p>A sensible order: credentials first (revoke and rotate), then note down what text was sent and when, and finally tell your security lead or your data protection officer. Don't wait until you have the full picture to report it: the sooner they know, the more options there are.</p>
 <p>More on what AI does and doesn't do in a SOC: <a href="/en/blog/post/ai-in-the-soc-what-it-automates-today-and-what-stays-human/">AI in the SOC</a>.</p>

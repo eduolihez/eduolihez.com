@@ -1,16 +1,21 @@
-<p>A passkey is a credential that lives on your device or on a security key and cannot be typed into a fake website. That is why it resists phishing, and why I no longer recommend stopping at SMS (<a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">phishing-resistant MFA</a>).</p>
+<p>A passkey is a credential that lives on your device or on a security key and cannot be typed into a fake website. That is why it resists phishing, and why I no longer recommend stopping at SMS (<a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">phishing-resistant MFA</a>). Before you start, it helps to tell two types apart. <strong>Device-bound</strong> passkeys live on one specific device: a FIDO2 security key or Microsoft Authenticator. <strong>Synced</strong> passkeys are stored encrypted with a cloud provider, such as iCloud or Google Password Manager, and can be used from other devices on that account. In Entra ID both are managed under the Passkey (FIDO2) method.</p>
 <h2>A four-step plan</h2>
 <ol>
-<li><strong>Pilot with a small group</strong>: you, IT and two trusted users.</li>
-<li><strong>Enable the method</strong> in Entra ID (authentication methods) for that group. Choose whether you accept FIDO2 keys, passkeys on the phone with Microsoft Authenticator, or both.</li>
-<li><strong>Register and test</strong> on the real devices they use, including the odd cases (shared devices, no phone).</li>
-<li><strong>Expand in waves</strong> and, once coverage is there, require it with conditional access (<a href="/en/blog/post/conditional-access-microsoft-365-baseline-policies/">the baseline policies</a>).</li>
+<li><strong>Pilot with a small group</strong>: you, IT and two trusted users. Note which devices they use, where they get stuck and how long each registration takes. That list becomes your guide for everyone else.</li>
+<li><strong>Enable the method</strong> in Entra ID (authentication methods) for that group. You will find it in the Entra admin center under Security &gt; Authentication methods &gt; Policies &gt; Passkey (FIDO2). Choose whether you accept FIDO2 keys, passkeys on the phone with Microsoft Authenticator, or both. Watch out for attestation: if you enforce it, only device-bound passkeys are accepted and synced ones are left out. Decide that before registering anyone.</li>
+<li><strong>Register and test</strong> on the real devices they use, including the odd cases (shared devices, no phone). Each user registers their passkey from the security info page of their account, as long as self-service setup is allowed in the policy. Ask them to sign out and sign back in with it, in front of you.</li>
+<li><strong>Expand in waves</strong> and, once coverage is there, require it with conditional access (<a href="/en/blog/post/conditional-access-microsoft-365-baseline-policies/">the baseline policies</a>). To require it without improvising, use a phishing-resistant authentication strength (there is a built-in one) instead of asking for generic MFA.</li>
 </ol>
+<p>Before you require it for everyone, look at the sign-in logs to see how many users already sign in with a passkey and how many are still on password plus code. That ratio tells you whether you can move to the next wave or need to push the current one.</p>
+<p>A reasonable schedule for a small business: week one, the pilot; week two, administrators and management; then the rest, department by department. Everyone does not have to arrive at the same time, but nobody should be left without a date.</p>
 <h2>What usually goes wrong</h2>
 <ul>
-<li>No <strong>recovery plan</strong>: if someone loses their key, how do they get back in without opening a hole?</li>
+<li>No <strong>recovery plan</strong>: if someone loses their key, how do they get back in without opening a hole? Define who verifies identity and through which channel, and how the person gets temporary access to register a new passkey. If you use a Temporary Access Pass, make it expire quickly.</li>
 <li><strong>Administrator</strong> accounts without a physical backup key.</li>
 <li>Leaving the weak method enabled forever: if you don't retire it, the attacker will ask for that one.</li>
+<li>Registering only one passkey per person. I would always ask for a second method, for example a physical key kept in an IT drawer, because phones break and get lost.</li>
+<li>Not testing with desktop apps and older machines. Some legacy flows don't ask for a passkey and still accept a password: check them in the sign-in logs.</li>
 </ul>
 <h2>What to tell users</h2>
 <p>One screen of instructions and 10 minutes of support in the first week save more tickets than any policy.</p>
+<p>The message fits in three lines: what changes at sign-in, where to register the passkey and who to call if something fails. Add a screenshot of the most confusing step and a clear deadline. If users understand it is faster than a password plus a code, they adopt it without a fight. If someone gets stuck, don't overthink it: ask them to try another browser or device and write down which combination fails, because that data helps you adjust the guide before the next wave. The official documentation covers every setting in <a href="https://learn.microsoft.com/entra/identity/authentication/how-to-authentication-passkeys-fido2">how to enable passkeys (FIDO2) in Microsoft Entra ID</a>.</p>

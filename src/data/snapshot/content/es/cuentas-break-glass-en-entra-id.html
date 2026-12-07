@@ -1,18 +1,27 @@
-<p>Una cuenta break-glass (de acceso de emergencia) es la que usas cuando todo lo demás falla: una política de acceso condicional mal puesta, el MFA caído o el único administrador sin acceso.</p>
+<p>Una cuenta break-glass (de acceso de emergencia) es la que usas cuando todo lo demás falla: una política de acceso condicional mal puesta, el MFA caído o el único administrador sin acceso. Microsoft las describe como cuentas para casos en los que no se pueden usar las cuentas de administración normales, por ejemplo una caída de la federación o de los dispositivos donde los administradores tienen registrado el MFA. No son para el día a día, ni siquiera para tareas urgentes.</p>
 <h2>Cómo las monto</h2>
 <ul>
 <li><strong>Al menos dos cuentas</strong>, solo en la nube, con dominio <code>onmicrosoft.com</code> para no depender de la federación.</li>
-<li><strong>Rol de Administrador global</strong> asignado de forma permanente (no elegible), para que no dependa de activar nada.</li>
+<li><strong>Rol de Administrador global</strong> asignado de forma permanente (no elegible), para que no dependa de activar nada. Si usas Privileged Identity Management, que figure como activo permanente.</li>
 <li><strong>Autenticación fuerte distinta de la de los administradores normales</strong>: passkey FIDO2 (lo recomendado) o autenticación por certificado si ya tienes PKI. Las credenciales, en cajas fuertes separadas.</li>
-<li><strong>Excluidas de las políticas de acceso condicional</strong> que podrían bloquearlas, y documentado por qué (<a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">políticas base</a>).</li>
+<li><strong>Excluidas de las políticas de acceso condicional</strong> que podrían bloquearlas, y documentado por qué (<a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">políticas base</a>). Las políticas en modo solo informe no necesitan exclusión.</li>
 <li>Sin buzón, sin licencias de usuario y sin uso diario.</li>
 </ul>
+<p>Un detalle práctico: usa nombres que no llamen la atención ni indiquen que son administradores, y nada que se parezca a una persona real. Que la cuenta no esté ligada a nadie evita que desaparezca cuando alguien se va de la empresa. Y revisa que sus credenciales no caduquen ni entren en una limpieza automática de cuentas inactivas.</p>
 <h2>Cómo las vigilo</h2>
 <ul>
 <li><strong>Alerta inmediata</strong> ante cualquier inicio de sesión con ellas. Nunca deberían usarse sin motivo.</li>
 <li><strong>Validación al menos cada 90 días</strong>, con registro de quién la hizo.</li>
 </ul>
+<p>Para la alerta necesitas enviar los registros de inicio de sesión de Entra a un espacio de trabajo de Log Analytics. Después creas una regla de alerta en Azure Monitor con una consulta como esta, con el identificador de objeto de cada cuenta, y la condición de que el resultado sea mayor que 0:</p>
+<pre><code>SigninLogs
+| where UserId == "00000000-0000-0000-0000-000000000001"
+   or UserId == "00000000-0000-0000-0000-000000000002"
+| project TimeGenerated, UserPrincipalName, UserId, IPAddress, ResultType, ResultDescription</code></pre>
+<p>Dale gravedad crítica y que avise por correo y SMS a más de una persona. Vigila también los cambios: contraseña, roles y métodos de autenticación de esas cuentas. Si tocan algo y nadie lo ha planificado, es una alerta tan seria como un inicio de sesión.</p>
+<p>La validación cada 90 días va más allá de entrar. Comprueba que las personas autorizadas siguen siendo las correctas, que el procedimiento está escrito y al día, que la cuenta puede iniciar sesión y hacer tareas de administración, y que saltan las alertas. Avisa antes al equipo que mira las alertas para que no escale una prueba. Cambia también las combinaciones de las cajas fuertes cuando alguien con acceso deje la empresa.</p>
 <h2>El error típico</h2>
 <p>Crearlas y olvidarlas. Una cuenta de emergencia que nadie prueba no funciona cuando la necesitas, y una que nadie vigila es un regalo para el atacante. Encaja con el <a href="/blog/post/minimo-privilegio-en-microsoft-entra-id/">mínimo privilegio en Entra ID</a>.</p>
+<p>Otro fallo frecuente: registrar el MFA de estas cuentas en el móvil personal de un administrador. Si esa persona no está o no tiene cobertura, la cuenta no sirve. Y después de cada uso real, haz una revisión: qué pasó, quién la usó y si lo que hizo coincide con lo autorizado. Rota las credenciales después.</p>
 <h2>El MFA obligatorio también las alcanza</h2>
-<p>El MFA obligatorio de Azure y Entra se aplica a las cuentas de emergencia: la FAQ de Microsoft dice que no hay excepciones, tampoco por estar excluidas del acceso condicional. Por eso se recomienda una passkey FIDO2 o autenticación por certificado, que cumplen el requisito. Afecta a los portales de administración y, desde la fase 2 (octubre de 2025, gradual), a la CLI, PowerShell y la API para crear, modificar o borrar. Fuente: <a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication">Microsoft Learn</a>.</p>
+<p>El MFA obligatorio de Azure y Entra se aplica a las cuentas de emergencia: la FAQ de Microsoft dice que no hay excepciones, tampoco por estar excluidas del acceso condicional. Por eso se recomienda una passkey FIDO2 o autenticación por certificado, que cumplen el requisito. Afecta a los portales de administración y, desde la fase 2 (octubre de 2025, gradual), a la CLI, PowerShell y la API para crear, modificar o borrar. Fuente: <a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication">Microsoft Learn</a>. La guía completa de las cuentas de emergencia está en <a href="https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access">Manage emergency access accounts in Microsoft Entra ID</a>.</p>

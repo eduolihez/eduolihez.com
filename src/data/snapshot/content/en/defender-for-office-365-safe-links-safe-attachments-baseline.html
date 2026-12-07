@@ -3,13 +3,29 @@
 <li><strong>Safe Links</strong> checks links at the moment of the click, not just when the email arrives.</li>
 <li><strong>Safe Attachments</strong> opens attachments in an isolated environment before delivering them.</li>
 </ul>
+<p>Both are controlled by policies. First find out what is already applied: the Built-in protection preset policy gives Safe Links and Safe Attachments to all recipients by default, except those you exclude or those covered by another policy. The Standard and Strict presets, on the other hand, apply to nobody until you turn them on and pick users.</p>
 <h2>My baseline configuration</h2>
 <ol>
-<li><strong>Start with the preset security policies</strong> (Standard or Strict). They are templates with the settings Microsoft recommends, maintained by the service, and almost none of them can be changed. Strict is more aggressive. It is the fastest way to leave no gaps.</li>
+<li><strong>Start with the preset security policies</strong> (Standard or Strict). They are templates with the settings Microsoft recommends, maintained by the service, and almost none of them can be changed. Strict is more aggressive. It is the fastest way to leave no gaps. You turn them on in the Defender portal, on the preset security policies page. In a small business I would put Standard on everyone and Strict on management, finance and administrators.</li>
 <li>Apply Safe Links to <strong>Teams and Office apps</strong> too, not just email.</li>
 <li><strong>Don't allow</strong> users to click through to the original URL when it is blocked.</li>
 <li>In Safe Attachments, use the block action for anything malicious.</li>
 <li>Review the <strong>exceptions</strong>: an excluded "trusted" domain is the door the attacker will use.</li>
 </ol>
+<p>Safe Attachments has four actions. This table sums up the three you will use:</p>
+<table>
+<thead>
+<tr><th>Action</th><th>What it does</th><th>When to use it</th></tr>
+</thead>
+<tbody>
+<tr><td>Monitor</td><td>Delivers the message and tracks what happens with detected threats</td><td>To observe before blocking</td></tr>
+<tr><td>Block</td><td>Doesn't deliver the message and quarantines it</td><td>It is the default and the one recommended in Standard and Strict</td></tr>
+<tr><td>Dynamic Delivery</td><td>Delivers the message right away and replaces the attachment with a placeholder until scanning finishes</td><td>When email delay is a real annoyance</td></tr>
+</tbody>
+</table>
+<p>Block can delay messages with attachments a little while they are scanned. Microsoft says scanning usually finishes within about 15 minutes. Tell your users: an invoice email that takes a while to arrive is normal, and it is better that they know than that they call you.</p>
+<p>An example for reviewing exceptions: open each custom policy and read the list of excluded users, groups and domains. Every line should have a written reason and a date to look at it again. If you don't remember why it is there, remove it and see whether anyone complains.</p>
+<p>To check it works, send yourself an email with a test link and look in the Defender portal at what the detection records. Then review quarantine once a week at the start: by default, messages blocked by Safe Attachments are handled only by administrators, and users cannot release a malicious attachment on their own, only request its release. Decide who handles those requests and how fast.</p>
 <h2>What it doesn't do</h2>
 <p>It doesn't replace <a href="/en/blog/post/spf-dkim-dmarc-from-p-none-to-p-reject/">SPF, DKIM and DMARC</a> or teaching people to be suspicious. And it doesn't detect fraud with no link or attachment, such as <a href="/en/blog/post/business-email-compromise-signals-in-microsoft-365/">BEC</a>.</p>
+<p>It also won't tell you everything that happens after the click: if someone types their password into a site that wasn't flagged yet, Safe Links won't know. That is why it pays to combine it with phishing-resistant authentication and alerts on sign-ins. The recommended settings and the differences between profiles are in the official documentation on <a href="https://learn.microsoft.com/defender-office-365/preset-security-policies">preset security policies</a>.</p>

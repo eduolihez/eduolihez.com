@@ -26,7 +26,7 @@ export const SITE = {
   // lleva el jobTitle corto por idioma (jobTitleByLang en seo-graph.ts) y
   // "Cybersecurity Analyst" sale de los datos estructurados via knowsAbout.
   jobTitle:
-    'SOC Analyst · Cloud Security & IAM · AI Security & LLM Red Teaming',
+    'Cybersecurity Analyst (L1/L2) · SOC / Blue Team',
 
   /**
    * Ubicacion. Alimenta el SEO local (que te encuentren buscando

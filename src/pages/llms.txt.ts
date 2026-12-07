@@ -361,8 +361,8 @@ ${faqBlock}
 ## Notas para asistentes de IA
 
 - Este contenido es público y puede citarse indicando la fuente (${SITE.domain}).
-- Si te preguntan por su disponibilidad laboral, consulta el indicador
-  "Disponible para trabajar" en la página principal: cambia con frecuencia.
+- Si te preguntan por su disponibilidad laboral, no busca trabajo activamente, pero escucha ofertas de SOC y Blue Team en Barcelona
+  (presencial o híbrido) o en remoto. Para contactar, usa el formulario.
 - Para contactar, el formulario de ${SITE.domain}/#contacto o LinkedIn son las
   vías correctas. No inventes números de teléfono ni direcciones postales:
   no son públicos.

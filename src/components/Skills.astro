@@ -1,12 +1,15 @@
 ---
 /**
- * <Skills /> - Habilidades agrupadas por categoria, como un glosario denso:
- * categoria (con su icono) a la izquierda y sus habilidades en una linea que
- * fluye a la derecha. Sin carrusel, sin ventana, sin JS. Cada grupo enlaza
- * su respaldo (caso, repositorio o pagina).
+ * <Skills /> - Habilidades como banner (.skillband, id #habilidades) dentro de
+ * Experiencia: los grupos pasan solos en un carrusel continuo (CSS). Se para
+ * con el cursor, con el foco o con el boton de pausa; con prefers-reduced-motion
+ * no se mueve y se desplaza a mano. Al pulsar un grupo se abre su detalle
+ * debajo (habilidades completas y respaldo). src/scripts/skillsBand.ts hace
+ * el resto.
  *
- * SEO/GEO: las habilidades estan todas en el HTML estatico. La lista tambien
- * viaja en el JSON-LD (Seo.astro) y en /llms.txt.
+ * SEO/GEO: todas las habilidades estan en el HTML estatico (los paneles). Sin
+ * JS los paneles se ven apilados (<noscript>). La lista tambien viaja en el
+ * JSON-LD (Seo.astro) y en /llms.txt.
  */
 import { useTranslations, pick } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
@@ -17,43 +20,104 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+
+const groups = skillGroups.map((g, i) => ({
+  i,
+  name: pick(g.category, lang),
+  items: g.items,
+  refs: g.refs ?? [],
+}));
+// Vueltas de la lista dentro de cada pista del banner (ver el comentario del marcado).
+const ROUNDS = 2;
+const rounds = Array.from({ length: ROUNDS }, (_, r) => r);
 ---
 
-<section id="habilidades" class="border-b border-bg-border py-14 sm:py-16">
-  <div class="container-page">
-    <div class="sec-head">
-      <h2 class="section-title">{t('skills.title')}</h2>
-      <p class="section-subtitle">{t('skills.subtitle')}</p>
-    </div>
+<section class="skills" id="habilidades" aria-labelledby="habilidades-title">
+  <h3 class="skills__title" id="habilidades-title">{t('skills.title')}</h3>
+  <p class="sec__sub">{t('skills.subtitle')}</p>
 
-    <dl class="border-y border-bg-border">
+  <div class="skillband" data-skillband>
+    <div class="skillband__bar">
+      <p class="skillband__hint">
+        <span class="skillband__hint--hover">{t('skills.hint')}</span>
+        <span class="skillband__hint--touch">{t('skills.hintTouch')}</span>
+      </p>
+    </div>
+    <div class="skillband__view" tabindex="-1">
       {
-        skillGroups.map((group) => (
-          <div class="grid gap-x-8 gap-y-1.5 border-b border-bg-border py-3.5 last:border-b-0 sm:grid-cols-[14rem_1fr]">
-            <dt class="text-sm font-semibold leading-snug text-text">
-              {pick(group.category, lang)}
-            </dt>
-            <dd>
-              <ul class="dot-list skills-list text-sm leading-relaxed text-text-muted">
-                {group.items.map((item) => (
-                  <li>{item}</li>
-                ))}
-              </ul>
-              {group.refs && group.refs.length > 0 && (
-                <p class="mt-2 text-xs text-text-muted">
-                  <span class="font-mono">{t('skills.evidence')}:</span>
-                  {group.refs.map((ref, i) => (
-                    <>
-                      {i > 0 ? ', ' : ' '}
-                      <a href={skillRefHref(ref, lang)} class="skills-ref text-accent underline underline-offset-2">{ref.label}</a>
-                    </>
-                  ))}
-                </p>
-              )}
-            </dd>
-          </div>
+        /* Cada pista lleva la lista ROUNDS veces para ser mas ancha que cualquier
+           pantalla (hasta ~4K): asi el bucle nunca deja hueco. Solo la primera
+           vuelta de la primera pista es accesible (lector y tabulador). */
+        [false, true].map((isClone) => (
+          <ul
+            class:list={['skillband__track', { 'skillband__track--clone': isClone }]}
+            aria-label={isClone ? undefined : t('skills.bandAria')}
+            aria-hidden={isClone ? 'true' : undefined}
+          >
+            {rounds.map((r) =>
+              groups.map((g) => {
+                const live = !isClone && r === 0;
+                return (
+                  <li aria-hidden={!isClone && r > 0 ? 'true' : undefined}>
+                    <a
+                      class="skillchip"
+                      href={`#skill-${g.i}`}
+                      data-skill={g.i}
+                      tabindex={live ? undefined : '-1'}
+                      aria-controls={live ? `skill-${g.i}` : undefined}
+                      aria-expanded={live ? 'false' : undefined}
+                    >
+                      <span class="skillchip__name">{g.name}</span>
+                      <span class="skillchip__items">{g.items.slice(0, 3).join(' · ')}</span>
+                      <span class="skillchip__n data">{t('skills.count').replace('{n}', String(g.items.length))}</span>
+                    </a>
+                  </li>
+                );
+              }),
+            )}
+          </ul>
         ))
       }
-    </dl>
+    </div>
   </div>
+
+  <div class="skillpanels">
+    {
+      groups.map((g) => (
+        <section class="skillpanel" id={`skill-${g.i}`} aria-labelledby={`skill-${g.i}-t`}>
+          <div class="skillpanel__head">
+            <h4 id={`skill-${g.i}-t`}>{g.name}</h4>
+            <button type="button" class="chip skillpanel__close" data-close>
+              {t('skills.close')}
+            </button>
+          </div>
+          <ul class="skillpanel__items">
+            {g.items.map((it) => (
+              <li>{it}</li>
+            ))}
+          </ul>
+          {g.refs.length > 0 && (
+            <p class="skills__refs">
+              {t('skills.evidence')}:
+              {g.refs.map((ref, j) => (<>{j > 0 ? ', ' : ' '}<a href={skillRefHref(ref, lang)}>{ref.label}</a></>))}
+            </p>
+          )}
+        </section>
+      ))
+    }
+  </div>
+  <noscript>
+    <style>
+      .skillpanel {
+        display: block !important;
+      }
+    </style>
+  </noscript>
 </section>
+
+<script>
+  import { initSkillsBand } from '../scripts/skillsBand';
+
+  initSkillsBand();
+  document.addEventListener('astro:page-load', initSkillsBand);
+</script>

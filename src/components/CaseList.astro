@@ -1,11 +1,12 @@
 ---
 /**
- * <CaseList /> - Lista vertical de casos (una fila por caso, reglas de 1 px).
- * Sin `cases`, pinta los destacados de config.ts (maximo `limit`).
+ * <CaseList /> - Casos como filas tipograficas (.type-rows). Sin `cases`, pinta
+ * los destacados de config.ts (maximo `limit`) con el caso insignia primero y
+ * siempre abierto. `n` numera las filas: «02.1», «02.2»...
  */
 import type { Lang } from '../i18n/ui';
 import { featuredCases, type Case } from '../config';
-import { caseRow } from '../lib/casesPage';
+import { caseRow, FLAGSHIP_CASE } from '../lib/casesPage';
 import CaseCard from './CaseCard.astro';
 
 interface Props {
@@ -14,15 +15,16 @@ interface Props {
   limit?: number;
 }
 const { lang, cases = featuredCases(), limit = 5 } = Astro.props;
-const rows = cases.slice(0, limit).map((c) => caseRow(c, lang));
+const ordered = [...cases.filter((c) => c.id === FLAGSHIP_CASE), ...cases.filter((c) => c.id !== FLAGSHIP_CASE)];
+const rows = ordered.slice(0, limit).map((c) => caseRow(c, lang));
 ---
 
-<ul class="case-list">
+<ol class="type-rows case-list">
   {
     rows.map((row) => (
       <li>
-        <CaseCard row={row} lang={lang} />
+        <CaseCard row={row} lang={lang} open={row.id === FLAGSHIP_CASE} />
       </li>
     ))
   }
-</ul>
+</ol>

@@ -28,34 +28,53 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-// Las 5 primeras a la vista; el resto sigue en el DOM dentro de un <details> envolvente.
-const VISIBLE = 5;
+// Las 4 primeras a la vista; el resto sigue en el DOM dentro de un <details> envolvente.
+const VISIBLE = 4;
 const shown = faqItems.slice(0, VISIBLE);
 const more = faqItems.slice(VISIBLE);
 ---
 
-<section id="faq" class="border-b border-bg-border py-14 sm:py-16">
-  <div class="container-page grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-14">
-    <div>
-      <h2 class="section-title">{t('faq.title')}</h2>
-      <p class="section-subtitle">{t('faq.subtitle')}</p>
-    </div>
+<section class="sec sec--faq" id="faq" aria-labelledby="faq-title">
+  <header class="sec__head">
+    <h2 id="faq-title">{t('faq.title')}</h2>
+    <p class="sec__sub">{t('faq.subtitle')}</p>
+  </header>
 
-    <div class="border-y border-bg-border">
-      {shown.map((item) => <FaqItem item={item} lang={lang} />)}
-      {
-        more.length > 0 && (
-          <details class="faq-more border-t border-bg-border">
-            <summary class="faq-more-summary flex min-h-11 cursor-pointer list-none items-center gap-2 py-3 text-sm font-semibold text-accent hover:underline">
-              <span>{t('faq.more')}</span>
-              <span class="font-mono text-xs text-text-muted" aria-hidden="true">+{more.length}</span>
-            </summary>
-            <div class="divide-y divide-bg-border border-t border-bg-border">
-              {more.map((item) => <FaqItem item={item} lang={lang} />)}
-            </div>
-          </details>
-        )
-      }
-    </div>
+  <div class="faq">
+    {shown.map((item) => <FaqItem item={item} lang={lang} />)}
   </div>
+  {
+    more.length > 0 && (
+      <details class="faq-more">
+        <summary>{t('faq.more')} <span class="data">+{more.length}</span></summary>
+        <div class="faq">
+          {more.map((item) => (
+            <FaqItem item={item} lang={lang} />
+          ))}
+        </div>
+      </details>
+    )
+  }
 </section>
+
+<style>
+  .faq-more {
+    margin-top: 28px;
+    font-size: 17px;
+  }
+  .faq-more > summary {
+    cursor: pointer;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 1ch;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .faq-more > summary:hover {
+    color: var(--accent);
+  }
+  .faq-more[open] > .faq {
+    margin-top: 8px;
+  }
+</style>

@@ -9,9 +9,9 @@ describe('ui T16', () => {
     const es = useTranslations('es')('hero.role');
     const en = useTranslations('en')('hero.role');
     const ca = useTranslations('ca')('hero.role');
-    expect(es).toBe('Analista SOC · Cloud Security e IAM · Seguridad de la IA y red teaming de LLM');
-    expect(ca).toBe('Analista SOC · Cloud Security i IAM · Seguretat de la IA i red teaming de LLM');
-    expect(en).toBe('SOC Analyst · Cloud Security & IAM · AI Security & LLM Red Teaming');
+    expect(es).toBe('Analista de ciberseguridad SOC (L1/L2)');
+    expect(ca).toBe('Analista de ciberseguretat SOC (L1/L2)');
+    expect(en).toBe('SOC Cybersecurity Analyst (L1/L2)');
   });
 
   it.each(['post.author.title', 'post.author.body', 'post.author.profile', 'post.author.contact'])(
@@ -29,13 +29,13 @@ describe('ui T16', () => {
 // salvo nombres propios o palabras que son iguales en ese idioma.
 describe('ui paridad', () => {
   const SAME_OK: Record<'en' | 'ca', string[]> = {
-    en: ['nav.faq', 'nav.blog', 'hero.cta.linkedin', 'projects.filter.openSource', 'projects.badge.openSource', 'contact.email', 'footer.cookies', 'blog.title'],
+    en: ['nav.faq', 'nav.blog', 'contact.email', 'footer.cookies', 'blog.title', 'blog.minutes'],
     ca: [
       'nav.about', 'nav.faq', 'nav.menu', 'nav.language', 'nav.blog', 'nav.main', 'nav.cases',
-      'palette.group.language', 'palette.theme.system', 'hero.cta.contact', 'hero.cta.linkedin',
-      'post.author.profile', 'post.author.contact', 'experience.current',
-      'projects.filter.openSource', 'projects.badge.openSource', 'certs.verify', 'contact.email',
-      'consent.title', 'blog.title', 'cases.title',
+      'palette.group.language', 'palette.theme.system', 'hero.cta.contact',
+      'post.author.profile', 'post.author.contact', 'experience.current', 'hero.role.short',
+      'contact.email',
+      'consent.title', 'blog.title', 'blog.minutes', 'cases.title',
     ],
   };
   const es = ui.es as Record<string, string>;

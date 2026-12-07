@@ -44,6 +44,8 @@ const t = {
     statusClosed: 'Código privado',
     platformChrome: 'Chrome / Chromium',
     platformFirefox: 'Firefox',
+    iconAlt: 'Icono de',
+    shotAlt: 'Captura de',
   },
   en: {
     permissions: 'Permissions and why they are requested',
@@ -62,8 +64,30 @@ const t = {
     statusClosed: 'Private code',
     platformChrome: 'Chrome / Chromium',
     platformFirefox: 'Firefox',
+    iconAlt: 'Icon for',
+    shotAlt: 'Screenshot of',
   },
-}[lang === 'ca' ? 'es' : lang];
+  ca: {
+    permissions: 'Permisos i per què es demanen',
+    privacy: 'Privadesa i seguretat',
+    features: 'Què inclou',
+    howItWorks: 'Com funciona',
+    faq: 'Preguntes freqüents',
+    screenshots: 'Més captures',
+    mockupBefore: 'Abans',
+    mockupAfter: 'Després',
+    chrome: 'Chrome Web Store',
+    firefox: 'Firefox Add-ons',
+    notPublished: 'Encara no publicada a la botiga',
+    statusOss: 'Open Source',
+    statusWip: 'En desenvolupament',
+    statusClosed: 'Codi privat',
+    platformChrome: 'Chrome / Chromium',
+    platformFirefox: 'Firefox',
+    iconAlt: 'Icona de',
+    shotAlt: 'Captura de',
+  },
+}[lang];
 
 const statusLabel = { oss: t.statusOss, wip: t.statusWip, closed: t.statusClosed }[app.status];
 const statusClass = {
@@ -87,7 +111,7 @@ const heroScreenshot = app.screenshots[0];
 const moreScreenshots = app.screenshots.slice(1);
 ---
 
-<section class="border-b border-bg-border py-14 sm:py-20">
+<section class="py-14 sm:py-20">
   <div class="container-page">
     <a href={backHref} class="back-link">{backLabel}</a>
 
@@ -97,7 +121,7 @@ const moreScreenshots = app.screenshots.slice(1);
         <p class="page-lede">{pick(app.tagline, lang)}</p>
 
         <div class="app-meta">
-          <img src={app.iconPath} alt={`Icono de ${app.name}`} width="40" height="40" class="app-icon" />
+          <img src={app.iconPath} alt={`${t.iconAlt} ${app.name}`} width="40" height="40" class="app-icon" />
           <span class={`app-status ${statusClass}`}>{statusLabel}</span>
           <span>{t.platformChrome}</span>
           <span>{t.platformFirefox}</span>
@@ -127,7 +151,7 @@ const moreScreenshots = app.screenshots.slice(1);
           heroScreenshot ? (
             <img
               src={heroScreenshot}
-              alt={`Captura de ${app.name}`}
+              alt={`${t.shotAlt} ${app.name}`}
               width="1280"
               height="800"
               loading="eager"
@@ -151,7 +175,7 @@ const moreScreenshots = app.screenshots.slice(1);
   </div>
 </section>
 
-<section class="border-b border-bg-border py-14 sm:py-20">
+<section class="py-14 sm:py-20">
   <div class="container-page">
     <div class="sec-head">
       <h2 class="section-title">{t.howItWorks}</h2>
@@ -172,7 +196,7 @@ const moreScreenshots = app.screenshots.slice(1);
   </div>
 </section>
 
-<section class="border-b border-bg-border py-14 sm:py-20">
+<section class="py-14 sm:py-20">
   <div class="container-page">
     <div class="sec-head">
       <h2 class="section-title">{t.features}</h2>
@@ -193,7 +217,7 @@ const moreScreenshots = app.screenshots.slice(1);
 
 {
   moreScreenshots.length > 0 && (
-    <section class="border-b border-bg-border py-14 sm:py-20">
+    <section class="py-14 sm:py-20">
       <div class="container-page">
         <div class="sec-head">
           <h2 class="section-title">{t.screenshots}</h2>
@@ -202,7 +226,7 @@ const moreScreenshots = app.screenshots.slice(1);
           {moreScreenshots.map((src) => (
             <img
               src={src}
-              alt={`Captura de ${app.name}`}
+              alt={`${t.shotAlt} ${app.name}`}
               width="1280"
               height="800"
               loading="lazy"
@@ -215,7 +239,7 @@ const moreScreenshots = app.screenshots.slice(1);
   )
 }
 
-<section class="border-b border-bg-border py-14 sm:py-20">
+<section class="py-14 sm:py-20">
   <div class="container-page">
     <div class="sec-head">
       <h2 class="section-title">{t.privacy}</h2>

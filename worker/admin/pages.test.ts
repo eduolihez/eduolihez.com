@@ -1,0 +1,130 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+import { makeTestDb } from '../test-db';
+import { auditPage } from './audit-page';
+import { detail } from './detail';
+import { messageDetail, messagesPage } from './inbox-page';
+import { appsList, errorPage, overview } from './pages';
+
+// Criterios del marco «escritorio profesional» en TODAS las pantallas del panel:
+// sin estilos/manejadores/scripts en linea (CSP), una sola h1, tablas con caption
+// y th scope, nav de la barra de tareas e iconos con aria-label.
+const NOW = new Date('2026-12-05T21:50:00Z');
+const T = Math.floor(NOW.getTime() / 1000);
+const DAY = 86400;
+
+/** Datos falsos y limpios (sin cadenas tipo XSS: el test busca on*= en el HTML). */
+export function seed() {
+  const db = makeTestDb();
+  const apps: [string, string, number][] = [
+    ['app-ejemplo', 'App de ejemplo', 1],
+    ['extension-demo', 'Extensión demo', 1],
+    ['bot-de-pruebas', 'Bot de pruebas', 0],
+  ];
+  for (const [slug, name, key] of apps)
+    db.raw.prepare('INSERT INTO apps (slug, display_name, key_hash, allowed_origins, key_rotated_at) VALUES (?, ?, ?, ?, ?)').run(slug, name, key ? 'h'.repeat(64) : null, '["https://app.example.com"]', key ? T - DAY : null);
+  const types = ['open', 'install', 'update', 'error'];
+  let n = 0;
+  for (let d = 0; d < 30; d++)
+    for (let i = 0; i < 3 + ((d * 7) % 5); i++) {
+      const type = types[(d + i) % 4];
+      const payload = type === 'error' && i === 0 ? JSON.stringify({ msg: 'TypeError de ejemplo', stack: 'at funcionDeEjemplo (app.example.com/bundle.js:120:11)\n'.repeat(12) }) : JSON.stringify({ version: '2.3.1', os: 'windows' });
+      db.raw.prepare('INSERT INTO app_events (app_id, event_id, type, payload, created_at) VALUES (2, ?, ?, ?, ?)').run(`e${n++}`, type, payload, T - d * DAY - i * 3600);
+    }
+  for (let i = 0; i < 6; i++) db.raw.prepare('INSERT INTO app_events (app_id, event_id, type, payload, created_at) VALUES (3, ?, ?, ?, ?)').run(`x${i}`, 'open', '{}', T - i * DAY);
+  const msgs: [string, string, string, string, string][] = [
+    ['Persona de ejemplo', 'persona@example.com', 'Presupuesto para una web', 'Hola, quería pedir presupuesto para una web sencilla con blog y formulario de contacto.', 'new'],
+    ['Otra persona', 'otra@example.com', 'Colaboración en un vídeo', 'Me gustaría proponerte una colaboración para el canal.', 'read'],
+    ['Cliente de prueba', 'cliente@example.com', '', 'Mensaje sin asunto de ejemplo.', 'new'],
+  ];
+  msgs.forEach(([name, email, subject, message, status], i) =>
+    db.raw.prepare('INSERT INTO contact_messages (created_at, name, email, subject, message, lang, status, starred) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(T - i * 5000, name, email, subject, message, 'es', status, i === 1 ? 1 : 0),
+  );
+  const audit: [string, string | null, string][] = [
+    ['app.create', 'app-ejemplo', '{"origins":1}'],
+    ['app.key_rotate', 'app-ejemplo', ''],
+    ['message.read', null, '{"id":2,"status":"read"}'],
+    ['app.delete', 'proyecto-viejo', '{"events":120}'],
+  ];
+  audit.forEach(([action, slug, d], i) => db.raw.prepare('INSERT INTO admin_audit (at, actor, action, app_slug, detail) VALUES (?, ?, ?, ?, ?)').run(T - i * 3600, 'admin@example.com', action, slug, d || null));
+  return db;
+}
+
+const days = Array.from({ length: 30 }, (_, i) => new Date((T - (29 - i) * DAY) * 1000).toISOString().slice(0, 10));
+const GROUPS = days.map((date, i) => ({
+  dimensions: { date },
+  sum: { requests: 1800 + ((i * 37) % 400), pageViews: 150 + ((i * 53) % 100), bytes: 5e7, countryMap: [{ clientCountryName: 'ES', requests: 1000 }, { clientCountryName: 'US', requests: 300 }], responseStatusMap: [{ edgeResponseStatus: 200, requests: 1600 }, { edgeResponseStatus: 404, requests: 50 }] },
+  uniq: { uniques: 60 + (i % 9) },
+}));
+const fetchFn = (async () => new Response(JSON.stringify({ data: { viewer: { zones: [{ httpRequests1dGroups: GROUPS }] } } }))) as unknown as typeof fetch;
+const deps = { fetchFn, now: () => NOW };
+const ENV = { CF_API_TOKEN: 't', CF_ZONE_ID: 'z' } as never;
+const U = (p: string) => new URL('https://eduolihez.com' + p);
+
+/** Todas las pantallas, con nombre (lo usa tambien el generador de capturas). */
+export async function renderAll(): Promise<[string, Response][]> {
+  const db = seed();
+  const E = 'admin@example.com';
+  return [
+    ['resumen', await overview(db, ENV, deps as never, E, null, 2)],
+    ['resumen-sin-d1', await overview(null, ENV, deps as never, E)],
+    ['proyectos', await appsList(db, deps as never, new URLSearchParams(), E, null, 2)],
+    ['proyecto', await detail(db, 'app-ejemplo', deps as never, U('/admin/app/app-ejemplo'), null, E, 2)],
+    ['mensajes', await messagesPage(db, U('/admin/mensajes'), E, null, 2)],
+    ['mensaje', await messageDetail(db, 1, E, null, 2)],
+    ['auditoria', await auditPage(db, U('/admin/auditoria'), E, null, 2)],
+    ['error404', errorPage(404, 'No encontrado', 'Proyecto no encontrado. <a href="/admin/apps">Volver a proyectos</a>')],
+    ['error403', errorPage(403, 'Prohibido', 'Origen no válido.')],
+    ['error403-access', errorPage(403, 'Acceso denegado', 'Falta la sesión de Cloudflare Access o no es válida.', true)],
+  ];
+}
+
+describe('todas las pantallas del panel', async () => {
+  const pages = await Promise.all((await renderAll()).map(async ([n, r]) => [n, r.status, await r.text()] as const));
+  it.each(pages)('%s: sin style=, on*=, <style> ni <script> en linea', (_n, _s, html) => {
+    expect(html).not.toMatch(/\sstyle\s*=/i);
+    expect(html).not.toMatch(/\son[a-z]+\s*=/i);
+    expect(html).not.toMatch(/<style[\s>]/i);
+    for (const m of html.matchAll(/<script([^>]*)>/gi)) expect(m[1]).toMatch(/\ssrc="\/admin\/_\/admin\.js\?v=/);
+  });
+  it.each(pages)('%s: una sola h1, tablas con caption y th con scope', (_n, _s, html) => {
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect((html.match(/<table/g) ?? []).length).toBe((html.match(/<table><caption/g) ?? []).length);
+    expect(html).not.toMatch(/<th(?![^>]*scope=)[\s>]/);
+  });
+  it.each(pages.filter(([n]) => n !== 'error403-access'))('%s: barra de tareas e iconos con aria-label, bandeja enlazada', (_n, _s, html) => {
+    expect(html).toContain('<nav aria-label="Panel"><ul class="tb-tasks">');
+    expect(html).toContain('<nav class="icons-nav" aria-label="Escritorio">');
+    expect(html).toContain('<div class="tb-tray"><a class="tray-mail" href="/admin/mensajes">');
+    expect(html).toContain('<a class="icon" href="/admin#acerca">');
+  });
+  it('403 de Access: sin barra, sin iconos y sin JS', () => {
+    const html = pages.find(([n]) => n === 'error403-access')![2];
+    expect(html).not.toContain('taskbar');
+    expect(html).not.toContain('icons-nav');
+    expect(html).not.toContain('<script');
+    expect(html).toContain('<p class="dlg__code">Error 403</p>');
+  });
+  it('resumen: ventanas secundarias con h2 y ancla; el icono «Acerca de» tiene destino', () => {
+    const html = pages.find(([n]) => n === 'resumen')![2];
+    expect(html).toContain('<section class="win" id="proyectos" aria-labelledby="proyectos-t">');
+    expect(html).toContain('<h2 class="win__title" id="proyectos-t">Más activos · 7 días</h2>');
+    expect(html).toContain('id="acerca"');
+    expect(html).toContain('<span>Generado 2026-12-05 21:50 UTC</span>');
+    expect(html).toContain('<span class="sr-only">Mensajes:</span> <span class="count">2<span class="sr-only"> nuevos</span></span>');
+  });
+  it('detalle: dos ventanas, datos y gestion / eventos', () => {
+    const html = pages.find(([n]) => n === 'proyecto')![2];
+    const [first, events] = html.split('<section class="win" id="eventos"');
+    expect(events).toBeTruthy();
+    expect(first).toContain('Zona peligrosa');
+    expect(first).toContain('Por tipo');
+    expect(events).toContain('<h2 class="win__title" id="eventos-t">Eventos · app-ejemplo</h2>');
+    expect(events).toContain('class="filters"');
+  });
+  it('sin mensajes nuevos la bandeja no pinta contador', async () => {
+    const html = await overview(seed(), ENV, deps as never, 'e', null, 0).then((r) => r.text());
+    expect(html).toContain('<span class="sr-only">Mensajes: ninguno nuevo</span>');
+    expect(html).not.toContain('class="count"');
+  });
+});

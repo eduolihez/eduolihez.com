@@ -23,6 +23,9 @@ export interface CaseGroup {
   rows: CaseRow[];
 }
 
+/** Caso insignia (el de la Fig. 1): primero en la portada y siempre abierto. */
+export const FLAGSHIP_CASE = 'phishing-triage';
+
 /** Orden de los grupos en la pagina. */
 export const caseGroupOrder: readonly CaseKind[] = ['experience', 'project', 'award', 'certification'];
 

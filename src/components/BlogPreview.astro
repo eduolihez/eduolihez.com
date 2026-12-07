@@ -1,16 +1,16 @@
 ---
 /**
- * <BlogPreview /> - Bloque de blog justo debajo del hero: «Lo ultimo» (el
- * post mas reciente) y «Para empezar» (tres lecturas guia de START_HERE en
- * config.ts; si en un idioma no hay tres, startHere() completa con las mas
- * recientes). Se resuelve en BUILD TIME desde el snapshot del repo, asi que
- * los enlaces estan en el HTML servido. Sin posts, no se pinta.
+ * <BlogPreview /> - Blog de la portada (#blog) en columnas (ul.cols--3):
+ * «Lo ultimo» (el post mas reciente) y «Para empezar» (las lecturas guia de
+ * START_HERE en config.ts; si en un idioma no hay bastantes, startHere()
+ * completa con las mas recientes). Se resuelve en
+ * BUILD TIME desde el snapshot del repo, asi que los enlaces estan en el
+ * HTML servido. Sin posts, no se pinta. Sin JS.
  */
 import { START_HERE, startHere } from '../config';
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import type { PostSummary } from '../lib/posts';
-import StartHere from './StartHere.astro';
 
 interface Props {
   lang: Lang;
@@ -20,25 +20,60 @@ interface Props {
 const { lang, posts } = Astro.props;
 const t = useTranslations(lang);
 const blogIndexPath = lang === 'es' ? '/blog/' : `/${lang}/blog/`;
+const postBase = lang === 'es' ? '/blog/post/' : `/${lang}/blog/post/`;
 const latest = posts[0];
-const guides = startHere(START_HERE[lang], posts, latest?.slug);
+const guides = startHere(START_HERE[lang], posts, latest?.slug, 3);
+
+// Fecha en datos: 23.10.2026 (igual en los tres idiomas), ISO en datetime.
+const iso = (p: PostSummary) => p.published_at.slice(0, 10);
+const shown = (p: PostSummary) => iso(p).split('-').reverse().join('.');
 ---
 
 {
   latest && (
-    <section id="blog" class="home-sec" aria-labelledby="blog-title">
-      <div class="container-page">
-        <div class="home-sec-head">
-          <h2 id="blog-title">{t('blog.title')}</h2>
-          <a href={blogIndexPath} class="text-link">
-            {t('blog.viewAll')}
-          </a>
-        </div>
-        <div class="blog-blocks">
-          <StartHere lang={lang} heading={t('blog.latest')} posts={[latest]} />
-          <StartHere lang={lang} heading={t('blog.startHere')} posts={guides} />
-        </div>
-      </div>
+    <section class="sec" id="blog" aria-labelledby="blog-title">
+      <header class="sec__head">
+        <h2 id="blog-title">{t('blog.title')}</h2>
+        <p class="sec__sub">{t('blog.homeSubtitle')}</p>
+      </header>
+
+      <p class="sec__kicker">{t('blog.latest')}</p>
+      <ul class="cols cols--3 cols--blog">
+        {[latest].map((post) => (
+          <li class="row row--tight">
+            <p class="row__meta">
+              <time class="data" datetime={iso(post)}>{shown(post)}</time>
+            </p>
+            <h3 class="row__title">
+              <a href={`${postBase}${encodeURIComponent(post.slug)}/`}>{post.title}</a>
+            </h3>
+          </li>
+        ))}
+      </ul>
+
+      {
+        guides.length > 0 && (
+          <>
+            <p class="sec__kicker">{t('blog.startHere')}</p>
+            <ul class="cols cols--3 cols--blog">
+              {guides.map((post) => (
+                <li class="row row--tight">
+                  <p class="row__meta">
+                    <time class="data" datetime={iso(post)}>{shown(post)}</time>
+                  </p>
+                  <h3 class="row__title">
+                    <a href={`${postBase}${encodeURIComponent(post.slug)}/`}>{post.title}</a>
+                  </h3>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+
+      <p class="sec__more">
+        <a href={blogIndexPath}>{t('blog.viewAll')}</a>
+      </p>
     </section>
   )
 }

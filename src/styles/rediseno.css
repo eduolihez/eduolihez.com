@@ -1,0 +1,242 @@
+/* ==========================================================================
+   Rediseno A «Editorial monocromo»: piezas reutilizables del boceto
+   (.claude/bocetos/a). Colores y fuentes salen de tokens.css / global.css;
+   aqui solo maqueta y tipografia:
+     - escala fluida (--fs-*), publicada en Tailwind como text-sec...
+     - cabecera de seccion: .sec-head / .sec-title / .sec-aside
+     - filas tipograficas a todo el ancho: .type-rows / .type-row*
+   Todo vive en @layer components para que las utilidades de Tailwind sigan
+   ganando. Sin animaciones (las pone la tarea 07, solo transform/opacity).
+   ========================================================================== */
+
+:root {
+  /* Columnas de la rejilla de las cabeceras y filas. */
+  --cols: 12;
+
+  /* Escala tipografica fluida (escritorio). */
+  --fs-sec: 11vw; /* titulo de seccion */
+  --fs-mail: 12.4vw; /* email de contacto */
+  --fs-num: clamp(96px, 12vw, 190px); /* cifra gigante del bloque en tinta */
+  --fs-row: clamp(40px, 6.4vw, 104px); /* titulo de fila tipografica */
+  --fs-lead: clamp(34px, 4.4vw, 68px); /* entradilla del hero */
+  --fs-sub: clamp(30px, 3.4vw, 52px); /* subtitulos (puesto, post grande) */
+  --fs-quote: clamp(22px, 2.2vw, 32px); /* pie de figura */
+  --fs-data: 14px; /* rotulos en mono */
+}
+
+@media (max-width: 760px) {
+  :root {
+    --cols: 4;
+    --fs-sec: 22vw;
+    --fs-mail: 12.8vw;
+    --fs-num: 40vw;
+    --fs-row: 13vw;
+    --fs-lead: 40px;
+  }
+}
+
+@layer components {
+  /* --- Cabecera de seccion ------------------------------------------------
+     <header class="sec-head"><h2 class="sec-title">...</h2>
+     <p class="sec-aside">...</p></header>. Sin filete: separa el aire. */
+  .sec-head {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    align-items: end;
+  }
+  .sec-title {
+    grid-column: 1 / 10;
+    padding-left: 10px;
+    font-family: var(--font-display);
+    font-size: var(--fs-sec);
+    line-height: 0.78;
+    font-weight: 800;
+    font-stretch: 68%;
+    letter-spacing: -0.02em;
+    text-wrap: initial;
+    overflow-wrap: anywhere;
+  }
+  .sec-aside {
+    grid-column: 10 / 13;
+    padding: 0 10px 8px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  /* --- Filas tipograficas a todo el ancho ----------------------------------
+     <ol class="type-rows"><li class="type-row [type-row--open]">
+       <div class="type-row__head">
+         <h3 class="type-row__t"><a href>...</a></h3>
+         <span class="type-row__m">...</span></div>
+       <div class="type-row__more"><div class="type-row__body">...</div></div>
+     </li></ol>
+     Cerrada por defecto; se abre con hover o foco dentro. --open (insignia)
+     siempre abierta; en tactil (hover: none) todas abiertas. El enlace del
+     titulo cubre la fila entera. Unico separador: un filete suave entre
+     filas (--grid-line), sin marco arriba ni abajo. */
+  .type-row {
+    position: relative;
+  }
+  li + li > .type-row,
+  .type-row + .type-row {
+    border-top: 1px solid var(--grid-line);
+  }
+  .type-row__head,
+  .type-row__body {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
+  .type-row__head {
+    align-items: baseline;
+    padding: 20px 0 22px;
+  }
+  .type-row__t {
+    grid-column: 1 / 10;
+    padding-left: 10px;
+    font-family: var(--font-display);
+    font-size: var(--fs-row);
+    line-height: 0.9;
+    font-weight: 750;
+    font-stretch: 70%;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+  }
+  .type-row__t a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .type-row__t a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .type-row__m {
+    grid-column: 10 / 13;
+    padding: 0 10px;
+    text-align: right;
+    color: var(--text-muted);
+  }
+  .type-row__more {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  .type-row__more > * {
+    overflow: hidden;
+    min-height: 0;
+  }
+  /* Enlaces dentro del detalle por encima del enlace de fila. */
+  .type-row__more a,
+  .type-row__more summary {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hover/foco sobrio, tinta sobre papel: fondo gris muy claro (--bg-soft,
+     el test de tokens ya exige >= 4.5:1 de texto, apagado y acento sobre
+     el) y el titulo subrayado en tinta. El azul queda para enlaces y foco. */
+  .type-row:hover,
+  .type-row:focus-within {
+    background: var(--bg-soft);
+  }
+  .type-row__t a {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: max(2px, 0.03em);
+    text-underline-offset: 0.1em;
+  }
+  .type-row:hover .type-row__t a,
+  .type-row:focus-within .type-row__t a {
+    text-decoration-color: currentColor;
+  }
+  .type-row:hover .type-row__more,
+  .type-row:focus-within .type-row__more,
+  .type-row--open .type-row__more,
+  .type-row:target .type-row__more {
+    grid-template-rows: 1fr;
+  }
+
+  /* Fila sin enlace (nada que enfocar): detalle siempre visible. */
+  .type-row--plain .type-row__more {
+    grid-template-rows: 1fr;
+  }
+
+  @media (hover: none) {
+    .type-row__more {
+      grid-template-rows: 1fr;
+    }
+    .type-row:hover {
+      background: none;
+    }
+    .type-row:not(:focus-within):hover .type-row__t a {
+      text-decoration-color: transparent;
+    }
+  }
+
+  /* --- Movil -------------------------------------------------------------- */
+  @media (max-width: 760px) {
+    .sec-title,
+    .sec-aside {
+      grid-column: 1 / -1;
+      padding-inline: 8px;
+    }
+    .sec-aside {
+      padding-top: 16px;
+    }
+    .type-row__head {
+      row-gap: 8px;
+    }
+    .type-row__t {
+      grid-column: 1 / -1;
+      padding: 0 8px;
+    }
+    .type-row__m {
+      grid-column: 1 / -1;
+      padding: 0 8px;
+      text-align: left;
+    }
+  }
+}
+
+/* --- Movimiento (tarea 07) ---------------------------------------------------
+   Solo CSS y solo transform/opacity/clip-path. Todo dentro de
+   prefers-reduced-motion: no-preference, asi que con «reduce» no hay nada que
+   anular. Los revelados por scroll van ademas en @supports: sin soporte de
+   animation-timeline el contenido se ve siempre, sin JS. SIEMPRE longhands:
+   el shorthand `animation` junto a animation-timeline lo fusiona el
+   minificador y Chrome descarta la declaracion. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Filas: cambio de color y apertura del detalle breves. */
+  .type-row,
+  .type-row__m,
+  .type-row a {
+    transition-property: background-color, color, box-shadow, text-decoration-color;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+  }
+  .type-row__more {
+    transition-property: grid-template-rows;
+    transition-duration: 220ms;
+    transition-timing-function: ease-out;
+  }
+
+  @supports (animation-timeline: view()) {
+    main section > header.sec-head:not(:has(h1)),
+    .type-rows > li {
+      animation-name: rise-in;
+      animation-duration: 1ms; /* la duracion la marca el scroll */
+      animation-timing-function: ease-out;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range-start: entry 0%;
+      animation-range-end: entry 70%;
+    }
+  }
+}

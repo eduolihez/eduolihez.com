@@ -1,20 +1,18 @@
 ---
 /**
- * <Certifications /> - Isla dinamica (MySQL via PHP). Contador animado + grid.
- *
- * La vista "Todas" NO lista las certificaciones una a una: son demasiadas y
- * saturaban la seccion. Muestra una tarjeta por emisor con su nombre y cuantas
- * credenciales tiene ("TrendAI · 15"); al pulsarla se entra al detalle de
- * ese emisor. Los filtros por tema (Ciberseguridad, IA & Cloud...) siguen
- * mostrando las certificaciones sueltas, porque ahi el conjunto ya es pequeno.
- *
- * Script PROCESADO (externo, CSP-safe). safeUrl() sanea las URLs de la BD (S3).
+ * <Certifications /> - Certificaciones de la portada (#certificaciones):
+ * cabecera con el recuento y una rejilla de bloques (logo o insignia, nombre,
+ * emisor y año; las fijadas en src/data/cert-pins.ts van primero) con filtros por emisor y buscador. Todo esta en el HTML
+ * estatico (SEO) y sin JS se ven todas; src/scripts/certsFilter.ts anade los
+ * filtros, el buscador y el plegado a las primeras PREVIEW.
  */
+import { caseCounts } from '../config';
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { fetchCertificationSummaries } from '../lib/certifications';
-import StatusPanel from './StatusPanel.astro';
-import CertRow from './CertRow.astro';
+import { certLogo, issuerInitials } from '../data/cert-logos';
+import { certKey, pinFirst } from '../data/cert-pins';
+import { safeUrl } from '../scripts/shared';
 
 interface Props {
   lang: Lang;
@@ -22,95 +20,131 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const apiUrl = '/data/certifications.json';
+const certs = (await fetchCertificationSummaries(lang)).filter((c) => c.name);
+// Misma cifra que el bloque de trayectoria: una sola fuente.
+const total = caseCounts().certifications;
+const PREVIEW = 12;
+const newTab = t('cases.newTab');
 
-// Primer pintado en build-time (ver src/lib/certifications.ts). Lista plana,
-// sin agrupar por emisor: initCerts() la sustituye por la vista agrupada en
-// cuanto carga (ver #certs-grid mas abajo) -- esto solo evita que un
-// rastreador sin JS vea el contenedor vacio.
-const ssrCerts = await fetchCertificationSummaries(lang);
-// Sin logos de Credly: cada fila lleva el monograma del emisor (ver CertRow).
+// Emisores con mas de 3 credenciales tienen filtro propio; el resto va en «Otros».
+const OTHER = 'otros';
+const keyOf = (issuer?: string) => (issuer || '').trim().toLowerCase();
+const counts = new Map<string, { label: string; n: number }>();
+for (const c of certs) {
+  const k = keyOf(c.issuer);
+  counts.set(k, { label: c.issuer || '', n: (counts.get(k)?.n ?? 0) + 1 });
+}
+const main = [...counts.entries()].filter(([, v]) => v.n > 3).sort((a, b) => b[1].n - a[1].n);
+const mainKeys = new Set(main.map(([k]) => k));
+const otherCount = certs.filter((c) => !mainKeys.has(keyOf(c.issuer))).length;
 
-// Destacadas visibles (= DEFAULT_LIMIT de scripts/certifications.ts); el resto va
-// en <details> pero SIEMPRE en el HTML estatico (SEO).
-const FEATURED = 8;
-
-const pick = <T,>(es: T, ca: T, en: T): T => (lang === 'es' ? es : lang === 'ca' ? ca : en);
-
-const labels = {
-  loading: t('certs.loading'),
-  error: t('certs.error'),
-  empty: t('certs.empty'),
-  countLabel: t('certs.count.label'),
-  verify: t('certs.verify'),
-};
+// Fijadas (src/data/cert-pins.ts) delante; el resto, en el orden del JSON.
+// `order` = posicion original en el JSON: el script de las fijadas del panel (certPins.ts)
+// la usa para devolver cada tarjeta a su sitio al soltarla.
+const items = pinFirst(certs.map((c, order) => ({ ...c, order }))).map((c) => ({
+  ...c,
+  link: safeUrl(c.credential_url),
+  logo: certLogo(c),
+  initials: issuerInitials(c.issuer),
+  group: mainKeys.has(keyOf(c.issuer)) ? keyOf(c.issuer) : OTHER,
+}));
 ---
 
-<section id="certificaciones" class="border-b border-bg-border py-14 sm:py-16">
-  <div class="container-page">
-    <div class="sec-head">
-      <h2 class="section-title">{t('certs.title')}</h2>
-      <p class="section-subtitle">{t('certs.subtitle')}</p>
-      <p class="mt-3 text-sm text-text-muted">
-        <span id="certs-counter" class="font-mono font-semibold tabular-nums text-text" data-target="0">{ssrCerts.length}</span>
-        {labels.countLabel}
-      </p>
-    </div>
+<section class="sec" id="certificaciones" aria-labelledby="certificaciones-title">
+  <header class="sec__head">
+    <h2 id="certificaciones-title">{t('certs.title')}</h2>
+    <p class="sec__sub">
+      {t('certs.subtitle')} · <span class="data">{total}</span> {t('certs.countLabel')}
+    </p>
+  </header>
 
-    <StatusPanel
-      id="certs-status"
-      class="mb-6 hidden"
-      loadingText={t('certs.loading')}
-      retryText={t('status.retry')}
-    />
+  {
+    items.length > 0 && (
+      <div class="certs" data-certs data-preview={PREVIEW}>
+        <div class="certs__tools" hidden>
+          <div class="certs__chips" role="group" aria-label={t('certs.filtersAria')}>
+            <button type="button" class="chip" data-filter="all" aria-pressed="true">
+              {t('certs.all')} <span class="data">{items.length}</span>
+            </button>
+            {main.map(([k, v]) => (
+              <button type="button" class="chip" data-filter={k} aria-pressed="false">
+                {v.label} <span class="data">{v.n}</span>
+              </button>
+            ))}
+            {otherCount > 0 && (
+              <button type="button" class="chip" data-filter={OTHER} aria-pressed="false">
+                {t('certs.other')} <span class="data">{otherCount}</span>
+              </button>
+            )}
+          </div>
+          <label class="certs__search">
+            <span class="sr-only">{t('certs.searchLabel')}</span>
+            <input type="search" placeholder={t('certs.searchPlaceholder')} autocomplete="off" />
+          </label>
+        </div>
 
-    {!ssrCerts.length && (
-      <noscript><p class="status-panel mb-6 border-dashed">{t('certs.empty')}</p></noscript>
-    )}
+        <ul class="certs__grid">
+          {items.map((c) => (
+            <li class={c.pinned ? 'cert cert--pinned' : 'cert'} data-cert-key={certKey(c.name)} data-order={c.order} data-group={c.group} data-text={`${c.name} ${c.issuer ?? ''} ${c.category ?? ''}`.toLowerCase()}>
+              <span class="cert__logo" aria-hidden="true">
+                {c.logo ? (
+                  <img src={c.logo} alt="" width="56" height="56" loading="lazy" decoding="async" />
+                ) : (
+                  <span class="cert__mono">{c.initials}</span>
+                )}
+              </span>
+              <span class="cert__body">
+                <span class="cert__pin" hidden={!c.pinned}>{t('certs.pinned')}</span>
+                <span class="cert__name">
+                  {c.link ? (
+                    <a href={c.link} target="_blank" rel="noopener noreferrer">
+                      {c.name}
+                      <span class="sr-only"> {newTab}</span>
+                    </a>
+                  ) : (
+                    c.name
+                  )}
+                </span>
+                <span class="cert__meta">
+                  {c.issuer}
+                  {c.issue_date && (
+                    <>
+                      {' '}
+                      · <span class="data">{c.issue_date}</span>
+                    </>
+                  )}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
 
-    <!-- Lista densa: los destacados (orden de la API) arriba, el resto plegado. -->
-    <div class="certs-body">
-      <div
-        id="certs-grid"
-        class="border-t border-bg-border bg-bg-card"
-        data-api={apiUrl}
-        data-labels={JSON.stringify(labels)}
-      >
-        {ssrCerts.slice(0, FEATURED).map((c) => <CertRow cert={c} />)}
-        {
-          ssrCerts.length > FEATURED && (
-            <details class="certs-more">
-              <summary class="certs-more-summary">
-                {pick('Ver todas', 'Veure-les totes', 'Show all')} ({ssrCerts.length})
-              </summary>
-              {ssrCerts.slice(FEATURED).map((c) => <CertRow cert={c} />)}
-            </details>
-          )
-        }
+        <p class="certs__status" role="status" aria-live="polite" hidden></p>
+        <p class="certs__more" hidden>
+          <button type="button" class="chip chip--more" data-more aria-expanded="false">
+            {t('certs.seeN').replace('{n}', String(items.length))}
+          </button>
+        </p>
       </div>
-    </div>
+    )
+  }
+  {items.length === 0 && <p class="sec__sub">{t('certs.empty')}</p>}
 
-    <div id="certs-load-more-container" class="mt-6 hidden justify-center">
-      <button id="certs-load-more-btn" type="button" class="btn-ghost min-h-11 cursor-pointer">
-        <span>{pick('Ver todas', 'Veure-les totes', 'Show all')}</span>
-      </button>
-    </div>
-
-    <div class="mt-8 flex justify-center">
-      <a
-        href="https://www.credly.com/users/eduolihez"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="project-link"
-      >
-        {t('certs.credly')}
-      </a>
-    </div>
-  </div>
+  <p class="sec__more">
+    <a href="https://www.credly.com/users/eduolihez" target="_blank" rel="noopener noreferrer">
+      {t('certs.credly')}<span class="sr-only"> {newTab}</span>
+    </a>
+  </p>
 </section>
 
 <script>
-  import { initCerts } from '../scripts/certifications';
+  import { initCertsFilter } from '../scripts/certsFilter';
+  import { initCertPins } from '../scripts/certPins';
+
+  function initCerts() {
+    initCertsFilter();
+    initCertPins();
+  }
   initCerts();
   document.addEventListener('astro:page-load', initCerts);
 </script>

@@ -86,13 +86,18 @@ describe('tokens.css: bloques', () => {
       expect(light[k], k).toBeDefined();
     }
   });
-  it('paleta A «Informe»: papel calido y acento ambar en claro', () => {
-    expect(light['--bg']).toBe('#fbf9f4');
-    expect(light['--accent']).toBe('#8a4f00');
-    expect(darkAttr['--accent']).toBe('#f0b35a');
+  it('estilo fotografico: papel blanco y un solo acento azul', () => {
+    expect(light['--bg']).toBe('#ffffff');
+    expect(light['--text']).toBe('#0d0d0d');
+    expect(light['--accent']).toBe('#1631e0');
+    // En oscuro, el mismo azul aclarado (el del bloque en tinta del boceto).
+    expect(darkAttr['--accent']).toBe('#8fa2ff');
+    expect(darkAttr['--accent']).toBe(light['--accent-on-ink']);
   });
-  it('--ink es la misma tinta en ambos temas', () => {
-    expect(darkAttr['--ink']).toBe(light['--ink']);
+  it('el bloque en tinta es igual en ambos temas', () => {
+    for (const k of ['--ink', '--on-ink', '--on-ink-muted', '--accent-on-ink', '--ink-line']) {
+      expect(darkAttr[k], k).toBe(light[k]);
+    }
   });
 });
 
@@ -115,7 +120,9 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
     ['--accent', '--bg'],
     ['--accent', '--bg-card'],
     ['--accent', '--bg-soft'],
+    // Filas tipograficas con hover/foco: texto --on-accent sobre --accent.
     ['--on-accent', '--accent'],
+    ['--on-accent', '--accent-hover'],
     // Texto seleccionado y opcion activa de la paleta.
     ['--text', '--selection'],
     ['--text-title', '--accent-soft'],
@@ -133,10 +140,16 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
     ['--wip', '--bg-soft'],
     ['--closed', '--bg'],
     ['--closed', '--bg-soft'],
+    // Cian de etiquetas: tambien sobre el fondo suave (antes 4,35:1).
+    ['--cyan', '--bg'],
+    ['--cyan', '--bg-soft'],
     // Marcador (tinta invertida) sobre su fondo suave.
     ['--text', '--mark-soft'],
-    // Bandas de portada.
+    // Bloque en tinta (trayectoria): texto, gris y acento sobre --ink.
     ['--on-ink', '--ink'],
+    ['--on-ink-muted', '--ink'],
+    ['--on-ink-soft', '--ink'],
+    ['--accent-on-ink', '--ink'],
   ];
   it.each(aa)('%s sobre %s >= 4.5:1', (fg, bg) => {
     expect(contrast(t[fg], t[bg])).toBeGreaterThanOrEqual(4.5);
@@ -147,6 +160,9 @@ describe.each(themes)('contraste WCAG (%s)', (_name, t) => {
   });
 
   // WCAG 1.4.11: el borde de inputs/select/textarea y de .palette-input.
+  it.each(['--bg', '--bg-soft'])('--ink-edge sobre %s >= 3:1', (bg) => {
+    expect(contrast(t['--ink-edge'], t[bg])).toBeGreaterThanOrEqual(3);
+  });
   it.each(['--bg', '--bg-card'])('--control-border sobre %s >= 3:1', (bg) => {
     expect(contrast(t['--control-border'], t[bg])).toBeGreaterThanOrEqual(3);
   });

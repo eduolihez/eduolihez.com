@@ -1,0 +1,47 @@
+---
+/**
+ * <Fig1 /> - «Fig. 1» del proyecto destacado (phishing-triage), dentro de su
+ * tarjeta en Proyectos: cuanto correo (de 7.822) hay que revisar para cazar
+ * el 95 % de los errores. Barra a: incertidumbre media (14,10 %); barra b:
+ * desacuerdo por desviacion (22,62 %). Cifras verificadas contra el post del
+ * caso.
+ *
+ * Sin style= en linea (lo prohibe home-dist.test): las anchuras de las barras
+ * son clases de formal.css (.fig1__bar--a/--b). Los textos viven en ui.ts
+ * (`fig1.*`); `fig1.a`/`fig1.b` van como «nombre · valor» y se parten en el
+ * ultimo « · » para resaltar el valor.
+ */
+import type { Lang } from '../../i18n/ui';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const split = (s: string) => {
+  const i = s.lastIndexOf(' · ');
+  return i < 0 ? { name: s, val: '' } : { name: s.slice(0, i), val: s.slice(i + 3) };
+};
+const a = split(t('fig1.a'));
+const b = split(t('fig1.b'));
+---
+
+<figure class="fig1">
+  <figcaption>
+    <span class="fig1__label">{t('fig1.label')}</span>
+    <span class="fig1__q">{t('fig1.q')}</span>
+  </figcaption>
+  <div class="fig1__chart" role="img" aria-label={t('fig1.aria')}>
+    <div class="fig1__row" aria-hidden="true">
+      <p class="fig1__name">{a.name}{a.val && <> · <span class="fig1__val fig1__val--a">{a.val}</span></>}</p>
+      <div class="fig1__track"><span class="fig1__bar fig1__bar--a"></span></div>
+    </div>
+    <div class="fig1__row" aria-hidden="true">
+      <p class="fig1__name">{b.name}{b.val && <> · <span class="fig1__val">{b.val}</span></>}</p>
+      <div class="fig1__track"><span class="fig1__bar fig1__bar--b"></span></div>
+    </div>
+    <p class="fig1__unit" aria-hidden="true"><span class="data">0</span><span class="data">{t('fig1.unit')}</span></p>
+  </div>
+</figure>

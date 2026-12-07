@@ -1,6 +1,8 @@
 ---
 /**
- * <Contact /> - Formulario de contacto (minimalista).
+ * <Contact /> - Contacto en dos columnas (una sola en movil): a la izquierda
+ * titulo, texto, email gigante (.contact__mail) y enlaces; a la derecha el
+ * formulario (con Turnstile/JS), siempre visible.
  * - Script PROCESADO (externo, CSP-safe); config via data-* en el formulario.
  * - Envio: /api/contact.php (MySQL + email) con respaldo Formspree.
  * - Honeypot accesible-oculto (B6) + Cloudflare Turnstile OPCIONAL (F9).
@@ -9,7 +11,6 @@
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { SITE } from '../config';
-import Icon from './Icon.astro';
 interface Props {
   lang: Lang;
 }
@@ -19,6 +20,8 @@ const t = useTranslations(lang);
 const apiUrl = '/api/contact';
 const settingsUrl = `/data/settings.${lang}.json`;
 const turnstileKey = SITE.turnstileSiteKey;
+// Corte permitido solo tras la «@» (nunca a mitad de palabra en 390 px).
+const [mailUser, mailDomain] = SITE.social.email.split('@');
 const messages = {
   sending: t('contact.sending'),
   send: t('contact.send'),
@@ -32,54 +35,29 @@ const messages = {
 };
 ---
 
-<section id="contacto" class="py-14 sm:py-16">
-  <div class="container-page">
-    <div class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
-      <div>
-        <h2 class="section-title">{t('contact.title')}</h2>
-        <p class="section-subtitle">{t('contact.subtitle')}</p>
+<section class="sec sec--contact" id="contacto" aria-labelledby="contacto-title">
+  <div class="contact">
+    <div class="contact__info">
+      <header class="sec__head">
+        <h2 id="contacto-title">{t('contact.title')}</h2>
+      </header>
 
-        <div class="mt-6">
-          <a
-            href={`mailto:${SITE.social.email}`}
-            class="group flex min-h-11 items-center gap-3 text-sm text-text hover:text-accent"
-          >
-            <Icon name="mail" class="h-4 w-4 shrink-0 text-text-muted group-hover:text-accent" />
-            {SITE.social.email}
-          </a>
-          <a
-            href={SITE.social.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="group flex min-h-11 items-center gap-3 text-sm text-text hover:text-accent"
-          >
-            <Icon name="linkedin" class="h-4 w-4 shrink-0 text-text-muted group-hover:text-accent" />
-            LinkedIn
-          </a>
-          <a
-            href={SITE.social.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="group flex min-h-11 items-center gap-3 text-sm text-text hover:text-accent"
-          >
-            <Icon name="github" class="h-4 w-4 shrink-0 text-text-muted group-hover:text-accent" />
-            GitHub
-          </a>
-          <a
-            href={SITE.vcard}
-            download
-            class="group flex min-h-11 items-center gap-3 text-sm text-text hover:text-accent"
-          >
-            <Icon name="download" class="h-4 w-4 shrink-0 text-text-muted group-hover:text-accent" />
-            {t('contact.vcard')}
-          </a>
-        </div>
-      </div>
+      <p class="contact__lead">{t('contact.subtitle')}</p>
+      <p class="contact__mail"><a href={`mailto:${SITE.social.email}`}>{mailUser}@<wbr />{mailDomain}</a></p>
+      <p class="contact__alt">
+        {t('contact.or')}
+        <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a> ·
+        <a href={SITE.social.github} target="_blank" rel="noopener noreferrer">GitHub</a> ·
+        <a href={SITE.cv[lang]} download>{t('hero.cta.cv')}</a> ·
+        <a href={SITE.vcard} download>{t('contact.vcard')}</a>
+      </p>
+    </div>
 
-      <div>
+  <div class="ct-form">
+    <h3 class="ct-form__title">{t('contact.writeForm')}</h3>
         <form
           id="contact-form"
-          class="border border-bg-border bg-bg-card p-5 sm:p-6"
+          class="ct-card p-5 sm:p-8"
           novalidate
           data-api={apiUrl}
           data-settings={settingsUrl}
@@ -177,7 +155,6 @@ const messages = {
 
           <p id="contact-feedback" role="status" aria-live="polite" class="mt-3 min-h-10 text-sm font-medium"></p>
         </form>
-      </div>
     </div>
   </div>
 </section>
@@ -208,6 +185,7 @@ const messages = {
       feedback.textContent = text;
       feedback.classList.remove('text-accent', 'text-danger');
       feedback.classList.add(ok ? 'text-accent' : 'text-danger');
+      // Un error dentro del bloque plegado no se veria: se despliega.
     }
 
     // Validacion inline: el mensaje va junto al campo (#<id>-error, ya
@@ -357,3 +335,42 @@ const messages = {
   initContact();
   document.addEventListener('astro:page-load', initContact);
 </script>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px 72px;
+    align-items: start;
+  }
+  /* El email gigante se mide contra su columna (cqi), no contra la ventana. */
+  .contact__info {
+    container-type: inline-size;
+  }
+  .contact__info :global(.contact__mail) {
+    font-size: clamp(28px, 11.4cqi, 120px);
+  }
+  .ct-form__title {
+    margin-bottom: 16px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  @media (max-width: 1000px) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* Hueco del widget de Turnstile (300x65) reservado (CLS). */
+  .cf-turnstile {
+    min-height: 74px;
+  }
+  .ct-card {
+    border: 1px solid var(--text);
+    background: var(--bg-card);
+  }
+  .ct-card :global(:focus-visible) {
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
+  }
+</style>

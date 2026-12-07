@@ -69,7 +69,7 @@ const settingsUrl = `/data/settings.${lang}.json`;
     html = html.replace(/_(.*?)_/g, '<em class="not-italic font-semibold">$1</em>');
 
     // Código: `texto`
-    html = html.replace(/`(.*?)`/g, '<code class="bg-on-ink/15 px-1.5 py-0.5 text-xs font-mono font-bold">$1</code>');
+    html = html.replace(/`(.*?)`/g, '<code class="bg-on-ink/15 px-1.5 py-0.5 text-xs font-mono">$1</code>');
 
     // Enlaces: [texto](url)
     html = html.replace(/\[(.*?)\]\((.*?)\)/g, (match, text, url) => {
@@ -133,6 +133,11 @@ const settingsUrl = `/data/settings.${lang}.json`;
         }
 
         box.classList.remove('hidden');
+        // Altura real del aviso para --header-h (hero, scroll-margin).
+        const root = document.documentElement;
+        const sync = () => root.style.setProperty('--ann-h', `${box.offsetHeight}px`);
+        sync();
+        new ResizeObserver(sync).observe(box);
       })
       .catch(() => {
         /* silencioso: un aviso que no carga no debe romper nada */

@@ -50,7 +50,7 @@ const categories = [...new Set(posts.map((p) => p.category).filter((c): c is str
       <article class="blog-entry" data-category={post.category || undefined}>
         <p class="blog-entry-meta">
           <time datetime={isoDate(post.published_at).slice(0, 10)}>{formatDate(post.published_at, lang)}</time>
-          {post.read_minutes ? <span>{post.read_minutes} min</span> : null}
+          {post.read_minutes ? <span class="meta-num">{post.read_minutes} min</span> : null}
           {post.category ? <span>{label(post.category)}</span> : null}
         </p>
         <div class="min-w-0">

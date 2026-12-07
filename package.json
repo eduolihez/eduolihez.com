@@ -19,8 +19,6 @@
     "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/jetbrains-mono": "^5.1.0",
-    "@fontsource-variable/source-serif-4": "^5.3.1",
     "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.4.13"
   },

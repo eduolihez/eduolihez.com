@@ -94,7 +94,7 @@ migrations/  esquema de la base D1 (eduolihez-admin) ◄┘
   Turnstile i el beacon de Cloudflare Web Analytics.
 * Capçaleres a `public/_headers`: HSTS (1 any, amb subdominis), `X-Frame-Options: DENY`,
   `frame-ancestors 'none'`, COOP i CORP `same-origin`.
-* Sense CDN de fonts ni de scripts: les tipografies (Source Serif 4 i JetBrains Mono) es
+* Sense CDN de fonts ni de scripts: les tipografies (Archivo (variable, condensada als titulars) i IBM Plex Mono) es
   serveixen des del mateix web.
 
 ### Worker

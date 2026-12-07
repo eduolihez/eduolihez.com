@@ -82,9 +82,9 @@ export const faqItems: FaqItem[] = [
       ca: 'Què estudia Eduardo Olivares i cap a on vol evolucionar?',
     },
     answer: {
-      es: 'Está terminando el ciclo superior de Administración de Sistemas Informáticos en Red con itinerario de Ciberseguridad (previsto para 2027) en el Col·legi Cultural, y después planea estudiar Ingeniería Informática. A largo plazo quiere especializarse en seguridad cloud e IAM, sin perder de vista la seguridad de la IA, y llegar a liderar un equipo de seguridad.',
-      en: 'He is finishing an Associate Degree in Network Systems Administration with a Cybersecurity track (expected 2027) at Col·legi Cultural, and then plans to study Computer Engineering. Long term, he wants to specialize in cloud security and IAM, while keeping up with AI security, and eventually lead a security team.',
-      ca: "Està acabant el cicle superior d'Administració de Sistemes Informàtics en Xarxa amb itinerari de Ciberseguretat (previst per al 2027) al Col·legi Cultural, i després planeja estudiar Enginyeria Informàtica. A llarg termini vol especialitzar-se en seguretat cloud i IAM, sense perdre de vista la seguretat de la IA, i arribar a liderar un equip de seguretat.",
+      es: 'Está terminando el ciclo superior de Administración de Sistemas Informáticos en Red (ASIR) con itinerario de Ciberseguridad (previsto para 2027) en el Col·legi Cultural, y después planea estudiar Ingeniería Informática. A largo plazo quiere especializarse en seguridad cloud e IAM, sin perder de vista la seguridad de la IA, y llegar a liderar un equipo de seguridad.',
+      en: 'He is finishing an Associate Degree in Network Systems Administration (ASIX) with a Cybersecurity track (expected 2027) at Col·legi Cultural, and then plans to study Computer Engineering. Long term, he wants to specialize in cloud security and IAM, while keeping up with AI security, and eventually lead a security team.',
+      ca: "Està acabant el cicle superior d'Administració de Sistemes Informàtics en Xarxa (ASIX) amb itinerari de Ciberseguretat (previst per al 2027) al Col·legi Cultural, i després planeja estudiar Enginyeria Informàtica. A llarg termini vol especialitzar-se en seguretat cloud i IAM, sense perdre de vista la seguretat de la IA, i arribar a liderar un equip de seguretat.",
     },
   },
   {
@@ -130,9 +130,9 @@ export const faqItems: FaqItem[] = [
       ca: 'Està disponible per a noves oportunitats laborals?',
     },
     answer: {
-      es: 'Si está abierto a ofertas, verás un indicador verde de "Disponible" junto a su foto en la página principal. La vía más rápida para contactarle es el formulario de esta web o LinkedIn; suele responder en menos de 48 horas.',
-      en: 'If he is open to offers, a green "Open to work" badge appears next to his photo on the home page. The fastest way to reach him is the contact form on this site or LinkedIn; he usually replies within 48 hours.',
-      ca: 'Si està obert a ofertes, veuràs un indicador verd de "Disponible" al costat de la seva foto a la pàgina principal. La via més ràpida per contactar-lo és el formulari del web o LinkedIn; sol respondre en menys de 48 hores.',
+      es: 'No busca trabajo activamente, pero escucha ofertas de SOC y Blue Team en Barcelona (presencial o híbrido) o en remoto. La vía más rápida para contactarle es el formulario de esta web o LinkedIn; suele responder en menos de 48 horas.',
+      en: 'He is not actively job hunting, but he listens to SOC and Blue Team offers in Barcelona (on-site or hybrid) or remote. The fastest way to reach him is the contact form on this site or LinkedIn; he usually replies within 48 hours.',
+      ca: 'No busca feina activament, però escolta ofertes de SOC i Blue Team a Barcelona (presencial o híbrid) o en remot. La via més ràpida per contactar-lo és el formulari del web o LinkedIn; sol respondre en menys de 48 hores.',
     },
   },
   {

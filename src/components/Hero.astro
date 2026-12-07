@@ -1,9 +1,9 @@
 ---
 /**
- * <Hero /> - Portada «Informe»: H1 con el nombre, el rol de config, una frase
- * de promesa, tres cifras calculadas (<Figures />) y dos CTA con jerarquia
- * («Ver un caso» y «Contactar»). CV y LinkedIn van como enlaces de texto; el
- * selector de CV (CvModal) sigue abriendose con [data-cv-open].
+ * <Hero /> - Primer pliegue de la web formal: nombre grande a la izquierda
+ * (EDU en azul), cargo, botones (CV via CvModal y contacto), ubicacion y
+ * puesto actual; retrato en B/N a la derecha (arriba en movil). Estilos en
+ * src/styles/formal.css (.hero*).
  *
  * "Disponible" va oculto por defecto y solo se muestra si en el panel pones
  * open_to_work=1 (lo comprueba el script de abajo via /data/settings.<lang>.json,
@@ -11,46 +11,54 @@
  */
 import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
-import { SITE, featuredCases } from '../config';
-import type { PostSummary } from '../lib/posts';
-import Figures from './Figures.astro';
+import { SITE } from '../config';
+import { experiences } from '../data/experience';
 
 interface Props {
   lang: Lang;
-  posts: readonly PostSummary[];
 }
-const { lang, posts } = Astro.props;
+const { lang } = Astro.props;
 const t = useTranslations(lang);
 // Misma URL (con lang) que Announcement y Contact: getSettings() comparte una
 // sola peticion por URL, y con URLs distintas volverian a ser dos.
 const settingsUrl = `/data/settings.${lang}.json`;
-const firstCase = featuredCases()[0];
-const caseAnchor = firstCase ? `#${firstCase.id}` : '#casos';
+// Nombre y primer apellido (el completo va en el JSON-LD). El tramo en azul
+// es el nombre corto ("Edu" de SITE.shortName) dentro de "Eduardo".
+const [first, last] = SITE.name.split(' ');
+const short = SITE.shortName.split(' ')[0];
+const edu = first.startsWith(short) ? short : '';
+const rest = first.slice(edu.length);
+const job = experiences.find((e) => e.current) ?? experiences[0];
 ---
 
-<section id="perfil" class="hero" data-settings={settingsUrl}>
-  <div class="container-page">
-    <div class="hero-inner">
-      <h1 class="hero-h1">{SITE.name}</h1>
-      <p class="hero-role">{t('hero.role')}</p>
-      <p class="hero-lead">{t('hero.lead')} {t('hero.lead.em')}</p>
-      <p class="hero-line">
-        <span>{t('hero.location')}</span>
-        <span id="hero-status" class="hero-status hidden">{t('hero.status')}</span>
-      </p>
-      <Figures lang={lang} posts={posts} />
-      <div class="hero-ctas">
-        <a href={caseAnchor} class="btn-primary">{t('hero.cta.case')}</a>
-        <a href="#contacto" class="btn-ghost">{t('hero.cta.contact')}</a>
-      </div>
-      <p class="hero-links">
-        <a href={SITE.cv[lang]} download>{t('hero.cta.cv')}</a>
-        <button type="button" data-cv-open aria-haspopup="dialog" aria-controls="cv-modal">
-          {t('cv.modal.other')}
-        </button>
-        <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">{t('hero.cta.linkedin')}</a>
-      </p>
+<section id="perfil" class="hero" data-settings={settingsUrl} aria-labelledby="hero-name">
+  <div class="hero__text">
+    <h1 id="hero-name" class="hero__name">
+      <span class="hero__l">{edu && <span class="hero__edu">{edu}</span>}{rest}</span>{' '}
+      <span class="hero__l">{last}</span>
+    </h1>
+    <p class="hero__role">{t('hero.role')}</p>
+    <div class="hero__cta">
+      <a class="btn btn--primary" href={SITE.cv[lang]} download data-cv-open aria-haspopup="dialog" aria-controls="cv-modal">{t('hero.cta.cv')}</a>
+      <a class="btn btn--secondary" href="#contacto">{t('hero.cta.contact')}</a>
     </div>
+    <p class="hero__meta">
+      {t('hero.location')}{job && <> · {job.company} · <span class="nowrap">{job.period[lang]}</span></>}
+    </p>
+    <p class="hero__status-line">
+      <span id="hero-status" class="hero-status hidden">{t('hero.status')}</span>
+    </p>
+  </div>
+
+  <div class="hero__photo">
+    <img
+      src={SITE.avatar}
+      width="800"
+      height="800"
+      alt={SITE.name.split(' ').slice(0, 2).join(' ')}
+      fetchpriority="high"
+      decoding="async"
+    />
   </div>
 </section>
 

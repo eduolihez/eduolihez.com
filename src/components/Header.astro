@@ -1,11 +1,13 @@
 ---
 /**
- * Header - Cabecera fija minimalista con navegacion por anclas, selector
- * de idioma (ES/EN/CA) y menu movil. El JS va en un script externo procesado
- * por Astro (compatible con la CSP estricta).
+ * Header - Cabecera fija de la web formal (56 px + aviso opcional): marca a
+ * la izquierda, navegacion por anclas en el orden de la portada, selector de
+ * idioma ES/EN/CA, paleta y tema. Por debajo de 1000 px la navegacion pasa a
+ * un <details> (menu movil: abre sin JS; src/scripts/mobileMenu.ts lo cierra
+ * al elegir enlace, con Esc o al salir el foco). Estilos en src/styles/formal.css.
  */
 import { useTranslations, localeBase } from '../i18n/utils';
-import { languages, type Lang } from '../i18n/ui';
+import type { Lang } from '../i18n/ui';
 import { SITE } from '../config';
 import Announcement from './Announcement.astro';
 import Icon from './Icon.astro';
@@ -16,24 +18,18 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const base = localeBase(lang);
+// Nombre y primer apellido: cabe en 390 px junto a menu, idioma y tema.
+const brand = SITE.name.split(' ').slice(0, 2).join(' ');
 
-// Menu movil y paleta: todas las secciones.
-// Mismo orden que la portada; el blog apunta a su bloque (#blog), que enlaza
-// al indice completo.
+// Mismo orden que la portada. FAQ y el resto siguen en la paleta (Ctrl+K).
 const nav = [
-  { href: `${base}#blog`, label: t('nav.blog') },
-  { href: `${base}#casos`, label: t('nav.cases') },
   { href: `${base}#experiencia`, label: t('nav.experience') },
+  { href: `${base}#casos`, label: t('nav.cases') },
   { href: `${base}#certificaciones`, label: t('nav.certifications') },
-  { href: `${base}#habilidades`, label: t('nav.skills') },
-  { href: `${base}#faq`, label: t('nav.faq') },
+  { href: `${base}#proyectos`, label: t('nav.projects') },
+  { href: `${base}#blog`, label: t('nav.blog') },
   { href: `${base}#contacto`, label: t('nav.contact') },
 ];
-
-// Barra de escritorio: cinco enlaces como maximo. Habilidades y FAQ siguen a
-// un Ctrl+K de distancia (paleta) y en el menu movil.
-const DESKTOP_HIDDEN = new Set([`${base}#habilidades`, `${base}#faq`]);
-const desktopNav = nav.filter((item) => !DESKTOP_HIDDEN.has(item.href));
 
 // Enlaces de idioma (a la home de cada idioma).
 const langLinks: { code: Lang; href: string }[] = [
@@ -41,111 +37,47 @@ const langLinks: { code: Lang; href: string }[] = [
   { code: 'en', href: '/en/' },
   { code: 'ca', href: '/ca/' },
 ];
-
-const flagSvgs = {
-  es: `<svg class="h-3 w-4 rounded-xs" viewBox="0 0 750 500" aria-hidden="true" fill="none"><rect width="750" height="500" fill="#c60b1e"/><rect y="125" width="750" height="250" fill="#f1bf00"/></svg>`,
-  en: `<svg class="h-3 w-4 rounded-xs" viewBox="0 0 60 30" aria-hidden="true" fill="none"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg>`,
-  ca: `<svg class="h-3 w-4 rounded-xs" viewBox="0 0 9 6" aria-hidden="true" fill="none"><rect width="9" height="6" fill="#FCDD09"/><rect y="0.67" width="9" height="0.67" fill="#DA121A"/><rect y="2" width="9" height="0.67" fill="#DA121A"/><rect y="3.33" width="9" height="0.67" fill="#DA121A"/><rect y="4.67" width="9" height="0.67" fill="#DA121A"/></svg>`,
-};
 ---
 
-<header
-  class="fixed inset-x-0 top-0 z-50 border-b border-bg-border bg-bg"
->
+<header class="site-head">
   <!-- Aviso opcional, controlado desde /admin -> Ajustes. Va DENTRO de la
-       cabecera fija: si estuviera fuera, la cabecera lo taparia al estar
-       posicionada sobre el. Cuando no hay aviso, no ocupa nada. -->
+       cabecera fija: fuera, la cabecera lo taparia. Sin aviso no ocupa nada. -->
   <Announcement lang={lang} />
 
-  <nav
-    class="container-page flex h-16 items-center gap-3 lg:gap-5"
-    aria-label={t('nav.main')}
-  >
-    <a
-      href={base}
-      class="brand inline-flex min-h-11 shrink-0 items-center gap-2.5 font-display text-base font-bold tracking-[-0.01em] text-text-title no-underline sm:gap-3"
-      aria-label={`${SITE.shortName}, ${t('nav.about')}`}
-    >
-      <span
-        class="grid h-10 w-10 place-items-center bg-text text-[19px] font-extrabold tracking-[-0.04em] text-bg"
-        aria-hidden="true">Eo</span
-      >
-      {SITE.shortName}
-    </a>
+  <div class="site-head__in">
+    <a class="brand" href={base} aria-label={`${brand}, ${t('nav.about')}`}>{brand}</a>
 
-    {/* lg (1024px), no md (768px): a 768px el logo + 7 enlaces + icono de
-        GitHub + selector de idioma no caben con margen -- se midio el
-        selector de idioma desaparecer del todo en esa franja (ver auditoria
-        visual). lg da holgura real en vez de quedar al filo. */}
-    <ul class="ml-auto hidden items-center gap-1 lg:flex">
-      {
-        desktopNav.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              class="inline-flex min-h-11 items-center px-3 text-sm font-medium text-text-muted underline-offset-4 transition-colors hover:text-text hover:underline"
-            >
-              {item.label}
+    <nav class="nav nav--desk" aria-label={t('nav.main')}>
+      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+    </nav>
+
+    <div class="site-head__tools">
+      <details class="menu">
+        <summary>{t('nav.menu')}</summary>
+        <nav class="nav nav--mob" aria-label={t('nav.mobile')}>
+          {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+        </nav>
+      </details>
+
+      <nav class="lang" aria-label={t('nav.language')}>
+        {
+          langLinks.map((l) => (
+            <a href={l.href} hreflang={l.code} lang={l.code} aria-current={l.code === lang ? 'true' : undefined}>
+              {l.code.toUpperCase()}
             </a>
-          </li>
-        ))
-      }
-    </ul>
-
-    <div class="ml-auto flex items-center gap-1.5 lg:ml-0 lg:gap-2">
-      <!-- Selector de idioma: disclosure (boton aria-expanded + lista de enlaces
-           normales) hasta lg; desde lg la misma lista se ve fija como segmentos
-           ES/EN/CA y el boton se oculta. Un solo juego de enlaces hreflang. -->
-      <div class="relative">
-        <button
-          id="lang-toggle"
-          type="button"
-          class="bar-btn inline-flex gap-2 px-2.5 py-1.5 font-mono text-xs font-medium lg:hidden"
-          aria-expanded="false"
-          aria-controls="lang-menu"
-          aria-label={`${t('nav.language')}: ${lang.toUpperCase()}`}
-        >
-          <span class="hidden shrink-0 select-none items-center sm:flex" set:html={flagSvgs[lang]} />
-          <span>{lang.toUpperCase()}</span>
-          <svg class="h-3 w-3 text-text-faint" viewBox="0 0 24 24" aria-hidden="true"
-            ><path fill="currentColor" d="m7 10 5 5 5-5Z"></path></svg
-          >
-        </button>
-        <ul
-          id="lang-menu"
-          class="absolute right-0 mt-2 hidden min-w-[10rem] border border-bg-border bg-bg-card p-1 lg:static lg:mt-0 lg:flex lg:min-w-0 lg:p-0"
-        >
-          {
-            langLinks.map((l) => (
-              <li>
-                <a
-                  href={l.href}
-                  hreflang={l.code}
-                  lang={l.code}
-                  aria-current={l.code === lang ? 'true' : undefined}
-                  class={`lang-seg flex min-h-11 items-center px-3 py-2 text-sm no-underline transition-colors lg:min-w-11 lg:justify-center lg:p-0 ${
-                    l.code === lang ? 'bg-text text-bg' : 'text-text-muted hover:bg-bg-soft hover:text-text'
-                  }`}
-                >
-                  <span class="flex shrink-0 select-none items-center lg:hidden" set:html={flagSvgs[l.code]} />
-                  <span class="ml-2 font-mono text-xs font-medium lg:ml-0">{l.code.toUpperCase()}</span>
-                  <span class="ml-2 lg:sr-only">{languages[l.code]}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+          ))
+        }
+      </nav>
 
       <!-- Paleta de comandos (Ctrl/Cmd+K) -->
       <button
         type="button"
         data-palette-open
-        class="bar-btn hidden p-2 sm:inline-flex"
+        class="theme-btn hidden sm:grid"
         aria-label={t('palette.open')}
         aria-keyshortcuts="Control+K Meta+K"
       >
-        <Icon name="search" class="h-3.5 w-3.5" />
+        <Icon name="search" class="h-[18px] w-[18px]" />
       </button>
 
       <!-- Tema claro/oscuro: por defecto sigue al sistema; al pulsar se guarda. -->
@@ -153,134 +85,20 @@ const flagSvgs = {
         type="button"
         data-theme-toggle
         aria-pressed="false"
-        class="bar-btn inline-flex p-2"
+        class="theme-btn"
         aria-label={t('theme.toggle')}
         title={t('theme.toggle')}
       >
-        <Icon name="moon" class="theme-icon-moon h-4 w-4" />
-        <Icon name="sun" class="theme-icon-sun h-4 w-4" />
-      </button>
-
-      <!-- Boton menu movil -->
-      <button
-        id="menu-toggle"
-        type="button"
-        class="bar-btn inline-flex lg:hidden"
-        aria-label={t('nav.menu')}
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-      >
-        <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true"
-          ><path fill="currentColor" d="M3 6h18v2H3m0 5h18v-2H3m0 7h18v-2H3Z"></path></svg
-        >
+        <Icon name="moon" class="theme-icon-moon h-[18px] w-[18px]" />
+        <Icon name="sun" class="theme-icon-sun h-[18px] w-[18px]" />
       </button>
     </div>
-  </nav>
-
-  <!-- Menu movil -->
-  <div id="mobile-menu" class="hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-bg-border bg-bg lg:hidden">
-    <nav aria-label={t('nav.mobile')}>
-    <ul class="container-page py-3">
-      {
-        nav.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              class="mobile-link flex min-h-12 items-center border-b border-bg-border px-3 text-base font-semibold text-text no-underline transition-colors hover:bg-bg-soft"
-            >
-              {item.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    </nav>
   </div>
 </header>
 
-<style>
-  /* Misma estetica para el atajo, el tema, el idioma y el menu: cuadro
-     recto de 44 px con borde de 1 px (objetivo tactil >= 44 px siempre). */
-  .bar-btn {
-    align-items: center;
-    justify-content: center;
-    border-radius: 0;
-    min-height: 2.75rem;
-    min-width: 2.75rem;
-    border: 1px solid var(--color-bg-border);
-    background: transparent;
-    color: var(--color-text);
-    transition:
-      border-color 0.15s ease,
-      background-color 0.15s ease;
-  }
-  .bar-btn:hover {
-    border-color: var(--color-text);
-    background: var(--color-bg-soft);
-  }
-</style>
-
 <script>
-  // Menu movil + dropdown de idioma (procesado por Astro -> externo, CSP 'self').
-  function initHeader() {
-    const menuToggle = document.getElementById('menu-toggle');
-    const menu = document.getElementById('mobile-menu');
-    if (menuToggle && menu) {
-      const close = (returnFocus = false) => {
-        menu.classList.add('hidden');
-        menuToggle.setAttribute('aria-expanded', 'false');
-        if (returnFocus) menuToggle.focus();
-      };
-      menuToggle.addEventListener('click', () => {
-        const open = !menu.classList.contains('hidden');
-        if (open) close();
-        else {
-          menu.classList.remove('hidden');
-          menuToggle.setAttribute('aria-expanded', 'true');
-        }
-      });
-      menu.querySelectorAll('.mobile-link').forEach((l) => l.addEventListener('click', () => close()));
-      // Esc cierra el menu y devuelve el foco al boton; el foco que sale del
-      // menu (Tab/Shift+Tab fuera del boton y de los enlaces) tambien lo cierra.
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !menu.classList.contains('hidden')) close(true);
-      });
-      const wrap = menu.parentElement;
-      wrap?.addEventListener('focusout', (e) => {
-        const next = e.relatedTarget as Node | null;
-        if (next && !wrap.contains(next)) close();
-      });
-    }
+  import { initMobileMenu } from '../scripts/mobileMenu';
 
-    const langToggle = document.getElementById('lang-toggle');
-    const langMenu = document.getElementById('lang-menu');
-    if (langToggle && langMenu) {
-      const closeLang = (returnFocus = false) => {
-        langMenu.classList.add('hidden');
-        langToggle.setAttribute('aria-expanded', 'false');
-        if (returnFocus === true) langToggle.focus();
-      };
-      langToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const open = !langMenu.classList.contains('hidden');
-        if (open) closeLang();
-        else {
-          langMenu.classList.remove('hidden');
-          langToggle.setAttribute('aria-expanded', 'true');
-        }
-      });
-      // Cierra al hacer clic fuera o con Escape.
-      document.addEventListener('click', () => closeLang());
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !langMenu.classList.contains('hidden')) closeLang(true);
-      });
-      // Tab fuera del selector lo cierra (si no, queda abierto tapando contenido).
-      langMenu.parentElement?.addEventListener('focusout', (e) => {
-        const next = e.relatedTarget as Node | null;
-        if (next && !langMenu.parentElement!.contains(next)) closeLang();
-      });
-    }
-  }
-  initHeader();
-  document.addEventListener('astro:page-load', initHeader);
+  initMobileMenu();
+  document.addEventListener('astro:page-load', initMobileMenu);
 </script>

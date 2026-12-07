@@ -57,6 +57,11 @@
   --color-on-mark: var(--on-mark);
   --color-ink: var(--ink);
   --color-on-ink: var(--on-ink);
+  --color-on-ink-muted: var(--on-ink-muted);
+  --color-on-ink-soft: var(--on-ink-soft);
+  --color-accent-on-ink: var(--accent-on-ink);
+  --color-ink-line: var(--ink-line);
+  --color-grid-line: var(--grid-line);
   --color-accent-cyan: var(--cyan);
   --color-cyan: var(--cyan);
   --color-violet: var(--violet);
@@ -65,23 +70,39 @@
   --color-oss: var(--oss);
   --color-wip: var(--wip);
   --color-closed: var(--closed);
+
+  /* Escala fluida del rediseno (valores en rediseno.css, cambian en movil):
+     text-hero, text-sec, text-mail, text-num, text-row, text-lead, text-sub,
+     text-quote, text-data. */
+  --text-sec: var(--fs-sec);
+  --text-mail: var(--fs-mail);
+  --text-num: var(--fs-num);
+  --text-row: var(--fs-row);
+  --text-lead: var(--fs-lead);
+  --text-sub: var(--fs-sub);
+  --text-quote: var(--fs-quote);
+  --text-data: var(--fs-data);
 }
 
 @theme {
-  /* Direccion A «Informe»: tinta calida sobre papel, un solo acento ambar
-     (enlaces y foco de lectura). Los fallos usan --color-danger, nunca el
-     acento. Sin sombras ni degradados.
+  /* Rediseno A «Editorial monocromo»: tinta sobre papel gris frio, un solo
+     acento azul (enlaces, foco de lectura, cifras clave). Los fallos usan
+     --color-danger, nunca el acento. Sin sombras ni degradados.
 
      --- Tipografia -----------------------------------------------------
-     Serif de texto (Source Serif 4, solo latin) para titulares y prosa;
-     JetBrains Mono solo para datos. La UI (nav, botones, campos) va en la
-     pila del sistema: Inter se retiro para que las fuentes de la portada no
-     pasen de ~95 KB (serif 51 KB + mono 40 KB). Las pilas "Fallback" son las
-     @font-face de abajo con metricas ajustadas (sin CLS al llegar el woff2). */
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4 Fallback', Georgia, 'Times New Roman', serif;
-  --font-display: 'Source Serif 4 Variable', 'Source Serif 4 Fallback', Georgia, 'Times New Roman', serif;
-  --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, monospace;
+     Archivo variable (ejes peso y anchura, solo latin) para todo: titulares
+     condensados (font-stretch 62-72 %, peso 800) y texto a 100 %. IBM Plex
+     Mono 400 solo para datos. Serif, display y sans apuntan a Archivo para
+     que las clases font-serif/font-display/font-sans existentes sigan
+     funcionando. Fuentes de portada: Archivo 88 KB + Plex Mono 14 KB. */
+  /* Altura de la cabecera fija: 56 px de barra + el aviso de /admin cuando
+     esta visible (Announcement.astro mide --ann-h; 44 px hasta entonces). */
+  --header-h: 56px;
+  --ann-h: 44px;
+  --font-sans: 'Archivo', 'Archivo Fallback', Arial, system-ui, sans-serif;
+  --font-serif: 'Archivo', 'Archivo Fallback', Arial, system-ui, sans-serif;
+  --font-display: 'Archivo', 'Archivo Fallback', Arial, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, Consolas, 'Courier New', monospace;
 
   /* Ancho maximo del contenido (~1152px) -> clase `max-w-content`. */
   --container-content: 72rem;
@@ -112,90 +133,90 @@
   }
 }
 
-/* --- Fallbacks locales con metricas de la fuente real (sin CLS) ---
+/* --- Fallback de Archivo con metricas ajustadas (menos CLS) ---
    size-adjust iguala el ancho medio y ascent/descent-override la altura de
-   linea, asi el texto pintado con la fuente del sistema ocupa lo mismo que
-   cuando llega el woff2 (font-display: swap). Metricas leidas de los propios
-   ficheros con @capsizecss/unpack: Source Serif 4 1036/-335 sobre 1000, ancho
-   medio 0.479 em frente a 0.446 de Georgia; JetBrains Mono 1020/-300 sobre
-   1000 (monoespaciada, ancho 0.602 em frente a 0.600 de Courier New). */
+   linea, asi el texto pintado con Arial ocupa casi lo mismo que cuando llega
+   el woff2 (font-display: swap). Metricas leidas con @capsizecss/unpack de
+   src/assets/fonts/archivo-latin-wdth-normal.woff2 (instancia por defecto):
+   ascent 878, descent -210, lineGap 0 sobre 1000, ancho medio 0.456 em
+   frente a 0.4414 de Arial (904/2048) -> size-adjust 103.31 %. Los titulares
+   condensados (font-stretch < 100 %) no tienen equivalente local: ahi el
+   ajuste solo iguala la altura de linea (ver la cara condensada abajo). */
 @font-face {
-  font-family: 'Source Serif 4 Fallback';
-  src: local('Georgia');
-  size-adjust: 107.45%;
-  ascent-override: 96.42%;
-  descent-override: 31.18%;
+  font-family: 'Archivo Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 103.31%;
+  ascent-override: 84.99%;
+  descent-override: 20.33%;
+  line-gap-override: 0%;
+  font-stretch: 100%;
+}
+/* Mismo nombre para los titulares condensados (font-stretch < 100 %): el
+   navegador elige esta cara segun el ancho pedido. Arial Narrow mide ~82 %
+   de Arial y Archivo a 68 % ~70 %, de ahi el size-adjust. Sin Arial Narrow
+   (Linux/Android) cae a Arial normal, como antes. */
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial Narrow'), local('ArialNarrow'), local('Helvetica Neue Condensed');
+  font-stretch: 50% 85%;
+  size-adjust: 88%;
+  ascent-override: 96.6%;
+  descent-override: 23.9%;
   line-gap-override: 0%;
 }
+/* Plex Mono: Courier New tiene el mismo avance (0.6 em); solo se igualan
+   las alturas de linea. */
 @font-face {
-  font-family: 'JetBrains Mono Fallback';
+  font-family: 'IBM Plex Mono Fallback';
   src: local('Courier New'), local('CourierNewPSMT');
-  size-adjust: 100.33%;
-  ascent-override: 101.66%;
-  descent-override: 29.9%;
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
   line-gap-override: 0%;
 }
 
-/* --- Fuentes self-hosted: SOLO subconjuntos latin (y latin-ext en la mono) ---
-   Declaramos las @font-face a mano para no arrastrar cirilico/griego/vietnamita.
-   El navegador solo descarga el archivo cuyo unicode-range usa la pagina. */
-/* Serif: solo latin (las tildes de ES/CA estan en latin). La cursiva se
-   descarga solo si la pagina pinta texto en cursiva; no se precarga. */
+/* --- Fuentes locales: SOLO subconjunto latin (las tildes de ES/CA y la
+   l·l catalana estan en latin). Viven en src/assets/fonts y Vite las publica
+   con hash en /_astro (cache inmutable); BaseLayout precarga Archivo, que
+   pinta el h1 (LCP). font-stretch declara el rango del eje de anchura: sin
+   el, font-stretch: 68% no usaria la variante condensada. */
 @font-face {
-  font-family: 'Source Serif 4 Variable';
+  font-family: 'Archivo';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 900;
-  src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2')
-    format('woff2-variations');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('../assets/fonts/archivo-latin-wdth-normal.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Source Serif 4 Variable';
-  font-style: italic;
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
   font-display: swap;
-  font-weight: 200 900;
-  src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2')
-    format('woff2-variations');
+  font-weight: 400;
+  src: url('../assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 800;
-  src: url('../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
-    format('woff2-variations');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 800;
-  src: url('../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2')
-    format('woff2-variations');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02ce-02d7, U+02DD-02FF,
-    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+
+:root:has(.ann-band:not(.hidden)) {
+  --header-h: calc(56px + var(--ann-h));
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    /* Cabecera fija (4rem) + 16 px: un salto a #ancla no queda debajo. */
-    scroll-padding-top: calc(4rem + 16px);
+    /* Cabecera fija (--header-h, crece con el aviso) + 24 px: un salto a #ancla no queda debajo. */
+    scroll-padding-top: calc(var(--header-h) + 24px);
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Titulares: serif seminegrita con tracking casi neutro (la serif no
-     necesita apretarse). El mono queda solo para datos (fechas, cifras). */
+  /* Titulares: Archivo seminegrita a anchura normal. El tratamiento gigante
+     y condensado del rediseno es opcional (.display, .sec-title en
+     rediseno.css) para no cambiar de tamano las paginas actuales. El mono
+     queda solo para datos (fechas, cifras). */
   h1,
   h2,
   h3 {
@@ -208,7 +229,7 @@
     letter-spacing: -0.005em;
   }
 
-  /* UI en la pila del sistema: navegacion, botones y campos. */
+  /* Navegacion, botones y campos heredan Archivo (--font-sans). */
   nav,
   button,
   input,
@@ -318,7 +339,7 @@
     @apply mt-3 max-w-[38rem] text-base leading-relaxed text-text-muted;
   }
 
-  /* Botones rectos de 48 px en la pila del sistema. Primario: tinta invertida
+  /* Botones rectos de 48 px en Archivo. Primario: tinta invertida
      (texto --bg sobre --text, >= 16:1). Secundario: borde tinta de 1 px. Al
      pasar, subrayado; el foco es el global (outline tinta de 3 px). */
   .btn-primary {
@@ -394,7 +415,7 @@
   /* Prompt "cargando" a juego con el >_ del logo y las paginas de error, en
      vez de un spinner que podria ser el de cualquier sitio. */
   .status-prompt {
-    @apply flex items-center justify-center font-mono text-sm font-bold leading-none text-accent;
+    @apply flex items-center justify-center font-mono text-sm leading-none text-accent;
   }
   .status-cursor {
     @apply inline-block h-3.5 w-[7px] shrink-0 bg-accent;
@@ -464,7 +485,7 @@
   align-items: center;
   gap: 0.75rem;
   border-bottom: 1px solid var(--color-bg-border);
-  background: linear-gradient(to bottom, var(--color-accent-soft), transparent);
+  background: var(--color-bg-soft);
   padding: 0.75rem 1rem;
 }
 .palette-avatar {
@@ -851,8 +872,7 @@
   /* Reserva de alto: cargando, vacio y error no encogen la seccion. */
   min-height: 12rem;
 }
-.project-filter-btn,
-.cert-filter-btn {
+.project-filter-btn {
   flex-shrink: 0;
   min-height: 2.75rem;
   border-radius: 0.375rem;
@@ -865,35 +885,17 @@
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 }
-.project-filter-btn:hover,
-.cert-filter-btn:hover {
+.project-filter-btn:hover {
   color: var(--color-text);
   border-color: var(--color-text-faint);
 }
 /* Activo: tinta invertida (sin amarillo: --mark es solo relleno puntual). */
-.project-filter-btn.is-active,
-.cert-filter-btn.is-active {
+.project-filter-btn.is-active {
   border-color: var(--color-text);
   background-color: var(--color-text);
   color: var(--color-bg);
 }
-.project-link {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-accent);
-  text-underline-offset: 4px;
-}
-.project-link:hover {
-  color: var(--color-accent-hover);
-  text-decoration: underline;
-}
-.project-link.is-primary {
-  font-weight: 600;
-}
+
 @media (min-width: 768px) {
   .project-card.is-lead {
     grid-column: span 2;
@@ -907,23 +909,6 @@
   }
 }
 
-/* Certificaciones: filas densas. Toda la fila es el enlace de verificacion. */
-.cert-row {
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 0.875rem;
-  min-height: 4rem;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--color-bg-border);
-  color: var(--color-text);
-}
-a.cert-row:hover {
-  background-color: var(--color-bg-soft);
-}
-a.cert-row:hover .cert-name {
-  color: var(--color-accent);
-}
 .cert-year {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -932,33 +917,9 @@ a.cert-row:hover .cert-name {
 }
 
 /* Blog: lista editorial de 3 filas, sin imagenes. */
-.post-row {
-  display: grid;
-  gap: 0.375rem 2rem;
-  min-height: 3.5rem;
-  padding: 1.25rem 0;
-  border-bottom: 1px solid var(--color-bg-border);
-}
-@media (min-width: 640px) {
-  .post-row {
-    /* Misma columna que Experiencia y el indice del blog (11rem + 2rem). */
-    grid-template-columns: 11rem minmax(0, 1fr);
-  }
-}
+
 /* Escalon Title (DESIGN.md): 19px 700. */
-.post-row-title {
-  font-size: 1.1875rem;
-  font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: -0.015em;
-  color: var(--color-text-title);
-}
-a.post-row:hover {
-  background-color: var(--color-bg-soft);
-}
-a.post-row:hover .post-row-title {
-  color: var(--color-accent);
-}
+
 #certs-filter-container {
   scrollbar-width: none;
 }
@@ -1494,14 +1455,12 @@ a.post-row:hover .post-row-title {
   #habilidades {
     padding-block: 2.5rem;
   }
-  #proyectos .section-subtitle,
   #experiencia .section-subtitle,
-  #habilidades .section-subtitle {
+#habilidades .section-subtitle {
     margin-top: 0.25rem;
   }
-  #proyectos > .container-page > div:first-child,
   #experiencia > .container-page > div:first-child,
-  #habilidades > .container-page > div:first-child {
+#habilidades > .container-page > div:first-child {
     margin-bottom: 1.25rem;
   }
   #projects-grid {
@@ -1603,14 +1562,6 @@ a.post-row:hover .post-row-title {
 }
 
 /* T16 */
-/* Certificaciones: titulo a 2 lineas en vez de truncar. */
-.cert-row .cert-name {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
 .skills-ref {
   /* Area tactil >= 44 px sin cambiar la maqueta (enlace dentro de un parrafo). */
   position: relative;
@@ -1648,9 +1599,6 @@ a.post-row:hover .post-row-title {
 
 /* T17 */
 /* Certificaciones: cintillo emisor + ano en una linea, sobre el nombre. */
-.cert-row {
-  grid-template-columns: 3.5rem minmax(0, 1fr);
-}
 .cert-meta {
   display: flex;
   align-items: center;
@@ -1688,6 +1636,13 @@ a.post-row:hover .post-row-title {
 #blog-filters .blog-filter-btn {
   flex: none;
   white-space: nowrap;
+}
+/* En escritorio caben: que envuelvan en vez de quedar cortadas. */
+@media (min-width: 761px) {
+  #blog-filters {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
 }
 
 /* T3 - Secciones de la portada. Bloque sin @layer: gana a las utilidades de
@@ -1750,8 +1705,7 @@ a.post-row:hover .post-row-title {
     padding: 0;
   }
 }
-.project-filter-btn,
-.cert-filter-btn {
+.project-filter-btn {
   border-radius: 0;
 }
 .modal-backdrop > div,
@@ -1781,9 +1735,6 @@ a.post-row:hover .post-row-title {
 }
 .cert-issuer {
   border-radius: 0;
-}
-.cert-row {
-  padding-inline: 0;
 }
 #certs-grid {
   background: transparent;
@@ -1839,16 +1790,11 @@ a.post-row:hover .post-row-title {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  margin-bottom: 1.5rem;
-  font-size: 0.875rem;
+  margin-bottom: 2.5rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--color-text-muted);
-  text-decoration: underline;
-  text-decoration-color: var(--color-bg-border-hover);
-}
-.back-link:hover {
-  color: var(--color-text-title);
-  text-decoration-color: currentColor;
+  text-decoration: none;
 }
 .page-title {
   font-weight: 800;
@@ -2095,8 +2041,7 @@ a.post-row:hover .post-row-title {
 }
 .app-steps {
   display: grid;
-  border-top: 1px solid var(--color-bg-border);
-  border-left: 1px solid var(--color-bg-border);
+  gap: 1.5rem 2.5rem;
 }
 @media (min-width: 640px) {
   .app-steps {
@@ -2104,9 +2049,6 @@ a.post-row:hover .post-row-title {
   }
 }
 .app-steps > li {
-  padding: 1rem 1.25rem 1.25rem;
-  border-right: 1px solid var(--color-bg-border);
-  border-bottom: 1px solid var(--color-bg-border);
   font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--color-text-muted);
@@ -2199,45 +2141,6 @@ a.post-row:hover .post-row-title {
    Hero claro de una columna, cifras en mono, bloque de blog y casos en filas
    de 1 px. Sin color por tipo (solo etiqueta de texto), radio 0, sin sombras.
    Una sola animacion: ninguna. */
-.hero {
-  padding-top: 5.5rem;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid var(--color-bg-border);
-}
-.hero-inner {
-  max-width: 38rem;
-}
-.hero-h1 {
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5vw, 3.75rem);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.015em;
-  color: var(--color-text-title);
-}
-.hero-role {
-  margin-top: 0.5rem;
-  font-size: 1rem;
-  line-height: 1.45;
-  color: var(--color-text-muted);
-}
-.hero-lead {
-  margin-top: 0.75rem;
-  font-size: 1.0625rem;
-  line-height: 1.55;
-  color: var(--color-text);
-}
-.hero-line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-  min-height: 1.5rem;
-  margin-top: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.5rem;
-  color: var(--color-text-muted);
-}
 .hero-status {
   font-weight: 600;
   color: var(--color-text);
@@ -2245,94 +2148,8 @@ a.post-row:hover .post-row-title {
 .hero-status.hidden {
   display: none;
 }
-.hero-ctas {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: 1.25rem;
-}
-@media (min-width: 640px) {
-  .hero-ctas {
-    display: flex;
-    flex-wrap: wrap;
-  }
-}
-.hero-ctas > a {
-  white-space: nowrap;
-}
-.hero-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 1.25rem;
-  margin-top: 0.25rem;
-  font-size: 0.875rem;
-}
-.hero-links a,
-.hero-links button {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  font: inherit;
-}
-.hero-links a:hover,
-.hero-links button:hover {
-  color: var(--color-accent-hover);
-  text-decoration-thickness: 2px;
-}
-.hero-links a:focus-visible,
-.hero-links button:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
 
 /* Cifras: una fila de tres, numero en mono. */
-.figures {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 1.25rem;
-  border-top: 1px solid var(--color-bg-border);
-  border-bottom: 1px solid var(--color-bg-border);
-}
-.figures > li + li {
-  border-left: 1px solid var(--color-bg-border);
-}
-.figure {
-  display: flex;
-  min-height: 2.75rem;
-  flex-direction: column;
-  padding: 0.5rem 0.75rem;
-  color: var(--color-text);
-  text-decoration: none;
-}
-.figures > li:first-child .figure {
-  padding-left: 0;
-}
-.figure:hover .figure-l {
-  text-decoration: underline;
-}
-.figure-n {
-  font-family: var(--font-mono);
-  font-size: 1.375rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  color: var(--color-text-title);
-}
-.figure-l {
-  font-size: 0.75rem;
-  line-height: 1.3;
-  color: var(--color-text-muted);
-}
 
 /* Bloque de blog: «Lo ultimo» y «Para empezar», sin imagenes. */
 .home-sec {
@@ -2441,77 +2258,6 @@ a.post-row:hover .post-row-title {
   white-space: nowrap;
 }
 
-/* Casos: una fila por caso. */
-.case-list {
-  border-top: 1px solid var(--color-text);
-}
-.case-list > li {
-  border-bottom: 1px solid var(--color-bg-border);
-}
-.case-card {
-  padding-block: 1rem;
-  scroll-margin-top: calc(4rem + 16px);
-}
-.case-card:target {
-  background: var(--color-bg-soft);
-  outline: 1px solid var(--color-text);
-  outline-offset: 0.5rem;
-}
-.case-meta {
-  display: flex;
-  gap: 0.75rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted);
-}
-.case-title {
-  margin-top: 0.25rem;
-  font-family: var(--font-display);
-  font-size: 1.1875rem;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.005em;
-  color: var(--color-text-title);
-}
-.case-line {
-  max-width: 38rem;
-  margin-top: 0.25rem;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: var(--color-text-muted);
-}
-.case-label {
-  font-weight: 600;
-  color: var(--color-text);
-}
-.case-src a,
-.case-more a {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  font-size: 0.875rem;
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-.case-src a:hover,
-.case-more a:hover {
-  color: var(--color-accent-hover);
-  text-decoration-thickness: 2px;
-}
-.case-more > summary {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  cursor: pointer;
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-}
-.case-more ul {
-  padding-left: 1rem;
-  list-style: square;
-}
 .case-group {
   margin-top: 2.5rem;
 }
@@ -2522,4 +2268,195 @@ a.post-row:hover .post-row-title {
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--color-text-title);
+}
+
+/* ==========================================================================
+   Rediseno A · paginas interiores (tarea 06): blog, casos, apps, proyectos,
+   errores y legales con el lenguaje de la portada. Titular condensado
+   grande, un solo acento, sin filetes de adorno y mono solo para cifras y
+   fechas. Fuera de @layer a proposito: sustituye reglas T4-T6 de arriba,
+   que tambien estan fuera de capa.
+   ========================================================================== */
+.page-title,
+.post-title,
+.error-page__title,
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 68%;
+  letter-spacing: -0.02em;
+  line-height: 0.86;
+  color: var(--text-title);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.page-title,
+h1.section-title {
+  margin-bottom: 0.25em;
+  font-size: clamp(64px, 9vw, 150px);
+}
+.post-title {
+  margin-bottom: 0.35em;
+  font-size: clamp(44px, 5.6vw, 96px);
+  line-height: 0.9;
+}
+h2.section-title,
+.case-group-title,
+.post-aside-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 70%;
+  letter-spacing: -0.015em;
+  line-height: 0.92;
+  color: var(--text-title);
+  font-size: clamp(40px, 5vw, 80px);
+}
+.post-aside-title {
+  margin-bottom: 1rem;
+  font-size: clamp(32px, 3.4vw, 52px);
+}
+@media (max-width: 760px) {
+  .page-title,
+  h1.section-title {
+    font-size: 15vw;
+  }
+  .post-title {
+    font-size: 11vw;
+  }
+  h2.section-title {
+    font-size: 12vw;
+  }
+}
+.page-lede,
+.post-lead,
+.section-subtitle {
+  max-width: 40rem;
+  font-size: clamp(19px, 1.5vw, 23px);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.back-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Metadatos: sans; solo la fecha y los minutos (cifras) en mono. */
+.blog-entry-meta,
+.post-head-meta,
+.app-meta,
+.doc-meta,
+.error-page__meta,
+.post-tags li,
+.post-toc-title {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+}
+.blog-entry-meta time,
+.post-head-meta time,
+.meta-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.post-head-meta > * + * {
+  margin-left: 1.25rem;
+  padding-left: 0;
+  border-left: 0;
+}
+.post-tags li {
+  border: 0;
+  padding: 0.125rem 0.5rem;
+  background: var(--bg-soft);
+}
+
+/* Sin filetes de adorno: el aire separa. Entre filas, el suave de la portada. */
+.blog-list,
+.post-head,
+.post-toc,
+.post-cover,
+.prose h2,
+.post-related,
+.post-author,
+.post-related ul,
+.post-related li,
+.doc-head,
+.doc-section,
+.error-page__meta {
+  border: 0;
+}
+.post-head {
+  max-width: none;
+  margin-bottom: 3.5rem;
+  padding-bottom: 0;
+}
+.prose h2 {
+  padding-top: 0;
+}
+.post-related,
+.post-author {
+  margin-top: 6rem;
+  padding-top: 0;
+}
+.doc-head {
+  margin-bottom: 3rem;
+  padding-bottom: 0;
+}
+.post-toc-title {
+  padding-top: 0;
+  font-weight: 700;
+  color: var(--text-title);
+}
+.blog-entry {
+  border-bottom: 0;
+  padding-block: 1.75rem;
+}
+.blog-entry + .blog-entry {
+  border-top: 1px solid var(--grid-line);
+}
+.blog-entry:hover {
+  background: none;
+}
+.blog-entry-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 800;
+  font-stretch: 70%;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+}
+.blog-entry-summary {
+  margin-top: 0.75rem;
+  font-size: 1.0625rem;
+}
+.error-page__meta {
+  padding-top: 0;
+}
+/* En .sec-head interiores, cualquier hijo sin columna propia ocupa la fila. */
+.sec-head > :not(.sec-title, .sec-aside) {
+  grid-column: 1 / -1;
+}
+.app-unpublished {
+  font-family: var(--font-sans);
+}
+.case-group {
+  margin-top: 5rem;
+}
+.case-group-title {
+  margin-bottom: 1.5rem;
+}
+/* Errores: el titular no pasa bajo la cabecera fija ni se come la pantalla. */
+.error-page {
+  padding-top: calc(var(--header-h, 64px) + 3rem);
+}
+.error-page__body {
+  max-width: 56rem;
+}
+.error-page__title {
+  margin-bottom: 0.25em;
+  font-size: clamp(56px, 7vw, 116px);
+}
+@media (max-width: 760px) {
+  .error-page__title {
+    font-size: 15vw;
+  }
 }

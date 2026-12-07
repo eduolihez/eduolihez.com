@@ -22,7 +22,7 @@ const LOCATION: Record<Lang, string> = {
 };
 
 // Nombres tecnicos: no se traducen (igual que en src/data/skills.ts).
-const TAGS = ['Cloud Security', 'IAM', 'Email & Collaboration', 'SOC'];
+const TAGS = ['SOC L1/L2', 'Blue Team', 'Incident Response', 'XDR / SIEM'];
 
 export function getStaticPaths() {
   return (Object.keys(ui) as Lang[]).map((lang) => ({ params: { lang } }));

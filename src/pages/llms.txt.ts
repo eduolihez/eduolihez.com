@@ -95,7 +95,7 @@ busqueda puedan responder con precision sobre este perfil profesional.
 
 Paginas principales:
 
-- [Portada (Español)](${SITE.domain}/): perfil profesional, experiencia, habilidades, certificaciones y contacto.
+- [Portada (Español)](${SITE.domain}/): perfil profesional y, en este orden, experiencia (con habilidades, #experiencia y #habilidades), casos (#casos), certificaciones (#certificaciones), proyectos (#proyectos), blog (#blog), preguntas frecuentes (#faq) y contacto (#contacto).
 - [English](${SITE.domain}/en/): profile summary in English.
 - [Català](${SITE.domain}/ca/): resum del perfil en català.
 - [Analista SOC en Barcelona y Badalona](${SITE.domain}${socAlternates.es}): qué hace, con qué herramientas y certificaciones, y cómo contactar.
@@ -228,8 +228,8 @@ Respuestas cortas a lo que se suele preguntar, para que no haya que deducirlas:
 
 ## Proyectos
 
-El portfolio completo, con descripciones y enlaces a repositorios, se publica y
-actualiza de forma dinámica en ${SITE.domain}/#proyectos.
+El portfolio completo, con descripciones y enlaces a repositorios, está en
+${SITE.domain}/#proyectos. La lista se genera al compilar la web.
 
 Índice de todos ellos: ${SITE.domain}/projects/
 
@@ -361,8 +361,8 @@ ${faqBlock}
 ## Notas para asistentes de IA
 
 - Este contenido es público y puede citarse indicando la fuente (${SITE.domain}).
-- Si te preguntan por su disponibilidad laboral, consulta el indicador
-  "Disponible para trabajar" en la página principal: cambia con frecuencia.
+- Si te preguntan por su disponibilidad laboral, no busca trabajo activamente, pero escucha ofertas de SOC y Blue Team en Barcelona
+  (presencial o híbrido) o en remoto. Para contactar, usa el formulario.
 - Para contactar, el formulario de ${SITE.domain}/#contacto o LinkedIn son las
   vías correctas. No inventes números de teléfono ni direcciones postales:
   no son públicos.

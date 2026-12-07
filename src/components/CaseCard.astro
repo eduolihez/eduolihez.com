@@ -1,8 +1,10 @@
 ---
 /**
- * <CaseCard /> - Una fila de caso: tipo (texto en mono, sin color), titulo,
- * alcance y resultado en una linea cada uno, ano si consta y enlace «Fuente»
- * visible a la primera fuente; las demas en un <details> (sin JS).
+ * <CaseCard /> - Un caso como fila tipografica a todo el ancho (.type-row de
+ * rediseno.css, boceto A): numero, titulo grande enlazado a la primera fuente
+ * y tipo/ano en mono; debajo, alcance, resultado y fuentes. Cerrada, se abre
+ * con hover, foco dentro o :target; `open` (insignia) la deja siempre abierta
+ * y en tactil van todas abiertas. Las fuentes extra van en un <details> (sin JS).
  * Ancla: id del caso (#id). Datos: caseRow() de src/lib/casesPage.ts.
  */
 import type { Lang } from '../i18n/ui';
@@ -13,50 +15,143 @@ import { casesCopy } from '../lib/casesPage';
 interface Props {
   row: CaseRow;
   lang: Lang;
+  /** Siempre abierta (caso insignia). */
+  open?: boolean;
 }
-const { row, lang } = Astro.props;
+const { row, lang, open = false } = Astro.props;
 const t = useTranslations(lang);
 const c = casesCopy[lang];
 const [first, ...rest] = row.sources;
-const ext = (href: string) =>
-  href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const isExt = (href: string) => href.startsWith('https://');
+const ext = (href: string) => (isExt(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 ---
 
-<article id={row.id} class="case-card" data-kind={row.kind}>
-  <p class="case-meta">
-    <span>{t(`cases.kind.${row.kind}`)}</span>
-    {row.year && <span class="case-year">{row.year}</span>}
-  </p>
-  <h3 class="case-title">{row.title}</h3>
-  <p class="case-line"><span class="case-label">{c.scope}.</span> {row.scope}</p>
-  <p class="case-line"><span class="case-label">{c.result}.</span> {row.result}</p>
-  {
-    first && (
-      <p class="case-src">
-        <a href={first.href} {...ext(first.href)}>
-          {t('cases.source')}: {first.label}
-          <span class="sr-only"> - {row.title}</span>
-          {first.href.startsWith('https://') && <span class="sr-only"> {t('cases.newTab')}</span>}
-        </a>
-      </p>
-    )
-  }
-  {
-    rest.length > 0 && (
-      <details class="case-more">
-        <summary>{t('cases.more').replace('{n}', String(rest.length))}</summary>
-        <ul>
-          {rest.map((s) => (
-            <li>
-              <a href={s.href} {...ext(s.href)}>
-                {s.label}
+<article id={row.id} class:list={['case-card type-row', { 'type-row--open': open, 'type-row--plain': !open && !first }]} data-kind={row.kind}>
+  <div class="type-row__head">
+    <h3 class="type-row__t">
+      {
+        first ? (
+          <a href={first.href} {...ext(first.href)}>
+            {row.title}
+            {isExt(first.href) && <span class="sr-only"> {t('cases.newTab')}</span>}
+          </a>
+        ) : (
+          row.title
+        )
+      }
+    </h3>
+    <p class="type-row__m">
+      <span>{t(`cases.kind.${row.kind}`)}</span>
+      {row.year && <span class="case-year"> · {row.year}</span>}
+    </p>
+  </div>
+  <div class="type-row__more">
+    <div class="type-row__body case-body">
+      <p class="case-scope"><span class="sr-only">{c.scope}: </span>{row.scope}</p>
+      <p class="case-res"><span class="sr-only">{c.result}: </span>{row.result}</p>
+      <div class="case-links">
+        {
+          first && (
+            <p class="case-src">
+              <a href={first.href} {...ext(first.href)} tabindex="-1">
+                {t('cases.source')}: {first.label}
                 <span class="sr-only"> - {row.title}</span>
-                {s.href.startsWith('https://') && <span class="sr-only"> {t('cases.newTab')}</span>}
+                {isExt(first.href) && <span class="sr-only"> {t('cases.newTab')}</span>}
               </a>
-            </li>
-          ))}
-        </ul>
-      </details>
-    )
-  }
+            </p>
+          )
+        }
+        {
+          rest.length > 0 && (
+            <details class="case-more">
+              <summary>{t('cases.more').replace('{n}', String(rest.length))}</summary>
+              <ul>
+                {rest.map((s) => (
+                  <li>
+                    <a href={s.href} {...ext(s.href)}>
+                      {s.label}
+                      <span class="sr-only"> - {row.title}</span>
+                      {isExt(s.href) && <span class="sr-only"> {t('cases.newTab')}</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )
+        }
+      </div>
+    </div>
+  </div>
 </article>
+
+<style is:global>
+  /* En la capa components (como rediseno.css): el hover de .type-row gana. */
+  @layer components {
+    .case-card {
+      scroll-margin-top: calc(var(--header-h) + 16px);
+    }
+    .case-card:target {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+    .case-body {
+      align-items: start;
+    }
+    .case-scope {
+      grid-column: 1 / 7;
+      padding: 0 10px 22px;
+    }
+    .case-res {
+      grid-column: 7 / 11;
+      padding: 0 10px 22px;
+      font-weight: 600;
+      font-size: 21px;
+      line-height: 1.3;
+    }
+    .case-links {
+      grid-column: 11 / 13;
+      padding: 4px 10px 22px;
+      text-align: right;
+    }
+    .case-links a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .case-links a:hover {
+      text-decoration-thickness: 2px;
+    }
+    .case-src a,
+    .case-more summary {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+    }
+    .case-more summary {
+      cursor: pointer;
+    }
+    .case-more li a {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+    }
+    @media (max-width: 760px) {
+      .case-scope,
+      .case-res,
+      .case-links {
+        grid-column: 1 / -1;
+        padding-inline: 8px;
+      }
+      .case-scope,
+      .case-res {
+        padding-bottom: 12px;
+      }
+      .case-res {
+        font-size: 19px;
+      }
+      .case-links {
+        padding-top: 0;
+        text-align: left;
+      }
+    }
+  }
+</style>

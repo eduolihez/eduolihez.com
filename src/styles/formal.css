@@ -819,25 +819,25 @@
     padding-top: 36px;
   }
 
-  .cols {
+  .sec .cols {
     display: grid;
     gap: 40px 48px;
     max-width: none;
   }
-  .cols--2 {
+  .sec .cols--2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .cols--3 {
+  .sec .cols--3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .cols > .row {
+  .sec .cols > .row {
     border-top: 2px solid var(--text);
     padding-top: 18px;
   }
-  .cols--blog {
+  .sec .cols--blog {
     gap: 28px 40px;
   }
-  .cols--blog + .sec__kicker {
+  .sec .cols--blog + .sec__kicker {
     margin-top: 48px;
   }
 
@@ -961,7 +961,7 @@
     .sec :is(ul, ol).grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .cols--3 {
+    .sec .cols--3 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .sec .card--feat {
@@ -979,8 +979,8 @@
     .job > :not(.row__meta) {
       grid-column: 1;
     }
-    .cols--2,
-    .cols--3,
+    .sec .cols--2,
+    .sec .cols--3,
     .sec :is(ul, ol).grid {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1004,5 +1004,14 @@
     font-weight: 700;
     font-stretch: 100%;
     letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  /* Respaldo de cada grupo de habilidades en su propia linea. */
+  .sec .skills__refs {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--f-small);
   }
 }

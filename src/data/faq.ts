@@ -130,9 +130,9 @@ export const faqItems: FaqItem[] = [
       ca: 'Està disponible per a noves oportunitats laborals?',
     },
     answer: {
-      es: 'No busca trabajo activamente, pero escucha ofertas de SOC y Blue Team en Barcelona (presencial o híbrido) o en remoto. La vía más rápida para contactarle es el formulario de esta web o LinkedIn; suele responder en menos de 48 horas.',
-      en: 'He is not actively job hunting, but he listens to SOC and Blue Team offers in Barcelona (on-site or hybrid) or remote. The fastest way to reach him is the contact form on this site or LinkedIn; he usually replies within 48 hours.',
-      ca: 'No busca feina activament, però escolta ofertes de SOC i Blue Team a Barcelona (presencial o híbrid) o en remot. La via més ràpida per contactar-lo és el formulari del web o LinkedIn; sol respondre en menys de 48 hores.',
+      es: 'No busca trabajo activamente, pero escucha ofertas de SOC y Blue Team en Barcelona (presencial o híbrido) o en remoto. La vía más rápida para contactarle es el formulario de esta web o LinkedIn; suele responder en menos de 24 horas.',
+      en: 'He is not actively job hunting, but he listens to SOC and Blue Team offers in Barcelona (on-site or hybrid) or remote. The fastest way to reach him is the contact form on this site or LinkedIn; he usually replies within 24 hours.',
+      ca: 'No busca feina activament, però escolta ofertes de SOC i Blue Team a Barcelona (presencial o híbrid) o en remot. La via més ràpida per contactar-lo és el formulari del web o LinkedIn; sol respondre en menys de 24 hores.',
     },
   },
   {

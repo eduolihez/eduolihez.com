@@ -1,10 +1,10 @@
 ---
 /**
- * <Footer /> - Pie del rediseno A: marca, contacto, proyectos publicados y una
- * barra final, en la rejilla de 12 con datos en mono. La navegacion por secciones vive en la cabecera y en la paleta
- * (Ctrl/Cmd+K); repetirla aqui solo añadia ruido.
+ * <Footer /> - Pie de la web formal: una linea con nombre y ubicacion a la
+ * izquierda y enlaces a la derecha, y debajo los proyectos publicados.
+ * Estilos en src/styles/formal.css (.site-foot*).
  */
-import { useTranslations, localeBase } from '../i18n/utils';
+import { useTranslations } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { SITE } from '../config';
 import { socAlternates, socProfile } from '../data/soc-profile';
@@ -15,9 +15,6 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-// Los enlaces del pie apuntaban todos a "/", asi que desde /en/ o /ca/
-// devolvian al visitante a la home castellana: se resuelven con localeBase().
-const base = localeBase(lang);
 const year = new Date().getFullYear();
 const aboutPath =
   lang === 'en' ? '/en/about-this-website/' : lang === 'ca' ? '/ca/sobre-aquesta-web/' : '/sobre-esta-web/';
@@ -39,48 +36,37 @@ const projects = [
   { name: 'Zéora', href: '/projects/zeora/' },
   { name: 'Blue Team Hub', href: 'https://eduolihez.github.io/', external: true },
 ];
-
-const social = [
-  { label: 'LinkedIn', href: SITE.social.linkedin, icon: 'linkedin', external: true },
-  { label: 'GitHub', href: SITE.social.github, icon: 'github', external: true },
-];
-const brand = SITE.name.split(' ').slice(0, 2).join(' ');
 ---
 
-<footer class="foot">
-  <div class="foot-main layout-grid">
-    <!-- Marca y contacto -->
-    <div class="foot-id">
-      <a href={base} class="foot-name">{brand}</a>
-      <p class="foot-role">{t('hero.role')}</p>
-      <p class="foot-muted">{t('footer.location')}</p>
-      <a href={`mailto:${SITE.social.email}`} class="foot-link">{SITE.social.email}</a>
-    </div>
+<footer class="site-foot">
+  <div class="site-foot__in">
+    <p>&copy; {year} {SITE.name} · {t('footer.location')}</p>
+    <ul class="site-foot__links">
+      <li><a href="#top">{t('footer.backTop')}</a></li>
+      <li><a href={aboutPath}>{t('footer.aboutSite')}</a></li>
+      <li><a href={socAlternates[lang]}>{socProfile[lang].breadcrumb}</a></li>
+      <li><a href={privacyPaths[lang]}>{privacyMeta.footerLabel[lang]}</a></li>
+      {/* Reabre el aviso de cookies (consent.ts); sin JS lleva a la politica de privacidad. */}
+      <li><a href={`${privacyPaths[lang]}#cookies`}>{t('footer.cookies')}</a></li>
+    </ul>
+  </div>
 
-    <ul class="foot-social" aria-label={t('footer.contact')}>
-      {
-        social.map((s) => (
-          <li>
-            <a href={s.href} target="_blank" rel="noopener noreferrer" class="foot-link">
-              {s.label}
-            </a>
-          </li>
-        ))
-      }
+  <div class="site-foot__in">
+    <ul class="site-foot__links" aria-label={t('footer.contact')}>
+      <li><a href={`mailto:${SITE.social.email}`}>{SITE.social.email}</a></li>
+      <li><a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      <li><a href={SITE.social.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
       {/* El pie abre el selector de idioma del CV (ver CvModal). */}
       <li>
-        <button type="button" data-cv-open aria-haspopup="dialog" aria-controls="cv-modal" class="foot-link">
+        <button type="button" data-cv-open aria-haspopup="dialog" aria-controls="cv-modal" class="site-foot__btn">
           {t('hero.cta.cv')}
         </button>
       </li>
     </ul>
-
     <!-- Proyectos publicados (enlaces estaticos: ver nota de SEO arriba) -->
-    <nav class="foot-projects" aria-label={t('footer.projects')}>
-      <p class="foot-muted">
-        <a href="/projects/" class="foot-link">{t('footer.projects')}</a>
-      </p>
-      <ul>
+    <nav aria-label={t('footer.projects')}>
+      <ul class="site-foot__links">
+        <li><a href="/projects/">{t('footer.projects')}</a>:</li>
         {
           projects.map((p) => (
             <li>
@@ -88,10 +74,8 @@ const brand = SITE.name.split(' ').slice(0, 2).join(' ');
                 href={p.href}
                 target={p.external ? '_blank' : undefined}
                 rel={p.external ? 'noopener noreferrer' : undefined}
-                class="foot-link"
               >
                 {p.name}
-                {p.external && <span aria-hidden="true"> ↗</span>}
               </a>
             </li>
           ))
@@ -99,142 +83,4 @@ const brand = SITE.name.split(' ').slice(0, 2).join(' ');
       </ul>
     </nav>
   </div>
-
-  <!-- Barra final -->
-  <div class="foot-bar layout-grid">
-    <p class="foot-legal">
-      <span>&copy; {year} {SITE.shortName}</span>
-      <a href={aboutPath} class="foot-link">{t('footer.aboutSite')}</a>
-      <a href={socAlternates[lang]} class="foot-link">{socProfile[lang].breadcrumb}</a>
-      <a href={privacyPaths[lang]} class="foot-link">{privacyMeta.footerLabel[lang]}</a>
-      {/* Reabre el aviso de cookies (consent.ts); sin JS lleva a la politica de privacidad. */}
-      <a href={`${privacyPaths[lang]}#cookies`} class="foot-link">{t('footer.cookies')}</a>
-    </p>
-    <p class="foot-tools">
-      <button type="button" data-palette-open class="foot-kbd hidden min-h-11 items-center sm:inline-flex" aria-label={t('palette.open')}>
-        <span aria-hidden="true"><span data-shortcut-mod>Ctrl</span> K</span>
-      </button>
-      <a href="#top" class="foot-link">↑ {t('footer.backTop')}</a>
-    </p>
-  </div>
 </footer>
-
-<style>
-  /* Pie del boceto A: un solo filete suave arriba, rejilla de 12, texto gris. */
-  .foot {
-    margin-top: 120px;
-    border-top: 1px solid var(--grid-line);
-    color: var(--text-muted);
-    font-size: 16px;
-  }
-  .foot-main {
-    padding-block: 48px 32px;
-    row-gap: 24px;
-  }
-  .foot-id {
-    grid-column: 1 / 6;
-    padding-left: 10px;
-    display: grid;
-    gap: 4px;
-    align-content: start;
-  }
-  .foot-name {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-stretch: 85%;
-    font-size: 18px;
-    color: var(--text-title);
-    text-decoration: none;
-  }
-  .foot-role {
-    max-width: 40ch;
-    margin-bottom: 8px;
-    color: var(--text);
-  }
-  .foot-social {
-    grid-column: 6 / 9;
-    padding-inline: 10px;
-  }
-  .foot-projects {
-    grid-column: 9 / 13;
-    padding-inline: 10px;
-  }
-  .foot-projects ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 16px;
-  }
-  .foot-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--text);
-    font: inherit;
-    text-decoration: none;
-    text-underline-offset: 4px;
-    cursor: pointer;
-  }
-  .foot-link:hover {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-  .foot-muted .foot-link,
-  .foot-muted {
-    color: var(--text-muted);
-  }
-  .foot-bar {
-    padding-block: 0 24px;
-    font-size: 14px;
-    align-items: center;
-  }
-  .foot-legal {
-    grid-column: 1 / 10;
-    padding-left: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 20px;
-  }
-  .foot-legal .foot-link,
-  .foot-tools .foot-link {
-    color: var(--text-muted);
-  }
-  .foot-kbd {
-    border: 0;
-    background: none;
-    color: var(--text-muted);
-    font: inherit;
-    cursor: pointer;
-  }
-  .foot-kbd:hover {
-    color: var(--accent);
-  }
-  .foot-tools {
-    grid-column: 10 / 13;
-    padding-right: 10px;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 20px;
-  }
-  @media (max-width: 760px) {
-    .foot {
-      margin-top: 88px;
-    }
-    .foot-id,
-    .foot-social,
-    .foot-projects,
-    .foot-legal,
-    .foot-tools {
-      grid-column: 1 / -1;
-      padding-inline: 8px;
-      justify-content: flex-start;
-    }
-  }
-</style>

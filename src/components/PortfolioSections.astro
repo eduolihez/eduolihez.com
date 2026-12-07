@@ -1,19 +1,18 @@
 ---
 /**
  * <PortfolioSections /> - Ensambla la portada para un idioma. Lo usan las 3
- * paginas (ES/EN/CA). Orden: hero, blog, casos, proyectos, experiencia y
- * certificaciones, habilidades, FAQ y contacto. Los posts se leen una vez y
- * sirven al bloque de blog.
+ * paginas (ES/EN/CA). Orden: hero, experiencia, casos, certificaciones,
+ * proyectos, blog, FAQ y contacto. Habilidades ya no es seccion propia: va
+ * dentro de Experiencia. Los posts se leen una vez y sirven al bloque de blog.
  */
 import type { Lang } from '../i18n/ui';
 import { fetchAllPostSummaries } from '../lib/posts';
 import Hero from './Hero.astro';
-import BlogPreview from './BlogPreview.astro';
-import CasesSection from './home/CasesSection.astro';
-import Projects from './Projects.astro';
 import Experience from './Experience.astro';
+import CasesSection from './home/CasesSection.astro';
 import Certifications from './Certifications.astro';
-import Skills from './Skills.astro';
+import Projects from './Projects.astro';
+import BlogPreview from './BlogPreview.astro';
 import Faq from './Faq.astro';
 import Contact from './Contact.astro';
 
@@ -25,11 +24,10 @@ const posts = await fetchAllPostSummaries(lang);
 ---
 
 <Hero lang={lang} />
-<BlogPreview lang={lang} posts={posts} />
-<CasesSection lang={lang} />
-<Projects lang={lang} />
 <Experience lang={lang} />
+<CasesSection lang={lang} />
 <Certifications lang={lang} />
-<Skills lang={lang} />
+<Projects lang={lang} />
+<BlogPreview lang={lang} posts={posts} />
 <Faq lang={lang} />
 <Contact lang={lang} />

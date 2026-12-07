@@ -1,12 +1,12 @@
 ---
 /**
- * Header - Cabecera fija del rediseno A (56 px): nombre, navegacion numerada
- * por anclas, selector
- * de idioma (ES/EN/CA) y menu movil. El JS va en un script externo procesado
- * por Astro (compatible con la CSP estricta).
+ * Header - Cabecera fija de la web formal (56 px + aviso opcional): marca a
+ * la izquierda, navegacion por anclas en el orden de la portada, selector de
+ * idioma ES/EN/CA, paleta y tema. Por debajo de 1000 px la navegacion pasa a
+ * un <details> (menu movil sin JS). Estilos en src/styles/formal.css.
  */
 import { useTranslations, localeBase } from '../i18n/utils';
-import { languages, type Lang } from '../i18n/ui';
+import type { Lang } from '../i18n/ui';
 import { SITE } from '../config';
 import Announcement from './Announcement.astro';
 import Icon from './Icon.astro';
@@ -17,29 +17,18 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const base = localeBase(lang);
-// Nombre y primer apellido (como el h1 del hero): cabe en 390 px junto a
-// idioma, tema y menu.
+// Nombre y primer apellido: cabe en 390 px junto a menu, idioma y tema.
 const brand = SITE.name.split(' ').slice(0, 2).join(' ');
 
-// Menu movil y paleta: todas las secciones.
-// Mismo orden que la portada; el blog apunta a su bloque (#blog), que enlaza
-// al indice completo.
+// Mismo orden que la portada. FAQ y el resto siguen en la paleta (Ctrl+K).
 const nav = [
-  { href: `${base}#blog`, label: t('nav.blog') },
-  { href: `${base}#casos`, label: t('nav.cases') },
-  { href: `${base}#proyectos`, label: t('nav.projects') },
   { href: `${base}#experiencia`, label: t('nav.experience') },
+  { href: `${base}#casos`, label: t('nav.cases') },
   { href: `${base}#certificaciones`, label: t('nav.certifications') },
-  { href: `${base}#habilidades`, label: t('nav.skills') },
-  { href: `${base}#faq`, label: t('nav.faq') },
+  { href: `${base}#proyectos`, label: t('nav.projects') },
+  { href: `${base}#blog`, label: t('nav.blog') },
   { href: `${base}#contacto`, label: t('nav.contact') },
 ];
-
-// Barra de escritorio: cinco enlaces como maximo (las ocho no caben a 1024
-// ni a 1440). Proyectos, Habilidades y FAQ siguen a un Ctrl+K de distancia
-// (paleta) y en el menu movil. La barra va sin numeros para no saltarselos.
-const DESKTOP_HIDDEN = new Set([`${base}#proyectos`, `${base}#habilidades`, `${base}#faq`]);
-const desktopNav = nav.filter((item) => !DESKTOP_HIDDEN.has(item.href));
 
 // Enlaces de idioma (a la home de cada idioma).
 const langLinks: { code: Lang; href: string }[] = [
@@ -47,76 +36,47 @@ const langLinks: { code: Lang; href: string }[] = [
   { code: 'en', href: '/en/' },
   { code: 'ca', href: '/ca/' },
 ];
-
 ---
 
-<header class="top fixed inset-x-0 top-0 z-50">
+<header class="site-head">
   <!-- Aviso opcional, controlado desde /admin -> Ajustes. Va DENTRO de la
-       cabecera fija: si estuviera fuera, la cabecera lo taparia al estar
-       posicionada sobre el. Cuando no hay aviso, no ocupa nada. -->
+       cabecera fija: fuera, la cabecera lo taparia. Sin aviso no ocupa nada. -->
   <Announcement lang={lang} />
 
-  <nav class="top-bar layout-grid" aria-label={t('nav.main')}>
-    <a href={base} class="top-name" aria-label={`${brand}, ${t('nav.about')}`}>{brand}</a>
+  <div class="site-head__in">
+    <a class="brand" href={base} aria-label={`${brand}, ${t('nav.about')}`}>{brand}</a>
 
-    {/* lg (1024px): por debajo no caben los enlaces + idioma + tema. */}
-    <ul class="top-nav hidden lg:flex">
-      {
-        desktopNav.map((item) => (
-          <li>
-            <a href={item.href}>{item.label}</a>
-          </li>
-        ))
-      }
-    </ul>
+    <nav class="nav nav--desk" aria-label={t('nav.main')}>
+      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+    </nav>
 
-    <div class="top-tools flex items-center">
-      <!-- Selector de idioma: disclosure (boton aria-expanded + lista de enlaces
-           normales) hasta lg; desde lg la misma lista se ve fija como segmentos
-           ES/EN/CA y el boton se oculta. Un solo juego de enlaces hreflang. -->
-      <div class="relative">
-        <button
-          id="lang-toggle"
-          type="button"
-          class="bar-btn inline-flex gap-2 px-2.5 text-sm lg:hidden"
-          aria-expanded="false"
-          aria-controls="lang-menu"
-          aria-label={`${t('nav.language')}: ${lang.toUpperCase()}`}
-        >
-          <span>{lang.toUpperCase()}</span>
-          <svg class="h-3 w-3" viewBox="0 0 24 24" aria-hidden="true"
-            ><path fill="currentColor" d="m7 10 5 5 5-5Z"></path></svg
-          >
-        </button>
-        <ul id="lang-menu" class="lang-list absolute right-0 mt-2 hidden min-w-[10rem] lg:static lg:mt-0 lg:flex lg:min-w-0">
-          {
-            langLinks.map((l) => (
-              <li>
-                <a
-                  href={l.href}
-                  hreflang={l.code}
-                  lang={l.code}
-                  aria-current={l.code === lang ? 'true' : undefined}
-                  class="lang-seg"
-                >
-                  <span class="text-sm">{l.code.toUpperCase()}</span>
-                  <span class="ml-2 lg:sr-only">{languages[l.code]}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+    <div class="site-head__tools">
+      <details class="menu">
+        <summary>{t('nav.menu')}</summary>
+        <nav class="nav nav--mob" aria-label={t('nav.mobile')}>
+          {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+        </nav>
+      </details>
+
+      <nav class="lang" aria-label={t('nav.language')}>
+        {
+          langLinks.map((l) => (
+            <a href={l.href} hreflang={l.code} lang={l.code} aria-current={l.code === lang ? 'true' : undefined}>
+              {l.code.toUpperCase()}
+            </a>
+          ))
+        }
+      </nav>
 
       <!-- Paleta de comandos (Ctrl/Cmd+K) -->
       <button
         type="button"
         data-palette-open
-        class="bar-btn hidden sm:inline-flex"
+        class="theme-btn hidden sm:grid"
         aria-label={t('palette.open')}
         aria-keyshortcuts="Control+K Meta+K"
       >
-        <Icon name="search" class="h-4 w-4" />
+        <Icon name="search" class="h-[18px] w-[18px]" />
       </button>
 
       <!-- Tema claro/oscuro: por defecto sigue al sistema; al pulsar se guarda. -->
@@ -124,244 +84,13 @@ const langLinks: { code: Lang; href: string }[] = [
         type="button"
         data-theme-toggle
         aria-pressed="false"
-        class="bar-btn inline-flex"
+        class="theme-btn"
         aria-label={t('theme.toggle')}
         title={t('theme.toggle')}
       >
-        <Icon name="moon" class="theme-icon-moon h-4 w-4" />
-        <Icon name="sun" class="theme-icon-sun h-4 w-4" />
-      </button>
-
-      <!-- Boton menu movil -->
-      <button
-        id="menu-toggle"
-        type="button"
-        class="bar-btn inline-flex lg:hidden"
-        aria-label={t('nav.menu')}
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-      >
-        <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true"
-          ><path fill="currentColor" d="M3 6h18v2H3m0 5h18v-2H3m0 7h18v-2H3Z"></path></svg
-        >
+        <Icon name="moon" class="theme-icon-moon h-[18px] w-[18px]" />
+        <Icon name="sun" class="theme-icon-sun h-[18px] w-[18px]" />
       </button>
     </div>
-  </nav>
-
-  <!-- Menu movil -->
-  <div id="mobile-menu" class="mobile-menu hidden max-h-[calc(100dvh-3.5rem)] overflow-y-auto lg:hidden">
-    <nav aria-label={t('nav.mobile')}>
-      <ul>
-        {
-          nav.map((item) => (
-            <li>
-              <a href={item.href} class="mobile-link">
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
   </div>
 </header>
-
-<style>
-  /* Cabecera del boceto A: 56 px, filete suave abajo, fondo casi opaco.
-     El scroll-padding-top global (4rem + 16 px) ya cubre esta altura. */
-  .top {
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
-    backdrop-filter: blur(6px);
-    border-bottom: 1px solid var(--grid-line);
-  }
-  .top-bar {
-    align-items: center;
-    height: 56px;
-    font-size: 16px;
-  }
-  .top-name {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    grid-column: 1 / 4;
-    padding-left: 10px;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-stretch: 85%;
-    font-size: 18px;
-    letter-spacing: -0.01em;
-    color: var(--text-title);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .top-nav {
-    grid-column: 4 / 10;
-    gap: 24px;
-  }
-  .top-nav a {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-    min-height: 44px;
-    padding-top: 12px;
-    color: var(--text);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .top-nav a:hover {
-    color: var(--accent);
-  }
-  .top-tools {
-    grid-column: 10 / 13;
-    justify-self: end;
-    gap: 4px;
-    padding-right: 6px;
-  }
-
-  /* Botones cuadrados de 44 px (objetivo tactil), sin marco: el boceto es
-     tipografico; el foco visible lo pone el estilo global. */
-  .bar-btn {
-    align-items: center;
-    justify-content: center;
-    min-height: 2.75rem;
-    min-width: 2.75rem;
-    border: 1px solid transparent;
-    border-radius: 0;
-    background: transparent;
-    color: var(--text);
-  }
-  .bar-btn:hover {
-    border-color: var(--text);
-  }
-
-  .lang-list {
-    background: var(--bg);
-    border: 1px solid var(--text);
-  }
-  .lang-seg {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 12px;
-    color: var(--text-muted);
-    text-decoration: none;
-  }
-  .lang-seg:hover {
-    color: var(--accent);
-  }
-  .lang-seg[aria-current='true'] {
-    background: var(--text);
-    color: var(--bg);
-  }
-
-  .mobile-menu {
-    border-top: 1px solid var(--grid-line);
-    background: var(--bg);
-  }
-  .mobile-menu ul {
-    padding: 8px var(--page-margin) 16px;
-  }
-  .mobile-link {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    min-height: 48px;
-    padding: 12px 8px;
-    color: var(--text);
-    font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 700;
-    font-stretch: 80%;
-    text-decoration: none;
-  }
-  .mobile-link:hover {
-    color: var(--accent);
-  }
-
-  @media (min-width: 1024px) {
-    .lang-list {
-      border: 0;
-      background: transparent;
-    }
-    .lang-seg {
-      justify-content: center;
-      min-width: 44px;
-      padding: 0;
-    }
-  }
-  @media (max-width: 760px) {
-    .top-name {
-      grid-column: 1 / 3;
-      padding-left: 8px;
-    }
-    .top-tools {
-      grid-column: 3 / 5;
-      padding-right: 0;
-    }
-  }
-</style>
-
-<script>
-  // Menu movil + dropdown de idioma (procesado por Astro -> externo, CSP 'self').
-  function initHeader() {
-    const menuToggle = document.getElementById('menu-toggle');
-    const menu = document.getElementById('mobile-menu');
-    if (menuToggle && menu) {
-      const close = (returnFocus = false) => {
-        menu.classList.add('hidden');
-        menuToggle.setAttribute('aria-expanded', 'false');
-        if (returnFocus) menuToggle.focus();
-      };
-      menuToggle.addEventListener('click', () => {
-        const open = !menu.classList.contains('hidden');
-        if (open) close();
-        else {
-          menu.classList.remove('hidden');
-          menuToggle.setAttribute('aria-expanded', 'true');
-        }
-      });
-      menu.querySelectorAll('.mobile-link').forEach((l) => l.addEventListener('click', () => close()));
-      // Esc cierra el menu y devuelve el foco al boton; el foco que sale del
-      // menu (Tab/Shift+Tab fuera del boton y de los enlaces) tambien lo cierra.
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !menu.classList.contains('hidden')) close(true);
-      });
-      const wrap = menu.parentElement;
-      wrap?.addEventListener('focusout', (e) => {
-        const next = e.relatedTarget as Node | null;
-        if (next && !wrap.contains(next)) close();
-      });
-    }
-
-    const langToggle = document.getElementById('lang-toggle');
-    const langMenu = document.getElementById('lang-menu');
-    if (langToggle && langMenu) {
-      const closeLang = (returnFocus = false) => {
-        langMenu.classList.add('hidden');
-        langToggle.setAttribute('aria-expanded', 'false');
-        if (returnFocus === true) langToggle.focus();
-      };
-      langToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const open = !langMenu.classList.contains('hidden');
-        if (open) closeLang();
-        else {
-          langMenu.classList.remove('hidden');
-          langToggle.setAttribute('aria-expanded', 'true');
-        }
-      });
-      // Cierra al hacer clic fuera o con Escape.
-      document.addEventListener('click', () => closeLang());
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !langMenu.classList.contains('hidden')) closeLang(true);
-      });
-      // Tab fuera del selector lo cierra (si no, queda abierto tapando contenido).
-      langMenu.parentElement?.addEventListener('focusout', (e) => {
-        const next = e.relatedTarget as Node | null;
-        if (next && !langMenu.parentElement!.contains(next)) closeLang();
-      });
-    }
-  }
-  initHeader();
-  document.addEventListener('astro:page-load', initHeader);
-</script>

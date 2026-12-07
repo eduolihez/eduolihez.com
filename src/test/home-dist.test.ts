@@ -21,7 +21,7 @@ describeDist('portada de casos (dist)', () => {
   it.each(HOMES)('%s: un solo H1, orden de secciones y sin restos de la tabla', (rel) => {
     const html = readFileSync(distPath(rel), 'utf8');
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-    const order = ['id="perfil"', 'id="blog"', 'id="casos"', 'id="experiencia"', 'id="certificaciones"', 'id="habilidades"', 'id="faq"', 'id="contacto"'];
+    const order = ['id="perfil"', 'id="experiencia"', 'id="casos"', 'id="certificaciones"', 'id="proyectos"', 'id="blog"', 'id="faq"', 'id="contacto"'];
     const pos = order.map((a) => html.indexOf(a));
     for (const p of pos) expect(p).toBeGreaterThan(-1);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
@@ -30,7 +30,7 @@ describeDist('portada de casos (dist)', () => {
 
   it.each(HOMES)('%s: cada caso de portada enlaza a su fuente (max. 5)', (rel) => {
     const html = readFileSync(distPath(rel), 'utf8');
-    const section = html.slice(html.indexOf('id="casos"'), html.indexOf('id="experiencia"'));
+    const section = html.slice(html.indexOf('id="casos"'), html.indexOf('id="certificaciones"'));
     const cards = section.split('<article ').slice(1);
     expect(cards.length).toBe(Math.min(5, featuredCases().length));
     for (const c of cards) expect(c).toMatch(/class="case-src">\s*<a href="[^"]+"/);

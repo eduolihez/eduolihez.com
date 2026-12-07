@@ -909,23 +909,6 @@
   }
 }
 
-/* Certificaciones: filas densas. Toda la fila es el enlace de verificacion. */
-.cert-row {
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 0.875rem;
-  min-height: 4rem;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--color-bg-border);
-  color: var(--color-text);
-}
-a.cert-row:hover {
-  background-color: var(--color-bg-soft);
-}
-a.cert-row:hover .cert-name {
-  color: var(--color-accent);
-}
 .cert-year {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -1579,14 +1562,6 @@ a.cert-row:hover .cert-name {
 }
 
 /* T16 */
-/* Certificaciones: titulo a 2 lineas en vez de truncar. */
-.cert-row .cert-name {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
 .skills-ref {
   /* Area tactil >= 44 px sin cambiar la maqueta (enlace dentro de un parrafo). */
   position: relative;
@@ -1624,9 +1599,6 @@ a.cert-row:hover .cert-name {
 
 /* T17 */
 /* Certificaciones: cintillo emisor + ano en una linea, sobre el nombre. */
-.cert-row {
-  grid-template-columns: 3.5rem minmax(0, 1fr);
-}
 .cert-meta {
   display: flex;
   align-items: center;
@@ -1763,9 +1735,6 @@ a.cert-row:hover .cert-name {
 }
 .cert-issuer {
   border-radius: 0;
-}
-.cert-row {
-  padding-inline: 0;
 }
 #certs-grid {
   background: transparent;

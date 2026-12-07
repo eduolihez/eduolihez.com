@@ -18,7 +18,7 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<div class="skills" id="habilidades" aria-labelledby="habilidades-title">
+<section class="skills" id="habilidades" aria-labelledby="habilidades-title">
   <h3 class="skills__title" id="habilidades-title">{t('skills.title')}</h3>
   <p class="sec__sub">{t('skills.subtitle')}</p>
   <dl class="skills__list">
@@ -44,4 +44,4 @@ const t = useTranslations(lang);
       ))
     }
   </dl>
-</div>
+</section>

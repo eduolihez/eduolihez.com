@@ -164,23 +164,6 @@
   .theme-btn:hover {
     color: var(--accent);
   }
-  .theme-btn .i-sun {
-    display: none;
-  }
-  :root[data-theme='dark'] .theme-btn .i-sun {
-    display: block;
-  }
-  :root[data-theme='dark'] .theme-btn .i-moon {
-    display: none;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) .theme-btn .i-sun {
-      display: block;
-    }
-    :root:not([data-theme='light']) .theme-btn .i-moon {
-      display: none;
-    }
-  }
   .menu {
     display: none;
   }
@@ -917,16 +900,19 @@
   }
 
   /* Certificaciones: tira horizontal */
-  .strip {
-    display: flex;
-    gap: 16px;
+  /* El scroll va en el envoltorio (role=region, enfocable); la lista queda limpia. */
+  .strip-wrap {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     padding-bottom: 16px;
     margin-right: calc(-1 * var(--f-pad));
   }
-  .strip:focus-visible {
+  .strip-wrap:focus-visible {
     outline-offset: 2px;
+  }
+  .strip {
+    display: flex;
+    gap: 16px;
   }
   .sec .card--cert {
     flex: 0 0 min(300px, 78vw);

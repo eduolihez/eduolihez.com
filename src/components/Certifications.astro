@@ -1,13 +1,11 @@
 ---
 /**
  * <Certifications /> - Certificaciones de la portada (#certificaciones):
- * cabecera con el recuento, tira horizontal (ul.strip, con su propio scroll)
- * con las destacadas (las primeras FEATURED del JSON) y, plegado en
- * <details>, el listado completo enlazado a cada credencial: siempre en el
- * HTML estatico (SEO) y sin JS. Debajo, el enlace a Credly.
- *
- * La tira sustituye a la cuadricula que repintaba initCerts()
- * (src/scripts/certifications.ts): ya no se carga aqui.
+ * cabecera con el recuento, tira horizontal (div.strip-wrap, region
+ * enfocable con su propio scroll, que envuelve la lista ul.strip) con las
+ * destacadas (las primeras FEATURED del JSON) y, plegado en <details>, el
+ * listado completo enlazado a cada credencial: siempre en el HTML estatico
+ * (SEO) y sin JS. Debajo, el enlace a Credly.
  */
 import { caseCounts } from '../config';
 import { useTranslations } from '../i18n/utils';
@@ -43,15 +41,17 @@ const newTab = t('cases.newTab');
     featured.length > 0 && (
       <>
         <p class="sec__kicker">{t('certs.top')}</p>
-        <ul class="strip" tabindex="0" role="region" aria-label={t('certs.stripAria')}>
-          {featured.map((c) => (
-            <li class="card card--cert">
-              {c.issuer && <p class="card__kicker">{c.issuer}</p>}
-              <h3 class="card__title">{c.name}</h3>
-              {c.issue_date && <p class="card__meta data">{c.issue_date}</p>}
-            </li>
-          ))}
-        </ul>
+        <div class="strip-wrap" role="region" tabindex="0" aria-label={t('certs.stripAria')}>
+          <ul class="strip">
+            {featured.map((c) => (
+              <li class="card card--cert">
+                {c.issuer && <p class="card__kicker">{c.issuer}</p>}
+                <h3 class="card__title">{c.name}</h3>
+                {c.issue_date && <p class="card__meta data">{c.issue_date}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
       </>
     )
   }

@@ -23,7 +23,8 @@ const httpsRepo = (u: unknown) => {
   const v = safeUrl(u);
   return v && /^https:\/\//i.test(v) ? v : '';
 };
-const FEATURED = 'phishing-triage';
+// Destacado por repositorio (el titulo puede cambiar o traducirse).
+const FEATURED = /\/phishing-triage\/?$/i;
 const items = (await fetchProjectSummaries(lang))
   .filter((p) => p.title && httpsRepo(p.repo_url))
   .map((p) => ({
@@ -32,7 +33,7 @@ const items = (await fetchProjectSummaries(lang))
     tags: (p.stack ?? []).join(' · '),
     repo: httpsRepo(p.repo_url),
   }));
-const feat = items.find((p) => p.title === FEATURED);
+const feat = items.find((p) => FEATURED.test(p.repo));
 const rest = items.filter((p) => p !== feat);
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 ---
@@ -55,10 +56,10 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
             </h3>
             {feat.body && <p class="card__body">{feat.body}</p>}
             {feat.tags && <p class="card__tags">{feat.tags}</p>}
+            {/* Mismo destino que el titulo: fuera del orden de tabulacion y del arbol accesible. */}
             <p class="card__go">
-              <a href={feat.repo} {...ext}>
+              <a href={feat.repo} {...ext} tabindex="-1" aria-hidden="true">
                 {t('projects.go')}
-                <span class="sr-only"> {t('cases.newTab')}</span>
               </a>
             </p>
           </div>

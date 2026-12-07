@@ -39,7 +39,7 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
     </h1>
     <p class="hero__role">{t('hero.role')}</p>
     <div class="hero__cta">
-      <a class="btn btn--primary" href={SITE.cv[lang]} download data-cv-open>{t('hero.cta.cv')}</a>
+      <a class="btn btn--primary" href={SITE.cv[lang]} download data-cv-open aria-haspopup="dialog" aria-controls="cv-modal">{t('hero.cta.cv')}</a>
       <a class="btn btn--secondary" href="#contacto">{t('hero.cta.contact')}</a>
     </div>
     <p class="hero__meta">

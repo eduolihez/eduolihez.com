@@ -32,6 +32,17 @@ describe('initCvModal', () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
+  it('cancels the download of the hero <a download> trigger and opens the dialog', () => {
+    document.body.insertAdjacentHTML(
+      'afterbegin',
+      '<a id="hero-cv" href="/cv/x.pdf" download data-cv-open aria-haspopup="dialog" aria-controls="cv-modal">CV</a>',
+    );
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+    document.getElementById('hero-cv')!.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(modal().hidden).toBe(false);
+  });
+
   it('opens on the custom event the command palette dispatches', () => {
     document.dispatchEvent(new CustomEvent(CV_OPEN_EVENT));
     expect(modal().hidden).toBe(false);

@@ -3,7 +3,8 @@
  * Header - Cabecera fija de la web formal (56 px + aviso opcional): marca a
  * la izquierda, navegacion por anclas en el orden de la portada, selector de
  * idioma ES/EN/CA, paleta y tema. Por debajo de 1000 px la navegacion pasa a
- * un <details> (menu movil sin JS). Estilos en src/styles/formal.css.
+ * un <details> (menu movil: abre sin JS; src/scripts/mobileMenu.ts lo cierra
+ * al elegir enlace, con Esc o al salir el foco). Estilos en src/styles/formal.css.
  */
 import { useTranslations, localeBase } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
@@ -94,3 +95,10 @@ const langLinks: { code: Lang; href: string }[] = [
     </div>
   </div>
 </header>
+
+<script>
+  import { initMobileMenu } from '../scripts/mobileMenu';
+
+  initMobileMenu();
+  document.addEventListener('astro:page-load', initMobileMenu);
+</script>

@@ -26,6 +26,8 @@ describeDist('portada de casos (dist)', () => {
     for (const p of pos) expect(p).toBeGreaterThan(-1);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
     expect(html).not.toMatch(/data-evt-|E-\d\d|fam\x2dmark/);
+    // Un `---` suelto tras el frontmatter de un componente se pinta como texto.
+    expect(html).not.toMatch(/>\s*---\s*</);
   });
 
   it.each(HOMES)('%s: casos de portada = Dagram y Dewi (sin repetir Proyectos), cada uno con su fuente', (rel) => {
@@ -45,15 +47,22 @@ describeDist('portada de casos (dist)', () => {
     const exp = html.slice(html.indexOf('id="experiencia"'), html.indexOf('id="casos"'));
     expect(exp).toContain('class="job"');
     expect(exp).toContain('class="skills" id="habilidades"');
+    // aria-labelledby solo vale en un elemento con rol: <section>, no <div>.
+    expect(exp).toMatch(/<section class="skills" id="habilidades" aria-labelledby="habilidades-title"/);
   });
 
   it.each(HOMES)('%s: certificaciones en tira horizontal accesible', (rel) => {
     const html = readFileSync(distPath(rel), 'utf8');
     const section = html.slice(html.indexOf('id="certificaciones"'), html.indexOf('id="proyectos"'));
+    // role=region y tabindex van en el envoltorio con scroll, no en la lista.
+    const wrap = section.match(/<div class="strip-wrap"[^>]*>/)?.[0] ?? '';
+    expect(wrap).toContain('tabindex="0"');
+    expect(wrap).toContain('role="region"');
+    expect(wrap).toMatch(/aria-label="[^"]+"/);
     const strip = section.match(/<ul class="strip"[^>]*>/)?.[0] ?? '';
-    expect(strip).toContain('tabindex="0"');
-    expect(strip).toContain('role="region"');
-    expect(strip).toMatch(/aria-label="[^"]+"/);
+    expect(strip).not.toBe('');
+    expect(strip).not.toMatch(/\s(role|tabindex)=/);
+    expect(section.indexOf('class="strip-wrap"')).toBeLessThan(section.indexOf('class="strip"'));
     expect(section.match(/<li class="card card--cert"/g)!.length).toBeGreaterThan(0);
     expect(section).toMatch(/<details class="certs-all"/);
     expect(section).toContain('https://www.credly.com/users/eduolihez');
@@ -74,6 +83,11 @@ describeDist('portada de casos (dist)', () => {
     expect(feat).toMatch(/role="img" aria-label="[^"]*14[.,]10 ?%[^"]*22[.,]62 ?%/);
     expect(section.match(/card--feat/g)).toHaveLength(1);
     expect(html.match(/class="fig1"/g)).toHaveLength(1);
+    // Un solo enlace al repo accesible en la destacada; el segundo, oculto.
+    const featLinks = [...feat.matchAll(/<a [^>]*href="https:\/\/github\.com\/eduolihez\/phishing-triage"[^>]*>/g)].map((m) => m[0]);
+    expect(featLinks).toHaveLength(2);
+    expect(featLinks.filter((a) => !/aria-hidden="true"/.test(a))).toHaveLength(1);
+    expect(featLinks.filter((a) => /tabindex="-1"/.test(a))).toHaveLength(1);
   });
 
   it.each(HOMES)('%s: blog en columnas, FAQ compacta y contacto con email gigante', (rel) => {
@@ -89,8 +103,16 @@ describeDist('portada de casos (dist)', () => {
     const contact = html.slice(html.indexOf('id="contacto"'));
     expect(contact).toMatch(/<p class="contact__mail"[^>]*><a href="mailto:[^"]+"[^>]*>[^<]*@<wbr[^>]*>[^<]*<\/a><\/p>/);
     expect(contact).toMatch(/class="contact__alt"/);
-    expect(contact).toMatch(/href="\/cv\/eduardo-olivares-cv-(es|en|ca)\.pdf" download/);
+    const alt = contact.slice(contact.indexOf('class="contact__alt"'), contact.indexOf('</p>', contact.indexOf('class="contact__alt"')));
+    expect(alt).toMatch(/href="\/cv\/eduardo-olivares-cv-(es|en|ca)\.pdf" download/);
+    expect(alt).toMatch(/href="\/eduardo-olivares\.vcf" download/);
     expect(contact).toContain('id="contact-form"');
+    // El summary del formulario plegado no repite el texto del boton de enviar.
+    const summary = contact.match(/<details class="ct-more"[^>]*>\s*<summary[^>]*>([^<]+)<\/summary>/)?.[1]?.trim();
+    const submit = contact.match(/<span id="contact-submit-text"[^>]*>([^<]+)<\/span>/)?.[1]?.trim();
+    expect(summary).toBeTruthy();
+    expect(submit).toBeTruthy();
+    expect(summary).not.toBe(submit);
   });
 
   it.each(HOMES)('%s: conserva #perfil con ajustes, #hero-status y el selector de CV', (rel) => {
@@ -98,6 +120,11 @@ describeDist('portada de casos (dist)', () => {
     expect(html).toMatch(/<section id="perfil"[^>]*data-settings="\/data\/settings\.(es|en|ca)\.json"/);
     expect(html).toContain('id="hero-status"');
     expect(html).toMatch(/data-cv-open[^>]*aria-controls="cv-modal"/);
+    const hero = html.slice(html.indexOf('id="perfil"'), html.indexOf('id="experiencia"'));
+    const cv = hero.match(/<a [^>]*data-cv-open[^>]*>/)?.[0] ?? '';
+    expect(cv).toContain('download');
+    expect(cv).toContain('aria-haspopup="dialog"');
+    expect(cv).toContain('aria-controls="cv-modal"');
   });
 
   it.each([...HOMES, ...INDEXES])('%s: sin style= en linea ni raya en el texto', (rel) => {

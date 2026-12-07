@@ -1,7 +1,9 @@
 ---
 /**
  * <Contact /> - Contacto: texto, email gigante (.contact__mail), enlaces y
- * el formulario (con Turnstile/JS) en un <details> colapsable.
+ * el formulario (con Turnstile/JS) en un <details> colapsable que se abre
+ * solo si la URL apunta al formulario (#contact-form) o si hay que mostrar
+ * un error dentro (src/scripts/contactDetails.ts).
  * - Script PROCESADO (externo, CSP-safe); config via data-* en el formulario.
  * - Envio: /api/contact.php (MySQL + email) con respaldo Formspree.
  * - Honeypot accesible-oculto (B6) + Cloudflare Turnstile OPCIONAL (F9).
@@ -45,11 +47,12 @@ const messages = {
     {t('contact.or')}
     <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a> ·
     <a href={SITE.social.github} target="_blank" rel="noopener noreferrer">GitHub</a> ·
-    <a href={SITE.cv[lang]} download>{t('hero.cta.cv')}</a>
+    <a href={SITE.cv[lang]} download>{t('hero.cta.cv')}</a> ·
+    <a href={SITE.vcard} download>{t('contact.vcard')}</a>
   </p>
 
   <details class="ct-more">
-    <summary>{t('contact.send')}</summary>
+    <summary>{t('contact.writeForm')}</summary>
   <div class="ct-form">
         <form
           id="contact-form"
@@ -159,6 +162,7 @@ const messages = {
   import { getSettings, captchaPending } from '../scripts/shared';
   import { loadTurnstileOnDemand } from '../scripts/turnstile';
   import { applyReason } from '../scripts/contactReason';
+  import { initContactDetails, revealDetails } from '../scripts/contactDetails';
 
   // Turnstile se carga bajo demanda (ver scripts/turnstile.ts). Su dominio ya
   // esta en la CSP de astro.config.mjs (ver CLOUDFLARE.md).
@@ -168,6 +172,7 @@ const messages = {
     const form = document.getElementById('contact-form');
     if (!form || form.dataset.bound) return;
     form.dataset.bound = '1';
+    initContactDetails(form.closest('details'));
     loadTurnstileOnDemand(form, TURNSTILE_SRC);
 
     const apiUrl = form.dataset.api || '';
@@ -181,6 +186,8 @@ const messages = {
       feedback.textContent = text;
       feedback.classList.remove('text-accent', 'text-danger');
       feedback.classList.add(ok ? 'text-accent' : 'text-danger');
+      // Un error dentro del bloque plegado no se veria: se despliega.
+      if (!ok) revealDetails(feedback);
     }
 
     // Validacion inline: el mensaje va junto al campo (#<id>-error, ya

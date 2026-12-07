@@ -24,12 +24,9 @@ const postBase = lang === 'es' ? '/blog/post/' : `/${lang}/blog/post/`;
 const latest = posts[0];
 const guides = startHere(START_HERE[lang], posts, latest?.slug, 3);
 
-
 // Fecha en datos: 23.10.2026 (igual en los tres idiomas), ISO en datetime.
 const iso = (p: PostSummary) => p.published_at.slice(0, 10);
 const shown = (p: PostSummary) => iso(p).split('-').reverse().join('.');
----
-
 ---
 
 {

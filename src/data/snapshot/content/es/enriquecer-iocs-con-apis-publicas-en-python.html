@@ -1,0 +1,16 @@
+<p>Enriquecer un indicador es añadirle contexto: de qué país es una IP, si un dominio es nuevo, si un hash es conocido. Hacerlo a mano para veinte indicadores es perder una hora.</p>
+<h2>Diseño del script</h2>
+<ol>
+<li><strong>Entrada</strong>: una lista de IP, dominios o hashes (solo indicadores, nada de logs con datos personales).</li>
+<li><strong>Consultas</strong> a servicios públicos de reputación con su API, respetando sus límites de uso y condiciones.</li>
+<li><strong>Salida</strong>: una tabla CSV o Markdown lista para pegar en el ticket.</li>
+</ol>
+<h2>Buenas prácticas</h2>
+<ul>
+<li><strong>Claves de API en variables de entorno</strong>, nunca en el código (<a href="/blog/post/secretos-en-repositorios-como-se-filtran-y-como-evitarlo/">secretos en repositorios</a>).</li>
+<li><strong>Caché local</strong> para no repetir consultas ni gastar cuota.</li>
+<li><strong>Control de errores y de límites</strong>: un 429 no debería romper el script entero.</li>
+<li>Revisa los términos: algunos servicios comparten lo que subes. Nunca subas ficheros con información interna.</li>
+</ul>
+<h2>Siguiente paso</h2>
+<p>Integrarlo en el informe semanal (<a href="/blog/post/automatizar-el-informe-semanal-del-soc-con-python/">como hice aquí</a>) o en un SOAR si el volumen crece.</p>

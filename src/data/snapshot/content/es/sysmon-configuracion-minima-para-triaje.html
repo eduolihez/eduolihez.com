@@ -1,0 +1,21 @@
+<p>Los registros nativos de Windows se quedan cortos en cuanto investigas algo serio. Sysmon, de Sysinternals, añade lo que falta: qué proceso lanzó qué, con qué línea de comandos y a dónde se conectó.</p>
+<h2>Los eventos que más uso</h2>
+<table>
+<thead><tr><th>ID</th><th>Qué registra</th><th>Para qué me sirve</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Creación de proceso (con hash y línea de comandos)</td><td>Ver la cadena padre → hijo</td></tr>
+<tr><td>3</td><td>Conexión de red</td><td>Saber a qué IP habló un proceso raro</td></tr>
+<tr><td>11</td><td>Creación de fichero</td><td>Descargas y ficheros que deja un instalador</td></tr>
+<tr><td>22</td><td>Consulta DNS</td><td>Dominios que resuelve un proceso</td></tr>
+</tbody>
+</table>
+<p>Complementan a los <a href="/blog/post/eventos-de-windows-para-triaje-soc-4624-4625-4688/">eventos de Windows que miro primero</a>.</p>
+<h2>Por dónde empezar</h2>
+<ol>
+<li>No escribas la configuración desde cero. Parte de una plantilla pública conocida y mantenida por la comunidad.</li>
+<li>Despliégala en pocos equipos y <strong>mide el volumen</strong> durante una semana.</li>
+<li>Excluye ruido concreto (tu antivirus, tu agente de backup), nunca carpetas enteras como <code>C:\Windows</code>.</li>
+<li>Envía los eventos a tu SIEM; en local se sobrescriben rápido.</li>
+</ol>
+<h2>Un ejemplo de por qué merece la pena</h2>
+<p>Un Word que lanza PowerShell, que a su vez descarga algo: con el evento 1 ves la cadena completa en una sola búsqueda. Sin Sysmon, ves un PowerShell suelto y tienes que adivinar el resto.</p>

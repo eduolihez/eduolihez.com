@@ -1,0 +1,18 @@
+<p>Un laboratorio propio es la mejor respuesta a "¿qué experiencia tienes?" cuando empiezas. No hace falta hardware caro: un portátil con virtualización basta.</p>
+<h2>Qué montar</h2>
+<ul>
+<li><strong>Servidor Wazuh</strong> (SIEM/XDR de código abierto) en una máquina virtual Linux.</li>
+<li><strong>Un cliente Windows</strong> con el agente de Wazuh y <strong>Sysmon</strong> para ver procesos y conexiones.</li>
+<li>Opcional: una VM atacante para generar actividad.</li>
+</ul>
+<h2>Pasos</h2>
+<ol>
+<li>Crea las VM en red aislada (solo interna o NAT, nunca puenteada a la LAN).</li>
+<li>Instala Wazuh siguiendo su guía oficial.</li>
+<li>Instala Sysmon con una configuración conocida y envía sus eventos a Wazuh.</li>
+<li><strong>Genera actividad controlada</strong> (inicio de sesión fallido, ejecución de PowerShell) y búscala. Los <a href="/blog/post/eventos-de-windows-para-triaje-soc-4624-4625-4688/">eventos de Windows para triaje</a> son un buen guion.</li>
+<li><strong>Escribe una regla</strong> y ajústala.</li>
+</ol>
+<h2>Qué enseñar en tu portfolio</h2>
+<p>Capturas, qué detectaste, la regla que escribiste y qué cambiarías. Más en <a href="/blog/post/portfolio-de-analista-soc-junior-que-ensenar/">portfolio de analista SOC junior: qué enseñar y qué no</a>.</p>
+<p>Importante: solo ataques en tu propio laboratorio aislado.</p>

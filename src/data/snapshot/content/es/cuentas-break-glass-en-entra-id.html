@@ -1,0 +1,18 @@
+<p>Una cuenta break-glass (de acceso de emergencia) es la que usas cuando todo lo demás falla: una política de acceso condicional mal puesta, el MFA caído o el único administrador sin acceso.</p>
+<h2>Cómo las monto</h2>
+<ul>
+<li><strong>Al menos dos cuentas</strong>, solo en la nube, con dominio <code>onmicrosoft.com</code> para no depender de la federación.</li>
+<li><strong>Rol de Administrador global</strong> asignado de forma permanente (no elegible), para que no dependa de activar nada.</li>
+<li><strong>Autenticación fuerte distinta de la de los administradores normales</strong>: passkey FIDO2 (lo recomendado) o autenticación por certificado si ya tienes PKI. Las credenciales, en cajas fuertes separadas.</li>
+<li><strong>Excluidas de las políticas de acceso condicional</strong> que podrían bloquearlas, y documentado por qué (<a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">políticas base</a>).</li>
+<li>Sin buzón, sin licencias de usuario y sin uso diario.</li>
+</ul>
+<h2>Cómo las vigilo</h2>
+<ul>
+<li><strong>Alerta inmediata</strong> ante cualquier inicio de sesión con ellas. Nunca deberían usarse sin motivo.</li>
+<li><strong>Validación al menos cada 90 días</strong>, con registro de quién la hizo.</li>
+</ul>
+<h2>El error típico</h2>
+<p>Crearlas y olvidarlas. Una cuenta de emergencia que nadie prueba no funciona cuando la necesitas, y una que nadie vigila es un regalo para el atacante. Encaja con el <a href="/blog/post/minimo-privilegio-en-microsoft-entra-id/">mínimo privilegio en Entra ID</a>.</p>
+<h2>El MFA obligatorio también las alcanza</h2>
+<p>El MFA obligatorio de Azure y Entra se aplica a las cuentas de emergencia: la FAQ de Microsoft dice que no hay excepciones, tampoco por estar excluidas del acceso condicional. Por eso se recomienda una passkey FIDO2 o autenticación por certificado, que cumplen el requisito. Afecta a los portales de administración y, desde la fase 2 (octubre de 2025, gradual), a la CLI, PowerShell y la API para crear, modificar o borrar. Fuente: <a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication">Microsoft Learn</a>.</p>

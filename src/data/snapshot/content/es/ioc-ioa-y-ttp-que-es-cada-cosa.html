@@ -1,0 +1,18 @@
+<p>Son tres formas de describir un ataque, de la más concreta a la más general.</p>
+<table>
+<thead><tr><th></th><th>Qué es</th><th>Ejemplo</th><th>Cuánto dura</th></tr></thead>
+<tbody>
+<tr><td><strong>IOC</strong> (indicador de compromiso)</td><td>Un rastro concreto</td><td>Un hash, una IP, un dominio</td><td>Poco: el atacante lo cambia en minutos</td></tr>
+<tr><td><strong>IOA</strong> (indicador de ataque)</td><td>Un comportamiento en curso</td><td>Un Word que lanza PowerShell y descarga algo</td><td>Más: cambiar de técnica cuesta</td></tr>
+<tr><td><strong>TTP</strong> (tácticas, técnicas y procedimientos)</td><td>El modo de operar de un grupo</td><td>Accede por phishing, persiste con tareas programadas</td><td>Mucho: es su forma de trabajar</td></tr>
+</tbody>
+</table>
+<h2>Cuándo usar cada uno</h2>
+<ul>
+<li><strong>IOC</strong>: para responder rápido a algo conocido (bloquear, buscar si ya estuvo aquí).</li>
+<li><strong>IOA</strong>: para detecciones que aguantan aunque cambie el hash.</li>
+<li><strong>TTP</strong>: para decidir qué detecciones construir. Se describen con <a href="/blog/post/mitre-attack-para-analistas-junior-como-usarlo/">MITRE ATT&amp;CK</a>.</li>
+</ul>
+<h2>Mi regla</h2>
+<p>Un IOC te ayuda con el ataque de hoy. Un buen IOA te ayuda con el de mañana. Si solo tienes listas de IOC, vas siempre detrás del atacante.</p>
+<p>Para vigilar fuentes públicas de vulnerabilidades explotadas sin montar infraestructura: <a href="/blog/post/vigilar-el-catalogo-kev-de-cisa-sin-servidor/">el catálogo KEV de CISA</a>.</p>

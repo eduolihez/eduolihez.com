@@ -1,0 +1,14 @@
+<p>Si tu pyme ya paga Microsoft 365 con Intune, puedes dejar los portátiles en un estado razonable sin ir equipo por equipo.</p>
+<h2>Lo que configuraría primero</h2>
+<ol>
+<li><strong>Cifrado de disco (BitLocker)</strong> con la clave guardada en Entra ID. Un portátil robado deja de ser una brecha.</li>
+<li><strong>Actualizaciones de Windows</strong> con anillos: un grupo piloto y el resto unos días después.</li>
+<li><strong>Defender Antivirus</strong> activo y sin exclusiones heredadas.</li>
+<li><strong>Firewall</strong> activado en todos los perfiles.</li>
+<li><strong>Usuario sin permisos de administrador</strong> en el día a día.</li>
+<li><strong>Directivas de cumplimiento</strong>: equipo sin cifrar o desactualizado = sin acceso a datos, vía <a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">acceso condicional</a>.</li>
+</ol>
+<h2>Las líneas base de seguridad de Intune</h2>
+<p>Microsoft publica líneas base con cientos de ajustes. Están bien como referencia, pero aplícalas primero a un grupo piloto: alguna rompe aplicaciones antiguas.</p>
+<h2>Cómo comprobar que funciona</h2>
+<p>El informe de cumplimiento te dice qué equipos fallan y por qué. Revisarlo una vez al mes es suficiente en una pyme. Es una de las <a href="/blog/post/ciberseguridad-para-pymes-en-barcelona-diez-medidas/">diez medidas para pymes</a>.</p>

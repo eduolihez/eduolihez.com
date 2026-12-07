@@ -1,0 +1,16 @@
+<p>Una passkey es una credencial que vive en tu dispositivo o en una llave de seguridad y no se puede teclear en una web falsa. Por eso resiste al phishing, que es el motivo por el que ya no recomiendo quedarse en SMS (<a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">MFA resistente a phishing</a>).</p>
+<h2>Plan en cuatro pasos</h2>
+<ol>
+<li><strong>Piloto con un grupo pequeño</strong>: tú, IT y dos usuarios de confianza.</li>
+<li><strong>Habilitar el método</strong> en Entra ID (métodos de autenticación) para ese grupo. Elige si aceptas llaves FIDO2, passkeys en el móvil con Microsoft Authenticator, o ambas.</li>
+<li><strong>Registrar y probar</strong> en los equipos reales que usan, incluidos los casos raros (compartidos, sin móvil).</li>
+<li><strong>Ampliar por oleadas</strong> y, cuando haya cobertura, exigirlo con acceso condicional (<a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">las políticas base</a>).</li>
+</ol>
+<h2>Lo que suele fallar</h2>
+<ul>
+<li>No tener <strong>plan de recuperación</strong>: si alguien pierde la llave, ¿cómo vuelve a entrar sin abrir un agujero?</li>
+<li>Cuentas de <strong>administrador</strong> sin llave física de respaldo.</li>
+<li>Dejar el método débil activo para siempre: sin retirarlo, el atacante pide ese.</li>
+</ul>
+<h2>Qué comunicar al usuario</h2>
+<p>Una pantalla de instrucciones y 10 minutos de soporte la primera semana ahorran más tickets que cualquier política.</p>

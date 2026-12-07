@@ -1,0 +1,17 @@
+<p>Cazar no es lanzar consultas al azar. Es partir de una hipótesis ("si alguien hiciera X, lo veríamos en Y") y comprobarla. Si aún no te manejas con KQL, empieza por las <a href="/blog/post/kql-para-analistas-soc-consultas-base-defender/">consultas base en Defender</a>.</p>
+<h2>Cinco hipótesis para tu primera semana</h2>
+<ol>
+<li><strong>Office lanza intérpretes.</strong> Word o Excel como padre de <code>powershell.exe</code>, <code>cmd.exe</code> o <code>wscript.exe</code>. Tabla: <code>DeviceProcessEvents</code>.</li>
+<li><strong>Inicios de sesión imposibles.</strong> El mismo usuario desde dos países en poco tiempo. Tabla: registros de inicio de sesión de Entra ID.</li>
+<li><strong>Reglas de buzón nuevas</strong> que reenvían fuera o borran. Encaja con el patrón del <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">BEC</a>.</li>
+<li><strong>Herramientas de acceso remoto</strong> que nadie ha aprobado instaladas en equipos de usuario.</li>
+<li><strong>PowerShell codificado</strong> (<code>-enc</code>, <code>-EncodedCommand</code>) fuera de los scripts conocidos.</li>
+</ol>
+<h2>Cómo trabajo cada una</h2>
+<ul>
+<li>Escribo la hipótesis en una frase.</li>
+<li>Lanzo la consulta sobre 7 o 30 días.</li>
+<li>Reviso lo que sale y separo lo legítimo con su motivo.</li>
+<li>Si encuentro algo útil, lo convierto en regla de detección.</li>
+<li>Si no encuentro nada, también lo apunto: es cobertura comprobada.</li>
+</ul>

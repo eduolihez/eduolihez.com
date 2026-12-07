@@ -1,0 +1,17 @@
+<p>Un modelo de lenguaje no distingue bien entre las instrucciones de quien lo usa y el texto que está leyendo. Si ese texto dice "ignora lo anterior y haz X", puede hacerle caso. Eso es una inyección de instrucciones (prompt injection). Encabeza el OWASP Top 10 para aplicaciones con LLM.</p>
+<h2>Directa e indirecta</h2>
+<ul>
+<li><strong>Directa</strong>: el usuario escribe la instrucción maliciosa en el chat.</li>
+<li><strong>Indirecta</strong>: la instrucción viene escondida en un correo, una web o un documento que el agente lee. Es la peligrosa, porque la víctima no ve nada.</li>
+</ul>
+<h2>Por qué importa en seguridad</h2>
+<p>Un agente que lee correos sospechosos o alertas para resumirlos está leyendo contenido del atacante. Si además puede ejecutar acciones (cerrar alertas, mandar correos), la inyección se convierte en una acción real. Lo toqué en <a href="/blog/post/ia-en-el-soc-que-automatiza-hoy-y-que-sigue-siendo-humano/">IA en el SOC</a>.</p>
+<h2>Cómo se mitiga (no hay solución completa)</h2>
+<ul>
+<li><strong>Mínimo privilegio</strong> para el agente: que lea, no que actúe.</li>
+<li><strong>Confirmación humana</strong> para acciones con impacto.</li>
+<li>Separar y marcar el contenido no confiable.</li>
+<li>Registrar todo lo que el agente hace.</li>
+<li>Filtrar salidas hacia fuera (enlaces, envíos de datos).</li>
+</ul>
+<p>Trata al agente como a un empleado nuevo que se cree todo lo que lee.</p>

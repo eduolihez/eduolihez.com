@@ -1,0 +1,19 @@
+<p>Antes de abrir nada, una regla: no hagas clic en el enlace ni descargues el adjunto para "ver qué es". El análisis se hace sin tocar.</p>
+<h2>1. El remitente</h2>
+<p>Compara el nombre visible con la dirección real. Fíjate en dominios casi iguales (<code>rnicrosoft</code> con "rn", un guion de más, otra terminación).</p>
+<h2>2. Las cabeceras</h2>
+<p>Pide "ver original" o "mostrar cabeceras". Mira:</p>
+<ul>
+<li><strong>Authentication-Results</strong>: busca <code>spf</code>, <code>dkim</code> y <code>dmarc</code>. Un fallo no prueba fraude, pero un fallo en un correo que dice venir de tu banco es una alarma. Cómo funcionan estos tres, en <a href="/blog/post/spf-dkim-dmarc-de-p-none-a-p-reject/">SPF, DKIM y DMARC</a>.</li>
+<li><strong>Return-Path y From</strong>: si no coinciden, pregúntate por qué.</li>
+<li><strong>Received</strong>: de abajo arriba, la ruta real del correo y su primera IP.</li>
+</ul>
+<h2>3. Los enlaces</h2>
+<p>Pasa el ratón sin hacer clic y compara el destino con el texto. Desconfía de acortadores y de dominios recién creados.</p>
+<h2>4. El adjunto</h2>
+<p>Tipos de riesgo: ofimática con macros, <code>.iso</code>, <code>.html</code>, <code>.lnk</code>, comprimidos con contraseña. Calcula su hash y consúltalo en un servicio público; no subas documentos con datos de clientes.</p>
+<h2>5. Decide y actúa</h2>
+<ul>
+<li>Si es malicioso: borra de todos los buzones afectados, bloquea el dominio y la IP y avisa a quien lo recibió.</li>
+<li>Si alguien ya hizo clic: <a href="/blog/post/he-hecho-clic-en-un-phishing-que-hacer-ahora/">He hecho clic en un phishing</a>.</li>
+</ul>

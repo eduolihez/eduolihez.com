@@ -1,0 +1,20 @@
+<p>Los permisos se acumulan. Alguien cambia de puesto, entra un proveedor para un proyecto, se crea un grupo "temporal". Un año después nadie sabe por qué siguen ahí. Es el problema que conté en <a href="/blog/post/joiner-mover-leaver-cuentas-huerfanas/">cuentas huérfanas y joiner-mover-leaver</a>.</p>
+<h2>Qué son</h2>
+<p>Las revisiones de acceso de Entra ID piden a una persona (el responsable del grupo, el jefe del usuario o el propio usuario) que confirme si cada acceso sigue haciendo falta. Lo que no se confirma, se puede retirar automáticamente.</p>
+<h2>Qué se puede revisar</h2>
+<p>Grupos de seguridad y de Microsoft 365, aplicaciones empresariales, roles de Entra y de recursos de Azure (desde PIM) y paquetes de acceso. Los invitados no tienen un tipo de revisión aparte: se revisan como miembros de grupos o aplicaciones.</p>
+<h2>Qué revisaría cada trimestre</h2>
+<ol>
+<li><strong>Roles de administrador</strong>, empezando por los más privilegiados.</li>
+<li><strong>Invitados</strong> (cuentas externas) en los grupos y equipos de Teams.</li>
+<li><strong>Grupos con acceso a datos sensibles.</strong></li>
+<li><strong>Aplicaciones</strong> con permisos amplios.</li>
+</ol>
+<h2>Cómo que no se convierta en "aprobar todo"</h2>
+<ul>
+<li>Revisores que conozcan el contexto, no un administrador que no sabe quién es quién.</li>
+<li>Pocas decisiones por revisor.</li>
+<li>Retirada automática si no hay respuesta.</li>
+</ul>
+<p>Si no tienes la licencia, hazlo a mano con un informe exportado; <a href="/blog/post/auditar-permisos-de-microsoft-365-en-una-tarde/">así audito los permisos de M365 en una tarde</a>.</p>
+<p>Licencia: las revisiones de acceso requieren Microsoft Entra ID Governance o Entra Suite; algunas capacidades están disponibles con P2. Mira la <a href="https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview">página oficial</a> para tu caso.</p>

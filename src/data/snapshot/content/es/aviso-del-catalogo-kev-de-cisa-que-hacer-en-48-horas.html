@@ -1,0 +1,21 @@
+<p>El catálogo KEV (Known Exploited Vulnerabilities) de CISA lista vulnerabilidades que ya se están explotando. Si una afecta a algo tuyo, no es un parche más. Yo lo vigilo de forma automática: <a href="/blog/post/vigilar-el-catalogo-kev-de-cisa-sin-servidor/">así lo monté sin servidor</a>.</p>
+<h2>Horas 0-4: ¿me afecta?</h2>
+<ul>
+<li>Busca el producto y la versión en tu inventario.</li>
+<li>¿Está expuesto a Internet? Eso cambia la urgencia.</li>
+<li>Lee el aviso del fabricante: a veces hace falta una configuración concreta.</li>
+</ul>
+<h2>Horas 4-24: mitigar</h2>
+<ul>
+<li><strong>Parchea</strong> si hay parche y puedes.</li>
+<li>Si no, aplica la <strong>mitigación</strong> del fabricante, restringe el acceso o apaga el servicio expuesto.</li>
+<li>Avisa a quien tenga que aprobar un corte.</li>
+</ul>
+<h2>Horas 24-48: comprobar que no llegaste tarde</h2>
+<ul>
+<li>Busca indicios de explotación previa en los logs (el aviso suele traer indicadores).</li>
+<li>Si hay rastro, pasa a modo incidente.</li>
+<li>Documenta qué hiciste y cuándo.</li>
+</ul>
+<h2>Por qué no esperar al ciclo mensual</h2>
+<p>Porque en estas, el atacante ya tiene el exploit. Cómo encaja con el resto de prioridades: <a href="/blog/post/priorizar-cves-sin-fiarse-solo-del-cvss/">priorizar CVEs</a>.</p>

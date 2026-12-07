@@ -1,0 +1,36 @@
+<p>Un SIEM es el sitio donde acaban los registros de tu empresa para poder buscarlos, cruzarlos y recibir un aviso cuando algo no cuadra. Eso es todo. Lo que lo complica es el ruido que lo rodea.</p>
+<h2>Qué hace, en concreto</h2>
+<p>Imagina que un usuario inicia sesión desde Badalona a las 9:00 y desde otro país a las 9:10. Por separado, cada registro es normal. Juntos, huelen mal. Un SIEM junta los logs de Entra ID, del firewall, de los servidores y del correo, y te permite ver esa pareja de eventos o te avisa solo.</p>
+<p>Tres funciones, ninguna más:</p>
+<ul>
+<li><strong>Recoger</strong> logs de muchas fuentes en un solo sitio.</li>
+<li><strong>Buscar</strong> sobre ellos cuando investigas.</li>
+<li><strong>Alertar</strong> con reglas de detección (y revisarlas, que es la parte que casi nadie hace).</li>
+</ul>
+<h2>SIEM, EDR y XDR no son lo mismo</h2>
+<p>El EDR mira lo que pasa dentro de un equipo. El SIEM mira lo que pasa entre sistemas. El XDR intenta unir varias capas de un mismo fabricante. Los comparo con más calma en <a href="/blog/post/xdr-vs-siem-vs-edr-diferencias-en-un-soc/">XDR, SIEM y EDR: en qué se diferencian en un SOC real</a>.</p>
+<h2>¿Lo necesita una pyme?</h2>
+<p>Depende de lo que tengas que demostrar y de quién lo va a mirar. Un SIEM sin nadie que lea las alertas es un coste mensual que no protege nada.</p>
+<table>
+<thead><tr><th>Situación</th><th>Lo razonable</th></tr></thead>
+<tbody>
+<tr><td>Menos de 20 equipos, todo en Microsoft 365</td><td>Los logs y alertas de Defender y Entra ya incluidos. Un SIEM aparte aún no</td></tr>
+<tr><td>Varios servidores, firewall y sedes</td><td>Un SIEM ligero o gestionado empieza a tener sentido</td></tr>
+<tr><td>NIS2 o un cliente te exige trazabilidad</td><td>Retención de logs y alguien que responda, con SIEM o sin él</td></tr>
+</tbody>
+</table>
+<h2>Cómo elegir (cinco preguntas)</h2>
+<ol>
+<li><strong>¿Quién lo vigila?</strong> Si nadie, contrata un servicio gestionado antes que una licencia.</li>
+<li><strong>¿Qué fuentes tienes?</strong> Que tenga conectores para lo que usas de verdad, no los 300 de la brochure.</li>
+<li><strong>¿Cómo cobra?</strong> Muchos cobran por volumen de datos ingeridos. Calcula tu GB al día antes de firmar.</li>
+<li><strong>¿Cuánto tiempo guarda los logs?</strong> Para investigar un incidente descubierto tarde necesitas meses, no días.</li>
+<li><strong>¿Puedes escribir tus propias reglas?</strong> Las predefinidas dan falsos positivos; ajustarlas es parte del trabajo.</li>
+</ol>
+<h2>Opciones habituales</h2>
+<ul>
+<li><strong>Microsoft Sentinel</strong>: encaja si ya vives en Microsoft 365 y Azure. Se consulta con KQL; tengo una <a href="/blog/post/kql-para-analistas-soc-consultas-base-defender/">guía de consultas base</a>.</li>
+<li><strong>Wazuh</strong>: de código abierto, bueno para aprender y para pymes con alguien técnico. Lo montas tú y lo mantienes tú.</li>
+<li><strong>Servicio gestionado (MDR/SOC como servicio)</strong>: pagas porque otro lo mire. Suele ser lo más sensato para una pyme sin equipo de seguridad.</li>
+</ul>
+<p>Mi consejo: empieza con lo que ya pagas, activa el registro de auditoría y decide quién lee las alertas. El SIEM viene después.</p>

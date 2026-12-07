@@ -1,0 +1,18 @@
+<p>Un falso positivo es una alerta que salta sin que haya ataque. El problema no es uno, es que sean el 80 % de tu cola: acabas ignorando la que importa.</p>
+<h2>Por qué ocurren</h2>
+<ul>
+<li>Reglas genéricas que no conocen tu entorno (un admin que viaja, un script de backup, un escáner propio).</li>
+<li>Umbrales puestos a ojo y nunca revisados.</li>
+<li>Alertas duplicadas: varias herramientas avisando de lo mismo.</li>
+</ul>
+<h2>Qué hago, en orden</h2>
+<ol>
+<li><strong>Mide antes de tocar.</strong> Cuenta qué reglas generan más alertas y cuántas acaban cerradas como "no malicioso". Con diez reglas suele estar el grueso.</li>
+<li><strong>Documenta el motivo del cierre.</strong> "FP: tarea programada del backup" vale oro dentro de tres meses.</li>
+<li><strong>Excluye con precisión, no con brocha.</strong> Excluir un usuario, un host y una ruta concretos es una excepción. Excluir una carpeta entera es un agujero.</li>
+<li><strong>Añade contexto a la regla</strong>, no solo excepciones: exigir dos señales juntas en lugar de una suele bajar el ruido a la mitad sin perder cobertura.</li>
+<li><strong>Revisa las excepciones</strong> cada trimestre. Lo que era legítimo puede dejar de serlo.</li>
+</ol>
+<h2>Cuidado con el otro error</h2>
+<p>Bajar ruido a ciegas crea falsos negativos, que son peores. Si dudas, deja la alerta y baja su prioridad en lugar de apagarla. Y prueba la regla con un caso real antes de cerrarla.</p>
+<p>Para saber en qué orden mirar lo que queda, mira <a href="/blog/post/triaje-de-alertas-en-un-soc-en-que-orden-mirar/">Triaje de alertas en un SOC</a>.</p>

@@ -1,0 +1,20 @@
+<p>Cuando alguien ya está dentro, intenta saltar a otros equipos. En Windows ese salto deja rastro si sabes qué mirar. Esto amplía lo que conté en <a href="/blog/post/eventos-de-windows-para-triaje-soc-4624-4625-4688/">eventos de Windows para triaje</a>.</p>
+<h2>Los eventos</h2>
+<table>
+<thead><tr><th>ID</th><th>Qué significa</th><th>Por qué interesa</th></tr></thead>
+<tbody>
+<tr><td>4624 tipo 3 / tipo 10</td><td>Inicio de sesión por red / por RDP</td><td>Quién entra en un equipo desde otro</td></tr>
+<tr><td>4648</td><td>Inicio de sesión con credenciales explícitas</td><td>Alguien usa otras credenciales (runas, herramientas remotas)</td></tr>
+<tr><td>4672</td><td>Privilegios especiales asignados al iniciar sesión</td><td>Sesión de administrador</td></tr>
+<tr><td>5140</td><td>Acceso a un recurso compartido</td><td>Acceso a <code>ADMIN$</code> o <code>C$</code></td></tr>
+</tbody>
+</table>
+<h2>El patrón sospechoso</h2>
+<p>Una cuenta de administrador (4672) que inicia sesión por red (4624 tipo 3) en varios equipos en pocos minutos y accede a <code>ADMIN$</code> (5140). Si además esa cuenta no suele moverse así, tienes un caso.</p>
+<h2>Qué hace falta para verlo</h2>
+<ul>
+<li>Auditoría de recursos compartidos activada (5140 no viene siempre encendido).</li>
+<li>Logs centralizados: el atacante borra los locales.</li>
+<li>Una línea base de qué cuentas administran qué equipos.</li>
+</ul>
+<p>Para endurecer el dominio y que este salto cueste más: <a href="/blog/post/active-directory-los-primeros-diez-cambios-en-cualquier-dominio-nuevo/">los primeros diez cambios en Active Directory</a>.</p>

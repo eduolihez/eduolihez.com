@@ -1,0 +1,41 @@
+<p>Si sospechas que alguien ha entrado en una cuenta de Microsoft 365, el orden importa. Este es el que sigo, de lo urgente a lo que se queda pendiente.</p>
+<h2>1. Contener (primeros 15 minutos)</h2>
+<ul>
+<li><strong>Bloquea el inicio de sesión</strong> de la cuenta (en el centro de administración de Entra: usuario, estado de la cuenta, desmarcar «Cuenta habilitada») y avisa al usuario por otro canal, por teléfono y no por correo.</li>
+<li><strong>Revoca las sesiones activas</strong> (botón <em>Revoke sessions</em> en el usuario, o <code>Revoke-MgUserSignInSession</code> con Microsoft Graph PowerShell). Los tokens de acceso duran una hora por defecto: tras revocar, no pueden renovarse, pero algunas apps siguen con el token hasta que caduque.</li>
+<li><strong>Restablece la contraseña.</strong> Por sí sola no echa a quien ya tiene sesión, y Microsoft la propone como plan B si no puedes deshabilitar la cuenta. En cuentas sincronizadas con Active Directory, restablécela dos veces.</li>
+<li>Revisa los <strong>métodos de MFA</strong> registrados: el atacante suele añadir el suyo.</li>
+</ul>
+<p>Es el mismo orden que sigue la <a href="https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account">guía de Microsoft para una cuenta de correo comprometida</a>.</p>
+<h2>2. Buscar lo que dejó puesto</h2>
+<p>Lo que más se olvida es la persistencia. Mira:</p>
+<ul>
+<li><strong>Reglas de bandeja de entrada</strong> que reenvían o borran correo (clásico del BEC). Detalle en <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">Business Email Compromise: las señales en Microsoft 365</a>.</li>
+<li><strong>Reenvío externo</strong> configurado a nivel de buzón (<code>Get-Mailbox</code>, campos <code>ForwardingSmtpAddress</code> y <code>ForwardingAddress</code>) y reglas ocultas (<code>Get-InboxRule -IncludeHidden</code>).</li>
+<li><strong>Aplicaciones con consentimiento</strong> concedido por el usuario.</li>
+<li><strong>Dispositivos registrados</strong> y métodos de autenticación nuevos.</li>
+<li>Cambios de permisos o delegaciones sobre otros buzones.</li>
+</ul>
+<h2>3. Medir el alcance</h2>
+<p>Revisa los registros de inicio de sesión de Entra y la auditoría de Microsoft Purview (solución Audit) de los últimos días. Antes, comprueba que la auditoría está activada. La retención por defecto de Audit (Standard) es de 180 días. Preguntas a responder:</p>
+<ul>
+<li>¿Desde qué IP y país entraron, y cuándo fue el primer acceso?</li>
+<li>¿Qué correos leyeron o enviaron?</li>
+<li>¿Hubo acceso a SharePoint o OneDrive?</li>
+<li>¿Se usó la cuenta para mandar phishing a otros?</li>
+</ul>
+<p>Para cruzarlo en Defender tienes consultas de partida en <a href="/blog/post/kql-para-analistas-soc-consultas-base-defender/">KQL para analistas SOC</a>.</p>
+<h2>4. Erradicar y recuperar</h2>
+<ul>
+<li>Elimina reglas, reenvíos, apps y métodos de MFA que no sean del usuario.</li>
+<li>Pasa la cuenta a <strong>MFA resistente a phishing</strong> si es posible (<a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">por qué el SMS ya no basta</a>).</li>
+<li>Si hubo fraude, avisa a banco y a los destinatarios afectados.</li>
+</ul>
+<h2>5. Notificar y documentar</h2>
+<p>Si hubo datos personales en juego, mira el plazo de notificación a la AEPD (72 horas desde que lo sabes). Anota qué pasó, a qué hora y qué hiciste; lo vas a necesitar. Para un tono de aviso al cliente, sobrio: qué pasó, qué se hizo, qué tiene que hacer.</p>
+<h2>6. Que no se repita</h2>
+<ul>
+<li>Acceso condicional con políticas base: <a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">las que activaría primero</a>.</li>
+<li>Alertas sobre reglas de reenvío y sesiones desde ubicaciones nuevas.</li>
+<li>Formación corta tras el incidente, mientras está fresco.</li>
+</ul>

@@ -1,0 +1,20 @@
+<p>MITRE ATT&amp;CK es un catálogo público de cómo actúan los atacantes, ordenado por objetivos (tácticas) y por métodos concretos (técnicas). No es una checklist que haya que "cumplir": es un lenguaje común.</p>
+<h2>Cómo está organizado</h2>
+<ul>
+<li><strong>Tácticas</strong>: el para qué (acceso inicial, persistencia, movimiento lateral, exfiltración…).</li>
+<li><strong>Técnicas y subtécnicas</strong>: el cómo (por ejemplo, phishing con adjunto malicioso). Cada una tiene identificador tipo <code>T1566</code>.</li>
+<li><strong>Detección y mitigación</strong> para cada técnica.</li>
+</ul>
+<h2>Tres usos que sí te sirven en el día a día</h2>
+<ol>
+<li><strong>Etiquetar alertas e incidentes.</strong> Si dices "T1110, fuerza bruta", cualquier analista sabe de qué hablas.</li>
+<li><strong>Ver qué detectas y qué no.</strong> Marca en un mapa las técnicas cubiertas por tus reglas; los huecos son tu lista de trabajo.</li>
+<li><strong>Preparar hipótesis de caza.</strong> Eliges una técnica, miras sus datos necesarios y escribes la consulta. Ejemplos en <a href="/blog/post/kql-para-analistas-soc-consultas-base-defender/">KQL para analistas SOC</a>.</li>
+</ol>
+<h2>Errores típicos</h2>
+<ul>
+<li>Querer cubrir todas las técnicas. Cubre las que usan los atacantes que de verdad te afectan.</li>
+<li>Confundir "tengo una regla" con "detecto la técnica". Una variante nueva puede esquivarla.</li>
+<li>Usarlo como examen. Es una referencia, no una nota.</li>
+</ul>
+<p>Si estás empezando, abre la matriz Enterprise, elige las 5 técnicas de acceso inicial más relevantes para una pyme y busca qué logs necesitarías para verlas.</p>

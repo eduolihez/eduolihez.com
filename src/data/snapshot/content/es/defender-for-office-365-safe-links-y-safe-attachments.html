@@ -1,0 +1,15 @@
+<p>Si tienes Defender for Office 365 (Plan 1 o superior; el Plan 1 viene en Microsoft 365 Business Premium), tienes dos protecciones que mucha gente deja a medias. Sin esa licencia solo cuentas con la protección básica integrada:</p>
+<ul>
+<li><strong>Safe Links</strong> comprueba los enlaces en el momento del clic, no solo cuando llega el correo.</li>
+<li><strong>Safe Attachments</strong> abre los adjuntos en un entorno aislado antes de entregarlos.</li>
+</ul>
+<h2>Mi configuración base</h2>
+<ol>
+<li><strong>Empieza por las directivas de seguridad preestablecidas</strong> (Estándar o Estricta). Son plantillas con los ajustes que recomienda Microsoft, las mantiene el servicio y casi ninguno se puede cambiar. Estricta es más agresiva. Es la forma más rápida de no dejar huecos.</li>
+<li>Aplica Safe Links también a <strong>Teams y a las apps de Office</strong>, no solo al correo.</li>
+<li><strong>No permitas</strong> que el usuario continúe hacia la URL original si se bloquea.</li>
+<li>En Safe Attachments, la acción de bloquear para lo malicioso.</li>
+<li>Revisa las <strong>excepciones</strong>: un dominio "de confianza" excluido es la puerta que usará el atacante.</li>
+</ol>
+<h2>Lo que no hace</h2>
+<p>No sustituye a <a href="/blog/post/spf-dkim-dmarc-de-p-none-a-p-reject/">SPF, DKIM y DMARC</a> ni a enseñar a la gente a desconfiar. Y no detecta el fraude sin enlace ni adjunto, como el <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">BEC</a>.</p>

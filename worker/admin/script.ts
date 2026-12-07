@@ -29,7 +29,7 @@ export const ADMIN_JS = `(function () {
 'use strict';
 var d = document, root = d.documentElement, body = d.body;
 var KEY = 'admin-atajos';
-var GO = { r: '/admin', p: '/admin/apps', m: '/admin/mensajes', a: '/admin/auditoria' };
+var GO = { r: '/admin', p: '/admin/apps', m: '/admin/mensajes', c: '/admin/certificaciones', a: '/admin/auditoria' };
 var SEQ_MS = 1000;
 var open = null, opener = null, gAt = 0;
 var q = d.getElementById('cmd-q');

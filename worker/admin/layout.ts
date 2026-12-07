@@ -11,7 +11,7 @@ import { themeControl } from './theme';
 export const CSP =
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
-export type Section = 'resumen' | 'proyectos' | 'mensajes' | 'auditoria';
+export type Section = 'resumen' | 'proyectos' | 'mensajes' | 'certificaciones' | 'auditoria';
 export interface PageOpts {
   status?: number;
   /** Seccion activa (barra de tareas e icono de la ventana). */
@@ -46,6 +46,7 @@ const NAV: { id: Section; href: string; label: string; keys: string }[] = [
   { id: 'resumen', href: '/admin', label: 'Resumen', keys: 'g r' },
   { id: 'proyectos', href: '/admin/apps', label: 'Proyectos', keys: 'g p' },
   { id: 'mensajes', href: '/admin/mensajes', label: 'Mensajes', keys: 'g m' },
+  { id: 'certificaciones', href: '/admin/certificaciones', label: 'Certificaciones', keys: 'g c' },
   { id: 'auditoria', href: '/admin/auditoria', label: 'Auditoría', keys: 'g a' },
 ];
 
@@ -58,6 +59,7 @@ const ICON_PATHS: Record<IconName, string> = {
   resumen: '<path d="M3.5 20.5h17"/><path d="M6.5 17V11M11 17V6M15.5 17v-4M20 17V8.5"/>',
   proyectos: '<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
   mensajes: '<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 6.5l8 6.5 8-6.5"/>',
+  certificaciones: '<circle cx="12" cy="9.5" r="5.5"/><path d="M8.8 14l-1.3 6.5 4.5-2.5 4.5 2.5-1.3-6.5"/>',
   auditoria: '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 11.5h6M9.5 14.5h6M9.5 17.5h4"/>',
   inicio: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
   error: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2v.01"/>',
@@ -113,7 +115,7 @@ function taskbar(active?: Section, email?: string, inbox?: number | null): strin
 const DIALOGS = `<div class="overlay" id="cmd" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="cmd-t">
 <p class="dlg-title" id="cmd-t">Ir a</p>
 <label class="sr-only" for="cmd-q">Buscar destino</label><input id="cmd-q" type="search" autocomplete="off" placeholder="Buscar destino" aria-controls="cmd-list">
-<ul class="cmd-list" id="cmd-list"><li><a href="/admin">Resumen <kbd>g r</kbd></a></li><li><a href="/admin/apps">Proyectos <kbd>g p</kbd></a></li><li><a href="/admin/mensajes">Mensajes <kbd>g m</kbd></a></li><li><a href="/admin/auditoria">Auditoría <kbd>g a</kbd></a></li><li><a href="/admin/mensajes.csv" download>Exportar buzón (CSV)</a></li></ul>
+<ul class="cmd-list" id="cmd-list"><li><a href="/admin">Resumen <kbd>g r</kbd></a></li><li><a href="/admin/apps">Proyectos <kbd>g p</kbd></a></li><li><a href="/admin/mensajes">Mensajes <kbd>g m</kbd></a></li><li><a href="/admin/certificaciones">Certificaciones <kbd>g c</kbd></a></li><li><a href="/admin/auditoria">Auditoría <kbd>g a</kbd></a></li><li><a href="/admin/mensajes.csv" download>Exportar buzón (CSV)</a></li></ul>
 <p class="muted" id="cmd-empty" hidden>Ningún destino coincide.</p>
 <button type="button" class="button-ghost" data-close>Cerrar</button></div></div>
 <div class="overlay" id="keys" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="keys-t">

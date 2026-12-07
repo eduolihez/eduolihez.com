@@ -24,6 +24,9 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   'message.archive': 'Mensaje archivado',
   'message.delete': 'Mensaje borrado',
   'message.export': 'Buzón exportado',
+  'cert.pin': 'Certificación fijada',
+  'cert.unpin': 'Certificación soltada',
+  'cert.reorder': 'Certificación reordenada',
 };
 
 const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
@@ -46,6 +49,10 @@ export function auditDetail(action: string, json: string | null): string {
     if (action === 'app.delete' && events !== null) return esc(`${plural(events, 'evento borrado', 'eventos borrados')}`);
     const rows = num(d.rows);
     if (action === 'message.export' && rows !== null) return esc(`${plural(rows, 'mensaje', 'mensajes')} en CSV${typeof d.estado === 'string' && d.estado !== 'entrada' ? ` · estado ${d.estado}` : ''}${d.destacados ? ' · destacados' : ''}`);
+    if (action.startsWith('cert.') && typeof d.cert === 'string') {
+      const dir = num(d.dir);
+      return esc(`${d.cert}${action === 'cert.reorder' && dir !== null ? (dir < 0 ? ' · subida' : ' · bajada') : ''}`);
+    }
     const id = num(d.id);
     if (action.startsWith('message.') && id !== null) {
       const ref = `Mensaje n.º ${id}`;

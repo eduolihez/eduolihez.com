@@ -18,6 +18,9 @@ export const AUDIT_ACTIONS = [
   'message.archive',
   'message.delete',
   'message.export',
+  'cert.pin',
+  'cert.unpin',
+  'cert.reorder',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export const isAuditAction = (v: string | null): v is AuditAction => (AUDIT_ACTIONS as readonly string[]).includes(v ?? '');

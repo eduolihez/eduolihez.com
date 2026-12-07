@@ -1090,8 +1090,8 @@
     flex: none;
     min-width: 100%;
     gap: 16px;
-    padding: 16px 8px;
-    animation: skillband-scroll 70s linear infinite;
+    padding: 16px 0;
+    animation: skillband-scroll 150s linear infinite;
   }
   .skillband__view:hover .skillband__track,
   .skillband:has(.skillchip:focus-visible) .skillband__track,
@@ -1117,7 +1117,7 @@
     background: var(--bg);
   }
   .skillchip:hover,
-  .skillchip[aria-expanded='true'] {
+  .skillchip.is-open {
     border-color: var(--accent);
   }
   .skillchip__name {
@@ -1131,9 +1131,54 @@
     line-height: 1.45;
   }
   .skillchip__n {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin-top: auto;
     padding-top: 8px;
     color: var(--accent);
+  }
+  /* Indica que la tarjeta se abre: + cerrada, − abierta. */
+  .skillchip__n::after {
+    content: '+';
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    font-family: var(--font-sans, inherit);
+    font-size: 20px;
+    line-height: 1;
+    border: 1px solid currentColor;
+  }
+  .skillchip.is-open .skillchip__n::after {
+    content: '−';
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+  .skillband__hint--touch {
+    display: none;
+  }
+  /* Tactil: sin cursor, la pista cambia y el banner se puede deslizar a mano
+     (el desplazamiento se suma a la animacion; al tocar se para). */
+  @media (hover: none) {
+    .skillband__hint--hover {
+      display: none;
+    }
+    .skillband__hint--touch {
+      display: inline;
+    }
+    .skillband__view {
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .skillband__view::-webkit-scrollbar {
+      display: none;
+    }
+    .skillband__view:active .skillband__track {
+      animation-play-state: paused;
+    }
   }
   .skillpanel {
     display: none;

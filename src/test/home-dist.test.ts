@@ -80,7 +80,10 @@ describeDist('portada de casos (dist)', () => {
     expect(sk).toMatch(/class="skillband__track skillband__track--clone"[^>]*aria-hidden="true"/);
     const panels = sk.match(/<section class="skillpanel"/g)!.length;
     expect(panels).toBeGreaterThanOrEqual(5);
-    expect(sk.match(/<a class="skillchip" href="#skill-\d+" data-skill/g)!.length).toBe(panels * 2);
+    // 2 pistas x 2 vueltas; solo una tarjeta por grupo es accesible (aria-controls, sin tabindex=-1).
+    expect(sk.match(/<a class="skillchip" href="#skill-\d+"/g)!.length).toBe(panels * 4);
+    expect(sk.match(/<a class="skillchip"[^>]*aria-controls=/g)!.length).toBe(panels);
+    expect(sk).toContain('class="skillband__hint--touch"');
     // Banner a sangre: el CSS lo saca de la columna y main recorta el sobrante.
     expect(html).toMatch(/\.skillband__view\{[^}]*width:100vw/);
     expect(html).toMatch(/main:has\(\.skillband\)\{overflow-x:clip\}/);

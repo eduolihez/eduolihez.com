@@ -20,7 +20,9 @@ export function initSkillsBand(): void {
   const { signal } = bound;
 
   const panels = [...root.querySelectorAll<HTMLElement>('.skillpanel')];
-  const chips = [...band.querySelectorAll<HTMLElement>('.skillband__track:not(.skillband__track--clone) [data-skill]')];
+  // Las tarjetas accesibles (las que tienen aria-controls); las copias del bucle solo se pintan.
+  const chips = [...band.querySelectorAll<HTMLElement>('[data-skill][aria-controls]')];
+  const allChips = [...band.querySelectorAll<HTMLElement>('[data-skill]')];
   const toggle = band.querySelector<HTMLButtonElement>('[data-toggle]');
   const pauseLabel = toggle?.textContent?.trim() ?? '';
   let open: string | null = null;
@@ -28,6 +30,7 @@ export function initSkillsBand(): void {
   function sync(): void {
     panels.forEach((p) => p.classList.toggle('is-open', p.id === open));
     chips.forEach((c) => c.setAttribute('aria-expanded', String(`skill-${c.dataset.skill}` === open)));
+    allChips.forEach((c) => c.classList.toggle('is-open', `skill-${c.dataset.skill}` === open));
     band!.toggleAttribute('data-open', open !== null);
   }
 

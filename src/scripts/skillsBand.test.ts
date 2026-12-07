@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { initSkillsBand } from './skillsBand';
 
 const chip = (n: number, clone = false) =>
-  `<li><a class="skillchip" href="#skill-${n}" data-skill="${n}" ${clone ? 'tabindex="-1"' : 'aria-expanded="false"'}>g${n}</a></li>`;
+  `<li><a class="skillchip" href="#skill-${n}" data-skill="${n}" ${clone ? 'tabindex="-1"' : `aria-controls="skill-${n}" aria-expanded="false"`}>g${n}</a></li>`;
 
 beforeEach(() => {
   document.body.innerHTML = `
@@ -28,8 +28,11 @@ describe('initSkillsBand', () => {
     expect(ev.defaultPrevented).toBe(true);
     expect(q('#skill-1').classList.contains('is-open')).toBe(true);
     expect(q('#skill-0').classList.contains('is-open')).toBe(false);
-    expect(q('.skillband__track:not(.skillband__track--clone) [data-skill="1"]').getAttribute('aria-expanded')).toBe('true');
+    expect(q('[data-skill="1"][aria-controls]').getAttribute('aria-expanded')).toBe('true');
     expect(q('[data-skillband]').hasAttribute('data-open')).toBe(true);
+    // Todas las copias del grupo se marcan abiertas; las de los otros no.
+    expect(document.querySelectorAll('[data-skill="1"].is-open').length).toBe(2);
+    expect(document.querySelectorAll('[data-skill="0"].is-open').length).toBe(0);
   });
   it('also opens from the cloned chips and closes when clicked again', () => {
     click(q('.skillband__track--clone [data-skill="0"]'));
@@ -42,7 +45,7 @@ describe('initSkillsBand', () => {
     click(q('[data-skill="0"]'));
     click(q('[data-close]'));
     expect(q('#skill-0').classList.contains('is-open')).toBe(false);
-    expect(document.activeElement).toBe(q('.skillband__track:not(.skillband__track--clone) [data-skill="0"]'));
+    expect(document.activeElement).toBe(q('[data-skill="0"][aria-controls]'));
   });
   it('closes with Escape', () => {
     click(q('[data-skill="1"]'));

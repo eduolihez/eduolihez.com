@@ -27,7 +27,7 @@ resultado, y cada afirmación enlaza a su fuente. Sirve también de demostració
 hardening y desarrollo web seguro. Los detalles técnicos están en
 [eduolihez.com/sobre-esta-web](https://eduolihez.com/sobre-esta-web/).
 
-| | |
+| Ficha | Detalle |
 |---|---|
 | **Web** | [eduolihez.com](https://eduolihez.com) |
 | **Stack** | Astro 7 · TypeScript · Tailwind 4 |

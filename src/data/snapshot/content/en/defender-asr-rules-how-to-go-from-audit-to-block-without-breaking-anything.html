@@ -1,0 +1,50 @@
+<p>Microsoft Defender for Endpoint attack surface reduction (ASR) rules can be turned on without breaking anyone's work if you start in audit mode, review what they would have blocked, and only then switch to block or warn. That is the sequence Microsoft recommends. When someone skips it, I see it in triage: tickets pile up from users who can't open a macro, and someone disables a rule in a hurry. I checked the facts in this article against Microsoft Learn on December 8, 2026.</p>
+
+<h2>What modes each rule has</h2>
+<p>In Intune, each ASR rule accepts the values Not configured, Disabled, Block, Audit and Warn. Audit logs what the rule would have blocked, without blocking anything. Warn shows the user a message, and they can bypass the block for 24 hours. Warn requires Windows 10 version 1809 or later, and the documentation says some rules don't support it, for example the one that protects LSA subsystem credentials.</p>
+<p>Microsoft recommends starting most rules in audit. Rules in the standard protection group can go to block or warn sooner, but check their reference page before you decide.</p>
+
+<h2>Where to see what happens in audit</h2>
+<p>Audit events show up in three places, and each gives you different detail.</p>
+<ul>
+<li>ASR rules report in the Defender portal: under Reports, Endpoints, Attack surface reduction (also at <code>security.microsoft.com/asr</code>). It has tabs for detections, configuration and exclusions. In Configuration you can see the state of each rule on each device.</li>
+<li>Advanced hunting: the events live in the <code>DeviceEvents</code> table. Audit events have an <code>ActionType</code> that starts with <code>Asr</code> and ends with <code>Audited</code>, for example <code>AsrOfficeChildProcessAudited</code>. According to the documentation, querying ASR in hunting requires Defender for Endpoint Plan 2, so check it against your license.</li>
+<li>Event Viewer on the device itself: Applications and Services Logs, Microsoft, Windows, Windows Defender, Operational. Event 1122 is a rule triggered in audit mode and 1121 in block mode. 1129 is a user bypass in warn mode and 5007 is a configuration change. If you don't have hunting, Windows Event Forwarding lets you centralize them.</li>
+</ul>
+
+<h2>A query to get started</h2>
+<p>This query summarizes which audit rules fire most and from which processes. After 30 days of audit, the baseline period Microsoft's guidance suggests, a clear pattern usually shows up.</p>
+<pre><code>DeviceEvents
+| where Timestamp &gt; ago(30d)
+| where ActionType startswith "Asr" and ActionType endswith "Audited"
+| summarize Eventos = count(), Equipos = dcount(DeviceName)
+    by ActionType, InitiatingProcessFileName, FileName
+| order by Eventos desc</code></pre>
+<p>These events are limited to unique processes per hour, and the timestamp is the first time it was seen in that hour. Use the query to spot patterns, not to count exact executions.</p>
+
+<h2>How to read the results</h2>
+<p>The list usually mixes two things. Some of it is legitimate activity from a specific application, like an accounting Excel macro that launches a child process. The rest is odd cases that show up on a single device. Before you create an exclusion, ask yourself three questions:</p>
+<ol>
+<li>How many devices and users generate it? A pattern in one department is usually a workflow. A pattern on a single device deserves a look at where the file came from.</li>
+<li>Which process starts the action, and where does it run from? A path in <code>Downloads</code> or <code>AppData</code> is not treated the same as an installed program.</li>
+<li>Is there an alternative to the exclusion? Sometimes it's better to change the workflow (sign the macro, move the tool) than to open a hole.</li>
+</ol>
+<p>You can add exclusions from the ASR report itself or from the policy. Make them per rule and as narrow as possible. According to the documented behavior of exclusions, a general folder exclusion overrides the protection of every rule that applies to it, and it is hard to review later.</p>
+
+<h2>Move to warn or block in batches</h2>
+<p>Don't switch all the rules on the same day. A reasonable order:</p>
+<ul>
+<li>Pick a small pilot group with users from different profiles, including an admin machine.</li>
+<li>Move first the rules that produced zero or almost zero events in audit.</li>
+<li>Leave for later the ones that touch Office, scripts and credentials, which generate the most noise.</li>
+<li>For the rules that support warn, use it with non-technical users. They see a message, and you can measure how many bypass it.</li>
+</ul>
+<p>After each change, go back to the query above with the block action name (for example <code>AsrOfficeChildProcessBlocked</code>) and review the affected devices for a week.</p>
+
+<h2>What to check tomorrow</h2>
+<ol>
+<li>Open the ASR report in the Defender portal and check in the Configuration tab how many devices have each rule in Audit, Block or not configured.</li>
+<li>Run the query above and note the three rules with the most events.</li>
+<li>Pick a rule with few events and move it to block in an Intune pilot group.</li>
+</ol>
+<p>Official documentation: <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-overview" rel="noopener" target="_blank">ASR rules overview</a>, <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-report" rel="noopener" target="_blank">ASR rules report</a> and <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-windows-events" rel="noopener" target="_blank">ASR events in Windows Event Viewer</a>.</p>

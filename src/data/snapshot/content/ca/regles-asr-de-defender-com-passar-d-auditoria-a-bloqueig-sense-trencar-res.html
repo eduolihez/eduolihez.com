@@ -1,0 +1,50 @@
+<p>Les regles de reducció de superfície d'atac (ASR) de Microsoft Defender for Endpoint es poden activar sense trencar la feina de ningú si passes primer pel mode auditoria, revises què hauria bloquejat i només llavors canvies a bloqueig o avís. Aquesta és la seqüència que recomana Microsoft. Quan algú se la salta, ho noto al triatge: arriben tiquets d'usuaris que no poden obrir una macro i algú desactiva una regla a corre-cuita. Vaig comprovar les dades d'aquest article a la documentació de Microsoft Learn el 8 de desembre de 2026.</p>
+
+<h2>Quins modes té cada regla</h2>
+<p>A Intune, cada regla ASR admet els valors No configurat, Desactivat, Bloquejar, Auditar i Avisar. Auditar registra el que la regla hauria bloquejat, sense bloquejar res. Avisar mostra un missatge a l'usuari, que pot saltar-se el bloqueig durant 24 hores. Avisar requereix Windows 10 versió 1809 o posterior, i la documentació indica que algunes regles no l'admeten, per exemple la que protegeix les credencials del subsistema LSA.</p>
+<p>Microsoft recomana començar la majoria de regles en auditoria. Les del grup de protecció estàndard poden anar abans a bloqueig o avís, però mira la pàgina de referència abans de decidir.</p>
+
+<h2>On veure què passa en auditoria</h2>
+<p>Hi ha tres llocs on mirar-ho, i cadascun et dona una cosa diferent.</p>
+<ul>
+<li>Informe de regles ASR al portal de Defender: a Informes, Endpoints, Reducció de superfície d'atac (també a <code>security.microsoft.com/asr</code>). Té pestanyes de deteccions, configuració i excepcions. A Configuració veus en quin estat és cada regla a cada equip.</li>
+<li>Advanced hunting: els esdeveniments viuen a la taula <code>DeviceEvents</code>. Els d'auditoria tenen un <code>ActionType</code> que comença per <code>Asr</code> i acaba en <code>Audited</code>, per exemple <code>AsrOfficeChildProcessAudited</code>. Segons la documentació, la consulta d'ASR a hunting requereix Defender for Endpoint Plan 2, així que comprova-ho amb la teva llicència.</li>
+<li>Visor d'esdeveniments de l'equip: registre Aplicacions i serveis, Microsoft, Windows, Windows Defender, Operational. L'esdeveniment 1122 és una regla disparada en mode auditoria i l'1121 en mode bloqueig. L'1129 correspon a un desbloqueig en mode avís i el 5007 a un canvi de configuració. Amb Windows Event Forwarding els pots centralitzar si no tens hunting.</li>
+</ul>
+
+<h2>Una consulta per començar</h2>
+<p>Aquesta consulta resumeix quines regles en auditoria salten més i des de quins processos. Després de 30 dies d'auditoria, el marge que suggereix la guia de Microsoft com a línia base, ja sol haver-hi un patró clar.</p>
+<pre><code>DeviceEvents
+| where Timestamp &gt; ago(30d)
+| where ActionType startswith "Asr" and ActionType endswith "Audited"
+| summarize Eventos = count(), Equipos = dcount(DeviceName)
+    by ActionType, InitiatingProcessFileName, FileName
+| order by Eventos desc</code></pre>
+<p>Aquests esdeveniments es limiten a processos únics per hora, i el timestamp és el de la primera vegada que es va veure en aquella hora. Fes-la servir per detectar patrons; no compta execucions exactes.</p>
+
+<h2>Com llegir els resultats</h2>
+<p>La llista acostuma a barrejar dues coses. Una part és activitat legítima d'una aplicació concreta, com una macro d'Excel de comptabilitat que llança un procés fill. L'altra són casos estranys que apareixen en un sol equip. Abans de crear una excepció, respon aquestes tres preguntes:</p>
+<ol>
+<li>Quants equips i usuaris ho generen? Un patró en un departament sol ser un flux de treball. Un en un sol equip mereix mirar l'origen del fitxer.</li>
+<li>Quin és el procés que inicia l'acció i des d'on s'executa? Una ruta a <code>Downloads</code> o <code>AppData</code> no es tracta igual que un programa instal·lat.</li>
+<li>Hi ha alguna alternativa a l'excepció? De vegades surt millor canviar el flux (signar la macro, moure l'eina) que obrir un forat.</li>
+</ol>
+<p>Les excepcions es poden afegir des del mateix informe d'ASR o des de la directiva. Fes-les per regla i el més estretes possible. Una exclusió general d'una carpeta anul·la la protecció de totes les regles que l'apliquin, segons el comportament documentat de les exclusions, i després costa revisar-la.</p>
+
+<h2>Passar a avís o bloqueig per tandes</h2>
+<p>No canviïs totes les regles el mateix dia. Un ordre que funciona:</p>
+<ul>
+<li>Tria un grup pilot petit amb usuaris de perfils diferents, inclòs algun equip d'administració.</li>
+<li>Passa primer les regles que en auditoria van donar zero o gairebé zero esdeveniments.</li>
+<li>Deixa per al final les que toquen Office, scripts i credencials, que són les que fan més soroll.</li>
+<li>Per a les que admeten avís, fes-lo servir amb usuaris no tècnics. L'usuari veu un missatge i tu pots mesurar quants se'l salten.</li>
+</ul>
+<p>Després de cada canvi, torna a la consulta anterior amb el nom de l'acció de bloqueig (per exemple <code>AsrOfficeChildProcessBlocked</code>) i revisa els equips afectats durant una setmana.</p>
+
+<h2>Què comprovar demà</h2>
+<ol>
+<li>Obre l'informe d'ASR al portal de Defender i mira a la pestanya de configuració quants equips tenen cada regla en Auditar, Bloquejar o sense configurar.</li>
+<li>Llança la consulta de dalt i apunta les tres regles amb més esdeveniments.</li>
+<li>Tria una regla amb pocs esdeveniments i passa-la a bloqueig en un grup pilot d'Intune.</li>
+</ol>
+<p>Documentació oficial: <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-overview" rel="noopener" target="_blank">visió general de les regles ASR</a>, <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-report" rel="noopener" target="_blank">informe de regles ASR</a> i <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-windows-events" rel="noopener" target="_blank">esdeveniments ASR al visor de Windows</a>.</p>

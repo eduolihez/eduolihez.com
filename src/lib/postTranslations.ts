@@ -94,6 +94,7 @@ export const POST_TRANSLATIONS_CA: Readonly<Record<string, string>> = {
   'brecha-de-laliga-noviembre-2026-que-paso-y-que-aprender': 'bretxa-de-laliga-novembre-2026-que-va-passar-i-que-aprendre',
   'cve-2026-123890-vcenter-me-afecta-que-hacer': 'cve-2026-123890-vcenter-m-afecta-que-cal-fer',
   'patch-tuesday-noviembre-2026-que-parchear-primero': 'patch-tuesday-novembre-2026-que-pedacar-primer',
+  'reglas-asr-de-defender-como-pasar-de-auditoria-a-bloqueo-sin-romper-nada': 'regles-asr-de-defender-com-passar-d-auditoria-a-bloqueig-sense-trencar-res',
 };
 
 /**
@@ -183,6 +184,7 @@ export const POST_TRANSLATIONS_EN: Readonly<Record<string, string>> = {
   'brecha-de-laliga-noviembre-2026-que-paso-y-que-aprender': 'laliga-breach-november-2026-what-happened-and-what-to-learn',
   'cve-2026-123890-vcenter-me-afecta-que-hacer': 'cve-2026-123890-vcenter-am-i-affected-and-what-to-do',
   'patch-tuesday-noviembre-2026-que-parchear-primero': 'november-2026-patch-tuesday-what-to-patch-first',
+  'reglas-asr-de-defender-como-pasar-de-auditoria-a-bloqueo-sin-romper-nada': 'defender-asr-rules-how-to-go-from-audit-to-block-without-breaking-anything',
 };
 
 const ES_BY_CA: Readonly<Record<string, string>> = Object.fromEntries(

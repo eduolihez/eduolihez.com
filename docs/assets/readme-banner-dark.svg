@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 300" width="1280" height="300" role="img" aria-labelledby="t d">
+  <title id="t">eduolihez.com</title>
+  <desc id="d">Wiki y portfolio de Eduardo Olivares Hernández, analista SOC y Blue Team.</desc>
+  <rect width="1280" height="300" fill="#121212"/>
+  <rect x="0.5" y="0.5" width="1279" height="299" fill="none" stroke="#2c2c2c"/>
+  <line x1="56" y1="76" x2="1224" y2="76" stroke="#2c2c2c"/>
+  <text x="56" y="52" font-family="'IBM Plex Mono', ui-monospace, Consolas, monospace" font-size="15" font-weight="500" letter-spacing="1.5" fill="#a6a6a6">INFORME · CÓDIGO FUENTE</text>
+  <text x="1224" y="52" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, Consolas, monospace" font-size="15" font-weight="500" letter-spacing="1.5" fill="#a6a6a6">ES · EN · CA</text>
+  <text x="52" y="178" font-family="Archivo, 'Arial Narrow', Arial, Helvetica, sans-serif" font-size="92" font-weight="700" letter-spacing="-2" fill="#f2f2f2">eduolihez.com</text>
+  <text x="56" y="226" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="26" font-weight="400" fill="#a6a6a6">Wiki y portfolio de Eduardo Olivares Hernández · Analista SOC / Blue Team</text>
+  <rect x="56" y="254" width="120" height="6" fill="#8fa2ff"/>
+  <g transform="translate(1088 100)">
+    <rect width="136" height="136" fill="#f2f2f2"/>
+    <g transform="scale(2.125)">
+      <path d="M13 12h16v7h-9v4.5h7v7h-7V35h9v7H13z" fill="#121212"/>
+      <path fill-rule="evenodd" d="M42 12a9 9 0 0 1 9 9v12a9 9 0 0 1-18 0V21a9 9 0 0 1 9-9zm0 6a3 3 0 0 0-3 3v12a3 3 0 0 0 6 0V21a3 3 0 0 0-3-3z" fill="#121212"/>
+      <rect x="13" y="47" width="38" height="4" fill="#8fa2ff"/>
+    </g>
+  </g>
+</svg>

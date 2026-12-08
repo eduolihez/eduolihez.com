@@ -1,44 +1,50 @@
 <div align="center">
 
-# eduolihez.com
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-banner-dark.svg">
+  <img src="docs/assets/readme-banner-light.svg" alt="eduolihez.com: wiki y portfolio de Eduardo Olivares Hernández, analista SOC / Blue Team" width="100%">
+</picture>
 
-**Wiki y portfolio profesional de Eduardo Olivares Hernández**, analista SOC / Blue Team
+[![Web](https://img.shields.io/badge/web-eduolihez.com-1631e0?style=flat-square&labelColor=0d0d0d)](https://eduolihez.com)
+[![Astro](https://img.shields.io/badge/Astro-7-1631e0?style=flat-square&labelColor=0d0d0d&logo=astro&logoColor=white)](https://astro.build)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-1631e0?style=flat-square&labelColor=0d0d0d&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-1631e0?style=flat-square&labelColor=0d0d0d&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
+[![Tests](https://img.shields.io/github/actions/workflow/status/eduolihez/eduolihez.com/test.yml?style=flat-square&labelColor=0d0d0d&label=tests)](https://github.com/eduolihez/eduolihez.com/actions/workflows/test.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/eduolihez/eduolihez.com/codeql.yml?style=flat-square&labelColor=0d0d0d&label=codeql)](https://github.com/eduolihez/eduolihez.com/actions/workflows/codeql.yml)
+[![Licencia](https://img.shields.io/badge/licencia-MIT-1631e0?style=flat-square&labelColor=0d0d0d)](LICENSE)
 
-[![Web](https://img.shields.io/badge/web-eduolihez.com-4ade80?style=flat-square)](https://eduolihez.com)
-[![Astro](https://img.shields.io/badge/Astro-7-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
-[![CodeQL](https://github.com/eduolihez/eduolihez.com/actions/workflows/codeql.yml/badge.svg)](https://github.com/eduolihez/eduolihez.com/actions/workflows/codeql.yml)
-[![Tests](https://github.com/eduolihez/eduolihez.com/actions/workflows/test.yml/badge.svg)](https://github.com/eduolihez/eduolihez.com/actions/workflows/test.yml)
-[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
-
----
-
-### [English version](README.en.md) · [Versió en Català](README.ca.md) · **[Versión en Español](README.md)**
+**[Versión en Español](README.md)** · [English version](README.en.md) · [Versió en Català](README.ca.md)
 
 </div>
 
 ---
 
 Este es el código fuente de **eduolihez.com**, el sitio web personal y portfolio de
-Eduardo Olivares, disponible en español, inglés y catalán.
+Eduardo Olivares, en español, inglés y catalán.
 
-La web está pensada como un informe: cada trabajo es un caso con alcance, fuentes y
+La web se lee como un informe: cada trabajo es un caso con alcance, fuentes y
 resultado, y cada afirmación enlaza a su fuente. Sirve también de demostración de
 hardening y desarrollo web seguro. Los detalles técnicos están en
 [eduolihez.com/sobre-esta-web](https://eduolihez.com/sobre-esta-web/).
 
----
+| | |
+|---|---|
+| **Web** | [eduolihez.com](https://eduolihez.com) |
+| **Stack** | Astro 7 · TypeScript · Tailwind 4 |
+| **Hosting** | Cloudflare Workers + D1, panel tras Access |
+| **Idiomas** | `es` · `en` · `ca` |
+| **Diseño** | Sistema «Informe»: [DESIGN.md](DESIGN.md) |
+| **Licencia** | MIT, con el contenido personal reservado |
 
-## Índice
-1. [Arquitectura](#arquitectura)
-2. [Estructura del proyecto](#estructura-del-proyecto)
-3. [Hardening](#hardening)
-4. [Panel de administración](#panel-de-administración)
-5. [SEO técnico y rastreo por IA](#seo-técnico-y-rastreo-por-ia)
-6. [Desarrollo y despliegue](#desarrollo-y-despliegue)
-7. [Más documentación](#más-documentación)
-8. [Licencia](#licencia)
+**Contenido:**
+[Arquitectura](#arquitectura) ·
+[Estructura](#estructura-del-proyecto) ·
+[Hardening](#hardening) ·
+[Panel](#panel-de-administración) ·
+[SEO e IA](#seo-técnico-y-rastreo-por-ia) ·
+[Desarrollo](#desarrollo-y-despliegue) ·
+[Documentación](#más-documentación) ·
+[Licencia](#licencia)
 
 ---
 

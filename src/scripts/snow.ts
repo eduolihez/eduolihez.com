@@ -1,6 +1,6 @@
 /**
  * snow.ts - Copos de nieve en Navidad.
- * Solo se activa entre el 20 de diciembre y el 6 de enero (Reyes), segun la
+ * Solo se activa entre el 1 de diciembre y el 6 de enero (Reyes), segun la
  * fecha local del visitante, y se apaga solo fuera de ese rango: no hay que
  * tocar nada al empezar ni al acabar. Canvas fijo, sin eventos de puntero.
  * Con ?nieve en la URL se fuerza fuera de temporada (para previsualizar).
@@ -9,11 +9,11 @@
 const CANVAS_ID = 'snow-canvas';
 const FRAME_MS = 1000 / 60;
 
-/** Del 20 de diciembre al 6 de enero, ambos incluidos (mes 0-indexado). */
+/** Del 1 de diciembre al 6 de enero, ambos incluidos (mes 0-indexado). */
 export function isSnowSeason(date: Date = new Date()): boolean {
   const month = date.getMonth();
   const day = date.getDate();
-  return (month === 11 && day >= 20) || (month === 0 && day <= 6);
+  return month === 11 || (month === 0 && day <= 6);
 }
 
 interface Flake {

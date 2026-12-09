@@ -16,8 +16,9 @@ const JULY = d(2026, 7, 15);
 describe('isSnowSeason()', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('es true del 20 de diciembre al 31', () => {
-    expect(isSnowSeason(d(2026, 12, 20))).toBe(true);
+  it('es true del 1 de diciembre al 31', () => {
+    expect(isSnowSeason(d(2026, 12, 1))).toBe(true);
+    expect(isSnowSeason(d(2026, 12, 9))).toBe(true);
     expect(isSnowSeason(d(2026, 12, 25))).toBe(true);
     expect(isSnowSeason(d(2026, 12, 31))).toBe(true);
   });
@@ -28,14 +29,13 @@ describe('isSnowSeason()', () => {
   });
 
   it('es false justo antes y justo despues', () => {
-    expect(isSnowSeason(d(2026, 12, 19))).toBe(false);
+    expect(isSnowSeason(d(2026, 11, 30))).toBe(false);
     expect(isSnowSeason(d(2027, 1, 7))).toBe(false);
   });
 
   it('es false el resto del ano', () => {
     expect(isSnowSeason(d(2026, 7, 15))).toBe(false);
-    expect(isSnowSeason(d(2026, 11, 30))).toBe(false);
-    expect(isSnowSeason(d(2026, 12, 1))).toBe(false);
+    expect(isSnowSeason(d(2026, 10, 31))).toBe(false);
   });
 
   it('sin argumento usa la fecha actual', () => {

@@ -88,6 +88,8 @@ export const skillGroups: SkillGroup[] = [
       'XDR / SIEM',
       'Threat Intelligence',
       'Trend Micro Vision One',
+      'SentinelOne (EDR)',
+      'Microsoft Defender',
       'Fortinet (FortiGate/FortiAnalyzer)',
       'Vulnerability Management',
       'Criptografía',
@@ -97,6 +99,7 @@ export const skillGroups: SkillGroup[] = [
       { kind: 'case', id: 'trend-vision-one-platform-advanced', label: 'Trend Vision One Advanced' },
       { kind: 'repo', repo: 'vigia', label: 'Vigia' },
     ],
+    unbacked: ['SentinelOne (EDR)', 'Microsoft Defender'],
   },
   {
     icon: 'code',

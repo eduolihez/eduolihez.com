@@ -1,0 +1,227 @@
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { pickSeason, mountDecor, teardown } from './decor';
+
+const d = (y: number, m: number, day: number) => new Date(y, m - 1, day, 12);
+
+function setupDom(lang = 'es') {
+  document.documentElement.lang = lang;
+  document.body.innerHTML = '<div class="brand-wrap"><span id="season-slot"></span><a class="brand">x</a></div>';
+}
+
+describe('decor', () => {
+  const ctx = {
+    clearRect: vi.fn(),
+    beginPath: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    drawImage: vi.fn(),
+    setTransform: vi.fn(),
+    fillText: vi.fn(),
+  };
+
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener: vi.fn() })));
+    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      ctx as unknown as CanvasRenderingContext2D,
+    );
+    setupDom();
+  });
+
+  afterEach(() => {
+    teardown();
+    document.body.innerHTML = '';
+    document.documentElement.lang = '';
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const slot = () => document.getElementById('season-slot')!;
+  const button = () => slot().querySelector<HTMLButtonElement>('button.season-badge');
+  const panel = () => document.getElementById('season-pop') as HTMLElement | null;
+
+  describe('pickSeason()', () => {
+    it('usa la fecha', () => {
+      expect(pickSeason(d(2027, 9, 11))?.id).toBe('diada');
+      expect(pickSeason(d(2027, 7, 15))).toBeUndefined();
+    });
+    it('?deco fuerza una temporada, y ?nieve es Navidad', () => {
+      expect(pickSeason(d(2027, 7, 15), '?deco=diada')?.id).toBe('diada');
+      expect(pickSeason(d(2027, 7, 15), '?nieve')?.id).toBe('navidad');
+    });
+    it('un ?deco que no existe cae a la fecha', () => {
+      expect(pickSeason(d(2027, 9, 11), '?deco=nope')?.id).toBe('diada');
+      expect(pickSeason(d(2027, 7, 15), '?deco=nope')).toBeUndefined();
+    });
+  });
+
+  describe('mountDecor()', () => {
+    it('fuera de temporada no pone nada', () => {
+      expect(mountDecor(d(2027, 7, 15))).toBeUndefined();
+      expect(document.documentElement.dataset.season).toBeUndefined();
+      expect(slot().children).toHaveLength(0);
+      expect(document.getElementById('snow-canvas')).toBeNull();
+    });
+
+    it('Navidad: marca <html>, lanza la nieve y no pone boton (el arbolito va por CSS)', () => {
+      mountDecor(d(2026, 12, 25));
+      expect(document.documentElement.dataset.season).toBe('navidad');
+      expect(document.getElementById('snow-canvas')).not.toBeNull();
+      expect(slot().children).toHaveLength(0);
+    });
+
+    it('fecha poco conocida: icono como boton cerrado con su explicacion', () => {
+      mountDecor(d(2027, 9, 11));
+      const b = button()!;
+      expect(b).not.toBeNull();
+      expect(b.getAttribute('aria-expanded')).toBe('false');
+      expect(b.getAttribute('aria-controls')).toBe('season-pop');
+      expect(b.getAttribute('aria-label')).toBe('Diada Nacional de Cataluña');
+      expect(b.querySelector('svg')).not.toBeNull(); // la senyera
+      expect(panel()!.hidden).toBe(true);
+      expect(panel()!.textContent).toContain('1714');
+      expect(document.getElementById('snow-canvas')).toBeNull(); // sin efecto
+    });
+
+    it('el texto sigue el idioma de la pagina (en y ca) y cae a es si es otro', () => {
+      setupDom('en');
+      mountDecor(d(2027, 9, 11));
+      expect(button()!.getAttribute('aria-label')).toBe("Catalonia's National Day (Diada)");
+      expect(slot().querySelector('.season-pop__close')!.textContent).toBe('Close');
+      setupDom('ca');
+      mountDecor(d(2027, 9, 11));
+      expect(slot().querySelector('.season-pop__close')!.textContent).toBe('Tanca');
+      setupDom('fr');
+      mountDecor(d(2027, 9, 11));
+      expect(slot().querySelector('.season-pop__close')!.textContent).toBe('Cerrar');
+    });
+
+    it('el icono de texto va como texto, no como HTML', () => {
+      mountDecor(d(2027, 9, 13)); // programador: '</>'
+      const icon = slot().querySelector('.season-badge__icon')!;
+      expect(icon.textContent).toBe('</>');
+      expect(icon.children).toHaveLength(0);
+    });
+
+    it('fecha sin explicacion: icono estatico, sin boton', () => {
+      mountDecor(d(2027, 3, 8)); // mujer
+      expect(button()).toBeNull();
+      const badge = slot().querySelector('.season-badge--static')!;
+      expect(badge.textContent).toBe('💜');
+      expect(badge.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    });
+
+    it('con efecto de emojis: icono y particulas', () => {
+      mountDecor(d(2027, 2, 14)); // san valentin
+      expect(document.getElementById('snow-canvas')).not.toBeNull();
+      expect(ctx.fillText).toHaveBeenCalled();
+      expect(slot().textContent).toContain('❤️');
+    });
+
+    it('sin hueco en la cabecera no falla (solo efecto)', () => {
+      document.body.innerHTML = '';
+      expect(() => mountDecor(d(2027, 2, 14))).not.toThrow();
+      expect(document.getElementById('snow-canvas')).not.toBeNull();
+    });
+
+    it('con "menos movimiento" no hay particulas pero si icono', () => {
+      vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn() })));
+      mountDecor(d(2027, 2, 14));
+      expect(document.getElementById('snow-canvas')).toBeNull();
+      expect(slot().textContent).toContain('❤️');
+    });
+
+    it('?deco monta cualquier temporada fuera de fecha', () => {
+      mountDecor(d(2027, 7, 15), '?deco=backup');
+      expect(document.documentElement.dataset.season).toBe('backup');
+      expect(button()).not.toBeNull();
+    });
+
+    it('remontar no duplica nada', () => {
+      mountDecor(d(2027, 9, 11));
+      mountDecor(d(2027, 9, 11));
+      expect(document.querySelectorAll('button.season-badge')).toHaveLength(1);
+      expect(document.querySelectorAll('#season-pop')).toHaveLength(1);
+    });
+
+    it('remontar en otra fecha quita la decoracion anterior', () => {
+      mountDecor(d(2026, 12, 25));
+      mountDecor(d(2027, 7, 15));
+      expect(document.getElementById('snow-canvas')).toBeNull();
+      expect(document.documentElement.dataset.season).toBeUndefined();
+    });
+  });
+
+  describe('panel', () => {
+    beforeEach(() => mountDecor(d(2027, 9, 11)));
+
+    it('el boton abre y cierra el panel y actualiza aria-expanded', () => {
+      button()!.click();
+      expect(panel()!.hidden).toBe(false);
+      expect(button()!.getAttribute('aria-expanded')).toBe('true');
+      button()!.click();
+      expect(panel()!.hidden).toBe(true);
+      expect(button()!.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('Cerrar lo cierra y devuelve el foco al boton', () => {
+      button()!.click();
+      slot().querySelector<HTMLButtonElement>('.season-pop__close')!.click();
+      expect(panel()!.hidden).toBe(true);
+      expect(document.activeElement).toBe(button());
+    });
+
+    it('Escape lo cierra y devuelve el foco; Escape con el panel cerrado no hace nada', () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(panel()!.hidden).toBe(true);
+      button()!.click();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+      expect(panel()!.hidden).toBe(false);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(panel()!.hidden).toBe(true);
+      expect(document.activeElement).toBe(button());
+    });
+
+    it('un clic fuera lo cierra; dentro del hueco no', () => {
+      button()!.click();
+      panel()!.querySelector('p')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(panel()!.hidden).toBe(false);
+      document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(panel()!.hidden).toBe(true);
+      // Cerrado: otro clic fuera no hace nada.
+      document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(panel()!.hidden).toBe(true);
+    });
+
+    it('al retirar la decoracion se van los listeners', () => {
+      button()!.click();
+      const p = panel()!;
+      teardown();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(p.hidden).toBe(false); // nadie lo cerro: ya no escucha
+    });
+  });
+
+  describe('eventos de pagina', () => {
+    it('astro:before-swap retira la decoracion', () => {
+      mountDecor(d(2026, 12, 25));
+      document.dispatchEvent(new Event('astro:before-swap'));
+      expect(document.getElementById('snow-canvas')).toBeNull();
+      expect(document.documentElement.dataset.season).toBeUndefined();
+    });
+
+    it('DOMContentLoaded y astro:page-load montan con la fecha real y la URL', () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(d(2027, 9, 11));
+      document.dispatchEvent(new Event('DOMContentLoaded'));
+      expect(document.documentElement.dataset.season).toBe('diada');
+      teardown();
+      window.history.pushState({}, '', '/?deco=backup');
+      document.dispatchEvent(new Event('astro:page-load'));
+      expect(document.documentElement.dataset.season).toBe('backup');
+      window.history.pushState({}, '', '/');
+      vi.useRealTimers();
+    });
+  });
+});

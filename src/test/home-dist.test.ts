@@ -104,6 +104,13 @@ describeDist('portada de casos (dist)', () => {
     expect(html).toMatch(/main:has\(\.skillband\)\{overflow-x:clip\}/);
   });
 
+  it.each(HOMES)('%s: la cabecera tiene el hueco del icono de temporada junto a la marca', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    expect(html).toMatch(/<div class="brand-wrap">\s*<span id="season-slot" class="season-slot"><\/span>\s*<a class="brand"/);
+    // El arbolito va dentro del enlace, antes del nombre, y oculto por defecto (CSS).
+    expect(html).toMatch(/<a class="brand"[^>]*><svg class="brand__tree"[^>]*aria-hidden="true"/);
+  });
+
   it.each(HOMES)('%s: proyectos en rejilla con phishing-triage destacado y la Fig. 1', (rel) => {
     const html = readFileSync(distPath(rel), 'utf8');
     const section = html.slice(html.indexOf('id="proyectos"'), html.indexOf('id="blog"'));

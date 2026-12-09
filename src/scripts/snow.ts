@@ -1,19 +1,17 @@
 /**
- * snow.ts - Copos de nieve en Navidad.
- * Solo se activa entre el 1 de diciembre y el 6 de enero (Reyes), segun la
- * fecha local del visitante, y se apaga solo fuera de ese rango: no hay que
- * tocar nada al empezar ni al acabar. Canvas fijo, sin eventos de puntero.
- * Con ?nieve en la URL se fuerza fuera de temporada (para previsualizar).
+ * snow.ts - Efecto de particulas que caen: copos de nieve (Navidad) o emojis
+ * (corazones, rosas, calabazas...). Canvas fijo, sin eventos de puntero.
+ * Quien decide cuando va es decor.ts (con el calendario de lib/seasons.ts);
+ * aqui solo se dibuja. initSnow() sin `force` solo monta en Navidad.
  */
+import { activeSeason } from '../lib/seasons';
 
 const CANVAS_ID = 'snow-canvas';
 const FRAME_MS = 1000 / 60;
 
-/** Del 1 de diciembre al 6 de enero, ambos incluidos (mes 0-indexado). */
+/** Navidad: del 1 de diciembre al 6 de enero, ambos incluidos. */
 export function isSnowSeason(date: Date = new Date()): boolean {
-  const month = date.getMonth();
-  const day = date.getDate();
-  return month === 11 || (month === 0 && day <= 6);
+  return activeSeason(date)?.effect?.kind === 'snow';
 }
 
 interface Flake {
@@ -23,9 +21,11 @@ interface Flake {
   speed: number;
   drift: number;
   phase: number;
+  /** Indice del emoji (solo con glyphs). */
+  g: number;
 }
 
-function makeFlake(width: number, height: number, anywhere: boolean): Flake {
+function makeFlake(width: number, height: number, anywhere: boolean, glyphs = 1): Flake {
   const r = 1.2 + Math.random() * 2;
   return {
     x: Math.random() * width,
@@ -35,6 +35,7 @@ function makeFlake(width: number, height: number, anywhere: boolean): Flake {
     speed: 0.3 + r * 0.35 + Math.random() * 0.4,
     drift: 0.3 + Math.random() * 0.7,
     phase: Math.random() * Math.PI * 2,
+    g: Math.floor(Math.random() * glyphs),
   };
 }
 
@@ -55,11 +56,28 @@ function makeSprite(fill: string, halo: string): HTMLCanvasElement | null {
   return sprite;
 }
 
+function makeGlyphSprite(glyph: string): HTMLCanvasElement | null {
+  const sprite = document.createElement('canvas');
+  sprite.width = SPRITE;
+  sprite.height = SPRITE;
+  const sctx = sprite.getContext('2d');
+  if (!sctx) return null;
+  sctx.font = '24px sans-serif';
+  sctx.textAlign = 'center';
+  sctx.textBaseline = 'middle';
+  sctx.fillText(glyph, SPRITE / 2, SPRITE / 2 + 1);
+  return sprite;
+}
+
 /**
- * Monta la nieve si toca. Devuelve una funcion que la retira (idempotente),
+ * Monta el efecto si toca (nieve; o los emojis `glyphs` si se pasan). Devuelve una funcion que la retira (idempotente),
  * o undefined si no se monto nada.
  */
-export function initSnow(date: Date = new Date(), force = false): (() => void) | undefined {
+export function initSnow(
+  date: Date = new Date(),
+  force = false,
+  glyphs?: string[],
+): (() => void) | undefined {
   if (!force && !isSnowSeason(date)) return;
   if (document.getElementById(CANVAS_ID)) return; // ya montado
 
@@ -78,15 +96,20 @@ export function initSnow(date: Date = new Date(), force = false): (() => void) |
   // con shadowBlur en cada copo y fotograma era caro en moviles. Blanco sobre
   // fondo oscuro; azul claro sobre fondo claro, donde el blanco no se veria.
   const ctx = canvas.getContext('2d');
-  const sprites = [
+  const glyphSprites = glyphs?.length ? glyphs.map(makeGlyphSprite) : null;
+  const sprites = glyphSprites ?? [
     makeSprite('#ffffff', 'rgba(255,255,255,0.85)'),
     makeSprite('#a9c8ee', 'rgba(60,110,190,0.9)'),
   ];
-  if (!ctx || !sprites[0] || !sprites[1]) {
+  if (!ctx || sprites.some((sp) => !sp)) {
     canvas.remove();
     return;
   }
-  const [spriteDark, spriteLight] = sprites as [HTMLCanvasElement, HTMLCanvasElement];
+  const ready = sprites as HTMLCanvasElement[];
+  const [spriteDark, spriteLight] = ready;
+  // Los emojis se pintan mas grandes que los copos para que se reconozcan.
+  const scale = glyphSprites ? 2.4 : 1;
+  const glyphCount = glyphSprites ? glyphSprites.length : 1;
   const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)');
   const isDark = () => {
     const theme = document.documentElement.getAttribute('data-theme');
@@ -115,7 +138,9 @@ export function initSnow(date: Date = new Date(), force = false): (() => void) |
     // direcciones cambia el alto al hacer scroll y la nieve saltaba.
     if (newWidth !== width) {
       const count = Math.min(120, Math.max(30, Math.round(newWidth / 12)));
-      flakes = Array.from({ length: count }, () => makeFlake(newWidth, newHeight, true));
+      flakes = Array.from({ length: count }, () =>
+        makeFlake(newWidth, newHeight, true, glyphCount),
+      );
     }
     width = newWidth;
     height = newHeight;
@@ -126,13 +151,14 @@ export function initSnow(date: Date = new Date(), force = false): (() => void) |
     const dt = last ? Math.min((time - last) / FRAME_MS, 3) : 1;
     last = time;
     ctx.clearRect(0, 0, width, height);
-    const sprite = isDark() ? spriteDark : spriteLight;
+    const themed = isDark() ? spriteDark : spriteLight;
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
       f.y += f.speed * dt;
       f.x += Math.sin(time / 1000 + f.phase) * f.drift * dt;
-      if (f.y > height + 10) flakes[i] = makeFlake(width, height, false);
-      const size = f.r * 4;
+      if (f.y > height + 10) flakes[i] = makeFlake(width, height, false, glyphCount);
+      const sprite = glyphSprites ? ready[f.g] : themed;
+      const size = f.r * 4 * scale;
       ctx.globalAlpha = 0.45 + (f.r / 3.2) * 0.5; // los grandes, mas opacos
       ctx.drawImage(sprite, f.x - size / 2, f.y - size / 2, size, size);
     }
@@ -167,30 +193,3 @@ export function initSnow(date: Date = new Date(), force = false): (() => void) |
   start();
   return cleanup;
 }
-
-/**
- * Marca <html> con la clase "xmas" en temporada (o con force): la usa el CSS
- * para el arbolito de la cabecera. Es solo decoracion estatica, asi que va
- * aunque el visitante pida "menos movimiento". Devuelve si esta activa.
- */
-export function applyXmas(date: Date = new Date(), force = false): boolean {
-  const on = force || isSnowSeason(date);
-  document.documentElement.classList.toggle('xmas', on);
-  return on;
-}
-
-let active: (() => void) | undefined;
-
-const mount = () => {
-  const preview = new URLSearchParams(window.location.search).has('nieve');
-  applyXmas(new Date(), preview);
-  active = initSnow(new Date(), preview) ?? active;
-};
-
-// Carga normal y navegacion con View Transitions (limpia antes del cambio).
-document.addEventListener('DOMContentLoaded', mount);
-document.addEventListener('astro:page-load', mount);
-document.addEventListener('astro:before-swap', () => {
-  active?.();
-  active = undefined;
-});

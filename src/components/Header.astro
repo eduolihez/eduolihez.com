@@ -45,7 +45,10 @@ const langLinks: { code: Lang; href: string }[] = [
   <Announcement lang={lang} />
 
   <div class="site-head__in">
-    <a class="brand" href={base} aria-label={`${brand}, ${t('nav.about')}`}
+    <div class="brand-wrap">
+      {/* Hueco para el icono de temporada (lo rellena scripts/decor.ts). Sin JS o sin temporada queda vacio. */}
+      <span id="season-slot" class="season-slot"></span>
+      <a class="brand" href={base} aria-label={`${brand}, ${t('nav.about')}`}
       ><svg class="brand__tree" viewBox="0 0 20 24" aria-hidden="true" focusable="false">
         <path fill="#2f9e57" d="M10 3 15 10H12.5L17 16H13.5L18 21H2L6.5 16H3L7.5 10H5Z" />
         <rect x="8.5" y="20.5" width="3" height="3" fill="#8b5a2b" />
@@ -54,7 +57,8 @@ const langLinks: { code: Lang; href: string }[] = [
         <circle class="brand__light" cx="12.5" cy="14.5" r="1.1" />
         <circle class="brand__light" cx="7" cy="18" r="1.1" /></svg
       >{brand}</a
-    >
+      >
+    </div>
 
     <nav class="nav nav--desk" aria-label={t('nav.main')}>
       {nav.map((item) => <a href={item.href}>{item.label}</a>)}

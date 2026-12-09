@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { isSnowSeason, initSnow, applyXmas } from './snow';
+import { isSnowSeason, initSnow } from './snow';
 
 const d = (y: number, m: number, day: number) => new Date(y, m - 1, day, 12);
 const makeCtx = () => ({
@@ -9,6 +9,7 @@ const makeCtx = () => ({
   fill: vi.fn(),
   drawImage: vi.fn(),
   setTransform: vi.fn(),
+  fillText: vi.fn(),
 });
 const XMAS = d(2026, 12, 25);
 const JULY = d(2026, 7, 15);
@@ -47,40 +48,13 @@ describe('isSnowSeason()', () => {
   });
 });
 
-describe('applyXmas()', () => {
-  afterEach(() => document.documentElement.classList.remove('xmas'));
-
-  it('en temporada marca <html> con xmas', () => {
-    expect(applyXmas(XMAS)).toBe(true);
-    expect(document.documentElement.classList.contains('xmas')).toBe(true);
-  });
-
-  it('fuera de temporada la quita', () => {
-    document.documentElement.classList.add('xmas');
-    expect(applyXmas(JULY)).toBe(false);
-    expect(document.documentElement.classList.contains('xmas')).toBe(false);
-  });
-
-  it('con force la pone aunque no sea temporada', () => {
-    expect(applyXmas(JULY, true)).toBe(true);
-    expect(document.documentElement.classList.contains('xmas')).toBe(true);
-  });
-
-  it('sin argumentos usa la fecha actual', () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(XMAS);
-    expect(applyXmas()).toBe(true);
-    vi.useRealTimers();
-  });
-});
-
 describe('initSnow()', () => {
   let ctxStub = makeCtx();
   let cleanups: Array<(() => void) | undefined> = [];
   let motionListener: ((e: { matches: boolean }) => void) | undefined;
 
-  const mount = (date = XMAS, force = false) => {
-    const c = initSnow(date, force);
+  const mount = (date = XMAS, force = false, glyphs?: string[]) => {
+    const c = initSnow(date, force, glyphs);
     cleanups.push(c);
     return c;
   };
@@ -302,6 +276,39 @@ describe('initSnow()', () => {
     expect(small).toBeLessThan(0.95);
   });
 
+  it('con emojis pinta un sprite por emoji, mas grande que un copo, y no usa el halo', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0); // r=1.2, g=0
+    const raf = setRaf();
+    mount(XMAS, true, ['🎃', '🦇']);
+    expect(ctxStub.fillText).toHaveBeenCalledTimes(2);
+    expect(ctxStub.fillText.mock.calls.map((c) => c[0])).toEqual(['🎃', '🦇']);
+    expect(ctxStub.arc).not.toHaveBeenCalled(); // sin circulos de nieve
+    raf.mock.calls[0][0](1000);
+    expect(ctxStub.drawImage.mock.calls[0][3]).toBeCloseTo(1.2 * 4 * 2.4, 5);
+  });
+
+  it('con varios emojis, las particulas reparten los tres sprites', () => {
+    let i = 0;
+    vi.spyOn(Math, 'random').mockImplementation(() => (i++ % 10) / 10);
+    const raf = setRaf();
+    mount(XMAS, true, ['a', 'b', 'c']);
+    raf.mock.calls[0][0](1000);
+    const sprites = new Set(ctxStub.drawImage.mock.calls.map((c) => c[0]));
+    expect(sprites.size).toBe(3);
+  });
+
+  it('con una lista de emojis vacia usa la nieve de siempre', () => {
+    mount(XMAS, true, []);
+    expect(ctxStub.fillText).not.toHaveBeenCalled();
+    expect(ctxStub.arc).toHaveBeenCalledTimes(2);
+  });
+
+  it('si un emoji no puede pintarse (sin contexto 2D), retira el canvas', () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    expect(mount(XMAS, true, ['🎃'])).toBeUndefined();
+    expect(document.getElementById('snow-canvas')).toBeNull();
+  });
+
   it('limita la densidad de pixeles a 2', () => {
     Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 3 });
     mount();
@@ -336,56 +343,5 @@ describe('initSnow()', () => {
     expect(document.getElementById('snow-canvas')).not.toBeNull();
     motionListener!({ matches: true });
     expect(document.getElementById('snow-canvas')).toBeNull();
-  });
-});
-
-describe('montaje automatico por eventos', () => {
-  let ctxStub = makeCtx();
-
-  beforeEach(() => {
-    ctxStub = makeCtx();
-    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })));
-    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
-    vi.stubGlobal('cancelAnimationFrame', vi.fn());
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-      ctxStub as unknown as CanvasRenderingContext2D,
-    );
-    vi.useFakeTimers({ toFake: ['Date'] });
-  });
-
-  afterEach(() => {
-    document.dispatchEvent(new Event('astro:before-swap'));
-    document.body.innerHTML = '';
-    window.history.pushState({}, '', '/');
-    vi.useRealTimers();
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-  });
-
-  const snow = () => document.getElementById('snow-canvas');
-
-  it('en Navidad se monta al cargar y se retira antes del cambio de pagina', () => {
-    vi.setSystemTime(XMAS);
-    document.dispatchEvent(new Event('DOMContentLoaded'));
-    expect(document.documentElement.classList.contains('xmas')).toBe(true);
-    expect(snow()).not.toBeNull();
-    document.dispatchEvent(new Event('astro:before-swap'));
-    expect(snow()).toBeNull();
-    document.dispatchEvent(new Event('astro:page-load'));
-    expect(snow()).not.toBeNull();
-  });
-
-  it('fuera de temporada no se monta', () => {
-    vi.setSystemTime(JULY);
-    document.dispatchEvent(new Event('DOMContentLoaded'));
-    expect(snow()).toBeNull();
-    expect(document.documentElement.classList.contains('xmas')).toBe(false);
-  });
-
-  it('con ?nieve se monta aunque no sea temporada', () => {
-    vi.setSystemTime(JULY);
-    window.history.pushState({}, '', '/?nieve');
-    document.dispatchEvent(new Event('DOMContentLoaded'));
-    expect(snow()).not.toBeNull();
   });
 });

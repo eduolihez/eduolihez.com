@@ -128,7 +128,7 @@
   .brand:hover {
     color: var(--text);
   }
-  /* Arbolito de Navidad junto a la marca: solo con html.xmas (lo pone snow.ts). */
+  /* Arbolito de Navidad junto a la marca: solo con html[data-season=navidad] (lo pone decor.ts). */
   .brand__tree {
     display: none;
     width: 20px;
@@ -136,8 +136,118 @@
     margin-right: 8px;
     vertical-align: -5px;
   }
-  html.xmas .brand__tree {
+  html[data-season='navidad'] .brand__tree {
     display: inline-block;
+  }
+  /* Icono de temporada junto a la marca (scripts/decor.ts). Con explicacion es un
+     boton con un "?" y un panel; sin ella, solo adorno. */
+  .brand-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .season-slot {
+    display: contents;
+  }
+  .season-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--text);
+    background: none;
+    border: 0;
+    font-family: var(--font-sans);
+  }
+  .season-badge--static {
+    min-width: 28px;
+    cursor: default;
+  }
+  .season-badge__icon {
+    display: inline-flex;
+    align-items: center;
+  }
+  button.season-badge {
+    cursor: pointer;
+  }
+  button.season-badge::after {
+    content: '?';
+    position: absolute;
+    top: 0;
+    right: -2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    font: 700 10px/14px var(--font-sans);
+    text-align: center;
+  }
+  button.season-badge:focus-visible,
+  .season-pop__close:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .season-pop {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    z-index: 60;
+    width: min(340px, calc(100vw - 2 * var(--f-pad)));
+    padding: 16px 18px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--text);
+    white-space: normal;
+  }
+  .season-pop[hidden] {
+    display: none;
+  }
+  .season-pop__title {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .season-pop__body {
+    margin-top: 8px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  .season-pop__close {
+    margin-top: 12px;
+    min-height: 36px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--control-border);
+    cursor: pointer;
+  }
+  .season-pop__close:hover {
+    border-color: var(--text);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button.season-badge::after {
+      animation: season-pulse 2.4s ease-in-out infinite;
+    }
+  }
+  @keyframes season-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.25);
+    }
   }
   .brand__light {
     fill: #ffd84a;

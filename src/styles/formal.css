@@ -128,7 +128,7 @@
   .brand:hover {
     color: var(--text);
   }
-  /* Arbolito de Navidad junto a la marca: solo con html[data-season=navidad] (lo pone decor.ts). */
+  /* Arbolito de Navidad junto a la marca: con html[data-season=navidad|nochevieja|reyes] (lo pone decor.ts). */
   .brand__tree {
     display: none;
     width: 20px;
@@ -136,7 +136,9 @@
     margin-right: 8px;
     vertical-align: -5px;
   }
-  html[data-season='navidad'] .brand__tree {
+  html[data-season='navidad'] .brand__tree,
+  html[data-season='nochevieja'] .brand__tree,
+  html[data-season='reyes'] .brand__tree {
     display: inline-block;
   }
   /* Icono de temporada junto a la marca (scripts/decor.ts). Con explicacion es un

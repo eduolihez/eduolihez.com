@@ -11,7 +11,7 @@ import { activeSeason, type ArtSpec } from '../lib/seasons';
 const CANVAS_ID = 'snow-canvas';
 const FRAME_MS = 1000 / 60;
 
-/** Navidad: del 1 de diciembre al 6 de enero, ambos incluidos. */
+/** Navidad con nieve: 1-30 dic y 2-4 ene (31 dic-1 ene es Nochevieja y 5-6 ene Reyes, con sus propios efectos). */
 export function isSnowSeason(date: Date = new Date()): boolean {
   return activeSeason(date)?.effect?.kind === 'snow';
 }

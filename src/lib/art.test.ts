@@ -21,6 +21,13 @@ describe('art', () => {
     expect(artSvg('heart')).toContain(DEFAULT_COLOR);
   });
 
+  it('un color que no sea #hex se sustituye por el de por defecto (nada va a innerHTML sin validar)', () => {
+    const svg = artSvg('heart', '"><script>alert(1)</script>', Number.NaN);
+    expect(svg).not.toContain('script');
+    expect(svg).toContain(DEFAULT_COLOR);
+    expect(svg).toContain('width="24"');
+  });
+
   it('la bandera del Orgullo tiene sus seis franjas con los colores clasicos', () => {
     const svg = artSvg('prideflag');
     expect(svg.match(/<rect/g)).toHaveLength(6);

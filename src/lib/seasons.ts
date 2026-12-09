@@ -59,6 +59,13 @@ export const WIKI_LABEL: Record<Lang, string> = {
   ca: 'Més a la Viquipèdia',
 };
 
+/** Aviso para lectores de pantalla: el enlace abre otra pestana (WCAG G201). */
+export const NEWTAB_LABEL: Record<Lang, string> = {
+  es: 'se abre en una pestaña nueva',
+  en: 'opens in a new tab',
+  ca: 's’obre en una pestanya nova',
+};
+
 export const CLOSE_LABEL: Record<Lang, string> = { es: 'Cerrar', en: 'Close', ca: 'Tanca' };
 /** Sufijo del nombre accesible del boton: dice que abre una explicacion. */
 export const WHAT_LABEL: Record<Lang, string> = { es: '¿qué es?', en: 'what is this?', ca: 'què és?' };

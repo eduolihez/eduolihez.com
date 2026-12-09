@@ -94,20 +94,30 @@ describe('initFireworks()', () => {
     expect(ctx.arc).toHaveBeenCalled(); // chispas
   });
 
-  it('las chispas se apagan y no se acumulan sin limite', () => {
+  it('las chispas se apagan y nunca pasan del tope', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
     mount();
-    run(2000);
-    // Tras mucho tiempo sigue pintando, sin reventar (limite de cohetes y chispas).
-    expect(ctx.clearRect.mock.calls.length).toBeGreaterThan(1000);
+    let maxArcs = 0;
+    for (let i = 1; i <= 2000; i++) {
+      ctx.arc.mockClear();
+      cb.shift()?.(i * 16);
+      maxArcs = Math.max(maxArcs, ctx.arc.mock.calls.length);
+    }
+    expect(maxArcs).toBeGreaterThan(10); // hubo estallidos
+    expect(maxArcs).toBeLessThanOrEqual(500); // MAX_SPARKS
   });
 
   it('limita los cohetes a la vez', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     mount();
-    run(3);
-    const strokes = ctx.stroke.mock.calls.length;
-    expect(strokes).toBeLessThan(20);
+    let maxTrails = 0;
+    for (let i = 1; i <= 600; i++) {
+      ctx.moveTo.mockClear();
+      cb.shift()?.(i * 16);
+      maxTrails = Math.max(maxTrails, ctx.moveTo.mock.calls.length);
+    }
+    expect(maxTrails).toBeGreaterThan(0);
+    expect(maxTrails).toBeLessThanOrEqual(4); // MAX_ROCKETS
   });
 
   it('con la pestana oculta se para y al volver sigue', () => {
@@ -116,10 +126,10 @@ describe('initFireworks()', () => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
     document.dispatchEvent(new Event('visibilitychange'));
     expect(cancelAnimationFrame).toHaveBeenCalled();
+    cb.length = 0;
     Object.defineProperty(document, 'hidden', { configurable: true, value: false });
-    const before = cb.length;
     document.dispatchEvent(new Event('visibilitychange'));
-    expect(cb.length).toBeGreaterThan(before - 1);
+    expect(cb).toHaveLength(1); // vuelve a pedir un fotograma
   });
 
   it('al redimensionar se reajusta el canvas', () => {

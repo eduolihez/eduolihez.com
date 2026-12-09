@@ -135,6 +135,29 @@ describe('activeSeason()', () => {
   });
 });
 
+describe('fechas moviles y empates', () => {
+  it('Accion de Gracias: 4.o jueves de noviembre', () => {
+    expect(nthWeekday(2026, 11, 4, 4)).toBe(26);
+    expect(nthWeekday(2027, 11, 4, 4)).toBe(25);
+    expect(idOn(2026, 11, 26)).toBe('thanksgiving');
+  });
+  it('Dia de la Madre: 1.er domingo de mayo (incluye que el dia 1 ya sea el buscado)', () => {
+    expect(nthWeekday(2025, 5, 0, 1)).toBe(4);
+    expect(nthWeekday(2026, 5, 0, 1)).toBe(3);
+    expect(nthWeekday(2025, 5, 4, 1)).toBe(1); // jueves 1 de mayo de 2025
+    expect(idOn(2026, 5, 3)).toBe('madre');
+  });
+  it('empates de prioridad 3: gana el primero de la lista y es estable', () => {
+    expect(idOn(2025, 5, 4)).toBe('madre'); // madre y starwars
+    expect(idOn(2028, 5, 4)).toBe('starwars'); // starwars y password
+    expect(idOn(2031, 5, 4)).toBe('madre');
+  });
+  it('Nochevieja y Reyes mantienen el arbolito de Navidad (lo pone el CSS por data-season)', () => {
+    expect(idOn(2026, 12, 31)).toBe('nochevieja');
+    expect(idOn(2027, 1, 6)).toBe('reyes');
+  });
+});
+
 describe('wikiUrl()', () => {
   it('articulo directo: espacios a guion bajo y caracteres escapados', () => {
     expect(wikiUrl('es', 'Día de π')).toBe('https://es.wikipedia.org/wiki/D%C3%ADa_de_%CF%80');

@@ -221,6 +221,9 @@ function primSvg(p: Prim): string {
 /** Marcado <svg> del dibujo, listo para el icono. Solo usa datos de este fichero. */
 export function artSvg(id: ArtId, color: string = DEFAULT_COLOR, size = 24): string {
   const draw: Drawing = ART[id];
+  // Defensa en profundidad: el marcado va a innerHTML, asi que el color solo puede ser #hex.
+  if (!/^#[0-9a-f]{3,8}$/i.test(color)) color = DEFAULT_COLOR;
+  size = Number.isFinite(size) ? Math.round(size) : 24;
   return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" focusable="false" aria-hidden="true">${draw(color).map(primSvg).join('')}</svg>`;
 }
 

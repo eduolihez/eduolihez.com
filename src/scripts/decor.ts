@@ -14,6 +14,7 @@ import {
   CLOSE_LABEL,
   WHAT_LABEL,
   WIKI_LABEL,
+  NEWTAB_LABEL,
   wikiUrl,
   PAUSE_LABEL,
   RESUME_LABEL,
@@ -93,6 +94,7 @@ function mountBadge(season: Season, lang: Lang): () => void {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = WIKI_LABEL[lang];
+    link.setAttribute('aria-label', `${WIKI_LABEL[lang]} (${NEWTAB_LABEL[lang]})`);
     actions.append(link);
   }
   actions.append(close);

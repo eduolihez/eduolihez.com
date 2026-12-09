@@ -121,6 +121,7 @@ describe('decor', () => {
       expect(a.target).toBe('_blank');
       expect(a.rel).toBe('noopener noreferrer');
       expect(a.textContent).toBe('Més a la Viquipèdia');
+      expect(a.getAttribute('aria-label')).toBe('Més a la Viquipèdia (s’obre en una pestanya nova)');
       document.documentElement.lang = 'es';
     });
 
@@ -131,13 +132,6 @@ describe('decor', () => {
       a.focus();
       a.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: panel()!.querySelector('button') }));
       expect(panel()!.hidden).toBe(false);
-    });
-
-    it('sin wiki definida no hay enlace', () => {
-      mountDecor(d(2027, 9, 11));
-      // Orgullo no tiene panel: no hay enlace en toda la pagina.
-      mountDecor(d(2027, 6, 28));
-      expect(document.querySelector('.season-pop__wiki')).toBeNull();
     });
 
     it('Orgullo: la bandera de seis franjas, sin boton ni particulas', () => {
@@ -165,7 +159,7 @@ describe('decor', () => {
       mountDecor(d(2027, 2, 14));
       const t = document.querySelector('.motion-toggle')!;
       expect(t.querySelector('svg')).not.toBeNull();
-      expect(t.textContent).not.toMatch(/[⏸▶]/);
+      expect(t.textContent).not.toMatch(/[\u{23F8}\u{25B6}]/u);
     });
 
     it('sin hueco en la cabecera no falla (solo efecto)', () => {

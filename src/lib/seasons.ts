@@ -42,7 +42,22 @@ export interface Season {
   range: (year: number) => [number, number];
   /** Si existe, el icono es un boton "?" que abre esta explicacion. Sin ella, la fecha es obvia y solo adorna. */
   info?: Record<Lang, SeasonText>;
+  /** Articulo de Wikipedia por idioma (titulo exacto) o `?texto` para abrir la busqueda cuando no hay articulo. Solo con `info`. */
+  wiki?: Record<Lang, string>;
 }
+
+/** Enlace a Wikipedia en el idioma pedido: articulo directo o busqueda (`?texto`). */
+export function wikiUrl(lang: Lang, w: string): string {
+  const host = `https://${lang}.wikipedia.org`;
+  if (w.startsWith('?')) return `${host}/w/index.php?search=${encodeURIComponent(w.slice(1))}`;
+  return `${host}/wiki/${encodeURIComponent(w.replace(/ /g, '_'))}`;
+}
+
+export const WIKI_LABEL: Record<Lang, string> = {
+  es: 'Más en Wikipedia',
+  en: 'More on Wikipedia',
+  ca: 'Més a la Viquipèdia',
+};
 
 export const CLOSE_LABEL: Record<Lang, string> = { es: 'Cerrar', en: 'Close', ca: 'Tanca' };
 /** Sufijo del nombre accesible del boton: dice que abre una explicacion. */
@@ -163,6 +178,7 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: fixedDay(1, 28),
+    wiki: { es: 'Día de la privacidad de la información', en: 'Data Privacy Day', ca: 'Dia de la Protecció de Dades' },
     info: {
       es: {
         title: 'Día de la Protección de Datos',
@@ -197,6 +213,7 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: (y) => [ymd(y, 2, nthWeekday(y, 2, 2, 2)), ymd(y, 2, nthWeekday(y, 2, 2, 2))],
+    wiki: { es: '?Día de Internet Segura', en: '?Safer Internet Day', ca: '?Dia d\'Internet Segur' },
     info: {
       es: {
         title: 'Día de Internet Segura',
@@ -237,10 +254,11 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: fixedDay(3, 8),
+    wiki: { es: 'Día Internacional de la Mujer', en: 'International Women\'s Day', ca: 'Dia Internacional de les Dones' },
     info: text(
-      ['Día Internacional de la Mujer', 'Se celebra cada 8 de marzo y las Naciones Unidas lo reconocen desde 1977. Recuerda la lucha por la igualdad de derechos y por la participación plena de las mujeres en la sociedad, también en la tecnología.'],
-      ['International Women’s Day', 'It falls on 8 March and the United Nations has recognised it since 1977. It recalls the fight for equal rights and for the full participation of women in society, technology included.'],
-      ['Dia Internacional de la Dona', 'Se celebra cada 8 de març i les Nacions Unides el reconeixen des del 1977. Recorda la lluita per la igualtat de drets i per la participació plena de les dones a la societat, també a la tecnologia.'],
+      ['Día Internacional de la Mujer', 'Cada 8 de marzo se recuerda la lucha por la igualdad de derechos y por que las mujeres participen en todos los ámbitos, la tecnología incluida. La ONU lo reconoce desde 1977.'],
+      ['International Women’s Day', 'Every 8 March we remember the fight for equal rights and for women to take part in every field, technology included. The United Nations has recognised it since 1977.'],
+      ['Dia Internacional de la Dona', 'Cada 8 de març es recorda la lluita per la igualtat de drets i perquè les dones participin en tots els àmbits, la tecnologia inclosa. L’ONU el reconeix des del 1977.'],
     ),
   },
   {
@@ -255,6 +273,7 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: fixedDay(3, 14),
+    wiki: { es: 'Día de π', en: 'Pi Day', ca: 'Dia Pi' },
     info: {
       es: {
         title: 'Día de Pi',
@@ -283,10 +302,11 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: fixedDay(3, 17),
+    wiki: { es: 'Día de San Patricio', en: 'Saint Patrick\'s Day', ca: 'Diada de Sant Patrici' },
     info: text(
-      ['Día de San Patricio', 'El 17 de marzo Irlanda celebra a su santo patrón, y medio mundo se viste de verde. Cuenta la leyenda que San Patricio usaba el trébol de tres hojas para explicar la Trinidad, y por eso es el símbolo de la fiesta.'],
-      ['St Patrick’s Day', 'On 17 March Ireland celebrates its patron saint, and half the world wears green. Legend says St Patrick used the three-leaf clover to explain the Trinity, which is why it became the symbol of the day.'],
-      ['Dia de Sant Patrici', 'El 17 de març Irlanda celebra el seu sant patró, i mig món es vesteix de verd. La llegenda diu que Sant Patrici feia servir el trèvol de tres fulles per explicar la Trinitat, i per això n’és el símbol.'],
+      ['Día de San Patricio', 'El 17 de marzo Irlanda celebra a su santo patrón y medio mundo se pone algo verde. Según la tradición, San Patricio explicaba la Trinidad con un trébol de tres hojas; de ahí el símbolo.'],
+      ['St Patrick’s Day', 'On 17 March Ireland celebrates its patron saint and half the world wears something green. Tradition says St Patrick explained the Trinity with a three-leaf clover, hence the symbol.'],
+      ['Dia de Sant Patrici', 'El 17 de març Irlanda celebra el seu sant patró i mig món es posa alguna cosa verda. Segons la tradició, Sant Patrici explicava la Trinitat amb un trèvol de tres fulles; d’aquí el símbol.'],
     ),
   },
   {
@@ -314,6 +334,7 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: fixedDay(3, 31),
+    wiki: { es: '?Día Mundial del Backup', en: 'World Backup Day', ca: '?Dia Mundial de la Còpia de Seguretat' },
     info: {
       es: {
         title: 'Día de la Copia de Seguridad',
@@ -335,10 +356,11 @@ export const SEASONS: Season[] = [
     effect: { kind: 'sprites', sprites: CONFETTI },
     priority: 3,
     range: fixedDay(4, 1),
+    wiki: { es: 'Día de las bromas de abril', en: 'April Fools\' Day', ca: 'Dia d\'enganyar' },
     info: text(
-      ['April Fools’ Day', 'El 1 de abril es el día de las bromas en el mundo anglosajón; su origen no está claro. En España y buena parte de Hispanoamérica el equivalente son los Santos Inocentes, el 28 de diciembre. Si hoy lees algo increíble en internet, desconfía.'],
-      ['April Fools’ Day', 'The first of April is the day for pranks in the English-speaking world, and its origin is unclear. In Spain and much of Latin America the equivalent is the Holy Innocents, on 28 December. If you read something unbelievable online today, doubt it.'],
-      ['Dia de les Bromes (April Fools’ Day)', 'L’1 d’abril és el dia de les bromes al món anglosaxó, i el seu origen no està clar. A Espanya i a bona part d’Hispanoamèrica l’equivalent són els Innocents, el 28 de desembre. Si avui llegeixes res d’increïble a internet, desconfia.'],
+      ['April Fools’ Day', 'El 1 de abril es el día de las bromas en el mundo anglosajón, y nadie sabe bien de dónde sale. Aquí lo más parecido son los Santos Inocentes, el 28 de diciembre. Hoy, si lees algo increíble en internet, dale una segunda vuelta.'],
+      ['April Fools’ Day', 'The first of April is prank day in the English-speaking world, and nobody is sure where it comes from. In Spain the closest thing is the Holy Innocents, on 28 December. If you read something unbelievable online today, double-check it.'],
+      ['Dia de les Bromes (April Fools’ Day)', 'L’1 d’abril és el dia de les bromes al món anglosaxó, i ningú no sap ben bé d’on surt. Aquí el més semblant són els Innocents, el 28 de desembre. Avui, si llegeixes res d’increïble a internet, mira-te’l dues vegades.'],
     ),
   },
   {
@@ -369,10 +391,11 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: fixedDay(4, 22),
+    wiki: { es: 'Día de la Tierra', en: 'Earth Day', ca: 'Dia de la Terra' },
     info: text(
-      ['Día de la Tierra', 'El 22 de abril se celebra desde 1970, cuando millones de personas salieron a la calle en Estados Unidos para pedir más protección del medio ambiente. Hoy se conmemora en más de 190 países.'],
-      ['Earth Day', 'Held on 22 April since 1970, when millions of people took to the streets in the United States to ask for more protection of the environment. Today it is marked in more than 190 countries.'],
-      ['Dia de la Terra', 'El 22 d’abril se celebra des del 1970, quan milions de persones van sortir al carrer als Estats Units per demanar més protecció del medi ambient. Avui es commemora en més de 190 països.'],
+      ['Día de la Tierra', 'Se celebra cada 22 de abril desde 1970, cuando millones de personas salieron a la calle en Estados Unidos para pedir que se proteja el medio ambiente. Hoy se marca en más de 190 países.'],
+      ['Earth Day', 'It is held every 22 April since 1970, when millions of people took to the streets in the United States to ask for the environment to be protected. Today it is marked in more than 190 countries.'],
+      ['Dia de la Terra', 'Se celebra cada 22 d’abril des del 1970, quan milions de persones van sortir al carrer als Estats Units per demanar que es protegeixi el medi ambient. Avui es marca en més de 190 països.'],
     ),
   },
   {
@@ -387,6 +410,7 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: fixedDay(4, 23),
+    wiki: { es: 'Diada de Sant Jordi', en: 'Saint George\'s Day in Catalonia', ca: 'Diada de Sant Jordi' },
     info: {
       es: {
         title: 'Sant Jordi',
@@ -428,6 +452,7 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: fixedDay(5, 4),
+    wiki: { es: 'Día de Star Wars', en: 'Star Wars Day', ca: 'Dia de la guerra de les galàxies' },
     info: {
       es: {
         title: 'Día de Star Wars',
@@ -455,6 +480,7 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: (y) => [ymd(y, 5, nthWeekday(y, 5, 4, 1)), ymd(y, 5, nthWeekday(y, 5, 4, 1))],
+    wiki: { es: '?Día Mundial de la Contraseña', en: '?World Password Day', ca: 'Dia Internacional de la Contrasenya' },
     info: {
       es: {
         title: 'Día de la Contraseña',
@@ -482,6 +508,7 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: fixedDay(5, 17),
+    wiki: { es: 'Día Mundial de las Telecomunicaciones y la Sociedad de la Información', en: 'World Telecommunication and Information Society Day', ca: 'Dia Mundial de la Societat de la Informació' },
     info: {
       es: {
         title: 'Día de Internet',
@@ -503,6 +530,7 @@ export const SEASONS: Season[] = [
     effect: { kind: 'fireworks', palette: ['#ff6a00', '#ff2d55', '#ffb300', '#e91e63'] },
     priority: 3,
     range: (y) => [ymd(y, 6, 23), ymd(y, 6, 24)],
+    wiki: { es: 'Fiesta de San Juan', en: 'Midsummer', ca: 'Nit de Sant Joan' },
     info: {
       es: {
         title: 'Revetlla de Sant Joan',
@@ -530,10 +558,11 @@ export const SEASONS: Season[] = [
     effect: { kind: 'fireworks', palette: ['#d62839', '#1f4fbf', '#f5a300'] },
     priority: 3,
     range: fixedDay(7, 4),
+    wiki: { es: 'Día de la Independencia de los Estados Unidos', en: 'Independence Day (United States)', ca: 'Dia de la Independència dels Estats Units d\'Amèrica' },
     info: text(
-      ['Día de la Independencia (EE. UU.)', 'El 4 de julio Estados Unidos celebra la Declaración de Independencia que se aprobó ese día de 1776. Se celebra con desfiles, barbacoas y, sobre todo, fuegos artificiales.'],
-      ['Independence Day (USA)', 'On 4 July the United States celebrates the Declaration of Independence, approved on that day in 1776. It is marked with parades, barbecues and, above all, fireworks.'],
-      ['Dia de la Independència (EUA)', 'El 4 de juliol els Estats Units celebren la Declaració d’Independència, aprovada aquell dia del 1776. Se celebra amb desfilades, barbacoes i, sobretot, focs artificials.'],
+      ['Día de la Independencia (EE. UU.)', 'El 4 de julio Estados Unidos celebra la Declaración de Independencia, aprobada ese día de 1776. Hay desfiles, barbacoas y, sobre todo, fuegos artificiales.'],
+      ['Independence Day (USA)', 'On 4 July the United States celebrates the Declaration of Independence, approved that day in 1776. Expect parades, barbecues and, above all, fireworks.'],
+      ['Dia de la Independència (EUA)', 'El 4 de juliol els Estats Units celebren la Declaració d’Independència, aprovada aquell dia del 1776. Hi ha desfilades, barbacoes i, sobretot, focs artificials.'],
     ),
   },
   {
@@ -550,6 +579,7 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: fixedDay(9, 11),
+    wiki: { es: 'Día de Cataluña', en: 'National Day of Catalonia', ca: 'Diada Nacional de Catalunya' },
     info: {
       es: {
         title: 'Diada Nacional de Cataluña',
@@ -579,6 +609,7 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: (y) => [programmersDay(y), programmersDay(y)],
+    wiki: { es: 'Día de los Programadores', en: 'Programmer\'s Day', ca: 'Dia dels programadors' },
     info: {
       es: {
         title: 'Día del Programador',
@@ -606,6 +637,7 @@ export const SEASONS: Season[] = [
     },
     priority: 1,
     range: (y) => [ymd(y, 10, 1), ymd(y, 10, 31)],
+    wiki: { es: '?Mes de la Ciberseguridad', en: 'Cyber Security Awareness Month', ca: '?Mes de la Ciberseguretat' },
     info: {
       es: {
         title: 'Mes de la Ciberseguridad',
@@ -642,10 +674,11 @@ export const SEASONS: Season[] = [
     effect: { kind: 'fireworks', palette: ['#ff6a00', '#ffb300', '#ff2d55'] },
     priority: 3,
     range: fixedDay(11, 5),
+    wiki: { es: 'Noche de Guy Fawkes', en: 'Guy Fawkes Night', ca: 'Nit de Guy Fawkes' },
     info: text(
-      ['Bonfire Night', 'El 5 de noviembre, en el Reino Unido, se recuerda el Complot de la Pólvora de 1605: Guy Fawkes fue detenido con barriles de pólvora bajo el Parlamento. Hoy se celebra con hogueras y fuegos artificiales.'],
-      ['Bonfire Night', 'On 5 November the United Kingdom remembers the Gunpowder Plot of 1605, when Guy Fawkes was caught with barrels of gunpowder under Parliament. Today it is marked with bonfires and fireworks.'],
-      ['Bonfire Night', 'El 5 de novembre, al Regne Unit, es recorda la Conspiració de la Pólvora del 1605: Guy Fawkes va ser detingut amb barrils de pólvora sota el Parlament. Avui se celebra amb fogueres i focs artificials.'],
+      ['Bonfire Night', 'El 5 de noviembre, en el Reino Unido, se recuerda la Conspiración de la Pólvora de 1605: pillaron a Guy Fawkes con barriles de pólvora bajo el Parlamento. Hoy se celebra con hogueras y fuegos artificiales.'],
+      ['Bonfire Night', 'On 5 November the United Kingdom remembers the Gunpowder Plot of 1605, when Guy Fawkes was caught with barrels of gunpowder under Parliament. Today it means bonfires and fireworks.'],
+      ['Bonfire Night', 'El 5 de novembre, al Regne Unit, es recorda la Conspiració de la Pólvora del 1605: van enxampar Guy Fawkes amb barrils de pólvora sota el Parlament. Avui se celebra amb fogueres i focs artificials.'],
     ),
   },
   {
@@ -662,10 +695,11 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: (y) => [ymd(y, 11, nthWeekday(y, 11, 4, 4)), ymd(y, 11, nthWeekday(y, 11, 4, 4))],
+    wiki: { es: 'Día de acción de gracias', en: 'Thanksgiving (United States)', ca: 'Dia d\'Acció de Gràcies' },
     info: text(
-      ['Acción de Gracias', 'Se celebra en Estados Unidos el cuarto jueves de noviembre. Es una fiesta de la cosecha y del agradecimiento, con la familia reunida alrededor de una gran cena en la que no faltan el pavo y la tarta de calabaza.'],
-      ['Thanksgiving', 'It is held in the United States on the fourth Thursday of November. It is a harvest and gratitude holiday, with the family gathered around a big dinner where turkey and pumpkin pie are a must.'],
-      ['Acció de Gràcies', 'Se celebra als Estats Units el quart dijous de novembre. És una festa de la collita i de l’agraïment, amb la família reunida al voltant d’un gran sopar on no hi falten el gall dindi i el pastís de carabassa.'],
+      ['Acción de Gracias', 'Se celebra en Estados Unidos el cuarto jueves de noviembre. Es una fiesta de la cosecha y de dar las gracias: la familia se junta en una cena grande, con pavo y tarta de calabaza.'],
+      ['Thanksgiving', 'It is held in the United States on the fourth Thursday of November. It is a harvest and thank-you holiday: the family gathers for a big dinner, with turkey and pumpkin pie.'],
+      ['Acció de Gràcies', 'Se celebra als Estats Units el quart dijous de novembre. És una festa de la collita i de donar les gràcies: la família es troba en un sopar gran, amb gall dindi i pastís de carabassa.'],
     ),
   },
   {
@@ -680,6 +714,7 @@ export const SEASONS: Season[] = [
     },
     priority: 3,
     range: fixedDay(11, 30),
+    wiki: { es: '?Día Internacional de la Seguridad de la Información', en: '?Computer Security Day', ca: '?Dia de la Seguretat Informàtica' },
     info: {
       es: {
         title: 'Día de la Seguridad Informática',

@@ -113,6 +113,33 @@ describe('decor', () => {
       expect(badge.querySelector('[aria-hidden="true"]')).not.toBeNull();
     });
 
+    it('el panel lleva un enlace a Wikipedia en el idioma de la pagina, que abre fuera', () => {
+      document.documentElement.lang = 'ca';
+      mountDecor(d(2027, 9, 11)); // diada
+      const a = panel()!.querySelector('a.season-pop__wiki') as HTMLAnchorElement;
+      expect(a.href).toBe('https://ca.wikipedia.org/wiki/Diada_Nacional_de_Catalunya');
+      expect(a.target).toBe('_blank');
+      expect(a.rel).toBe('noopener noreferrer');
+      expect(a.textContent).toBe('Més a la Viquipèdia');
+      document.documentElement.lang = 'es';
+    });
+
+    it('con el foco en el enlace de Wikipedia el panel no se cierra', () => {
+      mountDecor(d(2027, 9, 11));
+      button()!.click();
+      const a = panel()!.querySelector('a.season-pop__wiki') as HTMLElement;
+      a.focus();
+      a.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: panel()!.querySelector('button') }));
+      expect(panel()!.hidden).toBe(false);
+    });
+
+    it('sin wiki definida no hay enlace', () => {
+      mountDecor(d(2027, 9, 11));
+      // Orgullo no tiene panel: no hay enlace en toda la pagina.
+      mountDecor(d(2027, 6, 28));
+      expect(document.querySelector('.season-pop__wiki')).toBeNull();
+    });
+
     it('Orgullo: la bandera de seis franjas, sin boton ni particulas', () => {
       mountDecor(d(2027, 6, 28));
       expect(button()).toBeNull();

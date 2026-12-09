@@ -11,6 +11,8 @@ import {
   easterSunday,
   nthWeekday,
   programmersDay,
+  wikiUrl,
+  WIKI_LABEL,
 } from './seasons';
 
 const d = (y: number, m: number, day: number) => new Date(y, m - 1, day, 12);
@@ -133,7 +135,37 @@ describe('activeSeason()', () => {
   });
 });
 
+describe('wikiUrl()', () => {
+  it('articulo directo: espacios a guion bajo y caracteres escapados', () => {
+    expect(wikiUrl('es', 'Día de π')).toBe('https://es.wikipedia.org/wiki/D%C3%ADa_de_%CF%80');
+    expect(wikiUrl('en', "April Fools' Day")).toBe("https://en.wikipedia.org/wiki/April_Fools'_Day");
+  });
+  it('con ? abre la busqueda del idioma', () => {
+    expect(wikiUrl('ca', "?Dia d'Internet Segur")).toBe(
+      "https://ca.wikipedia.org/w/index.php?search=Dia%20d'Internet%20Segur",
+    );
+  });
+  it('la etiqueta existe en los tres idiomas', () => {
+    expect(Object.keys(WIKI_LABEL).sort()).toEqual(['ca', 'en', 'es']);
+  });
+});
+
 describe('datos del calendario', () => {
+  it('toda temporada con explicacion lleva Wikipedia en los tres idiomas, y solo ellas', () => {
+    for (const s of SEASONS) {
+      if (!s.info) {
+        expect(s.wiki, s.id).toBeUndefined();
+        continue;
+      }
+      for (const l of ['es', 'en', 'ca'] as const) {
+        expect(s.wiki?.[l], `${s.id}/${l}`).toBeTruthy();
+        expect(wikiUrl(l, s.wiki![l]), `${s.id}/${l}`).toMatch(
+          new RegExp(String.raw`^https://${l}\.wikipedia\.org/(wiki/|w/index\.php\?search=)[^\s<>"]+$`),
+        );
+      }
+    }
+  });
+
   it('los id son unicos', () => {
     const ids = SEASONS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);

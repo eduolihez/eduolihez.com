@@ -13,6 +13,8 @@ import {
   seasonById,
   CLOSE_LABEL,
   WHAT_LABEL,
+  WIKI_LABEL,
+  wikiUrl,
   PAUSE_LABEL,
   RESUME_LABEL,
   type Season,
@@ -80,7 +82,21 @@ function mountBadge(season: Season, lang: Lang): () => void {
   close.type = 'button';
   close.className = 'season-pop__close';
   close.textContent = CLOSE_LABEL[lang];
-  panel.append(title, body, close);
+  const actions = document.createElement('div');
+  actions.className = 'season-pop__actions';
+  const wiki = season.wiki?.[lang] ?? season.wiki?.es;
+  if (wiki) {
+    // URL construida solo con datos de lib/seasons.ts (nunca de la URL de la pagina).
+    const link = document.createElement('a');
+    link.className = 'season-pop__wiki';
+    link.href = wikiUrl(lang, wiki);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = WIKI_LABEL[lang];
+    actions.append(link);
+  }
+  actions.append(close);
+  panel.append(title, body, actions);
 
   slot.replaceChildren(button, panel);
 

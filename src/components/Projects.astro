@@ -1,7 +1,8 @@
 ---
 /**
  * <Projects /> - Proyectos (#proyectos) en rejilla de tarjetas (ul.grid >
- * li.card): titulo enlazado al repositorio, resumen y stack. phishing-triage
+ * li.card): titulo enlazado al repositorio, resumen, stack y botones (Ver
+ * codigo; Ver demo si el proyecto tiene demo_url). phishing-triage
  * va primero como tarjeta destacada (li.card.card--feat) con la Fig. 1 a la
  * derecha. Solo proyectos con repositorio https real. Datos del JSON estatico
  * leido en build (src/lib/projects.ts); sin JS. Sin ids por tarjeta: los
@@ -32,10 +33,13 @@ const items = (await fetchProjectSummaries(lang))
     body: p.summary ?? '',
     tags: (p.stack ?? []).join(' · '),
     repo: httpsRepo(p.repo_url),
+    demo: safeUrl(p.demo_url) || '',
   }));
 const feat = items.find((p) => FEATURED.test(p.repo));
 const rest = items.filter((p) => p !== feat);
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
+// Las demos internas (/projects/...) abren en la misma pestana; las externas, en otra.
+const demoAttrs = (u: string) => (/^https?:\/\//i.test(u) ? ext : {});
 ---
 
 <section class="sec" id="proyectos" aria-labelledby="proyectos-title">
@@ -56,11 +60,17 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
             </h3>
             {feat.body && <p class="card__body">{feat.body}</p>}
             {feat.tags && <p class="card__tags">{feat.tags}</p>}
-            {/* Mismo destino que el titulo: fuera del orden de tabulacion y del arbol accesible. */}
-            <p class="card__go">
-              <a href={feat.repo} {...ext} tabindex="-1" aria-hidden="true">
-                {t('projects.go')}
+            <p class="card__actions">
+              <a class="btn btn--primary" href={feat.repo} {...ext}>
+                {t('projects.code')}
+                <span class="sr-only"> · {feat.title} {t('cases.newTab')}</span>
               </a>
+              {feat.demo && (
+                <a class="btn btn--secondary" href={feat.demo} {...demoAttrs(feat.demo)}>
+                  {t('projects.demo')}
+                  <span class="sr-only"> · {feat.title}{demoAttrs(feat.demo).target ? ` ${t('cases.newTab')}` : ''}</span>
+                </a>
+              )}
             </p>
           </div>
           <Fig1 lang={lang} />
@@ -78,6 +88,18 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
           </h3>
           {p.body && <p class="card__body">{p.body}</p>}
           {p.tags && <p class="card__tags">{p.tags}</p>}
+          <p class="card__actions">
+            <a class="btn btn--secondary" href={p.repo} {...ext}>
+              {t('projects.code')}
+              <span class="sr-only"> · {p.title} {t('cases.newTab')}</span>
+            </a>
+            {p.demo && (
+              <a class="btn btn--secondary" href={p.demo} {...demoAttrs(p.demo)}>
+                {t('projects.demo')}
+                <span class="sr-only"> · {p.title}{demoAttrs(p.demo).target ? ` ${t('cases.newTab')}` : ''}</span>
+              </a>
+            )}
+          </p>
         </li>
       ))
     }

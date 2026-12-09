@@ -128,6 +128,42 @@
   .brand:hover {
     color: var(--text);
   }
+  /* Arbolito de Navidad junto a la marca: solo con html.xmas (lo pone snow.ts). */
+  .brand__tree {
+    display: none;
+    width: 20px;
+    height: 24px;
+    margin-left: 8px;
+    vertical-align: -5px;
+  }
+  html.xmas .brand__tree {
+    display: inline-block;
+  }
+  .brand__light {
+    fill: #ffd84a;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .brand__light {
+      animation: brand-twinkle 1.6s ease-in-out infinite;
+    }
+    .brand__light:nth-of-type(2) {
+      animation-delay: 0.5s;
+      fill: #ff6b6b;
+    }
+    .brand__light:nth-of-type(3) {
+      animation-delay: 1s;
+      fill: #6bc6ff;
+    }
+  }
+  @keyframes brand-twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
   .nav {
     display: flex;
     gap: 24px;
@@ -897,9 +933,16 @@
     padding-top: 14px;
     color: var(--text-muted);
   }
-  .sec .card__go {
+  .sec .card__actions {
     margin-top: 18px;
-    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .sec .card__actions .btn {
+    min-height: 44px;
+    padding: 0 18px;
+    font-size: 15px;
   }
 
   /* Certificaciones: bloques con logo, filtros por emisor y buscador */

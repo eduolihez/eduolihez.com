@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { isSnowSeason, initSnow } from './snow';
+import { isSnowSeason, initSnow, applyXmas } from './snow';
 
 const d = (y: number, m: number, day: number) => new Date(y, m - 1, day, 12);
 const makeCtx = () => ({
@@ -44,6 +44,33 @@ describe('isSnowSeason()', () => {
     expect(isSnowSeason()).toBe(true);
     vi.setSystemTime(d(2026, 6, 1));
     expect(isSnowSeason()).toBe(false);
+  });
+});
+
+describe('applyXmas()', () => {
+  afterEach(() => document.documentElement.classList.remove('xmas'));
+
+  it('en temporada marca <html> con xmas', () => {
+    expect(applyXmas(XMAS)).toBe(true);
+    expect(document.documentElement.classList.contains('xmas')).toBe(true);
+  });
+
+  it('fuera de temporada la quita', () => {
+    document.documentElement.classList.add('xmas');
+    expect(applyXmas(JULY)).toBe(false);
+    expect(document.documentElement.classList.contains('xmas')).toBe(false);
+  });
+
+  it('con force la pone aunque no sea temporada', () => {
+    expect(applyXmas(JULY, true)).toBe(true);
+    expect(document.documentElement.classList.contains('xmas')).toBe(true);
+  });
+
+  it('sin argumentos usa la fecha actual', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(XMAS);
+    expect(applyXmas()).toBe(true);
+    vi.useRealTimers();
   });
 });
 
@@ -340,6 +367,7 @@ describe('montaje automatico por eventos', () => {
   it('en Navidad se monta al cargar y se retira antes del cambio de pagina', () => {
     vi.setSystemTime(XMAS);
     document.dispatchEvent(new Event('DOMContentLoaded'));
+    expect(document.documentElement.classList.contains('xmas')).toBe(true);
     expect(snow()).not.toBeNull();
     document.dispatchEvent(new Event('astro:before-swap'));
     expect(snow()).toBeNull();
@@ -351,6 +379,7 @@ describe('montaje automatico por eventos', () => {
     vi.setSystemTime(JULY);
     document.dispatchEvent(new Event('DOMContentLoaded'));
     expect(snow()).toBeNull();
+    expect(document.documentElement.classList.contains('xmas')).toBe(false);
   });
 
   it('con ?nieve se monta aunque no sea temporada', () => {

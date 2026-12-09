@@ -168,10 +168,22 @@ export function initSnow(date: Date = new Date(), force = false): (() => void) |
   return cleanup;
 }
 
+/**
+ * Marca <html> con la clase "xmas" en temporada (o con force): la usa el CSS
+ * para el arbolito de la cabecera. Es solo decoracion estatica, asi que va
+ * aunque el visitante pida "menos movimiento". Devuelve si esta activa.
+ */
+export function applyXmas(date: Date = new Date(), force = false): boolean {
+  const on = force || isSnowSeason(date);
+  document.documentElement.classList.toggle('xmas', on);
+  return on;
+}
+
 let active: (() => void) | undefined;
 
 const mount = () => {
   const preview = new URLSearchParams(window.location.search).has('nieve');
+  applyXmas(new Date(), preview);
   active = initSnow(new Date(), preview) ?? active;
 };
 

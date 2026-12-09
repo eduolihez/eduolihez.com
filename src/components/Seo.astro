@@ -122,7 +122,9 @@ const canonical = new URL(path, SITE.domain).href;
 // Tarjeta con nombre, puesto y ubicacion, generada por idioma en el build
 // (src/pages/og/[lang].png.ts). SITE.ogImage es el placeholder antiguo sin
 // texto y ya no se usa como og:image.
-const ogImageUrl = new URL(`/og/${lang}.png`, SITE.domain).href;
+// El ?v= se sube cuando cambia el diseno o el texto de la tarjeta: LinkedIn y
+// otras redes cachean la imagen por URL y no la vuelven a bajar si no cambia.
+const ogImageUrl = new URL(`/og/${lang}.png?v=2`, SITE.domain).href;
 const shareImageUrl = article?.image ?? ogImageUrl;
 const avatarUrl = new URL(SITE.avatar, SITE.domain).href;
 const loc = SITE.location;

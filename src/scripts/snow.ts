@@ -3,9 +3,11 @@
  * Solo se activa entre el 20 de diciembre y el 6 de enero (Reyes), segun la
  * fecha local del visitante, y se apaga solo fuera de ese rango: no hay que
  * tocar nada al empezar ni al acabar. Canvas fijo, sin eventos de puntero.
+ * Con ?nieve en la URL se fuerza fuera de temporada (para previsualizar).
  */
 
 const CANVAS_ID = 'snow-canvas';
+const FRAME_MS = 1000 / 60;
 
 /** Del 20 de diciembre al 6 de enero, ambos incluidos (mes 0-indexado). */
 export function isSnowSeason(date: Date = new Date()): boolean {
@@ -34,12 +36,17 @@ function makeFlake(width: number, height: number, anywhere: boolean): Flake {
   };
 }
 
-export function initSnow(date: Date = new Date()): void {
-  if (!isSnowSeason(date)) return;
-  if (document.getElementById(CANVAS_ID)) return; // ya montado (navegacion)
+/**
+ * Monta la nieve si toca. Devuelve una funcion que la retira (idempotente),
+ * o undefined si no se monto nada.
+ */
+export function initSnow(date: Date = new Date(), force = false): (() => void) | undefined {
+  if (!force && !isSnowSeason(date)) return;
+  if (document.getElementById(CANVAS_ID)) return; // ya montado
 
   // Con "menos movimiento" pedido, ni se monta: la nieve es solo decoracion.
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  if (motion?.matches) return;
 
   const canvas = document.createElement('canvas');
   canvas.id = CANVAS_ID;
@@ -48,43 +55,65 @@ export function initSnow(date: Date = new Date()): void {
     'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40;';
   document.body.appendChild(canvas);
 
+  // El copo (con su halo) se pinta una sola vez en un sprite: el halo con
+  // shadowBlur en cada copo y fotograma era caro en moviles.
+  const sprite = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
-  if (!ctx) {
+  const sctx = sprite.getContext('2d');
+  if (!ctx || !sctx) {
     canvas.remove();
     return;
   }
+  const SPRITE = 32;
+  sprite.width = SPRITE;
+  sprite.height = SPRITE;
+  sctx.fillStyle = 'rgba(255,255,255,0.9)';
+  sctx.shadowColor = 'rgba(100,130,170,0.55)';
+  sctx.shadowBlur = 4;
+  sctx.beginPath();
+  sctx.arc(SPRITE / 2, SPRITE / 2, 8, 0, Math.PI * 2);
+  sctx.fill();
+
+  const controller = new AbortController();
+  const { signal } = controller;
 
   let width = 0;
   let height = 0;
   let flakes: Flake[] = [];
   let frame = 0;
+  let last = 0;
+  let stopped = false;
 
   const resize = () => {
-    const dpr = window.devicePixelRatio || 1;
-    width = window.innerWidth;
-    height = window.innerHeight;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
+    // Tope de 2: en pantallas de densidad 3 el canvas seria enorme.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const newWidth = window.innerWidth;
+    const newHeight = window.innerHeight;
+    canvas.width = newWidth * dpr;
+    canvas.height = newHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Densidad segun el ancho, con tope para no gastar bateria en movil.
-    const count = Math.min(120, Math.max(30, Math.round(width / 12)));
-    flakes = Array.from({ length: count }, () => makeFlake(width, height, true));
+    // Los copos se regeneran solo si cambia el ancho: en movil, la barra de
+    // direcciones cambia el alto al hacer scroll y la nieve saltaba.
+    if (newWidth !== width) {
+      const count = Math.min(120, Math.max(30, Math.round(newWidth / 12)));
+      flakes = Array.from({ length: count }, () => makeFlake(newWidth, newHeight, true));
+    }
+    width = newWidth;
+    height = newHeight;
   };
 
   const draw = (time: number) => {
+    // Velocidad por tiempo, no por fotograma (120/144 Hz); tope tras una pausa.
+    const dt = last ? Math.min((time - last) / FRAME_MS, 3) : 1;
+    last = time;
     ctx.clearRect(0, 0, width, height);
-    // Blanco con un halo gris azulado para que se vea tambien en fondo claro.
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.shadowColor = 'rgba(100,130,170,0.55)';
-    ctx.shadowBlur = 3;
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
-      f.y += f.speed;
-      f.x += Math.sin(time / 1000 + f.phase) * f.drift;
+      f.y += f.speed * dt;
+      f.x += Math.sin(time / 1000 + f.phase) * f.drift * dt;
       if (f.y > height + 10) flakes[i] = makeFlake(width, height, false);
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
+      const size = f.r * 4;
+      ctx.drawImage(sprite, f.x - size / 2, f.y - size / 2, size, size);
     }
     frame = requestAnimationFrame(draw);
   };
@@ -95,18 +124,40 @@ export function initSnow(date: Date = new Date()): void {
   const stop = () => {
     cancelAnimationFrame(frame);
     frame = 0;
+    last = 0;
+  };
+
+  const cleanup = () => {
+    if (stopped) return;
+    stopped = true;
+    stop();
+    controller.abort();
+    canvas.remove();
   };
 
   resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', resize, { signal });
   // Pausa con la pestana oculta.
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stop();
-    else start();
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()), {
+    signal,
   });
+  // Si piden "menos movimiento" con la pagina abierta, se retira.
+  motion?.addEventListener?.('change', (e) => e.matches && cleanup(), { signal });
   start();
+  return cleanup;
 }
 
-// Carga normal y navegacion con View Transitions.
-document.addEventListener('DOMContentLoaded', () => initSnow());
-document.addEventListener('astro:page-load', () => initSnow());
+let active: (() => void) | undefined;
+
+const mount = () => {
+  const preview = new URLSearchParams(window.location.search).has('nieve');
+  active = initSnow(new Date(), preview) ?? active;
+};
+
+// Carga normal y navegacion con View Transitions (limpia antes del cambio).
+document.addEventListener('DOMContentLoaded', mount);
+document.addEventListener('astro:page-load', mount);
+document.addEventListener('astro:before-swap', () => {
+  active?.();
+  active = undefined;
+});

@@ -2,8 +2,20 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { isSnowSeason, initSnow } from './snow';
 
 const d = (y: number, m: number, day: number) => new Date(y, m - 1, day, 12);
+const makeCtx = () => ({
+  clearRect: vi.fn(),
+  beginPath: vi.fn(),
+  arc: vi.fn(),
+  fill: vi.fn(),
+  drawImage: vi.fn(),
+  setTransform: vi.fn(),
+});
+const XMAS = d(2026, 12, 25);
+const JULY = d(2026, 7, 15);
 
 describe('isSnowSeason()', () => {
+  afterEach(() => vi.useRealTimers());
+
   it('es true del 20 de diciembre al 31', () => {
     expect(isSnowSeason(d(2026, 12, 20))).toBe(true);
     expect(isSnowSeason(d(2026, 12, 25))).toBe(true);
@@ -32,20 +44,48 @@ describe('isSnowSeason()', () => {
     expect(isSnowSeason()).toBe(true);
     vi.setSystemTime(d(2026, 6, 1));
     expect(isSnowSeason()).toBe(false);
-    vi.useRealTimers();
   });
 });
 
 describe('initSnow()', () => {
-  const ctxStub = {
-    clearRect: vi.fn(),
-    beginPath: vi.fn(),
-    arc: vi.fn(),
-    fill: vi.fn(),
-    setTransform: vi.fn(),
+  let ctxStub = makeCtx();
+  let cleanups: Array<(() => void) | undefined> = [];
+  let motionListener: ((e: { matches: boolean }) => void) | undefined;
+
+  const mount = (date = XMAS, force = false) => {
+    const c = initSnow(date, force);
+    cleanups.push(c);
+    return c;
+  };
+  const motion = (matches: boolean) =>
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({
+        matches,
+        addEventListener: (_t: string, cb: (e: { matches: boolean }) => void) => {
+          motionListener = cb;
+        },
+      })),
+    );
+  const setRaf = () => {
+    const raf = vi.fn((cb: FrameRequestCallback) => {
+      void cb;
+      return 7;
+    });
+    vi.stubGlobal('requestAnimationFrame', raf);
+    return raf;
+  };
+  const setWindow = (w: number, h: number) => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: w });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: h });
   };
 
   beforeEach(() => {
+    ctxStub = makeCtx();
+    cleanups = [];
+    motionListener = undefined;
+    motion(false);
+    setWindow(1024, 768);
     vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
@@ -54,94 +94,226 @@ describe('initSnow()', () => {
   });
 
   afterEach(() => {
+    cleanups.forEach((c) => c?.());
+    document.dispatchEvent(new Event('astro:before-swap'));
     document.body.innerHTML = '';
+    Reflect.deleteProperty(document, 'hidden');
+    Reflect.deleteProperty(window, 'devicePixelRatio');
+    window.history.pushState({}, '', '/');
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  const reduce = (matches: boolean) =>
-    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches })));
-
   it('fuera de fechas no monta nada', () => {
-    reduce(false);
-    initSnow(d(2026, 6, 1));
+    expect(mount(JULY)).toBeUndefined();
     expect(document.getElementById('snow-canvas')).toBeNull();
   });
 
   it('en Navidad monta un canvas decorativo que no captura el raton', () => {
-    reduce(false);
-    initSnow(d(2026, 12, 25));
+    mount();
     const c = document.getElementById('snow-canvas') as HTMLCanvasElement;
     expect(c).not.toBeNull();
     expect(c.getAttribute('aria-hidden')).toBe('true');
     expect(c.style.pointerEvents).toBe('none');
   });
 
+  it('con force monta aunque no sea temporada', () => {
+    mount(JULY, true);
+    expect(document.getElementById('snow-canvas')).not.toBeNull();
+  });
+
   it('no duplica el canvas si se llama dos veces', () => {
-    reduce(false);
-    initSnow(d(2026, 12, 25));
-    initSnow(d(2026, 12, 25));
+    mount();
+    expect(mount()).toBeUndefined();
     expect(document.querySelectorAll('#snow-canvas')).toHaveLength(1);
   });
 
   it('con prefers-reduced-motion no monta nada', () => {
-    reduce(true);
-    initSnow(d(2026, 12, 25));
+    motion(true);
+    mount();
     expect(document.getElementById('snow-canvas')).toBeNull();
   });
 
   it('sin matchMedia sigue montando', () => {
     vi.stubGlobal('matchMedia', undefined);
-    initSnow(d(2026, 12, 25));
+    mount();
     expect(document.getElementById('snow-canvas')).not.toBeNull();
   });
 
   it('si no hay contexto 2D retira el canvas', () => {
-    reduce(false);
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-    initSnow(d(2026, 12, 25));
+    expect(mount()).toBeUndefined();
     expect(document.getElementById('snow-canvas')).toBeNull();
   });
 
-  it('anima, y pausa y reanuda con la visibilidad de la pestana', () => {
-    reduce(false);
-    const raf = vi.fn((cb: FrameRequestCallback) => {
-      void cb;
-      return 7;
-    });
-    vi.stubGlobal('requestAnimationFrame', raf);
-    initSnow(d(2026, 12, 25));
-    expect(raf).toHaveBeenCalledTimes(1);
-
-    // Un fotograma: dibuja y pide el siguiente.
-    const cb = raf.mock.calls[0][0];
-    cb(1000);
-    expect(ctxStub.clearRect).toHaveBeenCalled();
-    expect(ctxStub.arc).toHaveBeenCalled();
-    expect(raf).toHaveBeenCalledTimes(2);
-
-    // Oculta: cancela. Visible: reanuda.
-    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
-    document.dispatchEvent(new Event('visibilitychange'));
-    expect(cancelAnimationFrame).toHaveBeenCalled();
-    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
-    document.dispatchEvent(new Event('visibilitychange'));
-    // Los listeners de tests anteriores siguen en document: basta con que reanude.
-    expect(raf.mock.calls.length).toBeGreaterThanOrEqual(3);
+  it('el halo se pinta una sola vez (sprite), no por copo y fotograma', () => {
+    const raf = setRaf();
+    mount();
+    expect(ctxStub.arc).toHaveBeenCalledTimes(1);
+    const frame = raf.mock.calls[0][0];
+    frame(1000);
+    frame(1017);
+    expect(ctxStub.arc).toHaveBeenCalledTimes(1);
+    expect(ctxStub.drawImage.mock.calls.length).toBeGreaterThan(100);
   });
 
-  it('reposiciona los copos que salen por abajo y reajusta al cambiar el tamano', () => {
-    reduce(false);
-    const raf = vi.fn((cb: FrameRequestCallback) => {
-      void cb;
-      return 1;
-    });
-    vi.stubGlobal('requestAnimationFrame', raf);
-    initSnow(d(2026, 12, 25));
+  it('la velocidad depende del tiempo y no de los fotogramas', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0); // y=0, r=1, speed=0.5, phase=0
+    const raf = setRaf();
+    mount();
     const frame = raf.mock.calls[0][0];
-    for (let i = 0; i < 2000; i++) frame(i * 16); // sobra para que todos salgan
-    expect(ctxStub.arc).toHaveBeenCalled();
+    frame(1000); // primer fotograma: dt = 1
+    const perFrame = ctxStub.drawImage.mock.calls.length;
+    const y1 = ctxStub.drawImage.mock.calls[0][2];
+    frame(1000 + (1000 / 60) * 2); // dt = 2
+    const y2 = ctxStub.drawImage.mock.calls[perFrame][2];
+    expect(y1).toBeCloseTo(0.5 - 2, 5);
+    expect(y2 - y1).toBeCloseTo(0.5 * 2, 5);
+  });
+
+  it('tras una pausa larga el salto de tiempo se limita', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const raf = setRaf();
+    mount();
+    const frame = raf.mock.calls[0][0];
+    frame(1000);
+    const perFrame = ctxStub.drawImage.mock.calls.length;
+    const y1 = ctxStub.drawImage.mock.calls[0][2];
+    frame(1000 + 60_000);
+    const y2 = ctxStub.drawImage.mock.calls[perFrame][2];
+    expect(y2 - y1).toBeCloseTo(0.5 * 3, 5); // dt maximo 3
+  });
+
+  it('los copos que salen por abajo reaparecen arriba', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99); // y inicial ~760, cae rapido
+    const raf = setRaf();
+    mount();
+    const frame = raf.mock.calls[0][0];
+    for (let i = 0; i < 30; i++) frame(1000 + i * 16);
+    const ys = ctxStub.drawImage.mock.calls.map((c) => c[2] as number);
+    expect(Math.min(...ys)).toBeLessThan(-15); // y = -10 menos medio copo
+  });
+
+  it('pausa y reanuda exactamente con la visibilidad de la pestana', () => {
+    const raf = setRaf();
+    mount();
+    expect(raf).toHaveBeenCalledTimes(1);
+    raf.mock.calls[0][0](1000);
+    expect(raf).toHaveBeenCalledTimes(2);
+
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(cancelAnimationFrame).toHaveBeenCalledTimes(1);
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(raf).toHaveBeenCalledTimes(3);
+  });
+
+  it('al cambiar el ancho regenera los copos; al cambiar solo el alto, no', () => {
+    const raf = setRaf();
+    mount();
+    const frame = raf.mock.calls[0][0];
+    frame(1000);
+    const before = ctxStub.drawImage.mock.calls.length; // copos a 1024 px
+    expect(before).toBe(85);
+
+    setWindow(1024, 600); // barra de direcciones del movil
     window.dispatchEvent(new Event('resize'));
-    expect(ctxStub.setTransform).toHaveBeenCalled();
+    ctxStub.drawImage.mockClear();
+    frame(1016);
+    expect(ctxStub.drawImage.mock.calls.length).toBe(before);
+
+    setWindow(400, 600);
+    window.dispatchEvent(new Event('resize'));
+    ctxStub.drawImage.mockClear();
+    frame(1032);
+    expect(ctxStub.drawImage.mock.calls.length).toBe(33);
+    expect(ctxStub.setTransform).toHaveBeenCalledTimes(3);
+  });
+
+  it('limita la densidad de pixeles a 2', () => {
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 3 });
+    mount();
+    const c = document.getElementById('snow-canvas') as HTMLCanvasElement;
+    expect(c.width).toBe(1024 * 2);
+  });
+
+  it('sin devicePixelRatio usa 1', () => {
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 0 });
+    mount();
+    const c = document.getElementById('snow-canvas') as HTMLCanvasElement;
+    expect(c.width).toBe(1024);
+  });
+
+  it('la funcion de limpieza retira canvas y listeners, y es idempotente', () => {
+    const raf = setRaf();
+    const cleanup = mount()!;
+    ctxStub.setTransform.mockClear();
+    cleanup();
+    cleanup();
+    expect(document.getElementById('snow-canvas')).toBeNull();
+    expect(cancelAnimationFrame).toHaveBeenCalledTimes(1);
+    window.dispatchEvent(new Event('resize'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(ctxStub.setTransform).not.toHaveBeenCalled();
+    expect(raf).toHaveBeenCalledTimes(1);
+  });
+
+  it('si piden menos movimiento con la pagina abierta, se retira', () => {
+    mount();
+    motionListener!({ matches: false });
+    expect(document.getElementById('snow-canvas')).not.toBeNull();
+    motionListener!({ matches: true });
+    expect(document.getElementById('snow-canvas')).toBeNull();
+  });
+});
+
+describe('montaje automatico por eventos', () => {
+  let ctxStub = makeCtx();
+
+  beforeEach(() => {
+    ctxStub = makeCtx();
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })));
+    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      ctxStub as unknown as CanvasRenderingContext2D,
+    );
+    vi.useFakeTimers({ toFake: ['Date'] });
+  });
+
+  afterEach(() => {
+    document.dispatchEvent(new Event('astro:before-swap'));
+    document.body.innerHTML = '';
+    window.history.pushState({}, '', '/');
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const snow = () => document.getElementById('snow-canvas');
+
+  it('en Navidad se monta al cargar y se retira antes del cambio de pagina', () => {
+    vi.setSystemTime(XMAS);
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    expect(snow()).not.toBeNull();
+    document.dispatchEvent(new Event('astro:before-swap'));
+    expect(snow()).toBeNull();
+    document.dispatchEvent(new Event('astro:page-load'));
+    expect(snow()).not.toBeNull();
+  });
+
+  it('fuera de temporada no se monta', () => {
+    vi.setSystemTime(JULY);
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    expect(snow()).toBeNull();
+  });
+
+  it('con ?nieve se monta aunque no sea temporada', () => {
+    vi.setSystemTime(JULY);
+    window.history.pushState({}, '', '/?nieve');
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    expect(snow()).not.toBeNull();
   });
 });

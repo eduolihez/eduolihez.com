@@ -194,6 +194,26 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+  .motion-toggle {
+    min-width: 28px;
+    min-height: 28px;
+    margin-left: 2px;
+    padding: 0;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--text-muted);
+    background: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .motion-toggle:hover {
+    color: var(--text);
+    border-color: var(--control-border);
+  }
+  .motion-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
   .season-pop {
     position: absolute;
     top: calc(100% + 12px);
@@ -237,7 +257,8 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     button.season-badge::after {
-      animation: season-pulse 2.4s ease-in-out infinite;
+      /* 3 pulsos y se queda quieto: no es movimiento permanente (WCAG 2.2.2). */
+      animation: season-pulse 2.4s ease-in-out 3;
     }
   }
   @keyframes season-pulse {
@@ -942,8 +963,55 @@
     .site-head__in {
       gap: 12px;
     }
+    /* Temporada en movil: la cabecera ya va justa, asi que el icono se encoge, el
+       nombre baja un punto y el boton de pausa pasa al menu. */
+    html[data-season] .brand {
+      font-size: 15px;
+    }
+    html[data-season] .brand__tree {
+      width: 16px;
+      height: 19px;
+      margin-right: 4px;
+    }
+    .brand-wrap {
+      gap: 2px;
+    }
+    .season-badge {
+      min-width: 28px;
+      min-height: 28px;
+      font-size: 18px;
+    }
+    .season-badge--static {
+      min-width: 22px;
+    }
+    .motion-slot--bar {
+      display: none;
+    }
+    .nav--mob .motion-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 44px;
+      margin: 0;
+      padding: 0 20px;
+      font-size: 16px;
+      color: var(--text);
+      text-align: left;
+      border: 0;
+    }
     .site-head__tools {
       gap: 0;
+    }
+  }
+
+  @media (max-width: 400px) {
+    html[data-season] .lang a {
+      min-width: 26px;
+      padding: 0 2px;
+    }
+    html[data-season] .menu summary {
+      padding: 0;
     }
   }
 

@@ -20,10 +20,12 @@ export interface SeasonText {
 
 export interface Season {
   id: string;
-  /** Emoji, texto corto o un <svg> propio. Sin icono = solo efecto (la Navidad usa el arbolito del Header). */
+  /** Emoji o texto corto. Sin icono = solo efecto (la Navidad usa el arbolito del Header). */
   icon?: string;
+  /** Icono como <svg> propio y estatico (nunca de datos externos). Tiene prioridad sobre `icon`. */
+  iconSvg?: string;
   effect?: Effect;
-  /** Si coinciden dos, gana la mayor. */
+  /** Si coinciden dos, gana la mayor: 3 fechas de uno o dos dias, 2 rangos de varios (Carnaval, Pascua, Halloween), 1 meses y Navidad. */
   priority: number;
   /** Rango [inicio, fin] del ano indicado, ambos incluidos, como numero aaaammdd. */
   range: (year: number) => [number, number];
@@ -32,6 +34,18 @@ export interface Season {
 }
 
 export const CLOSE_LABEL: Record<Lang, string> = { es: 'Cerrar', en: 'Close', ca: 'Tanca' };
+/** Sufijo del nombre accesible del boton: dice que abre una explicacion. */
+export const WHAT_LABEL: Record<Lang, string> = { es: '¿qué es?', en: 'what is this?', ca: 'què és?' };
+export const PAUSE_LABEL: Record<Lang, string> = {
+  es: 'Pausar animaciones',
+  en: 'Pause animations',
+  ca: 'Pausar animacions',
+};
+export const RESUME_LABEL: Record<Lang, string> = {
+  es: 'Reanudar animaciones',
+  en: 'Resume animations',
+  ca: 'Reprendre animacions',
+};
 
 // ---------------------------------------------------------------------------
 // Fechas
@@ -94,7 +108,7 @@ export const SEASONS: Season[] = [
   {
     id: 'datos',
     icon: '🔒',
-    priority: 2,
+    priority: 3,
     range: fixedDay(1, 28),
     info: {
       es: {
@@ -143,14 +157,14 @@ export const SEASONS: Season[] = [
     id: 'sanvalentin',
     icon: '❤️',
     effect: { kind: 'glyphs', glyphs: ['❤️', '💕'] },
-    priority: 2,
+    priority: 3,
     range: fixedDay(2, 14),
   },
-  { id: 'mujer', icon: '💜', priority: 2, range: fixedDay(3, 8) },
+  { id: 'mujer', icon: '💜', priority: 3, range: fixedDay(3, 8) },
   {
     id: 'pi',
     icon: 'π',
-    priority: 2,
+    priority: 3,
     range: fixedDay(3, 14),
     info: {
       es: {
@@ -170,7 +184,7 @@ export const SEASONS: Season[] = [
   {
     id: 'backup',
     icon: '💾',
-    priority: 2,
+    priority: 3,
     range: fixedDay(3, 31),
     info: {
       es: {
@@ -198,7 +212,7 @@ export const SEASONS: Season[] = [
     id: 'santjordi',
     icon: '🌹',
     effect: { kind: 'glyphs', glyphs: ['🌹'] },
-    priority: 2,
+    priority: 3,
     range: fixedDay(4, 23),
     info: {
       es: {
@@ -218,7 +232,7 @@ export const SEASONS: Season[] = [
   {
     id: 'starwars',
     icon: '⭐',
-    priority: 2,
+    priority: 3,
     range: fixedDay(5, 4),
     info: {
       es: {
@@ -238,7 +252,7 @@ export const SEASONS: Season[] = [
   {
     id: 'password',
     icon: '🔑',
-    priority: 2,
+    priority: 3,
     range: (y) => [ymd(y, 5, nthWeekday(y, 5, 4, 1)), ymd(y, 5, nthWeekday(y, 5, 4, 1))],
     info: {
       es: {
@@ -258,7 +272,7 @@ export const SEASONS: Season[] = [
   {
     id: 'internet-dia',
     icon: '🌍',
-    priority: 2,
+    priority: 3,
     range: fixedDay(5, 17),
     info: {
       es: {
@@ -279,7 +293,7 @@ export const SEASONS: Season[] = [
     id: 'santjoan',
     icon: '🔥',
     effect: { kind: 'glyphs', glyphs: ['✨', '🔥'] },
-    priority: 2,
+    priority: 3,
     range: (y) => [ymd(y, 6, 23), ymd(y, 6, 24)],
     info: {
       es: {
@@ -296,11 +310,11 @@ export const SEASONS: Season[] = [
       },
     },
   },
-  { id: 'orgullo', icon: '🏳️‍🌈', priority: 2, range: fixedDay(6, 28) },
+  { id: 'orgullo', icon: '🏳️‍🌈', priority: 3, range: fixedDay(6, 28) },
   {
     id: 'diada',
-    icon: SENYERA,
-    priority: 2,
+    iconSvg: SENYERA,
+    priority: 3,
     range: fixedDay(9, 11),
     info: {
       es: {
@@ -320,7 +334,7 @@ export const SEASONS: Season[] = [
   {
     id: 'programador',
     icon: '</>',
-    priority: 2,
+    priority: 3,
     range: (y) => [programmersDay(y), programmersDay(y)],
     info: {
       es: {
@@ -368,7 +382,7 @@ export const SEASONS: Season[] = [
   {
     id: 'seguridad-informatica',
     icon: '🔐',
-    priority: 2,
+    priority: 3,
     range: fixedDay(11, 30),
     info: {
       es: {

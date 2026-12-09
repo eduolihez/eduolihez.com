@@ -58,6 +58,8 @@ const langLinks: { code: Lang; href: string }[] = [
         <circle class="brand__light" cx="7" cy="18" r="1.1" /></svg
       >{brand}</a
       >
+      {/* Boton para pausar las particulas (lo rellena decor.ts solo si hay efecto). En movil se oculta y va en el menu. */}
+      <span class="motion-slot motion-slot--bar season-slot"></span>
     </div>
 
     <nav class="nav nav--desk" aria-label={t('nav.main')}>
@@ -69,6 +71,7 @@ const langLinks: { code: Lang; href: string }[] = [
         <summary>{t('nav.menu')}</summary>
         <nav class="nav nav--mob" aria-label={t('nav.mobile')}>
           {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+          <span class="motion-slot motion-slot--menu season-slot"></span>
         </nav>
       </details>
 

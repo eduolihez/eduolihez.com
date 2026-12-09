@@ -2,6 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
   SEASONS,
   CLOSE_LABEL,
+  WHAT_LABEL,
+  PAUSE_LABEL,
+  RESUME_LABEL,
   activeSeason,
   seasonById,
   easterSunday,
@@ -96,6 +99,15 @@ describe('activeSeason()', () => {
     expect(idOn(2026, 2, 17)).toBe('carnaval');
   });
 
+  it('una fecha de un dia gana a un rango que la contiene', () => {
+    expect(idOn(2026, 2, 14)).toBe('sanvalentin'); // dentro del Carnaval de 2026
+    expect(idOn(2026, 2, 13)).toBe('carnaval');
+    expect(idOn(2038, 4, 23)).toBe('santjordi'); // Viernes Santo de 2038
+    expect(idOn(2038, 4, 24)).toBe('pascua');
+    expect(idOn(2029, 3, 31)).toBe('backup'); // dentro de la Pascua de 2029
+    expect(idOn(2029, 3, 30)).toBe('pascua');
+  });
+
   it('Pascua: de Viernes Santo a Lunes de Pascua', () => {
     expect(idOn(2027, 3, 25)).toBeUndefined();
     expect(idOn(2027, 3, 26)).toBe('pascua');
@@ -140,7 +152,14 @@ describe('datos del calendario', () => {
   });
 
   it('toda temporada con explicacion tiene icono (es el boton)', () => {
-    for (const s of SEASONS.filter((x) => x.info)) expect(s.icon, s.id).toBeTruthy();
+    for (const s of SEASONS.filter((x) => x.info)) expect(s.icon || s.iconSvg, s.id).toBeTruthy();
+  });
+
+  it('el icono de texto nunca es HTML: solo iconSvg lleva marcado', () => {
+    for (const s of SEASONS) {
+      if (s.icon) expect(s.icon, s.id).not.toMatch(/<svg|<script|on\w+=/i);
+    }
+    expect(SEASONS.filter((s) => s.iconSvg).every((s) => s.iconSvg!.startsWith('<svg'))).toBe(true);
   });
 
   it('los rangos son validos (inicio <= fin) en varios anos', () => {
@@ -158,7 +177,9 @@ describe('datos del calendario', () => {
     }
   });
 
-  it('hay etiqueta de cierre en los tres idiomas', () => {
-    expect(Object.keys(CLOSE_LABEL).sort()).toEqual(['ca', 'en', 'es']);
+  it('hay etiquetas en los tres idiomas', () => {
+    for (const labels of [CLOSE_LABEL, WHAT_LABEL, PAUSE_LABEL, RESUME_LABEL]) {
+      expect(Object.keys(labels).sort()).toEqual(['ca', 'en', 'es']);
+    }
   });
 });

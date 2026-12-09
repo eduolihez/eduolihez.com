@@ -8,11 +8,20 @@
  * Con ?deco=<id> se fuerza cualquier temporada (previsualizar); ?nieve = Navidad.
  */
 import type { Lang } from '../i18n/ui';
-import { activeSeason, seasonById, CLOSE_LABEL, type Season } from '../lib/seasons';
+import {
+  activeSeason,
+  seasonById,
+  CLOSE_LABEL,
+  WHAT_LABEL,
+  PAUSE_LABEL,
+  RESUME_LABEL,
+  type Season,
+} from '../lib/seasons';
 import { initSnow } from './snow';
 
 const SLOT_ID = 'season-slot';
 const PANEL_ID = 'season-pop';
+const MOTION_KEY = 'decor-motion';
 
 /** Temporada que toca: la forzada por la URL, si es valida, y si no la de la fecha. */
 export function pickSeason(date: Date = new Date(), search = ''): Season | undefined {
@@ -29,14 +38,14 @@ function pageLang(): Lang {
 /** Pone el icono en el hueco de la cabecera. Devuelve como retirarlo. */
 function mountBadge(season: Season, lang: Lang): () => void {
   const slot = document.getElementById(SLOT_ID);
-  if (!slot || !season.icon) return () => {};
+  if (!slot || !(season.icon || season.iconSvg)) return () => {};
 
   const icon = document.createElement('span');
   icon.className = 'season-badge__icon';
   icon.setAttribute('aria-hidden', 'true');
-  // Los <svg> del calendario son propios y estaticos; el resto es texto.
-  if (season.icon.startsWith('<svg')) icon.innerHTML = season.icon;
-  else icon.textContent = season.icon;
+  // Solo `iconSvg` (propio y estatico) entra como HTML; `icon` siempre va como texto.
+  if (season.iconSvg) icon.innerHTML = season.iconSvg;
+  else icon.textContent = season.icon ?? '';
 
   const info = season.info?.[lang] ?? season.info?.es;
   if (!info) {
@@ -53,7 +62,7 @@ function mountBadge(season: Season, lang: Lang): () => void {
   button.className = 'season-badge';
   button.setAttribute('aria-expanded', 'false');
   button.setAttribute('aria-controls', PANEL_ID);
-  button.setAttribute('aria-label', info.title);
+  button.setAttribute('aria-label', `${info.title} (${WHAT_LABEL[lang]})`);
   button.appendChild(icon);
 
   const panel = document.createElement('div');
@@ -99,6 +108,14 @@ function mountBadge(season: Season, lang: Lang): () => void {
     },
     { signal },
   );
+  // Si el foco sale del hueco (Tab), el panel se cierra: no debe tapar lo siguiente.
+  slot.addEventListener(
+    'focusout',
+    (e) => {
+      if (!panel.hidden && !slot.contains(e.relatedTarget as Node | null)) setOpen(false);
+    },
+    { signal },
+  );
   document.addEventListener(
     'click',
     (e) => {
@@ -110,6 +127,74 @@ function mountBadge(season: Season, lang: Lang): () => void {
   return () => {
     controller.abort();
     slot.replaceChildren();
+  };
+}
+
+const motionOff = (): boolean => {
+  try {
+    return localStorage.getItem(MOTION_KEY) === 'off';
+  } catch {
+    return false;
+  }
+};
+
+const saveMotion = (off: boolean): void => {
+  try {
+    if (off) localStorage.setItem(MOTION_KEY, 'off');
+    else localStorage.removeItem(MOTION_KEY);
+  } catch {
+    /* localStorage bloqueado: la eleccion vale solo para esta pagina. */
+  }
+};
+
+/**
+ * Boton para pausar las particulas (WCAG 2.2.2: movimiento de mas de 5 s con un
+ * control para pararlo). La eleccion se guarda en localStorage. Con "menos
+ * movimiento" no hay particulas y por tanto tampoco boton.
+ */
+function mountMotionToggle(lang: Lang, onChange: (off: boolean) => void): () => void {
+  // Hay un hueco en la barra (escritorio) y otro en el menu desplegable (movil);
+  // el CSS muestra el que toca y los dos botones comparten estado.
+  const slots = document.querySelectorAll<HTMLElement>('.motion-slot');
+  if (!slots.length || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    return () => {};
+  }
+
+  let off = motionOff();
+  const controller = new AbortController();
+  const paints: Array<() => void> = [];
+  const toggle = () => {
+    off = !off;
+    saveMotion(off);
+    paints.forEach((paint) => paint());
+    onChange(off);
+  };
+
+  slots.forEach((slot) => {
+    const inMenu = slot.classList.contains('motion-slot--menu');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'motion-toggle';
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    button.appendChild(icon);
+    // En el menu el texto va a la vista; en la barra solo el icono + nombre accesible.
+    const text = inMenu ? document.createElement('span') : null;
+    if (text) button.appendChild(text);
+    paints.push(() => {
+      const label = off ? RESUME_LABEL[lang] : PAUSE_LABEL[lang];
+      icon.textContent = off ? '▶' : '⏸';
+      if (text) text.textContent = label;
+      else button.setAttribute('aria-label', label);
+    });
+    button.addEventListener('click', toggle, { signal: controller.signal });
+    slot.replaceChildren(button);
+  });
+  paints.forEach((paint) => paint());
+
+  return () => {
+    controller.abort();
+    slots.forEach((slot) => slot.replaceChildren());
   };
 }
 
@@ -129,13 +214,19 @@ export function mountDecor(date: Date = new Date(), search = ''): Season | undef
   if (!season) return;
   document.documentElement.dataset.season = season.id;
   cleanups.push(mountBadge(season, pageLang()));
-  if (season.effect) {
-    const stop = initSnow(
-      date,
-      true,
-      season.effect.kind === 'glyphs' ? season.effect.glyphs : undefined,
-    );
-    if (stop) cleanups.push(stop);
+  const effect = season.effect;
+  if (effect) {
+    let stopEffect: (() => void) | undefined;
+    const start = () => {
+      stopEffect = initSnow(date, true, effect.kind === 'glyphs' ? effect.glyphs : undefined);
+    };
+    const halt = () => {
+      stopEffect?.();
+      stopEffect = undefined;
+    };
+    if (!motionOff()) start();
+    cleanups.push(halt);
+    cleanups.push(mountMotionToggle(pageLang(), (off) => (off ? halt() : start())));
   }
   return season;
 }

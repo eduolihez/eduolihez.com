@@ -40,6 +40,8 @@ function makeFlake(width: number, height: number, anywhere: boolean, glyphs = 1)
 }
 
 const SPRITE = 32;
+/** Los emojis se pintan hasta ~30 px CSS (x2 de densidad): sprite mas grande para que no salgan borrosos. */
+const GLYPH = 64;
 
 function makeSprite(fill: string, halo: string): HTMLCanvasElement | null {
   const sprite = document.createElement('canvas');
@@ -58,14 +60,14 @@ function makeSprite(fill: string, halo: string): HTMLCanvasElement | null {
 
 function makeGlyphSprite(glyph: string): HTMLCanvasElement | null {
   const sprite = document.createElement('canvas');
-  sprite.width = SPRITE;
-  sprite.height = SPRITE;
+  sprite.width = GLYPH;
+  sprite.height = GLYPH;
   const sctx = sprite.getContext('2d');
   if (!sctx) return null;
-  sctx.font = '24px sans-serif';
+  sctx.font = '48px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   sctx.textAlign = 'center';
   sctx.textBaseline = 'middle';
-  sctx.fillText(glyph, SPRITE / 2, SPRITE / 2 + 1);
+  sctx.fillText(glyph, GLYPH / 2, GLYPH / 2 + 2);
   return sprite;
 }
 
@@ -137,7 +139,9 @@ export function initSnow(
     // Los copos se regeneran solo si cambia el ancho: en movil, la barra de
     // direcciones cambia el alto al hacer scroll y la nieve saltaba.
     if (newWidth !== width) {
-      const count = Math.min(120, Math.max(30, Math.round(newWidth / 12)));
+      const base = Math.min(120, Math.max(30, Math.round(newWidth / 12)));
+      // Los emojis son 2,4 veces mas grandes que un copo: con un tercio basta.
+      const count = glyphSprites ? Math.round(base / 3) : base;
       flakes = Array.from({ length: count }, () =>
         makeFlake(newWidth, newHeight, true, glyphCount),
       );

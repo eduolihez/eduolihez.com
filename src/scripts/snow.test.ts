@@ -297,6 +297,18 @@ describe('initSnow()', () => {
     expect(sprites.size).toBe(3);
   });
 
+  it('con emojis hay un tercio de particulas que con nieve', () => {
+    const raf = setRaf();
+    mount(XMAS, true, ['🎃']);
+    raf.mock.calls[0][0](1000);
+    expect(ctxStub.drawImage.mock.calls.length).toBe(28); // 85 / 3 a 1024 px
+  });
+
+  it('el emoji se centra en un sprite de 64 px', () => {
+    mount(XMAS, true, ['🎃']);
+    expect(ctxStub.fillText).toHaveBeenCalledWith('🎃', 32, 34);
+  });
+
   it('con una lista de emojis vacia usa la nieve de siempre', () => {
     mount(XMAS, true, []);
     expect(ctxStub.fillText).not.toHaveBeenCalled();

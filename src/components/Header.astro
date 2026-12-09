@@ -46,14 +46,14 @@ const langLinks: { code: Lang; href: string }[] = [
 
   <div class="site-head__in">
     <a class="brand" href={base} aria-label={`${brand}, ${t('nav.about')}`}
-      >{brand}<svg class="brand__tree" viewBox="0 0 20 24" aria-hidden="true" focusable="false">
+      ><svg class="brand__tree" viewBox="0 0 20 24" aria-hidden="true" focusable="false">
         <path fill="#2f9e57" d="M10 3 15 10H12.5L17 16H13.5L18 21H2L6.5 16H3L7.5 10H5Z" />
         <rect x="8.5" y="20.5" width="3" height="3" fill="#8b5a2b" />
         <path fill="#ffd84a" d="M10 0 11.2 2.4 13.8 2.7 11.9 4.5 12.4 7 10 5.8 7.6 7 8.1 4.5 6.2 2.7 8.8 2.4Z" transform="translate(0 -0.3) scale(1 .8) translate(0 .7)" />
         <circle class="brand__light" cx="8" cy="12.5" r="1.1" />
         <circle class="brand__light" cx="12.5" cy="14.5" r="1.1" />
         <circle class="brand__light" cx="7" cy="18" r="1.1" /></svg
-      ></a
+      >{brand}</a
     >
 
     <nav class="nav nav--desk" aria-label={t('nav.main')}>

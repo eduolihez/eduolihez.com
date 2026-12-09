@@ -2,7 +2,7 @@
  * decor.ts - Decoracion de temporada.
  * Mira el calendario (lib/seasons.ts) y, si hay una temporada activa:
  *  - marca <html data-season="<id>"> (el CSS usa esto para el arbolito de Navidad),
- *  - lanza el efecto (nieve o emojis cayendo, con initSnow),
+ *  - lanza el efecto (nieve, dibujos propios cayendo o cohetes),
  *  - pone el icono junto al nombre de la cabecera; si la fecha es poco conocida,
  *    el icono es un boton que abre un panel que la explica.
  * Con ?deco=<id> se fuerza cualquier temporada (previsualizar); ?nieve = Navidad.
@@ -17,6 +17,8 @@ import {
   RESUME_LABEL,
   type Season,
 } from '../lib/seasons';
+import { artSvg, DEFAULT_COLOR } from '../lib/art';
+import { initFireworks } from './fireworks';
 import { initSnow } from './snow';
 
 const SLOT_ID = 'season-slot';
@@ -38,14 +40,13 @@ function pageLang(): Lang {
 /** Pone el icono en el hueco de la cabecera. Devuelve como retirarlo. */
 function mountBadge(season: Season, lang: Lang): () => void {
   const slot = document.getElementById(SLOT_ID);
-  if (!slot || !(season.icon || season.iconSvg)) return () => {};
+  if (!slot || !season.icon) return () => {};
 
   const icon = document.createElement('span');
   icon.className = 'season-badge__icon';
   icon.setAttribute('aria-hidden', 'true');
-  // Solo `iconSvg` (propio y estatico) entra como HTML; `icon` siempre va como texto.
-  if (season.iconSvg) icon.innerHTML = season.iconSvg;
-  else icon.textContent = season.icon ?? '';
+  // El SVG sale de lib/art.ts (arte propio y estatico), nunca de la URL ni de datos externos.
+  icon.innerHTML = artSvg(season.icon.art, season.icon.color ?? DEFAULT_COLOR, 22);
 
   const info = season.info?.[lang] ?? season.info?.es;
   if (!info) {
@@ -183,7 +184,7 @@ function mountMotionToggle(lang: Lang, onChange: (off: boolean) => void): () => 
     if (text) button.appendChild(text);
     paints.push(() => {
       const label = off ? RESUME_LABEL[lang] : PAUSE_LABEL[lang];
-      icon.textContent = off ? '▶' : '⏸';
+      icon.innerHTML = off ? PLAY_SVG : PAUSE_SVG;
       if (text) text.textContent = label;
       else button.setAttribute('aria-label', label);
     });
@@ -197,6 +198,11 @@ function mountMotionToggle(lang: Lang, onChange: (off: boolean) => void): () => 
     slots.forEach((slot) => slot.replaceChildren());
   };
 }
+
+const PAUSE_SVG =
+  '<svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>';
+const PLAY_SVG =
+  '<svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>';
 
 let cleanups: Array<() => void> = [];
 
@@ -218,7 +224,10 @@ export function mountDecor(date: Date = new Date(), search = ''): Season | undef
   if (effect) {
     let stopEffect: (() => void) | undefined;
     const start = () => {
-      stopEffect = initSnow(date, true, effect.kind === 'glyphs' ? effect.glyphs : undefined);
+      stopEffect =
+        effect.kind === 'fireworks'
+          ? initFireworks(effect.palette)
+          : initSnow(date, true, effect.kind === 'sprites' ? effect.sprites : undefined);
     };
     const halt = () => {
       stopEffect?.();

@@ -1,10 +1,12 @@
 /**
- * snow.ts - Efecto de particulas que caen: copos de nieve (Navidad) o emojis
- * (corazones, rosas, calabazas...). Canvas fijo, sin eventos de puntero.
+ * snow.ts - Efecto de particulas que caen: copos de nieve (Navidad) o dibujos
+ * propios (corazones, petalos, calabazas... de lib/art.ts) que giran al caer.
+ * Canvas fijo, sin eventos de puntero.
  * Quien decide cuando va es decor.ts (con el calendario de lib/seasons.ts);
  * aqui solo se dibuja. initSnow() sin `force` solo monta en Navidad.
  */
-import { activeSeason } from '../lib/seasons';
+import { paintArt } from '../lib/art';
+import { activeSeason, type ArtSpec } from '../lib/seasons';
 
 const CANVAS_ID = 'snow-canvas';
 const FRAME_MS = 1000 / 60;
@@ -21,11 +23,13 @@ interface Flake {
   speed: number;
   drift: number;
   phase: number;
-  /** Indice del emoji (solo con glyphs). */
+  /** Indice del dibujo (solo con sprites). */
   g: number;
+  /** Giro: angulo inicial y velocidad. */
+  spin: number;
 }
 
-function makeFlake(width: number, height: number, anywhere: boolean, glyphs = 1): Flake {
+function makeFlake(width: number, height: number, anywhere: boolean, sprites = 1): Flake {
   const r = 1.2 + Math.random() * 2;
   return {
     x: Math.random() * width,
@@ -35,13 +39,14 @@ function makeFlake(width: number, height: number, anywhere: boolean, glyphs = 1)
     speed: 0.3 + r * 0.35 + Math.random() * 0.4,
     drift: 0.3 + Math.random() * 0.7,
     phase: Math.random() * Math.PI * 2,
-    g: Math.floor(Math.random() * glyphs),
+    g: Math.floor(Math.random() * sprites),
+    spin: Math.random() * Math.PI * 2,
   };
 }
 
 const SPRITE = 32;
-/** Los emojis se pintan hasta ~30 px CSS (x2 de densidad): sprite mas grande para que no salgan borrosos. */
-const GLYPH = 64;
+/** Los dibujos se pintan hasta ~30 px CSS (x2 de densidad): sprite mas grande para que no salgan borrosos. */
+const ART_SIZE = 64;
 
 function makeSprite(fill: string, halo: string): HTMLCanvasElement | null {
   const sprite = document.createElement('canvas');
@@ -58,27 +63,24 @@ function makeSprite(fill: string, halo: string): HTMLCanvasElement | null {
   return sprite;
 }
 
-function makeGlyphSprite(glyph: string): HTMLCanvasElement | null {
+function makeArtSprite(spec: ArtSpec): HTMLCanvasElement | null {
   const sprite = document.createElement('canvas');
-  sprite.width = GLYPH;
-  sprite.height = GLYPH;
+  sprite.width = ART_SIZE;
+  sprite.height = ART_SIZE;
   const sctx = sprite.getContext('2d');
   if (!sctx) return null;
-  sctx.font = '48px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-  sctx.textAlign = 'center';
-  sctx.textBaseline = 'middle';
-  sctx.fillText(glyph, GLYPH / 2, GLYPH / 2 + 2);
+  paintArt(sctx, spec.art, spec.color ?? '#1631e0', ART_SIZE);
   return sprite;
 }
 
 /**
- * Monta el efecto si toca (nieve; o los emojis `glyphs` si se pasan). Devuelve una funcion que la retira (idempotente),
+ * Monta el efecto si toca (nieve; o los dibujos `sprites` si se pasan). Devuelve una funcion que la retira (idempotente),
  * o undefined si no se monto nada.
  */
 export function initSnow(
   date: Date = new Date(),
   force = false,
-  glyphs?: string[],
+  sprites?: ArtSpec[],
 ): (() => void) | undefined {
   if (!force && !isSnowSeason(date)) return;
   if (document.getElementById(CANVAS_ID)) return; // ya montado
@@ -98,20 +100,20 @@ export function initSnow(
   // con shadowBlur en cada copo y fotograma era caro en moviles. Blanco sobre
   // fondo oscuro; azul claro sobre fondo claro, donde el blanco no se veria.
   const ctx = canvas.getContext('2d');
-  const glyphSprites = glyphs?.length ? glyphs.map(makeGlyphSprite) : null;
-  const sprites = glyphSprites ?? [
+  const artSprites = sprites?.length ? sprites.map(makeArtSprite) : null;
+  const sheets = artSprites ?? [
     makeSprite('#ffffff', 'rgba(255,255,255,0.85)'),
     makeSprite('#a9c8ee', 'rgba(60,110,190,0.9)'),
   ];
-  if (!ctx || sprites.some((sp) => !sp)) {
+  if (!ctx || sheets.some((sp) => !sp)) {
     canvas.remove();
     return;
   }
-  const ready = sprites as HTMLCanvasElement[];
+  const ready = sheets as HTMLCanvasElement[];
   const [spriteDark, spriteLight] = ready;
-  // Los emojis se pintan mas grandes que los copos para que se reconozcan.
-  const scale = glyphSprites ? 2.4 : 1;
-  const glyphCount = glyphSprites ? glyphSprites.length : 1;
+  // Los dibujos se pintan mas grandes que los copos para que se reconozcan.
+  const scale = artSprites ? 2.4 : 1;
+  const spriteCount = artSprites ? artSprites.length : 1;
   const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)');
   const isDark = () => {
     const theme = document.documentElement.getAttribute('data-theme');
@@ -140,10 +142,10 @@ export function initSnow(
     // direcciones cambia el alto al hacer scroll y la nieve saltaba.
     if (newWidth !== width) {
       const base = Math.min(120, Math.max(30, Math.round(newWidth / 12)));
-      // Los emojis son 2,4 veces mas grandes que un copo: con un tercio basta.
-      const count = glyphSprites ? Math.round(base / 3) : base;
+      // Los dibujos son 2,4 veces mas grandes que un copo: con un tercio basta.
+      const count = artSprites ? Math.round(base / 3) : base;
       flakes = Array.from({ length: count }, () =>
-        makeFlake(newWidth, newHeight, true, glyphCount),
+        makeFlake(newWidth, newHeight, true, spriteCount),
       );
     }
     width = newWidth;
@@ -160,11 +162,20 @@ export function initSnow(
       const f = flakes[i];
       f.y += f.speed * dt;
       f.x += Math.sin(time / 1000 + f.phase) * f.drift * dt;
-      if (f.y > height + 10) flakes[i] = makeFlake(width, height, false, glyphCount);
-      const sprite = glyphSprites ? ready[f.g] : themed;
+      if (f.y > height + 10) flakes[i] = makeFlake(width, height, false, spriteCount);
+      const sprite = artSprites ? ready[f.g] : themed;
       const size = f.r * 4 * scale;
-      ctx.globalAlpha = 0.45 + (f.r / 3.2) * 0.5; // los grandes, mas opacos
-      ctx.drawImage(sprite, f.x - size / 2, f.y - size / 2, size, size);
+      ctx.globalAlpha = artSprites ? 0.95 : 0.45 + (f.r / 3.2) * 0.5; // copos: los grandes, mas opacos
+      if (artSprites) {
+        // Los dibujos giran suavemente al caer.
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.spin + (time / 1000) * f.drift);
+        ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
+        ctx.restore();
+      } else {
+        ctx.drawImage(sprite, f.x - size / 2, f.y - size / 2, size, size);
+      }
     }
     frame = requestAnimationFrame(draw);
   };

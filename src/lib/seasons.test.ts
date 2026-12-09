@@ -1,3 +1,4 @@
+import { ART } from './art';
 import { describe, it, expect } from 'vitest';
 import {
   SEASONS,
@@ -46,9 +47,12 @@ describe('activeSeason()', () => {
   it('Navidad: del 1 de diciembre al 6 de enero, cruzando el ano', () => {
     expect(idOn(2026, 11, 29)).toBeUndefined();
     expect(idOn(2026, 12, 1)).toBe('navidad');
-    expect(idOn(2026, 12, 31)).toBe('navidad');
-    expect(idOn(2027, 1, 1)).toBe('navidad');
-    expect(idOn(2027, 1, 6)).toBe('navidad');
+    expect(idOn(2026, 12, 30)).toBe('navidad');
+    expect(idOn(2026, 12, 31)).toBe('nochevieja');
+    expect(idOn(2027, 1, 1)).toBe('nochevieja');
+    expect(idOn(2027, 1, 2)).toBe('navidad');
+    expect(idOn(2027, 1, 5)).toBe('reyes');
+    expect(idOn(2027, 1, 6)).toBe('reyes');
     expect(idOn(2027, 1, 7)).toBeUndefined();
   });
 
@@ -152,14 +156,34 @@ describe('datos del calendario', () => {
   });
 
   it('toda temporada con explicacion tiene icono (es el boton)', () => {
-    for (const s of SEASONS.filter((x) => x.info)) expect(s.icon || s.iconSvg, s.id).toBeTruthy();
+    for (const s of SEASONS.filter((x) => x.info)) expect(s.icon, s.id).toBeTruthy();
   });
 
-  it('el icono de texto nunca es HTML: solo iconSvg lleva marcado', () => {
+  it('todo tiene al menos un minimo de decoracion (icono o efecto)', () => {
+    for (const s of SEASONS) expect(s.icon || s.effect, s.id).toBeTruthy();
+  });
+
+  it('solo las fechas muy obvias van sin explicacion', () => {
+    const obvias = SEASONS.filter((s) => !s.info).map((s) => s.id).sort();
+    expect(obvias).toEqual(['carnaval', 'halloween', 'madre', 'navidad', 'nochevieja', 'orgullo', 'padre', 'pascua', 'reyes', 'sanvalentin']);
+  });
+
+  it('el arte referenciado existe y ninguna cadena lleva emojis ni HTML', () => {
+    const EMOJI = /\p{Extended_Pictographic}|️|‍/u;
     for (const s of SEASONS) {
-      if (s.icon) expect(s.icon, s.id).not.toMatch(/<svg|<script|on\w+=/i);
+      const specs = [s.icon, ...(s.effect?.kind === 'sprites' ? s.effect.sprites : [])].filter(Boolean);
+      for (const sp of specs) {
+        expect(Object.keys(ART), s.id).toContain(sp!.art);
+        expect(sp!.color ?? '', s.id).toMatch(/^(#[0-9a-f]{3,8})?$/i);
+      }
+      for (const lang of ['es', 'en', 'ca'] as const) {
+        const t = s.info?.[lang];
+        if (t) {
+          expect(t.title + t.body, `${s.id}/${lang}`).not.toMatch(EMOJI);
+          expect(t.title + t.body, `${s.id}/${lang}`).not.toMatch(/[<>]/);
+        }
+      }
     }
-    expect(SEASONS.filter((s) => s.iconSvg).every((s) => s.iconSvg!.startsWith('<svg'))).toBe(true);
   });
 
   it('los rangos son validos (inicio <= fin) en varios anos', () => {
@@ -171,10 +195,25 @@ describe('datos del calendario', () => {
     }
   });
 
-  it('las que tienen emojis traen al menos uno', () => {
+  it('los efectos traen dibujos o colores', () => {
     for (const s of SEASONS) {
-      if (s.effect?.kind === 'glyphs') expect(s.effect.glyphs.length, s.id).toBeGreaterThan(0);
+      const e = s.effect;
+      if (e?.kind === 'sprites') expect(e.sprites.length, s.id).toBeGreaterThan(0);
+      if (e?.kind === 'fireworks') expect(e.palette.length, s.id).toBeGreaterThan(0);
     }
+  });
+
+  it('Sant Joan, Nochevieja, 4 de julio y Bonfire Night llevan cohetes', () => {
+    for (const id of ['santjoan', 'nochevieja', 'independence', 'bonfire']) {
+      expect(seasonById(id)?.effect?.kind, id).toBe('fireworks');
+    }
+  });
+
+  it('el Orgullo es solo la bandera de seis franjas, sin efecto', () => {
+    const o = seasonById('orgullo')!;
+    expect(o.icon?.art).toBe('prideflag');
+    expect(o.effect).toBeUndefined();
+    expect(o.info).toBeUndefined();
   });
 
   it('hay etiquetas en los tres idiomas', () => {

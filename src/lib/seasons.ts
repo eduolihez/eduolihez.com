@@ -2,16 +2,29 @@
  * seasons.ts - Calendario de decoraciones de la web.
  * ---------------------------------------------------------------------------
  * Cada temporada dice cuando esta activa, que icono lleva junto al nombre de
- * la cabecera, que efecto cae por la pantalla y, si es una fecha poco conocida,
- * un texto que la explica (el icono pasa a ser un boton con ese texto).
+ * la cabecera, que efecto cae por la pantalla y, si la fecha no es obvia, un
+ * texto que la explica (el icono pasa a ser un boton "?" con ese texto).
+ * Todo el arte es propio (lib/art.ts): ni emojis ni recursos de terceros.
  *
  * Para anadir una: una entrada en SEASONS. Nada mas. Solo hay una activa a la
- * vez: manda la de mayor `priority`. Se puede previsualizar cualquiera con
- * ?deco=<id> en la URL (y ?nieve sigue funcionando para la Navidad).
+ * vez: manda la de mayor `priority` y, si empatan, la primera de la lista.
+ * Se puede previsualizar cualquiera con ?deco=<id> en la URL (?nieve = Navidad).
  */
 import type { Lang } from '../i18n/ui';
+import type { ArtId } from './art';
 
-export type Effect = { kind: 'snow' } | { kind: 'glyphs'; glyphs: string[] };
+export interface ArtSpec {
+  art: ArtId;
+  /** Color principal del dibujo; los que llevan colores propios (bandera, planeta) lo ignoran. */
+  color?: string;
+}
+
+export type Effect =
+  | { kind: 'snow' }
+  /** Dibujos propios que caen girando por la pantalla. */
+  | { kind: 'sprites'; sprites: ArtSpec[] }
+  /** Cohetes que suben y estallan, con estos colores (saturados: se ven en claro y oscuro). */
+  | { kind: 'fireworks'; palette: string[] };
 
 export interface SeasonText {
   title: string;
@@ -20,16 +33,14 @@ export interface SeasonText {
 
 export interface Season {
   id: string;
-  /** Emoji o texto corto. Sin icono = solo efecto (la Navidad usa el arbolito del Header). */
-  icon?: string;
-  /** Icono como <svg> propio y estatico (nunca de datos externos). Tiene prioridad sobre `icon`. */
-  iconSvg?: string;
+  /** Icono junto al nombre. Sin icono = solo efecto (la Navidad usa el arbolito del Header). */
+  icon?: ArtSpec;
   effect?: Effect;
   /** Si coinciden dos, gana la mayor: 3 fechas de uno o dos dias, 2 rangos de varios (Carnaval, Pascua, Halloween), 1 meses y Navidad. */
   priority: number;
   /** Rango [inicio, fin] del ano indicado, ambos incluidos, como numero aaaammdd. */
   range: (year: number) => [number, number];
-  /** Si existe, el icono es un boton que abre esta explicacion. */
+  /** Si existe, el icono es un boton "?" que abre esta explicacion. Sin ella, la fecha es obvia y solo adorna. */
   info?: Record<Lang, SeasonText>;
 }
 
@@ -91,12 +102,27 @@ export const programmersDay = (year: number) => dayNumber(new Date(year, 0, 256)
 
 const fixedDay = (m: number, d: number) => (y: number): [number, number] => [ymd(y, m, d), ymd(y, m, d)];
 
+
 // ---------------------------------------------------------------------------
 // Datos
 // ---------------------------------------------------------------------------
 
-const SENYERA =
-  '<svg viewBox="0 0 20 20" width="22" height="22" focusable="false" aria-hidden="true"><rect width="20" height="20" fill="#fcdd09"/><g fill="#da121a"><rect y="2" width="20" height="2"/><rect y="6" width="20" height="2"/><rect y="12" width="20" height="2"/><rect y="16" width="20" height="2"/></g></svg>';
+const CONFETTI: ArtSpec[] = [
+  { art: 'confetti', color: '#e63946' },
+  { art: 'confetti', color: '#1f4fbf' },
+  { art: 'confetti', color: '#f2b705' },
+  { art: 'confetti', color: '#2f9e57' },
+  { art: 'confetti', color: '#c026d3' },
+  { art: 'ribbon', color: '#e63946' },
+  { art: 'ribbon', color: '#1f4fbf' },
+];
+
+/** Informacion en los tres idiomas, en una linea cada uno. */
+const text = (es: [string, string], en: [string, string], ca: [string, string]): Record<Lang, SeasonText> => ({
+  es: { title: es[0], body: es[1] },
+  en: { title: en[0], body: en[1] },
+  ca: { title: ca[0], body: ca[1] },
+});
 
 export const SEASONS: Season[] = [
   {
@@ -106,8 +132,35 @@ export const SEASONS: Season[] = [
     range: (y) => [ymd(y, 12, 1), ymd(y + 1, 1, 6)],
   },
   {
+    id: 'reyes',
+    icon: { art: 'crown', color: '#f2b705' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'star', color: '#f2b705' },
+        { art: 'star', color: '#ff9f1c' },
+      ],
+    },
+    priority: 3,
+    range: (y) => [ymd(y, 1, 5), ymd(y, 1, 6)],
+  },
+  {
+    id: 'nochevieja',
+    icon: { art: 'grapes', color: '#6f42c1' },
+    effect: { kind: 'fireworks', palette: ['#f5a300', '#e8590c', '#7c4dff', '#1ea7fd'] },
+    priority: 3,
+    range: (y) => [ymd(y, 12, 31), ymd(y + 1, 1, 1)],
+  },
+  {
     id: 'datos',
-    icon: '🔒',
+    icon: { art: 'padlock', color: '#1631e0' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'padlock', color: '#1631e0' },
+        { art: 'padlock', color: '#5b7bff' },
+      ],
+    },
     priority: 3,
     range: fixedDay(1, 28),
     info: {
@@ -127,15 +180,21 @@ export const SEASONS: Season[] = [
   },
   {
     id: 'carnaval',
-    icon: '🎭',
-    effect: { kind: 'glyphs', glyphs: ['🎊', '🎉'] },
+    icon: { art: 'mask', color: '#c026d3' },
+    effect: { kind: 'sprites', sprites: CONFETTI },
     priority: 2,
-    // De Dijous Gras a Dimarts de Carnaval.
     range: (y) => [fromEaster(y, -52), fromEaster(y, -47)],
   },
   {
     id: 'internet-segura',
-    icon: '🌐',
+    icon: { art: 'globe', color: '#1631e0' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'globe', color: '#1631e0' },
+        { art: 'globe', color: '#2a9d8f' },
+      ],
+    },
     priority: 3,
     range: (y) => [ymd(y, 2, nthWeekday(y, 2, 2, 2)), ymd(y, 2, nthWeekday(y, 2, 2, 2))],
     info: {
@@ -155,15 +214,45 @@ export const SEASONS: Season[] = [
   },
   {
     id: 'sanvalentin',
-    icon: '❤️',
-    effect: { kind: 'glyphs', glyphs: ['❤️', '💕'] },
+    icon: { art: 'heart', color: '#e0245e' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'heart', color: '#e0245e' },
+        { art: 'heart', color: '#ff7aa2' },
+      ],
+    },
     priority: 3,
     range: fixedDay(2, 14),
   },
-  { id: 'mujer', icon: '💜', priority: 3, range: fixedDay(3, 8) },
+  {
+    id: 'mujer',
+    icon: { art: 'venus', color: '#8e44ad' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'petal', color: '#8e44ad' },
+        { art: 'petal', color: '#b57edc' },
+      ],
+    },
+    priority: 3,
+    range: fixedDay(3, 8),
+    info: text(
+      ['Día Internacional de la Mujer', 'Se celebra cada 8 de marzo y las Naciones Unidas lo reconocen desde 1977. Recuerda la lucha por la igualdad de derechos y por la participación plena de las mujeres en la sociedad, también en la tecnología.'],
+      ['International Women’s Day', 'It falls on 8 March and the United Nations has recognised it since 1977. It recalls the fight for equal rights and for the full participation of women in society, technology included.'],
+      ['Dia Internacional de la Dona', 'Se celebra cada 8 de març i les Nacions Unides el reconeixen des del 1977. Recorda la lluita per la igualtat de drets i per la participació plena de les dones a la societat, també a la tecnologia.'],
+    ),
+  },
   {
     id: 'pi',
-    icon: 'π',
+    icon: { art: 'pi', color: '#1631e0' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'pi', color: '#1631e0' },
+        { art: 'pi', color: '#7c4dff' },
+      ],
+    },
     priority: 3,
     range: fixedDay(3, 14),
     info: {
@@ -182,8 +271,47 @@ export const SEASONS: Season[] = [
     },
   },
   {
+    id: 'stpatrick',
+    icon: { art: 'shamrock', color: '#2f9e57' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'shamrock', color: '#2f9e57' },
+        { art: 'shamrock', color: '#5cb85c' },
+        { art: 'shamrock', color: '#1e8449' },
+      ],
+    },
+    priority: 3,
+    range: fixedDay(3, 17),
+    info: text(
+      ['Día de San Patricio', 'El 17 de marzo Irlanda celebra a su santo patrón, y medio mundo se viste de verde. Cuenta la leyenda que San Patricio usaba el trébol de tres hojas para explicar la Trinidad, y por eso es el símbolo de la fiesta.'],
+      ['St Patrick’s Day', 'On 17 March Ireland celebrates its patron saint, and half the world wears green. Legend says St Patrick used the three-leaf clover to explain the Trinity, which is why it became the symbol of the day.'],
+      ['Dia de Sant Patrici', 'El 17 de març Irlanda celebra el seu sant patró, i mig món es vesteix de verd. La llegenda diu que Sant Patrici feia servir el trèvol de tres fulles per explicar la Trinitat, i per això n’és el símbol.'],
+    ),
+  },
+  {
+    id: 'padre',
+    icon: { art: 'tie', color: '#1f4fbf' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'tie', color: '#1f4fbf' },
+        { art: 'tie', color: '#2a9d8f' },
+      ],
+    },
+    priority: 3,
+    range: fixedDay(3, 19),
+  },
+  {
     id: 'backup',
-    icon: '💾',
+    icon: { art: 'disk', color: '#1f4fbf' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'disk', color: '#1f4fbf' },
+        { art: 'disk', color: '#2a9d8f' },
+      ],
+    },
     priority: 3,
     range: fixedDay(3, 31),
     info: {
@@ -202,16 +330,61 @@ export const SEASONS: Season[] = [
     },
   },
   {
-    // Divendres Sant a Dilluns de Pasqua.
+    id: 'aprilfools',
+    icon: { art: 'jester', color: '#7c4dff' },
+    effect: { kind: 'sprites', sprites: CONFETTI },
+    priority: 3,
+    range: fixedDay(4, 1),
+    info: text(
+      ['April Fools’ Day', 'El 1 de abril es el día de las bromas en el mundo anglosajón; su origen no está claro. En España y buena parte de Hispanoamérica el equivalente son los Santos Inocentes, el 28 de diciembre. Si hoy lees algo increíble en internet, desconfía.'],
+      ['April Fools’ Day', 'The first of April is the day for pranks in the English-speaking world, and its origin is unclear. In Spain and much of Latin America the equivalent is the Holy Innocents, on 28 December. If you read something unbelievable online today, doubt it.'],
+      ['Dia de les Bromes (April Fools’ Day)', 'L’1 d’abril és el dia de les bromes al món anglosaxó, i el seu origen no està clar. A Espanya i a bona part d’Hispanoamèrica l’equivalent són els Innocents, el 28 de desembre. Si avui llegeixes res d’increïble a internet, desconfia.'],
+    ),
+  },
+  {
     id: 'pascua',
-    icon: '🐣',
+    icon: { art: 'egg', color: '#e76f9a' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'egg', color: '#e76f9a' },
+        { art: 'egg', color: '#4db6ac' },
+        { art: 'egg', color: '#f2b705' },
+        { art: 'egg', color: '#7c9cff' },
+      ],
+    },
     priority: 2,
     range: (y) => [fromEaster(y, -2), fromEaster(y, 1)],
   },
   {
+    id: 'earthday',
+    icon: { art: 'earth' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'leaf', color: '#2f9e57' },
+        { art: 'leaf', color: '#7bc96f' },
+        { art: 'earth', color: '#000' },
+      ],
+    },
+    priority: 3,
+    range: fixedDay(4, 22),
+    info: text(
+      ['Día de la Tierra', 'El 22 de abril se celebra desde 1970, cuando millones de personas salieron a la calle en Estados Unidos para pedir más protección del medio ambiente. Hoy se conmemora en más de 190 países.'],
+      ['Earth Day', 'Held on 22 April since 1970, when millions of people took to the streets in the United States to ask for more protection of the environment. Today it is marked in more than 190 countries.'],
+      ['Dia de la Terra', 'El 22 d’abril se celebra des del 1970, quan milions de persones van sortir al carrer als Estats Units per demanar més protecció del medi ambient. Avui es commemora en més de 190 països.'],
+    ),
+  },
+  {
     id: 'santjordi',
-    icon: '🌹',
-    effect: { kind: 'glyphs', glyphs: ['🌹'] },
+    icon: { art: 'rose', color: '#d62839' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'petal', color: '#d62839' },
+        { art: 'petal', color: '#f06a79' },
+      ],
+    },
     priority: 3,
     range: fixedDay(4, 23),
     info: {
@@ -230,8 +403,29 @@ export const SEASONS: Season[] = [
     },
   },
   {
+    id: 'madre',
+    icon: { art: 'flower', color: '#e76f9a' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'flower', color: '#e76f9a' },
+        { art: 'flower', color: '#f4a6c0' },
+        { art: 'heart', color: '#e0245e' },
+      ],
+    },
+    priority: 3,
+    range: (y) => [ymd(y, 5, nthWeekday(y, 5, 0, 1)), ymd(y, 5, nthWeekday(y, 5, 0, 1))],
+  },
+  {
     id: 'starwars',
-    icon: '⭐',
+    icon: { art: 'saber', color: '#2ea7ff' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'star', color: '#f2b705' },
+        { art: 'star', color: '#ff9f1c' },
+      ],
+    },
     priority: 3,
     range: fixedDay(5, 4),
     info: {
@@ -251,7 +445,14 @@ export const SEASONS: Season[] = [
   },
   {
     id: 'password',
-    icon: '🔑',
+    icon: { art: 'key', color: '#d4a017' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'asterisk', color: '#1631e0' },
+        { art: 'asterisk', color: '#2f9e57' },
+      ],
+    },
     priority: 3,
     range: (y) => [ymd(y, 5, nthWeekday(y, 5, 4, 1)), ymd(y, 5, nthWeekday(y, 5, 4, 1))],
     info: {
@@ -271,7 +472,14 @@ export const SEASONS: Season[] = [
   },
   {
     id: 'internet-dia',
-    icon: '🌍',
+    icon: { art: 'wifi', color: '#1631e0' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'wifi', color: '#1631e0' },
+        { art: 'wifi', color: '#2a9d8f' },
+      ],
+    },
     priority: 3,
     range: fixedDay(5, 17),
     info: {
@@ -291,8 +499,8 @@ export const SEASONS: Season[] = [
   },
   {
     id: 'santjoan',
-    icon: '🔥',
-    effect: { kind: 'glyphs', glyphs: ['✨', '🔥'] },
+    icon: { art: 'flame', color: '#f26a1b' },
+    effect: { kind: 'fireworks', palette: ['#ff6a00', '#ff2d55', '#ffb300', '#e91e63'] },
     priority: 3,
     range: (y) => [ymd(y, 6, 23), ymd(y, 6, 24)],
     info: {
@@ -310,10 +518,36 @@ export const SEASONS: Season[] = [
       },
     },
   },
-  { id: 'orgullo', icon: '🏳️‍🌈', priority: 3, range: fixedDay(6, 28) },
+  {
+    id: 'orgullo',
+    icon: { art: 'prideflag' },
+    priority: 3,
+    range: fixedDay(6, 28),
+  },
+  {
+    id: 'independence',
+    icon: { art: 'burst', color: '#d62839' },
+    effect: { kind: 'fireworks', palette: ['#d62839', '#1f4fbf', '#f5a300'] },
+    priority: 3,
+    range: fixedDay(7, 4),
+    info: text(
+      ['Día de la Independencia (EE. UU.)', 'El 4 de julio Estados Unidos celebra la Declaración de Independencia que se aprobó ese día de 1776. Se celebra con desfiles, barbacoas y, sobre todo, fuegos artificiales.'],
+      ['Independence Day (USA)', 'On 4 July the United States celebrates the Declaration of Independence, approved on that day in 1776. It is marked with parades, barbecues and, above all, fireworks.'],
+      ['Dia de la Independència (EUA)', 'El 4 de juliol els Estats Units celebren la Declaració d’Independència, aprovada aquell dia del 1776. Se celebra amb desfilades, barbacoes i, sobretot, focs artificials.'],
+    ),
+  },
   {
     id: 'diada',
-    iconSvg: SENYERA,
+    icon: { art: 'senyera' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'confetti', color: '#fcdd09' },
+        { art: 'confetti', color: '#da121a' },
+        { art: 'ribbon', color: '#fcdd09' },
+        { art: 'ribbon', color: '#da121a' },
+      ],
+    },
     priority: 3,
     range: fixedDay(9, 11),
     info: {
@@ -333,7 +567,16 @@ export const SEASONS: Season[] = [
   },
   {
     id: 'programador',
-    icon: '</>',
+    icon: { art: 'code', color: '#2f9e57' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'bit0', color: '#2f9e57' },
+        { art: 'bit1', color: '#2f9e57' },
+        { art: 'bit0', color: '#1631e0' },
+        { art: 'bit1', color: '#1631e0' },
+      ],
+    },
     priority: 3,
     range: (y) => [programmersDay(y), programmersDay(y)],
     info: {
@@ -353,7 +596,14 @@ export const SEASONS: Season[] = [
   },
   {
     id: 'ciber-mes',
-    icon: '🛡️',
+    icon: { art: 'shield', color: '#1631e0' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'shield', color: '#1631e0' },
+        { art: 'shield', color: '#2f9e57' },
+      ],
+    },
     priority: 1,
     range: (y) => [ymd(y, 10, 1), ymd(y, 10, 31)],
     info: {
@@ -372,16 +622,62 @@ export const SEASONS: Season[] = [
     },
   },
   {
-    // Halloween y Castanyada.
     id: 'halloween',
-    icon: '🎃',
-    effect: { kind: 'glyphs', glyphs: ['🎃', '🦇', '🍂'] },
+    icon: { art: 'pumpkin', color: '#f28c28' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'pumpkin', color: '#f28c28' },
+        { art: 'bat', color: '#5b2a86' },
+        { art: 'leaf', color: '#c0501e' },
+        { art: 'bat', color: '#3b2a5a' },
+      ],
+    },
     priority: 2,
     range: (y) => [ymd(y, 10, 24), ymd(y, 11, 1)],
   },
   {
+    id: 'bonfire',
+    icon: { art: 'rocket', color: '#d62839' },
+    effect: { kind: 'fireworks', palette: ['#ff6a00', '#ffb300', '#ff2d55'] },
+    priority: 3,
+    range: fixedDay(11, 5),
+    info: text(
+      ['Bonfire Night', 'El 5 de noviembre, en el Reino Unido, se recuerda el Complot de la Pólvora de 1605: Guy Fawkes fue detenido con barriles de pólvora bajo el Parlamento. Hoy se celebra con hogueras y fuegos artificiales.'],
+      ['Bonfire Night', 'On 5 November the United Kingdom remembers the Gunpowder Plot of 1605, when Guy Fawkes was caught with barrels of gunpowder under Parliament. Today it is marked with bonfires and fireworks.'],
+      ['Bonfire Night', 'El 5 de novembre, al Regne Unit, es recorda la Conspiració de la Pólvora del 1605: Guy Fawkes va ser detingut amb barrils de pólvora sota el Parlament. Avui se celebra amb fogueres i focs artificials.'],
+    ),
+  },
+  {
+    id: 'thanksgiving',
+    icon: { art: 'maple', color: '#d2691e' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'maple', color: '#d2691e' },
+        { art: 'maple', color: '#b5471b' },
+        { art: 'maple', color: '#e8a33d' },
+        { art: 'pumpkin', color: '#f28c28' },
+      ],
+    },
+    priority: 3,
+    range: (y) => [ymd(y, 11, nthWeekday(y, 11, 4, 4)), ymd(y, 11, nthWeekday(y, 11, 4, 4))],
+    info: text(
+      ['Acción de Gracias', 'Se celebra en Estados Unidos el cuarto jueves de noviembre. Es una fiesta de la cosecha y del agradecimiento, con la familia reunida alrededor de una gran cena en la que no faltan el pavo y la tarta de calabaza.'],
+      ['Thanksgiving', 'It is held in the United States on the fourth Thursday of November. It is a harvest and gratitude holiday, with the family gathered around a big dinner where turkey and pumpkin pie are a must.'],
+      ['Acció de Gràcies', 'Se celebra als Estats Units el quart dijous de novembre. És una festa de la collita i de l’agraïment, amb la família reunida al voltant d’un gran sopar on no hi falten el gall dindi i el pastís de carabassa.'],
+    ),
+  },
+  {
     id: 'seguridad-informatica',
-    icon: '🔐',
+    icon: { art: 'prompt', color: '#2f9e57' },
+    effect: {
+      kind: 'sprites',
+      sprites: [
+        { art: 'prompt', color: '#2f9e57' },
+        { art: 'prompt', color: '#1631e0' },
+      ],
+    },
     priority: 3,
     range: fixedDay(11, 30),
     info: {

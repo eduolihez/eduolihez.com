@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { isSnowSeason, initSnow } from './snow';
+import type { ArtSpec } from '../lib/seasons';
+
+const SP = (art: ArtSpec['art'], color = '#d62839'): ArtSpec => ({ art, color });
 
 const d = (y: number, m: number, day: number) => new Date(y, m - 1, day, 12);
 const makeCtx = () => ({
@@ -9,7 +12,10 @@ const makeCtx = () => ({
   fill: vi.fn(),
   drawImage: vi.fn(),
   setTransform: vi.fn(),
-  fillText: vi.fn(),
+  save: vi.fn(),
+  restore: vi.fn(),
+  translate: vi.fn(),
+  rotate: vi.fn(),
 });
 const XMAS = d(2026, 12, 25);
 const JULY = d(2026, 7, 15);
@@ -21,12 +27,12 @@ describe('isSnowSeason()', () => {
     expect(isSnowSeason(d(2026, 12, 1))).toBe(true);
     expect(isSnowSeason(d(2026, 12, 9))).toBe(true);
     expect(isSnowSeason(d(2026, 12, 25))).toBe(true);
-    expect(isSnowSeason(d(2026, 12, 31))).toBe(true);
+    expect(isSnowSeason(d(2026, 12, 30))).toBe(true);
   });
 
-  it('es true del 1 al 6 de enero', () => {
-    expect(isSnowSeason(d(2027, 1, 1))).toBe(true);
-    expect(isSnowSeason(d(2027, 1, 6))).toBe(true);
+  it('es true del 2 al 4 de enero (5 y 6 son Reyes; 31-1 Nochevieja)', () => {
+    expect(isSnowSeason(d(2027, 1, 2))).toBe(true);
+    expect(isSnowSeason(d(2027, 1, 4))).toBe(true);
   });
 
   it('es false justo antes y justo despues', () => {
@@ -53,8 +59,8 @@ describe('initSnow()', () => {
   let cleanups: Array<(() => void) | undefined> = [];
   let motionListener: ((e: { matches: boolean }) => void) | undefined;
 
-  const mount = (date = XMAS, force = false, glyphs?: string[]) => {
-    const c = initSnow(date, force, glyphs);
+  const mount = (date = XMAS, force = false, sprites?: ArtSpec[]) => {
+    const c = initSnow(date, force, sprites);
     cleanups.push(c);
     return c;
   };
@@ -276,48 +282,63 @@ describe('initSnow()', () => {
     expect(small).toBeLessThan(0.95);
   });
 
-  it('con emojis pinta un sprite por emoji, mas grande que un copo, y no usa el halo', () => {
+  it('con dibujos pinta un sprite por dibujo, mas grande que un copo, y no usa el halo', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0); // r=1.2, g=0
     const raf = setRaf();
-    mount(XMAS, true, ['🎃', '🦇']);
-    expect(ctxStub.fillText).toHaveBeenCalledTimes(2);
-    expect(ctxStub.fillText.mock.calls.map((c) => c[0])).toEqual(['🎃', '🦇']);
+    const created = vi.spyOn(document, 'createElement');
+    mount(XMAS, true, [SP('pumpkin'), SP('bat')]);
+    // Un canvas de pantalla + uno por sprite (64 px).
+    const sprites = created.mock.results
+      .map((r) => r.value)
+      .filter((el: HTMLElement) => el instanceof HTMLCanvasElement && el.width === 64);
+    expect(sprites).toHaveLength(2);
     expect(ctxStub.arc).not.toHaveBeenCalled(); // sin circulos de nieve
     raf.mock.calls[0][0](1000);
     expect(ctxStub.drawImage.mock.calls[0][3]).toBeCloseTo(1.2 * 4 * 2.4, 5);
   });
 
-  it('con varios emojis, las particulas reparten los tres sprites', () => {
+  it('los dibujos giran al caer: se pintan con translate + rotate', () => {
+    const raf = setRaf();
+    mount(XMAS, true, [SP('heart')]);
+    raf.mock.calls[0][0](1000);
+    expect(ctxStub.translate).toHaveBeenCalled();
+    expect(ctxStub.rotate).toHaveBeenCalled();
+    expect(ctxStub.save).toHaveBeenCalled();
+    expect(ctxStub.restore).toHaveBeenCalled();
+  });
+
+  it('los copos de nieve no giran', () => {
+    const raf = setRaf();
+    mount();
+    raf.mock.calls[0][0](1000);
+    expect(ctxStub.rotate).not.toHaveBeenCalled();
+  });
+
+  it('con varios dibujos, las particulas reparten los tres sprites', () => {
     let i = 0;
     vi.spyOn(Math, 'random').mockImplementation(() => (i++ % 10) / 10);
     const raf = setRaf();
-    mount(XMAS, true, ['a', 'b', 'c']);
+    mount(XMAS, true, [SP('heart'), SP('star'), SP('leaf')]);
     raf.mock.calls[0][0](1000);
     const sprites = new Set(ctxStub.drawImage.mock.calls.map((c) => c[0]));
     expect(sprites.size).toBe(3);
   });
 
-  it('con emojis hay un tercio de particulas que con nieve', () => {
+  it('con dibujos hay un tercio de particulas que con nieve', () => {
     const raf = setRaf();
-    mount(XMAS, true, ['🎃']);
+    mount(XMAS, true, [SP('pumpkin')]);
     raf.mock.calls[0][0](1000);
     expect(ctxStub.drawImage.mock.calls.length).toBe(28); // 85 / 3 a 1024 px
   });
 
-  it('el emoji se centra en un sprite de 64 px', () => {
-    mount(XMAS, true, ['🎃']);
-    expect(ctxStub.fillText).toHaveBeenCalledWith('🎃', 32, 34);
-  });
-
-  it('con una lista de emojis vacia usa la nieve de siempre', () => {
+  it('con una lista de dibujos vacia usa la nieve de siempre', () => {
     mount(XMAS, true, []);
-    expect(ctxStub.fillText).not.toHaveBeenCalled();
     expect(ctxStub.arc).toHaveBeenCalledTimes(2);
   });
 
-  it('si un emoji no puede pintarse (sin contexto 2D), retira el canvas', () => {
+  it('si un dibujo no puede pintarse (sin contexto 2D), retira el canvas', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-    expect(mount(XMAS, true, ['🎃'])).toBeUndefined();
+    expect(mount(XMAS, true, [SP('pumpkin')])).toBeUndefined();
     expect(document.getElementById('snow-canvas')).toBeNull();
   });
 

@@ -79,10 +79,10 @@ describe('decor', () => {
       expect(b.getAttribute('aria-expanded')).toBe('false');
       expect(b.getAttribute('aria-controls')).toBe('season-pop');
       expect(b.getAttribute('aria-label')).toBe('Diada Nacional de Cataluña (¿qué es?)');
-      expect(b.querySelector('svg')).not.toBeNull(); // la senyera (iconSvg)
+      expect(b.querySelector('svg')).not.toBeNull(); // la senyera
       expect(panel()!.hidden).toBe(true);
       expect(panel()!.textContent).toContain('1714');
-      expect(document.getElementById('snow-canvas')).toBeNull(); // sin efecto
+      expect(document.getElementById('snow-canvas')).not.toBeNull(); // confeti de la Diada
     });
 
     it('el texto sigue el idioma de la pagina (en y ca) y cae a es si es otro', () => {
@@ -98,26 +98,47 @@ describe('decor', () => {
       expect(slot().querySelector('.season-pop__close')!.textContent).toBe('Cerrar');
     });
 
-    it('el icono de texto va como texto, no como HTML', () => {
-      mountDecor(d(2027, 9, 13)); // programador: '</>'
+    it('el icono es un SVG propio, sin emojis', () => {
+      mountDecor(d(2027, 9, 13)); // programador
       const icon = slot().querySelector('.season-badge__icon')!;
-      expect(icon.textContent).toBe('</>');
-      expect(icon.children).toHaveLength(0);
+      expect(icon.querySelector('svg')).not.toBeNull();
+      expect(icon.textContent).toBe('');
     });
 
     it('fecha sin explicacion: icono estatico, sin boton', () => {
-      mountDecor(d(2027, 3, 8)); // mujer
+      mountDecor(d(2027, 3, 19)); // dia del padre
       expect(button()).toBeNull();
       const badge = slot().querySelector('.season-badge--static')!;
-      expect(badge.textContent).toBe('💜');
+      expect(badge.querySelector('svg')).not.toBeNull();
       expect(badge.querySelector('[aria-hidden="true"]')).not.toBeNull();
     });
 
-    it('con efecto de emojis: icono y particulas', () => {
+    it('Orgullo: la bandera de seis franjas, sin boton ni particulas', () => {
+      mountDecor(d(2027, 6, 28));
+      expect(button()).toBeNull();
+      expect(slot().querySelectorAll('svg rect')).toHaveLength(6);
+      expect(document.getElementById('snow-canvas')).toBeNull();
+      expect(document.getElementById('fireworks-canvas')).toBeNull();
+    });
+
+    it('con efecto de dibujos: icono y particulas', () => {
       mountDecor(d(2027, 2, 14)); // san valentin
       expect(document.getElementById('snow-canvas')).not.toBeNull();
-      expect(ctx.fillText).toHaveBeenCalled();
-      expect(slot().textContent).toContain('❤️');
+      expect(slot().querySelector('svg')).not.toBeNull();
+    });
+
+    it('con cohetes (Sant Joan) monta el canvas de fuegos, no el de nieve', () => {
+      mountDecor(d(2027, 6, 23));
+      expect(document.getElementById('fireworks-canvas')).not.toBeNull();
+      expect(document.getElementById('snow-canvas')).toBeNull();
+    });
+
+    it('el boton de pausa usa SVG, no emojis', () => {
+      document.body.insertAdjacentHTML('beforeend', '<span class="motion-slot motion-slot--bar"></span>');
+      mountDecor(d(2027, 2, 14));
+      const t = document.querySelector('.motion-toggle')!;
+      expect(t.querySelector('svg')).not.toBeNull();
+      expect(t.textContent).not.toMatch(/[⏸▶]/);
     });
 
     it('sin hueco en la cabecera no falla (solo efecto)', () => {
@@ -130,7 +151,7 @@ describe('decor', () => {
       vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn() })));
       mountDecor(d(2027, 2, 14));
       expect(document.getElementById('snow-canvas')).toBeNull();
-      expect(slot().textContent).toContain('❤️');
+      expect(slot().querySelector('svg')).not.toBeNull();
     });
 
     it('?deco monta cualquier temporada fuera de fecha', () => {
@@ -163,7 +184,7 @@ describe('decor', () => {
       mountDecor(d(2026, 12, 25));
       expect(toggle()).not.toBeNull();
       expect(toggle()!.getAttribute('aria-label')).toBe('Pausar animaciones');
-      mountDecor(d(2027, 9, 11)); // diada: sin efecto
+      mountDecor(d(2027, 6, 28)); // orgullo: sin efecto
       expect(toggle()).toBeNull();
     });
 
@@ -180,12 +201,12 @@ describe('decor', () => {
       expect(canvas()).toBeNull();
       expect(localStorage.getItem('decor-motion')).toBe('off');
       expect(toggle()!.getAttribute('aria-label')).toBe('Reanudar animaciones');
-      expect(toggle()!.textContent).toBe('▶');
+      expect(toggle()!.innerHTML).toContain('<path');
       toggle()!.click();
       expect(canvas()).not.toBeNull();
       expect(localStorage.getItem('decor-motion')).toBeNull();
       expect(toggle()!.getAttribute('aria-label')).toBe('Pausar animaciones');
-      expect(toggle()!.textContent).toBe('⏸');
+      expect(toggle()!.innerHTML).toContain('<rect');
     });
 
     it('si el visitante ya las habia pausado, no arrancan y el boton ofrece reanudar', () => {
@@ -199,15 +220,15 @@ describe('decor', () => {
 
     it('en el menu (movil) el boton muestra el texto y comparte estado con el de la barra', () => {
       mountDecor(d(2026, 12, 25));
-      expect(menuToggle()!.textContent).toBe('⏸Pausar animaciones');
+      expect(menuToggle()!.textContent).toBe('Pausar animaciones');
       expect(menuToggle()!.hasAttribute('aria-label')).toBe(false);
       menuToggle()!.click();
       expect(canvas()).toBeNull();
-      expect(menuToggle()!.textContent).toBe('▶Reanudar animaciones');
+      expect(menuToggle()!.textContent).toBe('Reanudar animaciones');
       expect(toggle()!.getAttribute('aria-label')).toBe('Reanudar animaciones');
       toggle()!.click();
       expect(canvas()).not.toBeNull();
-      expect(menuToggle()!.textContent).toBe('⏸Pausar animaciones');
+      expect(menuToggle()!.textContent).toBe('Pausar animaciones');
     });
 
     it('la etiqueta sigue el idioma', () => {

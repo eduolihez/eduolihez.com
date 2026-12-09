@@ -150,16 +150,16 @@ describe('initSnow()', () => {
   it('el halo se pinta una sola vez (sprite), no por copo y fotograma', () => {
     const raf = setRaf();
     mount();
-    expect(ctxStub.arc).toHaveBeenCalledTimes(1);
+    expect(ctxStub.arc).toHaveBeenCalledTimes(2); // un sprite por tema
     const frame = raf.mock.calls[0][0];
     frame(1000);
     frame(1017);
-    expect(ctxStub.arc).toHaveBeenCalledTimes(1);
+    expect(ctxStub.arc).toHaveBeenCalledTimes(2);
     expect(ctxStub.drawImage.mock.calls.length).toBeGreaterThan(100);
   });
 
   it('la velocidad depende del tiempo y no de los fotogramas', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0); // y=0, r=1, speed=0.5, phase=0
+    vi.spyOn(Math, 'random').mockReturnValue(0); // y=0, r=1.2, speed=0.72, phase=0
     const raf = setRaf();
     mount();
     const frame = raf.mock.calls[0][0];
@@ -168,8 +168,8 @@ describe('initSnow()', () => {
     const y1 = ctxStub.drawImage.mock.calls[0][2];
     frame(1000 + (1000 / 60) * 2); // dt = 2
     const y2 = ctxStub.drawImage.mock.calls[perFrame][2];
-    expect(y1).toBeCloseTo(0.5 - 2, 5);
-    expect(y2 - y1).toBeCloseTo(0.5 * 2, 5);
+    expect(y1).toBeCloseTo(0.72 - 2.4, 5); // y - medio copo (r*4/2)
+    expect(y2 - y1).toBeCloseTo(0.72 * 2, 5);
   });
 
   it('tras una pausa larga el salto de tiempo se limita', () => {
@@ -182,7 +182,7 @@ describe('initSnow()', () => {
     const y1 = ctxStub.drawImage.mock.calls[0][2];
     frame(1000 + 60_000);
     const y2 = ctxStub.drawImage.mock.calls[perFrame][2];
-    expect(y2 - y1).toBeCloseTo(0.5 * 3, 5); // dt maximo 3
+    expect(y2 - y1).toBeCloseTo(0.72 * 3, 5); // dt maximo 3
   });
 
   it('los copos que salen por abajo reaparecen arriba', () => {
@@ -192,7 +192,7 @@ describe('initSnow()', () => {
     const frame = raf.mock.calls[0][0];
     for (let i = 0; i < 30; i++) frame(1000 + i * 16);
     const ys = ctxStub.drawImage.mock.calls.map((c) => c[2] as number);
-    expect(Math.min(...ys)).toBeLessThan(-15); // y = -10 menos medio copo
+    expect(Math.min(...ys)).toBeLessThan(-5); // reaparecen sobre y = -10 (los iniciales estan en ~760)
   });
 
   it('pausa y reanuda exactamente con la visibilidad de la pestana', () => {
@@ -230,6 +230,49 @@ describe('initSnow()', () => {
     frame(1032);
     expect(ctxStub.drawImage.mock.calls.length).toBe(33);
     expect(ctxStub.setTransform).toHaveBeenCalledTimes(3);
+  });
+
+  it('pinta copos azules en tema claro y blancos en oscuro, segun data-theme', () => {
+    const raf = setRaf();
+    mount();
+    const frame = raf.mock.calls[0][0];
+    document.documentElement.setAttribute('data-theme', 'light');
+    frame(1000);
+    const light = ctxStub.drawImage.mock.calls[0][0];
+    document.documentElement.setAttribute('data-theme', 'dark');
+    frame(1016);
+    const dark = ctxStub.drawImage.mock.calls[85][0];
+    document.documentElement.removeAttribute('data-theme');
+    expect(light).not.toBe(dark);
+  });
+
+  it('sin data-theme sigue al sistema', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((q: string) => ({ matches: q.includes('color-scheme'), addEventListener: vi.fn() })),
+    );
+    const raf = setRaf();
+    mount();
+    const frame = raf.mock.calls[0][0];
+    frame(1000);
+    const systemDark = ctxStub.drawImage.mock.calls[0][0];
+    document.documentElement.setAttribute('data-theme', 'light');
+    frame(1016);
+    const forcedLight = ctxStub.drawImage.mock.calls[85][0];
+    document.documentElement.removeAttribute('data-theme');
+    expect(systemDark).not.toBe(forcedLight);
+  });
+
+  it('la opacidad crece con el tamano del copo', () => {
+    const rnd = vi.spyOn(Math, 'random');
+    const raf = setRaf();
+    rnd.mockReturnValue(0); // r minimo
+    mount();
+    const frame = raf.mock.calls[0][0];
+    frame(1000);
+    const small = (ctxStub as unknown as { globalAlpha: number }).globalAlpha;
+    expect(small).toBeCloseTo(0.45 + (1.2 / 3.2) * 0.5, 5);
+    expect(small).toBeLessThan(0.95);
   });
 
   it('limita la densidad de pixeles a 2', () => {

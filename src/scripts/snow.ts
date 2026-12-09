@@ -26,14 +26,33 @@ interface Flake {
 }
 
 function makeFlake(width: number, height: number, anywhere: boolean): Flake {
+  const r = 1.2 + Math.random() * 2;
   return {
     x: Math.random() * width,
     y: anywhere ? Math.random() * height : -10,
-    r: 1 + Math.random() * 2.5,
-    speed: 0.5 + Math.random() * 1.2,
+    // Tamaños muy variados y profundidad: los grandes (cerca) caen mas rapido.
+    r,
+    speed: 0.3 + r * 0.35 + Math.random() * 0.4,
     drift: 0.3 + Math.random() * 0.7,
     phase: Math.random() * Math.PI * 2,
   };
+}
+
+const SPRITE = 32;
+
+function makeSprite(fill: string, halo: string): HTMLCanvasElement | null {
+  const sprite = document.createElement('canvas');
+  sprite.width = SPRITE;
+  sprite.height = SPRITE;
+  const sctx = sprite.getContext('2d');
+  if (!sctx) return null;
+  sctx.fillStyle = fill;
+  sctx.shadowColor = halo;
+  sctx.shadowBlur = 4;
+  sctx.beginPath();
+  sctx.arc(SPRITE / 2, SPRITE / 2, 8, 0, Math.PI * 2);
+  sctx.fill();
+  return sprite;
 }
 
 /**
@@ -55,24 +74,24 @@ export function initSnow(date: Date = new Date(), force = false): (() => void) |
     'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40;';
   document.body.appendChild(canvas);
 
-  // El copo (con su halo) se pinta una sola vez en un sprite: el halo con
-  // shadowBlur en cada copo y fotograma era caro en moviles.
-  const sprite = document.createElement('canvas');
+  // El copo (con su halo) se pinta una sola vez en un sprite por tema: el halo
+  // con shadowBlur en cada copo y fotograma era caro en moviles. Blanco sobre
+  // fondo oscuro; azul claro sobre fondo claro, donde el blanco no se veria.
   const ctx = canvas.getContext('2d');
-  const sctx = sprite.getContext('2d');
-  if (!ctx || !sctx) {
+  const sprites = [
+    makeSprite('#ffffff', 'rgba(255,255,255,0.85)'),
+    makeSprite('#a9c8ee', 'rgba(60,110,190,0.9)'),
+  ];
+  if (!ctx || !sprites[0] || !sprites[1]) {
     canvas.remove();
     return;
   }
-  const SPRITE = 32;
-  sprite.width = SPRITE;
-  sprite.height = SPRITE;
-  sctx.fillStyle = 'rgba(255,255,255,0.9)';
-  sctx.shadowColor = 'rgba(100,130,170,0.55)';
-  sctx.shadowBlur = 4;
-  sctx.beginPath();
-  sctx.arc(SPRITE / 2, SPRITE / 2, 8, 0, Math.PI * 2);
-  sctx.fill();
+  const [spriteDark, spriteLight] = sprites as [HTMLCanvasElement, HTMLCanvasElement];
+  const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)');
+  const isDark = () => {
+    const theme = document.documentElement.getAttribute('data-theme');
+    return theme ? theme === 'dark' : !!systemDark?.matches;
+  };
 
   const controller = new AbortController();
   const { signal } = controller;
@@ -107,12 +126,14 @@ export function initSnow(date: Date = new Date(), force = false): (() => void) |
     const dt = last ? Math.min((time - last) / FRAME_MS, 3) : 1;
     last = time;
     ctx.clearRect(0, 0, width, height);
+    const sprite = isDark() ? spriteDark : spriteLight;
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
       f.y += f.speed * dt;
       f.x += Math.sin(time / 1000 + f.phase) * f.drift * dt;
       if (f.y > height + 10) flakes[i] = makeFlake(width, height, false);
       const size = f.r * 4;
+      ctx.globalAlpha = 0.45 + (f.r / 3.2) * 0.5; // los grandes, mas opacos
       ctx.drawImage(sprite, f.x - size / 2, f.y - size / 2, size, size);
     }
     frame = requestAnimationFrame(draw);

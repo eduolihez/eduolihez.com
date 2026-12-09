@@ -119,11 +119,14 @@ describeDist('portada de casos (dist)', () => {
     expect(feat).toMatch(/role="img" aria-label="[^"]*14[.,]10 ?%[^"]*22[.,]62 ?%/);
     expect(section.match(/card--feat/g)).toHaveLength(1);
     expect(html.match(/class="fig1"/g)).toHaveLength(1);
-    // Un solo enlace al repo accesible en la destacada; el segundo, oculto.
+    // Titulo y boton "Ver codigo": dos enlaces al repo, ambos accesibles (ninguno oculto).
     const featLinks = [...feat.matchAll(/<a [^>]*href="https:\/\/github\.com\/eduolihez\/phishing-triage"[^>]*>/g)].map((m) => m[0]);
     expect(featLinks).toHaveLength(2);
-    expect(featLinks.filter((a) => !/aria-hidden="true"/.test(a))).toHaveLength(1);
-    expect(featLinks.filter((a) => /tabindex="-1"/.test(a))).toHaveLength(1);
+    expect(featLinks.filter((a) => /aria-hidden="true"|tabindex="-1"/.test(a))).toHaveLength(0);
+    expect(featLinks.filter((a) => /class="btn btn--primary"/.test(a))).toHaveLength(1);
+    // Todas las tarjetas tienen boton de codigo, y Blue Team Hub ademas su demo.
+    expect(section.match(/class="btn btn--(primary|secondary)" href="https:\/\/github\.com\//g)!.length).toBe(cards.length);
+    expect(section).toMatch(/class="btn btn--secondary" href="https:\/\/eduolihez\.github\.io\/"/);
   });
 
   it.each(HOMES)('%s: blog en columnas, FAQ compacta y contacto con email gigante', (rel) => {

@@ -56,12 +56,14 @@ export const skillGroups: SkillGroup[] = [
   {
     icon: 'robot',
     category: {
-      es: 'Seguridad de la IA & Red Teaming',
-      en: 'AI Security & Red Teaming',
-      ca: 'Seguretat de la IA & Red Teaming',
+      es: 'IA: gobernanza, seguridad y automatización',
+      en: 'AI: governance, security & automation',
+      ca: 'IA: governança, seguretat i automatització',
     },
     items: [
       'AI Security',
+      'AI Governance',
+      'AI Automation',
       'LLM Red Teaming',
       'Prompt Injection',
       'OWASP Top 10 for LLM Apps',
@@ -72,8 +74,11 @@ export const skillGroups: SkillGroup[] = [
       'Red Teaming',
       'Web Application Security',
     ],
-    refs: [{ kind: 'repo', repo: 'llm-chatbot-pentest', label: 'llm-chatbot-pentest' }],
-    unbacked: ['Penetration Testing', 'Red Teaming'],
+    refs: [
+      { kind: 'repo', repo: 'llm-chatbot-pentest', label: 'llm-chatbot-pentest' },
+      { kind: 'repo', repo: 'vigia', label: 'Vigia' },
+    ],
+    unbacked: ['AI Governance', 'Penetration Testing', 'Red Teaming'],
   },
   {
     icon: 'shield',

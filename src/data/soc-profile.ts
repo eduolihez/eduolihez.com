@@ -36,26 +36,37 @@ export const socProfile: Record<Lang, SocProfile> = {
     path: socAlternates.es,
     title: 'Analista SOC en Barcelona y Badalona | Eduardo Olivares',
     description:
-      'Analista SOC en Barcelona y Badalona: triaje de alertas en Trend Micro Vision One, detección, respuesta a incidentes y Python.',
+      'Analista SOC en Barcelona y Badalona centrado en seguridad cloud: triaje en TrendAI Vision One, Microsoft 365 y Defender, IAM y automatización con IA.',
     breadcrumb: 'Analista SOC en Barcelona',
     kicker: 'Perfil / SOC',
     h1: 'Analista SOC en Barcelona y Badalona',
     answer:
-      'Soy Eduardo Olivares, analista de ciberseguridad en un SOC de Barcelona (Dagram) y vivo en Badalona. Hago triaje de alertas en Trend Micro Vision One, investigo incidentes de correo, identidad y endpoint, y automatizo los informes de seguridad con Python. Estoy certificado por TrendAI, Fortinet y Microsoft.',
+      'Soy Eduardo Olivares, analista de ciberseguridad en un SOC de Barcelona (Dagram) y vivo en Badalona. Mi foco es la seguridad cloud: hago triaje de alertas en TrendAI Vision One y trabajo con Microsoft 365 y Defender, que es donde empiezan casi todos los incidentes que veo. También doy soporte de IAM, automatizo los informes con Python y trabajo la gobernanza de la IA. Estoy certificado por TrendAI, Fortinet y Microsoft.',
     sections: [
       {
         h: 'Qué hago en el SOC',
         items: [
-          'Triaje y priorización de alertas en Trend Micro Vision One (XDR).',
+          'Triaje y priorización de alertas en TrendAI Vision One (XDR).',
+          'Incidentes cloud en Microsoft 365 y Defender: una sesión robada, una app con demasiados permisos, una política que nadie endureció. Cuando el caso lo pide, investigo en Entra ID.',
           'Investigación de incidentes de correo, identidad y endpoint: qué pasó, a quién afecta y qué se contiene primero.',
-          'Soporte de IAM: cuentas, accesos y revisión de privilegios.',
+          'Soporte de IAM: altas, bajas y revisiones de permisos.',
           'Informes de seguridad automatizados con Python, para que no dependan de copiar datos a mano.',
+          'He participado en proyectos de implantación de SentinelOne y Microsoft Defender.',
+        ],
+      },
+      {
+        h: 'IA: gobernanza y automatización',
+        items: [
+          'Gobernanza: escribo sobre qué permisos reciben los agentes de IA, qué datos salen por los asistentes y qué pasa con la IA que nadie ha aprobado. Uso como referencia el OWASP Top 10 para aplicaciones de LLM, MITRE ATLAS y NIST AI RMF.',
+          'Automatización: con Python, los informes de amenazas, de vulnerabilidades y el mensual pasaron de semanas de trabajo manual a menos de una hora. También uso IA para acelerar las investigaciones.',
+          'Proyectos abiertos en GitHub: Vigía, un agente OSINT con un LLM local que prioriza la exposición con CISA KEV y EPSS, y un estudio de triaje de phishing sobre 7.822 correos reales.',
         ],
       },
       {
         h: 'Con qué herramientas',
         items: [
           'TrendAI Vision One: Security Operations, Cloud Security, Identity Security, Email & Collaboration Security, Threat Intelligence y AI Security.',
+          'Microsoft 365, Microsoft Defender y Entra ID; SentinelOne.',
           'Fortinet: FortiGate y FortiAnalyzer.',
           'Python para automatización y análisis; Active Directory y Windows Server.',
         ],
@@ -117,26 +128,37 @@ export const socProfile: Record<Lang, SocProfile> = {
     path: socAlternates.en,
     title: 'SOC Analyst in Barcelona & Badalona | Eduardo Olivares',
     description:
-      'SOC analyst in Barcelona and Badalona, Spain: alert triage in Trend Micro Vision One, threat detection, incident response and Python automation.',
+      'SOC analyst in Barcelona and Badalona, Spain, focused on cloud security: TrendAI Vision One triage, Microsoft 365 and Defender, IAM and AI automation.',
     breadcrumb: 'SOC analyst in Barcelona',
     kicker: 'Profile / SOC',
     h1: 'SOC Analyst in Barcelona and Badalona',
     answer:
-      'I am Eduardo Olivares, a cybersecurity analyst in a SOC in Barcelona (Dagram), and I live in Badalona. I triage alerts in Trend Micro Vision One, investigate email, identity and endpoint incidents, and automate security reporting with Python. I hold certifications from TrendAI, Fortinet and Microsoft.',
+      'I am Eduardo Olivares, a cybersecurity analyst in a SOC in Barcelona (Dagram), and I live in Badalona. My focus is cloud security: I triage alerts in TrendAI Vision One and work with Microsoft 365 and Defender, where most of the incidents I see begin. I also support identity and access management, automate security reporting with Python and work on AI governance. I hold certifications from TrendAI, Fortinet and Microsoft.',
     sections: [
       {
         h: 'What I do in the SOC',
         items: [
-          'Alert triage and prioritisation in Trend Micro Vision One (XDR).',
+          'Alert triage and prioritisation in TrendAI Vision One (XDR).',
+          'Cloud incidents in Microsoft 365 and Defender: a stolen session, an app with too many permissions, a policy nobody tightened. When a case needs it, I investigate in Entra ID.',
           'Investigating email, identity and endpoint incidents: what happened, who is affected and what to contain first.',
-          'IAM support: accounts, access and privilege reviews.',
+          'IAM support: onboarding, offboarding and access reviews.',
           'Security reports automated with Python, so they do not rely on copying data by hand.',
+          'I have worked on SentinelOne and Microsoft Defender deployment projects.',
+        ],
+      },
+      {
+        h: 'AI: governance and automation',
+        items: [
+          'Governance: I write about what permissions AI agents get, what data leaves through AI assistants and what happens with AI nobody approved. My references are the OWASP Top 10 for LLM Applications, MITRE ATLAS and NIST AI RMF.',
+          'Automation: with Python, our threat, vulnerability and monthly reports went from weeks of manual work to under an hour. I also use AI to speed up investigations.',
+          'Open projects on GitHub: Vigía, an OSINT agent on a local LLM that prioritises exposure with CISA KEV and EPSS, and a phishing triage study on 7,822 real emails.',
         ],
       },
       {
         h: 'Tools',
         items: [
           'TrendAI Vision One: Security Operations, Cloud Security, Identity Security, Email & Collaboration Security, Threat Intelligence and AI Security.',
+          'Microsoft 365, Microsoft Defender and Entra ID; SentinelOne.',
           'Fortinet: FortiGate and FortiAnalyzer.',
           'Python for automation and analysis; Active Directory and Windows Server.',
         ],
@@ -198,26 +220,37 @@ export const socProfile: Record<Lang, SocProfile> = {
     path: socAlternates.ca,
     title: 'Analista SOC a Barcelona i Badalona | Eduardo Olivares',
     description:
-      'Analista SOC a Barcelona i Badalona: triatge d\'alertes a Trend Micro Vision One, detecció d\'amenaces, resposta a incidents i automatització amb Python.',
+      'Analista SOC a Barcelona i Badalona centrat en seguretat cloud: triatge a TrendAI Vision One, Microsoft 365 i Defender, IAM i automatització amb IA.',
     breadcrumb: 'Analista SOC a Barcelona',
     kicker: 'Perfil / SOC',
     h1: 'Analista SOC a Barcelona i Badalona',
     answer:
-      'Sóc l\'Eduardo Olivares, analista de ciberseguretat en un SOC de Barcelona (Dagram) i visc a Badalona. Faig triatge d\'alertes a Trend Micro Vision One, investigo incidents de correu, identitat i endpoint, i automatitzo els informes de seguretat amb Python. Estic certificat per TrendAI, Fortinet i Microsoft.',
+      'Sóc l\'Eduardo Olivares, analista de ciberseguretat en un SOC de Barcelona (Dagram) i visc a Badalona. El meu focus és la seguretat cloud: faig triatge d\'alertes a TrendAI Vision One i treballo amb Microsoft 365 i Defender, que és on comencen gairebé tots els incidents que veig. També dono suport d\'IAM, automatitzo els informes amb Python i treballo la governança de la IA. Estic certificat per TrendAI, Fortinet i Microsoft.',
     sections: [
       {
         h: 'Què faig al SOC',
         items: [
-          'Triatge i priorització d\'alertes a Trend Micro Vision One (XDR).',
+          'Triatge i priorització d\'alertes a TrendAI Vision One (XDR).',
+          "Incidents cloud a Microsoft 365 i Defender: una sessió robada, una aplicació amb massa permisos, una política que ningú no va endurir. Quan el cas ho demana, investigo a Entra ID.",
           'Investigació d\'incidents de correu, identitat i endpoint: què ha passat, a qui afecta i què es conté primer.',
-          'Suport d\'IAM: comptes, accessos i revisió de privilegis.',
+          "Suport d'IAM: altes, baixes i revisions de permisos.",
           'Informes de seguretat automatitzats amb Python, perquè no depenguin de copiar dades a mà.',
+          "He participat en projectes d'implantació de SentinelOne i Microsoft Defender.",
+        ],
+      },
+      {
+        h: 'IA: governança i automatització',
+        items: [
+          "Governança: escric sobre quins permisos reben els agents d'IA, quines dades surten pels assistents i què passa amb la IA que ningú ha aprovat. Faig servir com a referència l'OWASP Top 10 per a aplicacions de LLM, MITRE ATLAS i NIST AI RMF.",
+          "Automatització: amb Python, els informes d'amenaces, de vulnerabilitats i el mensual han passat de setmanes de feina manual a menys d'una hora. També faig servir IA per accelerar les investigacions.",
+          "Projectes oberts a GitHub: Vigía, un agent OSINT amb un LLM local que prioritza l'exposició amb CISA KEV i EPSS, i un estudi de triatge de phishing sobre 7.822 correus reals.",
         ],
       },
       {
         h: 'Amb quines eines',
         items: [
           'TrendAI Vision One: Security Operations, Cloud Security, Identity Security, Email & Collaboration Security, Threat Intelligence i AI Security.',
+          'Microsoft 365, Microsoft Defender i Entra ID; SentinelOne.',
           'Fortinet: FortiGate i FortiAnalyzer.',
           'Python per a automatització i anàlisi; Active Directory i Windows Server.',
         ],

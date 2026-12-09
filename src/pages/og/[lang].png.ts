@@ -21,6 +21,14 @@ const LOCATION: Record<Lang, string> = {
   ca: 'Barcelona, Espanya',
 };
 
+// Subtitulo propio de la tarjeta: el posicionamiento (SOC hoy, Cloud Security e
+// IAM como foco). Va aparte de hero.role para no tocar el Hero de la portada.
+const ROLE: Record<Lang, string> = {
+  es: 'Analista SOC · Cloud Security e IAM',
+  en: 'SOC Analyst · Cloud Security & IAM',
+  ca: 'Analista SOC · Cloud Security i IAM',
+};
+
 // Nombres tecnicos: no se traducen (igual que en src/data/skills.ts).
 const TAGS = ['Cloud Security', 'Microsoft Defender', 'IAM', 'AI Governance'];
 
@@ -33,7 +41,7 @@ export const GET: APIRoute = ({ params }) => {
 
   const svg = buildProfileCoverSvg({
     name: SITE.name,
-    role: ui[lang]['hero.role'],
+    role: ROLE[lang],
     location: LOCATION[lang],
     tags: TAGS,
   });

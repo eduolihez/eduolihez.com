@@ -124,7 +124,7 @@ const canonical = new URL(path, SITE.domain).href;
 // texto y ya no se usa como og:image.
 // El ?v= se sube cuando cambia el diseno o el texto de la tarjeta: LinkedIn y
 // otras redes cachean la imagen por URL y no la vuelven a bajar si no cambia.
-const ogImageUrl = new URL(`/og/${lang}.png?v=2`, SITE.domain).href;
+const ogImageUrl = new URL(`/og/${lang}.png?v=3`, SITE.domain).href;
 const shareImageUrl = article?.image ?? ogImageUrl;
 const avatarUrl = new URL(SITE.avatar, SITE.domain).href;
 const loc = SITE.location;

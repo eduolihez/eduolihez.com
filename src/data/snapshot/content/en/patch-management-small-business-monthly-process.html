@@ -1,5 +1,5 @@
 <p>Patching doesn't fail for lack of tools. It fails because there is no fixed day and no one responsible. When a patch depends on someone remembering, it ends up applied late, halfway, or only on the machines of whoever pushes hardest.</p>
-<h2>The cycle I propose</h2>
+<h2>The proposed cycle</h2>
 <table>
 <thead><tr><th>When</th><th>What</th></tr></thead>
 <tbody>
@@ -15,7 +15,7 @@
 <p>On Patch Tuesday, take a moment to read what each update fixes. You don't need to understand every CVE. It's enough to see whether any of them touches something you use, such as Exchange, remote desktop or Office, and to warn the team if the month looks heavy.</p>
 <h2>Outside the cycle</h2>
 <ul>
-<li><strong>Exploited vulnerabilities</strong> (KEV catalog): they don't wait for the month. If one of them affects something you have, you patch it that same week, even if the pilot is a single machine. I explain it in <a href="/en/blog/post/prioritizing-cves-without-relying-on-cvss-alone/">prioritizing CVEs</a>, and the <a href="/en/blog/post/epss-explained-probability-a-cve-will-be-exploited/">probability of exploitation (EPSS)</a> helps you order the rest.</li>
+<li><strong>Exploited vulnerabilities</strong> (KEV catalog): they don't wait for the month. If one of them affects something you have, you patch it that same week, even if the pilot is a single machine. It is explained in <a href="/en/blog/post/prioritizing-cves-without-relying-on-cvss-alone/">prioritizing CVEs</a>, and the <a href="/en/blog/post/epss-explained-probability-a-cve-will-be-exploited/">probability of exploitation (EPSS)</a> helps you order the rest.</li>
 <li><strong>Browsers</strong> and apps with automatic updates: leave them on. Patching by hand what already patches itself is wasted work.</li>
 <li><strong>Firewalls, VPNs and NAS devices</strong>: they are what gets attacked most from outside and what gets forgotten most (<a href="/en/blog/post/fortigate-hardening-what-i-check-before-signing-off-a-deployment/">FortiGate hardening</a>). Give them their own date on the calendar and subscribe to the vendor's security advisories.</li>
 <li><strong>Unsupported machines</strong>: no cycle fixes a system that no longer receives patches. See what to do in <a href="/en/blog/post/windows-10-end-of-support-what-to-do-with-the-machines-you-have-left/">the Windows 10 end of support</a>.</li>

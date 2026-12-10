@@ -8,7 +8,7 @@
 </ul>
 <p>The last two are the ones that slip through most. A URL with a <code>token=</code> parameter or a path like <code>\\servidor\clientes\NombreDelCliente\factura.pdf</code> looks like harmless text, but it says a lot about your company. And a proxy or web server log stores the full URLs, query string included.</p>
 <p>Once the text leaves your machine, you no longer control where it's stored, who reviews it or whether it's used for anything else. That depends on each service's terms, and the terms of a personal account aren't those of a company account.</p>
-<h2>My rule</h2>
+<h2>The practical rule</h2>
 <ol>
 <li><strong>Use only tools your company has approved</strong>, with a contract and data processing terms. If you don't know which ones they are, ask before you paste anything. If none is approved, the answer is that you don't paste.</li>
 <li><strong>Anonymize before you paste</strong>: replace users, IPs and names with labels. A local script does it in seconds.</li>
@@ -23,7 +23,7 @@
 <li>Trim the log: paste only the lines you need, not the whole file.</li>
 <li>Reread the result before sending it, searching by hand for strings like <code>token</code>, <code>password</code>, <code>key</code> or <code>Authorization</code>.</li>
 </ul>
-<p>If you have to do this often, it's worth writing a small script that makes the replacements and saves the table. It's the same kind of work I describe in <a href="/en/blog/post/secrets-in-repositories-how-they-leak-and-how-to-prevent-it/">secrets in repositories</a>: what isn't in the text can't leak.</p>
+<p>If you have to do this often, it's worth writing a small script that makes the replacements and saves the table. It's the same kind of work described in <a href="/en/blog/post/secrets-in-repositories-how-they-leak-and-how-to-prevent-it/">secrets in repositories</a>: what isn't in the text can't leak.</p>
 <h2>Common mistakes</h2>
 <ul>
 <li>Thinking that deleting the token from the text is enough. If you've already sent it, treat it as exposed.</li>

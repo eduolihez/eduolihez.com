@@ -2,14 +2,14 @@
 <p>Con seis políticas se cubre la mayor parte de los ataques de identidad habituales. No lo cubren todo, pero son el punto de partida razonable en cualquier inquilino.</p>
 <h2>Antes de crear ninguna</h2>
 <ul>
-  <li><strong>Excluye las cuentas de emergencia</strong> de todas las políticas. Si una política mal configurada te deja fuera, son la forma de volver a entrar. Lo explico en <a href="/blog/post/minimo-privilegio-en-microsoft-entra-id/">mínimo privilegio en Entra ID</a>.</li>
+  <li><strong>Excluye las cuentas de emergencia</strong> de todas las políticas. Si una política mal configurada te deja fuera, son la forma de volver a entrar. Se explica en <a href="/blog/post/minimo-privilegio-en-microsoft-entra-id/">mínimo privilegio en Entra ID</a>.</li>
   <li><strong>Crea cada política en modo "solo informe"</strong> (report-only). Durante una o dos semanas registra qué habría bloqueado sin bloquear nada. Revisas el impacto y luego la activas.</li>
 </ul>
 <h2>Las seis políticas base</h2>
 <h3>1. Bloquear la autenticación heredada</h3>
 <p>Protocolos como POP, IMAP, SMTP AUTH o ActiveSync con autenticación básica no admiten MFA, así que son la vía favorita del password spraying. Microsoft desactivó la autenticación básica en Exchange Online en 2022, pero bloquearla en acceso condicional cierra los huecos que queden.</p>
 <h3>2. MFA resistente a phishing para administradores</h3>
-<p>Para todos los roles privilegiados, con la <em>authentication strength</em> "Phishing-resistant MFA". Por qué no vale cualquier MFA lo cuento en <a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">MFA resistente a phishing</a>.</p>
+<p>Para todos los roles privilegiados, con la <em>authentication strength</em> "Phishing-resistant MFA". Por qué no vale cualquier MFA se explica en <a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">MFA resistente a phishing</a>.</p>
 <h3>3. MFA para todos los usuarios</h3>
 <p>En todas las aplicaciones en la nube. Las excepciones, las mínimas, documentadas y revisadas.</p>
 <h3>4. MFA para el registro de métodos de seguridad</h3>

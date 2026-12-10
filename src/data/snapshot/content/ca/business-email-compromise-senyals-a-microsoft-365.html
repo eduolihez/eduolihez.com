@@ -14,7 +14,7 @@
 <h2>3. Reenviaments externs</h2>
 <p>Un <code>Set-Mailbox</code> amb <code>ForwardingSmtpAddress</code> cap a una adreça externa, o una regla que reenvia còpia de tot. L'ideal és bloquejar el reenviament automàtic extern a la política antispam de sortida i crear excepcions només quan hi hagi un motiu.</p>
 <h2>4. Aplicacions OAuth amb permisos de correu</h2>
-<p>Una variant més persistent: l'atacant aconsegueix que l'usuari consenti una aplicació amb permisos com <code>Mail.Read</code> o <code>Mail.Send</code>. Encara que es canviï la contrasenya, l'app continua tenint accés. Revisa els consentiments recents a Entra ID i restringeix qui pot donar-los, com explico a l'article de <a href="/ca/blog/post/minim-privilegi-a-microsoft-entra-id/">mínim privilegi a Entra ID</a>.</p>
+<p>Una variant més persistent: l'atacant aconsegueix que l'usuari consenti una aplicació amb permisos com <code>Mail.Read</code> o <code>Mail.Send</code>. Encara que es canviï la contrasenya, l'app continua tenint accés. Revisa els consentiments recents a Entra ID i restringeix qui pot donar-los, com s'explica a l'article de <a href="/ca/blog/post/minim-privilegi-a-microsoft-entra-id/">mínim privilegi a Entra ID</a>.</p>
 <h2>5. El frau en si</h2>
 <p>El correu final: «hem canviat de banc, a partir d'ara els pagaments a aquest compte», amb un fil real de conversa al darrere i de vegades des d'un domini quasi idèntic al del proveïdor. Aquí la defensa ja no és tècnica: qualsevol canvi de dades bancàries es verifica per un canal diferent (una trucada al número que ja tenies, no al del correu).</p>
 <h2>Resposta en l'ordre correcte</h2>

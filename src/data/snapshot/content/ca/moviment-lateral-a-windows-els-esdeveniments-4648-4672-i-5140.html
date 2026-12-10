@@ -1,4 +1,4 @@
-<p>Quan algú ja és a dins, intenta saltar a altres equips. A Windows aquest salt deixa rastre si saps què mirar. Cap esdeveniment solt no el delata: el que compta és la seqüència, qui la fa i des d'on. Això amplia el que vaig explicar a <a href="/ca/blog/post/esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688/">esdeveniments de Windows per a triatge</a>.</p>
+<p>Quan algú ja és a dins, intenta saltar a altres equips. A Windows aquest salt deixa rastre si saps què mirar. Cap esdeveniment solt no el delata: el que compta és la seqüència, qui la fa i des d'on. Això amplia el que es descriu a <a href="/ca/blog/post/esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688/">esdeveniments de Windows per a triatge</a>.</p>
 <h2>Els esdeveniments</h2>
 <table>
 <thead><tr><th>ID</th><th>Què significa</th><th>Per què interessa</th></tr></thead>
@@ -21,7 +21,7 @@ SecurityEvent
 | where TargetUserName !endswith "$"
 | summarize Equips = dcount(Computer) by TargetUserName, IpAddress, bin(TimeGenerated, 10m)
 | where Equips &gt;= 3</code></pre>
-<p>Exclouc els comptes d'equip (els que acaben en <code>$</code>) perquè generen molt soroll. El llindar de tres equips és orientatiu. El normal és que et surtin comptes de servei i d'eines de gestió: apunta quins són i per què són legítims, i el que quedi és el que mires.</p>
+<p>Convé excloure els comptes d'equip (els que acaben en <code>$</code>) perquè generen molt soroll. El llindar de tres equips és orientatiu. El normal és que et surtin comptes de servei i d'eines de gestió: apunta quins són i per què són legítims, i el que quedi és el que mires.</p>
 <h2>Què cal per veure-ho</h2>
 <ul>
 <li>Auditoria de recursos compartits activada (el 5140 no ve sempre encès).</li>

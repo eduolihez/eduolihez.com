@@ -1,11 +1,11 @@
 <p>La majoria de bretxes al cloud no exploten una fallada d'AWS, Azure o Google Cloud. Exploten alguna cosa que el client va configurar malament. És el que diu el <strong>model de responsabilitat compartida</strong>: el proveïdor respon de la seguretat <em>del</em> núvol (centres de dades, hipervisor, xarxa física) i tu de la seguretat <em>al</em> núvol (identitats, dades, configuració de cada servei). Gartner va arribar a predir que fins al 2025 el 99 % de les fallades de seguretat al cloud serien responsabilitat del client.</p>
-<p>Aquesta és la llista curta que miraria primer en un compte cloud desconegut, ordenada pel mal que fa cada fallada.</p>
+<p>Aquesta és la llista curta que convé mirar primer en un compte cloud desconegut, ordenada pel mal que fa cada fallada.</p>
 <h2>1. Emmagatzematge exposat a internet</h2>
 <p>Buckets de S3, contenidors d'Azure Blob o buckets de GCS amb accés públic. És el clàssic de les filtracions de dades. AWS activa <em>Block Public Access</em> per defecte als buckets nous des de l'abril de 2023, però els antics continuen com estaven i qualsevol persona amb permisos el pot desactivar.</p>
 <p>Què mirar: Block Public Access a nivell de <strong>compte</strong>, no només de bucket, i una alerta si algú el canvia.</p>
 <h2>2. Claus d'accés de llarga durada</h2>
 <p>Access keys d'IAM creades fa anys, assignades a un usuari que ja no és a l'empresa, amb permisos d'administrador i enganxades en algun script. És la credencial ideal per a un atacant: no caduca i no té MFA.</p>
-<p>Què mirar: claus de més de 90 dies, claus sense ús recent, i si es poden substituir per rols amb credencials temporals. Quan una d'aquestes claus acaba en un repositori, el problema és el que explico a <a href="/ca/blog/post/secrets-en-repositoris-com-es-filtren-i-com-evitar-ho/">com es filtren els secrets a Git</a>.</p>
+<p>Què mirar: claus de més de 90 dies, claus sense ús recent, i si es poden substituir per rols amb credencials temporals. Quan una d'aquestes claus acaba en un repositori, el problema és el que s'explica a <a href="/ca/blog/post/secrets-en-repositoris-com-es-filtren-i-com-evitar-ho/">com es filtren els secrets a Git</a>.</p>
 <h2>3. Rols amb permisos de més</h2>
 <p>Polítiques amb <code>"Action": "*"</code> o <code>"Resource": "*"</code> perquè «així funcionava». La bretxa de Capital One del 2019 va combinar un SSRF en una aplicació web amb el servei de metadades de la instància (IMDSv1) i un rol amb accés a massa buckets. Sense aquest rol sobredimensionat, l'SSRF s'hauria quedat en poca cosa.</p>
 <p>Què mirar: exigir IMDSv2 a les instàncies, i fer servir les eines del mateix proveïdor (IAM Access Analyzer a AWS, per exemple) per veure quins permisos no s'utilitzen mai.</p>

@@ -11,9 +11,9 @@
 # Retorna els camps cve, epss, percentile i date
 # (els valors arriben com a cadenes de text)</code></pre>
 <h2>Per què ajuda</h2>
-<p>Hi ha moltíssimes CVE amb CVSS alt i no hi ha temps d'aplicar pedaços a totes alhora. Creuar gravetat amb probabilitat et diu per on començar. Ho explico amb més detall a <a href="/ca/blog/post/prioritzar-cve-sense-refiar-se-nomes-del-cvss/">prioritzar CVE sense refiar-se només del CVSS</a>.</p>
+<p>Hi ha moltíssimes CVE amb CVSS alt i no hi ha temps d'aplicar pedaços a totes alhora. Creuar gravetat amb probabilitat et diu per on començar. S'explica amb més detall a <a href="/ca/blog/post/prioritzar-cve-sense-refiar-se-nomes-del-cvss/">prioritzar CVE sense refiar-se només del CVSS</a>.</p>
 <p>Un exemple amb números inventats per il·lustrar la idea. Tens dues CVE amb CVSS 9,8. Una té un EPSS molt baix i l'altra un EPSS alt. Només amb el CVSS les tractaries igual. Amb l'EPSS ordenes: apliques abans el pedaç de la de probabilitat alta i planifiques l'altra sense pressa, tret que estigui exposada a Internet.</p>
-<h2>Com ho combino</h2>
+<h2>Com combinar-los</h2>
 <ol>
 <li><strong>És al catàleg KEV de CISA</strong> → ja s'està explotant: primer.</li>
 <li><strong>EPSS alt</strong> → el següent. Decideix el teu propi llindar (per percentil o per probabilitat) i revisa'l de tant en tant.</li>

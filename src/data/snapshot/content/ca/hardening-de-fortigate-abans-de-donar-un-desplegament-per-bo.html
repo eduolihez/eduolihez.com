@@ -65,7 +65,7 @@ end</code></pre>
 <h3>Cal reanomenar el compte admin per defecte?</h3>
 <p>Fortinet ho recomana a la seva guia de hardening perquè dificulta l'accés a un atacant. Es fa creant abans un altre administrador amb perfil super_admin, entrant-hi i editant després el nom del compte admin original.</p>
 <h3>Els trusted hosts basten per protegir la gestió?</h3>
-<p>No del tot. Limiten des de quines IP es pot iniciar sessió, però el ping continua responent des de qualsevol origen si està actiu. Per això els combino amb un <code>allowaccess</code> mínim per interfície i amb segon factor.</p>
+<p>No del tot. Limiten des de quines IP es pot iniciar sessió, però el ping continua responent des de qualsevol origen si està actiu. Per això convé combinar-los amb un <code>allowaccess</code> mínim per interfície i amb segon factor.</p>
 <h3>Quants intents fallits convé permetre?</h3>
 <p>El valor per defecte és 3 intents amb 60 segons de bloqueig, i el rang va d'1 a 10. Fortinet avisa que un llindar més alt augmenta el risc que algú aconsegueixi entrar.</p>
 <h3>Certificate inspection o deep inspection?</h3>

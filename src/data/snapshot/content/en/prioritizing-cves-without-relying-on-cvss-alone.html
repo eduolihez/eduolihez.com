@@ -1,5 +1,5 @@
 <p>A common mistake is sorting a list of CVEs by CVSS and calling that prioritization. CVSS measures technical severity in the abstract. It doesn't tell you whether someone is exploiting that flaw right now. They're different questions, and treating them as the same one means spending weeks on a 9.8 CVE nobody uses while a 6.5 is being actively exploited.</p>
-<p><strong>Short answer:</strong> the recommended order is: first whatever is in CISA's KEV catalog, then whatever has a high EPSS, and within each group I break ties by exposure and asset criticality. CVSS is for breaking ties, not for opening the list.</p>
+<p><strong>Short answer:</strong> the recommended order is: first whatever is in CISA's KEV catalog, then whatever has a high EPSS, and within each group ties are broken by exposure and asset criticality. CVSS is for breaking ties, not for opening the list.</p>
 <h2>Three sources, three different questions</h2>
 <p>Each of the following answers something the other two don't know:</p>
 <ul>
@@ -26,7 +26,7 @@
   <li><strong>Asset criticality</strong>: is it a domain controller, a file server or a test laptop? The more damage losing it would do, the higher it goes.</li>
 </ol>
 <p>Steps 2 and 3 set the group (urgent, next, normal cycle). Steps 4 and 5 order within the group. Step 1 breaks the tie when everything else is equal.</p>
-<h2>How I query EPSS and KEV</h2>
+<h2>How to query EPSS and KEV</h2>
 <p>Both sources are public and free. FIRST publishes an EPSS API that accepts several CVEs separated by commas:</p>
 <pre><code>curl -s "https://api.first.org/data/v1/epss?cve=CVE-2021-44228,CVE-2023-4863"</code></pre>
 <p>It returns JSON with two fields per CVE: <code>epss</code> (the probability, from 0 to 1) and <code>percentile</code> (where it ranks against the rest of the CVEs). Both come as text and carry the date of the calculation, which is updated daily. To keep only what you care about, if you have <code>jq</code>:</p>
@@ -46,11 +46,11 @@ jq -r '.vulnerabilities[] | select(.cveID=="CVE-2021-44228") | [.cveID, .dateAdd
   <li><strong>D:</strong> CVSS 8.8, in KEV, on an isolated test laptop.</li>
 </ul>
 <p>Patching order: B first (KEV, exposed, and remote access is a common target), D second (KEV, although the asset weighs little), C third (high EPSS and exposed) and A last, despite having the highest CVSS. Sorting by CVSS alone would have given A, D, C, B: the flaw already being exploited on the internet came last.</p>
-<h2>Why I automated it</h2>
+<h2>Why it's worth automating</h2>
 <p>Crossing three sources by hand every month doesn't scale, and it's exactly the kind of task that gets skipped when you're in a hurry, which is precisely when it's needed most. It's worth automating: every CVE that appears is automatically enriched against the three sources before it goes into the document, with a disk cache so it doesn't query again for a CVE that was already looked up.</p>
 <h2>What none of the three know</h2>
 <p>Neither NVD, KEV nor EPSS know whether the affected asset is a test laptop or a domain controller. Only someone who knows the network knows that. The automation sorts by technical signal; the business context is still supplied by a person, and that's where it's really decided what gets patched this week and what waits until next month.</p>
-<p><strong>Related:</strong> <a href="/en/blog/post/monitoring-the-cisa-kev-catalog-without-keeping-a-server-running/">I automated monitoring of the KEV catalog itself</a> so I don't depend on remembering to check it.</p>
+<p><strong>Related:</strong> <a href="/en/blog/post/monitoring-the-cisa-kev-catalog-without-keeping-a-server-running/">Monitoring of the KEV catalog itself</a> can be automated so nobody depends on remembering to check it.</p>
 <h2>Frequently asked questions</h2>
 <h3>What is EPSS and what does a value of 0.10 mean?</h3>
 <p>EPSS (Exploit Prediction Scoring System) is a FIRST model that estimates the probability that a CVE will be exploited in the next 30 days and publishes a score between 0 and 1 every day. A 0.10 is an estimated probability of 10%. Since most CVEs have values close to zero, a 0.10 already sits above the vast majority.</p>

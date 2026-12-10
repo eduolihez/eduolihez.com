@@ -1,5 +1,5 @@
 <p>If your small business already pays for Microsoft 365 with Intune, you can get laptops into a reasonable state without going machine by machine. The idea is simple: you define each setting once, assign it to a group and Intune makes sure it holds on every enrolled device. For antivirus, disk encryption and firewall, the Endpoint security node of the Intune admin center gives you policies with only the settings for each area, so you don't get lost among hundreds of options.</p>
-<h2>What I would configure first</h2>
+<h2>What to configure first</h2>
 <ol>
 <li><strong>Disk encryption (BitLocker)</strong> with the key stored in Entra ID. A stolen laptop stops being a breach. Turn on the setting that requires the recovery information to be backed up to Entra before encryption completes: by default it is not configured, and encryption can finish with no copy stored anywhere.</li>
 <li><strong>Windows updates</strong> with rings: a pilot group and everyone else a few days later. Put people with varied machines in the pilot, not only IT.</li>

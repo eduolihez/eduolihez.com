@@ -65,7 +65,7 @@ end</code></pre>
 <h3>¿Hay que renombrar la cuenta admin por defecto?</h3>
 <p>Fortinet lo recomienda en su guía de hardening porque dificulta el acceso a un atacante. Se hace creando antes otro administrador con perfil super_admin, entrando con él y editando después el nombre de la cuenta admin original.</p>
 <h3>¿Los trusted hosts bastan para proteger la gestión?</h3>
-<p>No del todo. Limitan desde qué IPs se puede iniciar sesión, pero el ping sigue respondiendo desde cualquier origen si está activo. Por eso los combino con <code>allowaccess</code> mínimo por interfaz y con segundo factor.</p>
+<p>No del todo. Limitan desde qué IPs se puede iniciar sesión, pero el ping sigue respondiendo desde cualquier origen si está activo. Por eso conviene combinarlos con <code>allowaccess</code> mínimo por interfaz y con segundo factor.</p>
 <h3>¿Cuántos intentos fallidos conviene permitir?</h3>
 <p>El valor por defecto es 3 intentos con 60 segundos de bloqueo, y el rango va de 1 a 10. Fortinet avisa de que un umbral más alto aumenta el riesgo de que alguien consiga entrar.</p>
 <h3>¿Certificate inspection o deep inspection?</h3>

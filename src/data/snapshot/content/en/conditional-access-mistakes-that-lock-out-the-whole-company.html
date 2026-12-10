@@ -1,4 +1,4 @@
-<p>Conditional Access is the most powerful tool in Entra ID, and also the one that most easily locks everyone out, including whoever configures it. The policies I would turn on first are in <a href="/en/blog/post/conditional-access-microsoft-365-baseline-policies/">this post</a>. Here are the mistakes.</p>
+<p>Conditional Access is the most powerful tool in Entra ID, and also the one that most easily locks everyone out, including whoever configures it. The policies to turn on first are in <a href="/en/blog/post/conditional-access-microsoft-365-baseline-policies/">this post</a>. Here are the mistakes.</p>
 <h2>The most frequent ones</h2>
 <ol>
 <li><strong>Not excluding the emergency accounts.</strong> If the policy fails, there is no way in to fix it. Microsoft recommends a dedicated security group for them, excluded from every policy that blocks or restricts sign-in. Policy templates only exclude the person creating the policy, so add the group yourself. More on setting them up in <a href="/en/blog/post/break-glass-accounts-in-entra-id-create-and-monitor/">break-glass accounts</a>.</li>

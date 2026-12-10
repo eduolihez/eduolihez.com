@@ -8,7 +8,7 @@
 <li><strong>Alert</strong> with detection rules (and review them, which is the part almost nobody does).</li>
 </ul>
 <h2>SIEM, EDR and XDR are not the same thing</h2>
-<p>The EDR watches what happens inside a single machine. The SIEM watches what happens between systems. The XDR tries to join several layers from the same vendor. I compare them more calmly in <a href="/en/blog/post/xdr-vs-siem-vs-edr-differences-in-a-soc/">XDR, SIEM and EDR: how they differ in a real SOC</a>.</p>
+<p>The EDR watches what happens inside a single machine. The SIEM watches what happens between systems. The XDR tries to join several layers from the same vendor. They are compared more calmly in <a href="/en/blog/post/xdr-vs-siem-vs-edr-differences-in-a-soc/">XDR, SIEM and EDR: how they differ in a real SOC</a>.</p>
 <h2>Does a small business need one?</h2>
 <p>It depends on what you have to prove and who is going to look at it. A SIEM with nobody reading the alerts is a monthly cost that protects nothing.</p>
 <table>
@@ -29,8 +29,8 @@
 </ol>
 <h2>Common options</h2>
 <ul>
-<li><strong>Microsoft Sentinel</strong>: fits if you already live in Microsoft 365 and Azure. You query it with KQL; I have a <a href="/en/blog/post/kql-for-soc-analysts-base-queries-in-defender/">guide to basic queries</a>.</li>
+<li><strong>Microsoft Sentinel</strong>: fits if you already live in Microsoft 365 and Azure. You query it with KQL; there is a <a href="/en/blog/post/kql-for-soc-analysts-base-queries-in-defender/">guide to basic queries</a>.</li>
 <li><strong>Wazuh</strong>: open source, good for learning and for small businesses with someone technical. You set it up and you maintain it.</li>
 <li><strong>Managed service (MDR/SOC as a service)</strong>: you pay so someone else watches it. Usually the most sensible choice for a small business without a security team.</li>
 </ul>
-<p>My advice: start with what you already pay for, turn on audit logging and decide who reads the alerts. The SIEM comes after.</p>
+<p>Advice: start with what you already pay for, turn on audit logging and decide who reads the alerts. The SIEM comes after.</p>

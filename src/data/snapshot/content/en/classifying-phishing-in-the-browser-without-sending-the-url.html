@@ -1,8 +1,8 @@
 <p>Browsers have protected against phishing with reputation lists for years. It works well and has a cost almost nobody mentions: to know whether a site is dangerous, someone has to find out you're about to visit it. Serious implementations use tricks to reduce that, but the shape of the problem doesn't change.</p>
-<p><strong>NorthGate Browser</strong> is an early-stage project where I'm exploring the opposite direction: instead of sending the URL to the model, send the model to the browser.</p>
+<p><strong>NorthGate Browser</strong> is an early-stage project where the opposite direction is explored: instead of sending the URL to the model, send the model to the browser.</p>
 
 <h2>What you can know from the URL alone</h2>
-<p>Before downloading anything, the string itself already says quite a lot. The signals I'm using all come from there:</p>
+<p>Before downloading anything, the string itself already says quite a lot. The signals used all come from there:</p>
 <ul>
   <li><strong>Length and depth</strong> of the domain and the path.</li>
   <li><strong>Number of subdomains.</strong> <code>banco.seguro.login.ejemplo.tk</code> has a characteristic shape.</li>
@@ -32,5 +32,5 @@
 <p>That's why the threshold is deliberately conservative and the signal is presented as a warning, not a block. It's preferable to cover less and have the warning keep its meaning.</p>
 
 <h2>Status</h2>
-<p>It's in early development and I'll say so plainly: there's a feature extraction pipeline, a model that behaves reasonably in validation, and an integration I still wouldn't consider ready. The interesting part of the project, for now, is the starting constraint: <strong>if the URL never leaves the machine, an entire category of leaks simply can't happen</strong>. Designing with that limitation from the start forces much more honest decisions than bolting privacy on at the end.</p>
-<p><strong>Related:</strong> <a href="/en/blog/post/classifier-disagreement-loses-to-something-far-simpler/">I later measured whether disagreement between several classifiers helps prioritize which email to review</a> — the answer wasn't the one I expected.</p>
+<p>It's in early development: there's a feature extraction pipeline, a model that behaves reasonably in validation, and an integration that isn't ready yet. The interesting part of the project, for now, is the starting constraint: <strong>if the URL never leaves the machine, an entire category of leaks simply can't happen</strong>. Designing with that limitation from the start forces much more honest decisions than bolting privacy on at the end.</p>
+<p><strong>Related:</strong> <a href="/en/blog/post/classifier-disagreement-loses-to-something-far-simpler/">a later measurement of whether disagreement between several classifiers helps prioritize which email to review</a> — the answer wasn't the expected one.</p>

@@ -1,11 +1,11 @@
 <p>La mayoría de brechas en cloud no explotan un fallo de AWS, Azure o Google Cloud. Explotan algo que el cliente configuró mal. Es lo que dice el <strong>modelo de responsabilidad compartida</strong>: el proveedor responde de la seguridad <em>de</em> la nube (centros de datos, hipervisor, red física) y tú de la seguridad <em>en</em> la nube (identidades, datos, configuración de cada servicio). Gartner llegó a predecir que hasta 2025 el 99 % de los fallos de seguridad en cloud serían responsabilidad del cliente.</p>
-<p>Esta es la lista corta que miraría primero en una cuenta cloud desconocida, ordenada por el daño que hace cada fallo.</p>
+<p>Esta es la lista corta que conviene mirar primero en una cuenta cloud desconocida, ordenada por el daño que hace cada fallo.</p>
 <h2>1. Almacenamiento expuesto a internet</h2>
 <p>Buckets de S3, contenedores de Azure Blob o buckets de GCS con acceso público. Es el clásico de las filtraciones de datos. AWS activa <em>Block Public Access</em> por defecto en los buckets nuevos desde abril de 2023, pero los antiguos siguen como estaban y cualquiera con permisos puede desactivarlo.</p>
 <p>Qué mirar: Block Public Access a nivel de <strong>cuenta</strong>, no solo de bucket, y una alerta si alguien lo cambia.</p>
 <h2>2. Claves de acceso de larga duración</h2>
 <p>Access keys de IAM creadas hace años, asignadas a un usuario que ya no existe en la empresa, con permisos de administrador y pegadas en algún script. Es la credencial ideal para un atacante: no caduca y no tiene MFA.</p>
-<p>Qué mirar: claves con más de 90 días, claves sin uso reciente, y si se pueden sustituir por roles con credenciales temporales. Cuando una de esas claves acaba en un repositorio, el problema es el que cuento en <a href="/blog/post/secretos-en-repositorios-como-se-filtran-y-como-evitarlo/">cómo se filtran los secretos en Git</a>.</p>
+<p>Qué mirar: claves con más de 90 días, claves sin uso reciente, y si se pueden sustituir por roles con credenciales temporales. Cuando una de esas claves acaba en un repositorio, el problema es el que se cuenta en <a href="/blog/post/secretos-en-repositorios-como-se-filtran-y-como-evitarlo/">cómo se filtran los secretos en Git</a>.</p>
 <h2>3. Roles con permisos de más</h2>
 <p>Políticas con <code>"Action": "*"</code> o <code>"Resource": "*"</code> porque "así funcionaba". La brecha de Capital One de 2019 combinó un SSRF en una aplicación web con el servicio de metadatos de la instancia (IMDSv1) y un rol con acceso a demasiados buckets. Sin ese rol sobredimensionado, el SSRF se habría quedado en poca cosa.</p>
 <p>Qué mirar: exigir IMDSv2 en las instancias, y usar las herramientas del propio proveedor (IAM Access Analyzer en AWS, por ejemplo) para ver qué permisos no se usan nunca.</p>

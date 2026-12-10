@@ -8,7 +8,7 @@
 </ul>
 <p>Els dos últims són els que més se't escapen. Una URL amb un paràmetre <code>token=</code> o una ruta com <code>\\servidor\clientes\NombreDelCliente\factura.pdf</code> semblen text innocent, però diuen molt de la teva empresa. I un log de servidor intermediari (proxy) o de servidor web desa les URL completes, amb la part de consulta.</p>
 <p>Un cop el text surt del teu equip, ja no controles on es desa, qui el revisa ni si s'utilitza per a alguna cosa més. Això depèn de les condicions de cada servei, i les condicions d'un compte personal no són les d'un compte d'empresa.</p>
-<h2>La meva regla</h2>
+<h2>La regla pràctica</h2>
 <ol>
 <li><strong>Fes servir només eines aprovades</strong> per la teva empresa, amb contracte i condicions de tractament de dades. Si no saps quines són, pregunta abans d'enganxar res. Si no n'hi ha cap d'aprovada, la resposta és que no enganxes.</li>
 <li><strong>Anonimitza abans d'enganxar</strong>: substitueix usuaris, IP i noms per etiquetes. Un script local ho fa en segons.</li>
@@ -23,7 +23,7 @@
 <li>Retalla el log: enganxa només les línies que necessites, no el fitxer sencer.</li>
 <li>Rellegeix el resultat abans d'enviar-lo, buscant a mà cadenes com <code>token</code>, <code>password</code>, <code>key</code> o <code>Authorization</code>.</li>
 </ul>
-<p>Si ho has de repetir sovint, val la pena escriure un petit script que faci les substitucions i desi la taula. És el mateix tipus de feina que explico a <a href="/ca/blog/post/secrets-en-repositoris-com-es-filtren-i-com-evitar-ho/">secrets en repositoris</a>: el que no és al text no es pot filtrar.</p>
+<p>Si ho has de repetir sovint, val la pena escriure un petit script que faci les substitucions i desi la taula. És el mateix tipus de feina que s'explica a <a href="/ca/blog/post/secrets-en-repositoris-com-es-filtren-i-com-evitar-ho/">secrets en repositoris</a>: el que no és al text no es pot filtrar.</p>
 <h2>Errors freqüents</h2>
 <ul>
 <li>Pensar que n'hi ha prou d'esborrar el token del text. Si ja l'has enviat, tracta'l com a exposat.</li>

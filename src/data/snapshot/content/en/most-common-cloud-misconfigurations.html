@@ -1,11 +1,11 @@
 <p>Most cloud breaches don't exploit a flaw in AWS, Azure or Google Cloud. They exploit something the customer configured wrong. That's what the <strong>shared responsibility model</strong> says: the provider answers for the security <em>of</em> the cloud (data centers, hypervisor, physical network) and you for the security <em>in</em> the cloud (identities, data, the configuration of each service). Gartner went as far as predicting that through 2025, 99% of cloud security failures would be the customer's responsibility.</p>
-<p>This is the short list I would check first in an unfamiliar cloud account, ordered by the damage each failure does.</p>
+<p>This is the short list to check first in an unfamiliar cloud account, ordered by the damage each failure does.</p>
 <h2>1. Storage exposed to the internet</h2>
 <p>S3 buckets, Azure Blob containers or GCS buckets with public access. It's the classic of data leaks. AWS has enabled <em>Block Public Access</em> by default on new buckets since April 2023, but older ones stay as they were and anyone with permissions can turn it off.</p>
 <p>What to check: Block Public Access at the <strong>account</strong> level, not just the bucket, and an alert if someone changes it.</p>
 <h2>2. Long-lived access keys</h2>
 <p>IAM access keys created years ago, assigned to a user who no longer exists at the company, with admin permissions and pasted into some script. It's the ideal credential for an attacker: it doesn't expire and has no MFA.</p>
-<p>What to check: keys older than 90 days, keys with no recent use, and whether they can be replaced by roles with temporary credentials. When one of those keys ends up in a repository, the problem is the one I cover in <a href="/en/blog/post/secrets-in-repositories-how-they-leak-and-how-to-prevent-it/">how secrets leak in Git</a>.</p>
+<p>What to check: keys older than 90 days, keys with no recent use, and whether they can be replaced by roles with temporary credentials. When one of those keys ends up in a repository, the problem is the one covered in <a href="/en/blog/post/secrets-in-repositories-how-they-leak-and-how-to-prevent-it/">how secrets leak in Git</a>.</p>
 <h2>3. Roles with too many permissions</h2>
 <p>Policies with <code>"Action": "*"</code> or <code>"Resource": "*"</code> because "that's how it worked". The 2019 Capital One breach combined an SSRF in a web application with the instance metadata service (IMDSv1) and a role with access to too many buckets. Without that oversized role, the SSRF would have stayed a minor issue.</p>
 <p>What to check: require IMDSv2 on instances, and use the provider's own tools (IAM Access Analyzer in AWS, for example) to see which permissions are never used.</p>

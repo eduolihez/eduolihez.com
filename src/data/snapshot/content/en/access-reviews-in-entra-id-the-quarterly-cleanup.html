@@ -1,11 +1,11 @@
-<p>Permissions pile up. Someone changes roles, a vendor comes in for a project, a "temporary" group gets created. A year later nobody knows why they are still there, and nobody dares remove them in case something breaks. It's the problem I described in <a href="/en/blog/post/orphaned-accounts-joiner-mover-leaver-failure/">orphaned accounts and joiner-mover-leaver</a>.</p>
+<p>Permissions pile up. Someone changes roles, a vendor comes in for a project, a "temporary" group gets created. A year later nobody knows why they are still there, and nobody dares remove them in case something breaks. It's the problem described in <a href="/en/blog/post/orphaned-accounts-joiner-mover-leaver-failure/">orphaned accounts and joiner-mover-leaver</a>.</p>
 <h2>What they are</h2>
 <p>Entra ID access reviews ask a person (the group owner, the user's manager or the user themselves) to confirm whether each access is still needed. Anything that isn't confirmed can be removed automatically.</p>
 <p>You'll find them in the Entra admin center, under <strong>ID Governance</strong>, in the <strong>Access reviews</strong> section. A review can repeat on a schedule, so you set it up once and it launches itself every quarter. Reviewers get an email with a link to make their decision, and by default Entra sends them a reminder halfway through the review period.</p>
 <h2>What you can review</h2>
 <p>Security and Microsoft 365 groups, enterprise applications, Entra roles and Azure resource roles (from PIM) and access packages. Guests don't have a separate review type: you review them as members of groups or applications.</p>
 <p>There is a useful option for guests: you can ask each guest to review their own membership in the group. If the person who holds the access says they no longer need it, the decision arrives already made. And if the guest denies or doesn't respond, you can choose between removing only their membership or blocking their sign-in for 30 days and then deleting them from the tenant.</p>
-<h2>What I would review every quarter</h2>
+<h2>What to review every quarter</h2>
 <ol>
 <li><strong>Administrator roles</strong>, starting with the most privileged. Less is more here: every role that isn't needed is an open door. Watch out for your <a href="/en/blog/post/break-glass-accounts-in-entra-id-create-and-monitor/">break-glass accounts</a>: they have to stay in place, even if nobody uses them.</li>
 <li><strong>Guests</strong> (external accounts) in groups and Teams teams.</li>
@@ -18,7 +18,7 @@
 <li>Few decisions per reviewer.</li>
 <li>Automatic removal if there is no response.</li>
 </ul>
-<p>That last one has a catch. The completion settings have two options that work together: <strong>Auto apply results to resource</strong> applies denials when the review ends, and <strong>If reviewers don't respond</strong> decides what happens to anything nobody reviewed (no change, remove access, approve, or take the system's recommendation). Microsoft warns that if you choose remove access with auto apply and the reviewers don't answer, all access to the resource could be revoked. My advice: the first time, skip auto apply and check the results before applying them.</p>
+<p>That last one has a catch. The completion settings have two options that work together: <strong>Auto apply results to resource</strong> applies denials when the review ends, and <strong>If reviewers don't respond</strong> decides what happens to anything nobody reviewed (no change, remove access, approve, or take the system's recommendation). Microsoft warns that if you choose remove access with auto apply and the reviewers don't answer, all access to the resource could be revoked. Advice: the first time, skip auto apply and check the results before applying them.</p>
 <h3>Common mistakes</h3>
 <ul>
 <li>Reviewing a dynamic group: decisions don't change its membership, because a rule controls it. You have to change the rule.</li>
@@ -27,5 +27,5 @@
 </ul>
 <h2>A first example to get started</h2>
 <p>It's best to start small: a guest review over your Microsoft 365 groups, with the owners as reviewers and a two-week window. No auto apply the first time. Once you see that reviewers respond and the decisions make sense, turn on auto apply and make it recurring every quarter. Then add administrator roles, and applications last.</p>
-<p>If you don't have the license, do it by hand with an exported report; <a href="/en/blog/post/audit-microsoft-365-permissions-in-one-afternoon/">here is how I audit M365 permissions in an afternoon</a>.</p>
+<p>If you don't have the license, do it by hand with an exported report; <a href="/en/blog/post/audit-microsoft-365-permissions-in-one-afternoon/">here is how to audit M365 permissions in an afternoon</a>.</p>
 <p>License: access reviews require Microsoft Entra ID Governance or Entra Suite; some capabilities are available with P2. Check the <a href="https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview">official page</a> for your case.</p>

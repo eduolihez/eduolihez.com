@@ -1,4 +1,4 @@
-<p>Once someone is inside, they try to jump to other machines. In Windows that jump leaves a trace if you know what to look at. No single event gives it away: what counts is the sequence, who does it and from where. This builds on what I covered in <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events for triage</a>.</p>
+<p>Once someone is inside, they try to jump to other machines. In Windows that jump leaves a trace if you know what to look at. No single event gives it away: what counts is the sequence, who does it and from where. This builds on what is covered in <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events for triage</a>.</p>
 <h2>The events</h2>
 <table>
 <thead><tr><th>ID</th><th>What it means</th><th>Why it matters</th></tr></thead>
@@ -21,7 +21,7 @@ SecurityEvent
 | where TargetUserName !endswith "$"
 | summarize Devices = dcount(Computer) by TargetUserName, IpAddress, bin(TimeGenerated, 10m)
 | where Devices &gt;= 3</code></pre>
-<p>I exclude machine accounts (the ones ending in <code>$</code>) because they generate a lot of noise. The threshold of three machines is a rough guide. Expect service accounts and management tools to show up: write down which ones they are and why they're legitimate, and what's left is what you look at.</p>
+<p>Exclude machine accounts (the ones ending in <code>$</code>) because they generate a lot of noise. The threshold of three machines is a rough guide. Expect service accounts and management tools to show up: write down which ones they are and why they're legitimate, and what's left is what you look at.</p>
 <h2>What you need to see it</h2>
 <ul>
 <li>Share auditing turned on (5140 isn't always enabled).</li>

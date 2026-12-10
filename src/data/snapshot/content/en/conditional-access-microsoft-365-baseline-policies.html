@@ -2,14 +2,14 @@
 <p>Six policies cover most of the common identity attacks. They don't cover everything, but they are a reasonable starting point in any tenant.</p>
 <h2>Before you create any</h2>
 <ul>
-  <li><strong>Exclude the emergency accounts</strong> from every policy. If a badly configured policy locks you out, they are how you get back in. I explain this in <a href="/en/blog/post/least-privilege-in-microsoft-entra-id-in-practice/">least privilege in Entra ID</a>.</li>
+  <li><strong>Exclude the emergency accounts</strong> from every policy. If a badly configured policy locks you out, they are how you get back in. This is explained in <a href="/en/blog/post/least-privilege-in-microsoft-entra-id-in-practice/">least privilege in Entra ID</a>.</li>
   <li><strong>Create each policy in "report-only" mode.</strong> For a week or two it logs what it would have blocked without blocking anything. You review the impact and then turn it on.</li>
 </ul>
 <h2>The six baseline policies</h2>
 <h3>1. Block legacy authentication</h3>
 <p>Protocols like POP, IMAP, SMTP AUTH or ActiveSync with basic authentication don't support MFA, so they are the favorite route for password spraying. Microsoft turned off basic authentication in Exchange Online in 2022, but blocking it in Conditional Access closes whatever gaps are left.</p>
 <h3>2. Phishing-resistant MFA for administrators</h3>
-<p>For all privileged roles, using the <em>authentication strength</em> "Phishing-resistant MFA". Why just any MFA won't do is something I cover in <a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">phishing-resistant MFA</a>.</p>
+<p>For all privileged roles, using the <em>authentication strength</em> "Phishing-resistant MFA". Why just any MFA won't do is covered in <a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">phishing-resistant MFA</a>.</p>
 <h3>3. MFA for all users</h3>
 <p>On all cloud apps. Keep exceptions to a minimum, documented and reviewed.</p>
 <h3>4. MFA for registering security info</h3>

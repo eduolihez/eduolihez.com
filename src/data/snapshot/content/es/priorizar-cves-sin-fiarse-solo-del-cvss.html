@@ -1,5 +1,5 @@
 <p>Un error habitual es ordenar una lista de CVEs por CVSS y llamar a eso priorización. El CVSS mide gravedad técnica en abstracto. No dice si alguien está explotando ese fallo ahora mismo. Son preguntas distintas, y tratarlas como si fueran la misma hace que se gasten semanas en un CVE de 9.8 que nadie usa mientras uno de 6.5 se explota activamente.</p>
-<p><strong>Respuesta corta:</strong> el orden recomendado es: primero lo que está en el catálogo KEV de CISA, después lo que tiene un EPSS alto, y dentro de cada grupo desempato por exposición y criticidad del activo. El CVSS sirve para desempatar, no para abrir la lista.</p>
+<p><strong>Respuesta corta:</strong> el orden recomendado es: primero lo que está en el catálogo KEV de CISA, después lo que tiene un EPSS alto, y dentro de cada grupo se desempata por exposición y criticidad del activo. El CVSS sirve para desempatar, no para abrir la lista.</p>
 <h2>Tres fuentes, tres preguntas distintas</h2>
 <p>Cada una de las siguientes responde algo que las otras dos no saben:</p>
 <ul>
@@ -26,7 +26,7 @@
   <li><strong>Criticidad del activo</strong>: ¿es un controlador de dominio, un servidor de ficheros o un portátil de pruebas? Cuanto más daño haga perderlo, más arriba sube.</li>
 </ol>
 <p>Los pasos 2 y 3 fijan el grupo (urgente, siguiente, ciclo normal). Los pasos 4 y 5 ordenan dentro del grupo. El paso 1 desempata cuando todo lo demás es igual.</p>
-<h2>Cómo consulto EPSS y KEV</h2>
+<h2>Cómo consultar EPSS y KEV</h2>
 <p>Las dos fuentes son públicas y gratuitas. FIRST publica una API de EPSS que acepta varios CVE separados por comas:</p>
 <pre><code>curl -s "https://api.first.org/data/v1/epss?cve=CVE-2021-44228,CVE-2023-4863"</code></pre>
 <p>Devuelve un JSON con dos campos por CVE: <code>epss</code> (la probabilidad, de 0 a 1) y <code>percentile</code> (en qué posición queda frente al resto de CVEs). Los dos vienen como texto y llevan la fecha del cálculo, que se actualiza a diario. Para quedarte solo con lo que te interesa, si tienes <code>jq</code>:</p>
@@ -46,11 +46,11 @@ jq -r '.vulnerabilities[] | select(.cveID=="CVE-2021-44228") | [.cveID, .dateAdd
   <li><strong>D:</strong> CVSS 8.8, dentro de KEV, en un portátil de pruebas aislado.</li>
 </ul>
 <p>Orden de parcheo: B primero (KEV, expuesto, y el acceso remoto es un blanco habitual), D segundo (KEV, aunque el activo pesa poco), C tercero (EPSS alto y expuesto) y A al final, a pesar de tener el CVSS más alto. Ordenando solo por CVSS habría salido A, D, C, B: el fallo que ya se explota en internet quedaba el último.</p>
-<h2>Por qué lo automaticé</h2>
+<h2>Por qué conviene automatizarlo</h2>
 <p>Cruzar tres fuentes a mano cada mes no escala, y es justo el tipo de tarea que se salta cuando hay prisa, que es precisamente cuando más falta hace. Conviene automatizarlo: cada CVE que aparece se enriquece automáticamente contra las tres fuentes antes de entrar en el documento, con cache en disco para no volver a preguntar por un CVE que ya se consultó.</p>
 <h2>Lo que ninguna de las tres sabe</h2>
 <p>Ni NVD, ni KEV, ni EPSS saben si el activo afectado es un portátil de pruebas o un controlador de dominio. Eso solo lo sabe quien conoce la red. La automatización ordena por señal técnica; el contexto de negocio lo sigue poniendo una persona, y ahí es donde de verdad se decide qué se parchea esta semana y qué espera al mes que viene.</p>
-<p><strong>Relacionado:</strong> <a href="/blog/post/vigilar-el-catalogo-kev-de-cisa-sin-servidor/">automaticé la vigilancia del propio catálogo KEV</a> para no depender de acordarme de consultarlo.</p>
+<p><strong>Relacionado:</strong> <a href="/blog/post/vigilar-el-catalogo-kev-de-cisa-sin-servidor/">la vigilancia del propio catálogo KEV</a> se puede automatizar para no depender de acordarse de consultarlo.</p>
 <h2>Preguntas frecuentes</h2>
 <h3>¿Qué es EPSS y qué significa un valor de 0,10?</h3>
 <p>EPSS (Exploit Prediction Scoring System) es un modelo de FIRST que estima la probabilidad de que un CVE se explote en los próximos 30 días y publica una puntuación entre 0 y 1 cada día. Un 0,10 es una probabilidad estimada del 10 %. Como la mayoría de CVEs tienen valores cercanos a cero, un 0,10 ya queda por encima de la gran mayoría.</p>

@@ -11,9 +11,9 @@
 # Devuelve los campos cve, epss, percentile y date
 # (los valores llegan como cadenas de texto)</code></pre>
 <h2>Por qué ayuda</h2>
-<p>Hay muchísimas CVE con CVSS alto y no da tiempo a parchear todas a la vez. Cruzar gravedad con probabilidad te dice por dónde empezar. Lo explico con más detalle en <a href="/blog/post/priorizar-cves-sin-fiarse-solo-del-cvss/">priorizar CVEs sin fiarse solo del CVSS</a>.</p>
+<p>Hay muchísimas CVE con CVSS alto y no da tiempo a parchear todas a la vez. Cruzar gravedad con probabilidad te dice por dónde empezar. Se explica con más detalle en <a href="/blog/post/priorizar-cves-sin-fiarse-solo-del-cvss/">priorizar CVEs sin fiarse solo del CVSS</a>.</p>
 <p>Un ejemplo con números inventados para ilustrar la idea. Tienes dos CVE con CVSS 9,8. Una tiene un EPSS muy bajo y la otra un EPSS alto. Con solo el CVSS las tratarías igual. Con EPSS ordenas: parcheas antes la de probabilidad alta y planificas la otra sin prisa, salvo que esté expuesta a Internet.</p>
-<h2>Cómo lo combino</h2>
+<h2>Cómo combinarlos</h2>
 <ol>
 <li><strong>Está en el catálogo KEV de CISA</strong> → ya se está explotando: primero.</li>
 <li><strong>EPSS alto</strong> → siguiente. Decide tu propio umbral (por percentil o por probabilidad) y revísalo cada cierto tiempo.</li>

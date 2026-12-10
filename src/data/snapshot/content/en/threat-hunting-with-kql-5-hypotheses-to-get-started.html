@@ -7,7 +7,7 @@
 <li><strong>Remote access tools</strong> that nobody approved, installed on user machines.</li>
 <li><strong>Encoded PowerShell</strong> (<code>-enc</code>, <code>-EncodedCommand</code>) outside known scripts.</li>
 </ol>
-<p>I've ordered them from easiest to noisiest. The first and the fifth come from a single table and usually return results quickly. The second one needs you to decide which service accounts and corporate VPNs to exclude before you look at anything.</p>
+<p>They're ordered from easiest to noisiest. The first and the fifth come from a single table and usually return results quickly. The second one needs you to decide which service accounts and corporate VPNs to exclude before you look at anything.</p>
 <p>An example for the first one, over a seven-day window:</p>
 <pre><code>// Office as the parent process of interpreters
 DeviceProcessEvents
@@ -39,5 +39,5 @@ DeviceProcessEvents
 <li>Filters so strict they hide exactly what you wanted to see. If a query returns nothing, first check that the table has data for the period.</li>
 <li>Not saving the query or the result. A hunt that isn't written down gets repeated from scratch.</li>
 </ul>
-<p>My advice for the first week: one hypothesis per day, a short note for each, and at the end a list of what becomes a rule and what stays as a periodic search.</p>
+<p>Advice for the first week: one hypothesis per day, a short note for each, and at the end a list of what becomes a rule and what stays as a periodic search.</p>
 <p>If a hypothesis gives nothing after you check the period and the filters, close it with a date. In a few months you can repeat it with another window or with new data. If it does give something, the next step is to take it to a detection rule with a reasonable threshold and a documented list of exclusions.</p>

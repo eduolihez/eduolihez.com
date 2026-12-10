@@ -1,11 +1,11 @@
-<p>Els permisos s'acumulen. Algú canvia de lloc, entra un proveïdor per a un projecte, es crea un grup "temporal". Un any després ningú sap per què hi continuen, i ningú s'atreveix a treure'ls per si alguna cosa deixa de funcionar. És el problema que vaig explicar a <a href="/ca/blog/post/joiner-mover-leaver-comptes-orfes/">comptes orfes i joiner-mover-leaver</a>.</p>
+<p>Els permisos s'acumulen. Algú canvia de lloc, entra un proveïdor per a un projecte, es crea un grup "temporal". Un any després ningú sap per què hi continuen, i ningú s'atreveix a treure'ls per si alguna cosa deixa de funcionar. És el problema descrit a <a href="/ca/blog/post/joiner-mover-leaver-comptes-orfes/">comptes orfes i joiner-mover-leaver</a>.</p>
 <h2>Què són</h2>
 <p>Les revisions d'accés d'Entra ID demanen a una persona (el responsable del grup, el cap de l'usuari o el mateix usuari) que confirmi si cada accés continua fent falta. El que no es confirma, es pot retirar automàticament.</p>
 <p>Les trobaràs al centre d'administració d'Entra, a <strong>ID Governance</strong>, apartat <strong>Access reviews</strong>. Una revisió es pot repetir cada cert temps, així que la configures una vegada i es llança sola cada trimestre. Els revisors reben un correu amb un enllaç per decidir, i per defecte Entra els envia un recordatori a mig termini.</p>
 <h2>Què es pot revisar</h2>
 <p>Grups de seguretat i de Microsoft 365, aplicacions empresarials, rols d'Entra i de recursos d'Azure (des de PIM) i paquets d'accés. Els convidats no tenen un tipus de revisió a part: es revisen com a membres de grups o aplicacions.</p>
 <p>Per als convidats hi ha una opció útil: pots demanar que cada convidat revisi la seva pròpia pertinença al grup. Si qui té l'accés diu que ja no el necessita, la decisió t'arriba feta. I si el convidat denega o no respon, pots triar entre treure-li només la pertinença o bloquejar-li l'inici de sessió durant 30 dies i eliminar-lo després del tenant.</p>
-<h2>Què revisaria cada trimestre</h2>
+<h2>Què convé revisar cada trimestre</h2>
 <ol>
 <li><strong>Rols d'administrador</strong>, començant pels més privilegiats. Aquí menys és més: cada rol que sobra és una porta oberta. Compte amb els <a href="/ca/blog/post/comptes-break-glass-a-entra-id-com-crear-los-i-vigilar-los/">comptes break-glass</a>: han de continuar existint, encara que no s'usin.</li>
 <li><strong>Convidats</strong> (comptes externs) als grups i equips de Teams.</li>
@@ -18,7 +18,7 @@
 <li>Poques decisions per revisor.</li>
 <li>Retirada automàtica si no hi ha resposta.</li>
 </ul>
-<p>Aquesta última té trampa. Als paràmetres de finalització hi ha dues opcions que es combinen: <strong>Auto apply results to resource</strong> aplica les denegacions en acabar, i <strong>If reviewers don't respond</strong> decideix què passa amb el que ningú no ha revisat (sense canvis, treure l'accés, aprovar o seguir la recomanació del sistema). Microsoft avisa que, si tries treure l'accés amb aplicació automàtica i els revisors no contesten, es podria retirar tot l'accés al recurs. El meu consell: la primera vegada, sense aplicació automàtica, i mira els resultats abans d'aplicar-los.</p>
+<p>Aquesta última té trampa. Als paràmetres de finalització hi ha dues opcions que es combinen: <strong>Auto apply results to resource</strong> aplica les denegacions en acabar, i <strong>If reviewers don't respond</strong> decideix què passa amb el que ningú no ha revisat (sense canvis, treure l'accés, aprovar o seguir la recomanació del sistema). Microsoft avisa que, si tries treure l'accés amb aplicació automàtica i els revisors no contesten, es podria retirar tot l'accés al recurs. Consell: la primera vegada, sense aplicació automàtica, i mira els resultats abans d'aplicar-los.</p>
 <h3>Errors freqüents</h3>
 <ul>
 <li>Revisar un grup dinàmic: les decisions no en canvien la pertinença, perquè la mana la regla. Cal canviar la regla.</li>
@@ -27,5 +27,5 @@
 </ul>
 <h2>Un primer exemple per començar</h2>
 <p>Convé començar per una cosa petita: una revisió de convidats sobre els grups de Microsoft 365, amb els propietaris com a revisors i un termini de dues setmanes. Sense aplicació automàtica la primera vegada. Quan vegis que els revisors responen i que les decisions tenen sentit, actives l'aplicació automàtica i la deixes recurrent cada trimestre. Després hi afegeixes els rols d'administrador, i al final les aplicacions.</p>
-<p>Si no tens la llicència, fes-ho a mà amb un informe exportat; <a href="/ca/blog/post/auditar-els-permisos-de-microsoft-365-en-una-tarda/">així audito els permisos de M365 en una tarda</a>.</p>
+<p>Si no tens la llicència, fes-ho a mà amb un informe exportat; <a href="/ca/blog/post/auditar-els-permisos-de-microsoft-365-en-una-tarda/">així s'auditen els permisos de M365 en una tarda</a>.</p>
 <p>Llicència: les revisions d'accés requereixen Microsoft Entra ID Governance o Entra Suite; algunes capacitats estan disponibles amb P2. Mira la <a href="https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview">pàgina oficial</a> per al teu cas.</p>

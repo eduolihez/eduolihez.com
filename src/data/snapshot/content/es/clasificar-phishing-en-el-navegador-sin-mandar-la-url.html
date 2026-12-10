@@ -1,8 +1,8 @@
 <p>Los navegadores llevan años protegiendo contra phishing con listas de reputación. Funciona bien y tiene un coste que casi nunca se menciona: para saber si un sitio es peligroso, alguien tiene que enterarse de que vas a visitarlo. Las implementaciones seria usan trucos para reducirlo, pero la forma del problema no cambia.</p>
-<p><strong>NorthGate Browser</strong> es un proyecto en desarrollo temprano donde estoy explorando la otra dirección: en lugar de mandar la URL al modelo, mandar el modelo al navegador.</p>
+<p><strong>NorthGate Browser</strong> es un proyecto en desarrollo temprano donde se explora la otra dirección: en lugar de mandar la URL al modelo, mandar el modelo al navegador.</p>
 
 <h2>Qué se puede saber solo con la URL</h2>
-<p>Antes de descargar nada, la propia cadena ya dice bastante. Las señales que estoy usando salen todas de ahí:</p>
+<p>Antes de descargar nada, la propia cadena ya dice bastante. Las señales usadas salen todas de ahí:</p>
 <ul>
   <li><strong>Longitud y profundidad</strong> del dominio y de la ruta.</li>
   <li><strong>Número de subdominios.</strong> <code>banco.seguro.login.ejemplo.tk</code> tiene una forma característica.</li>
@@ -32,5 +32,5 @@
 <p>Por eso el umbral está deliberadamente conservador y la señal se plantea como advertencia, no como bloqueo. Es preferible cubrir menos y que el aviso conserve su significado.</p>
 
 <h2>Estado</h2>
-<p>Está en desarrollo temprano y lo digo sin adornos: hay un pipeline de extracción de características, un modelo que se comporta de forma razonable en validación y una integración que todavía no consideraria lista. Lo interesante del proyecto, de momento, es la restricción de partida: <strong>si la URL no sale del equipo, hay una categoría entera de fugas que simplemente no puede ocurrir</strong>. Diseñar con esa limitación desde el principio obliga a decisiones bastante más honestas que añadir privacidad al final.</p>
-<p><strong>Relacionado:</strong> <a href="/blog/post/el-desacuerdo-entre-clasificadores-pierde-contra-algo-mas-simple/">medí después si el desacuerdo entre varios clasificadores ayuda a priorizar qué correo revisar</a> — la respuesta no fue la esperada.</p>
+<p>Está en desarrollo temprano: hay un pipeline de extracción de características, un modelo que se comporta de forma razonable en validación y una integración que todavía no está lista. Lo interesante del proyecto, de momento, es la restricción de partida: <strong>si la URL no sale del equipo, hay una categoría entera de fugas que simplemente no puede ocurrir</strong>. Diseñar con esa limitación desde el principio obliga a decisiones bastante más honestas que añadir privacidad al final.</p>
+<p><strong>Relacionado:</strong> <a href="/blog/post/el-desacuerdo-entre-clasificadores-pierde-contra-algo-mas-simple/">después se midió si el desacuerdo entre varios clasificadores ayuda a priorizar qué correo revisar</a> — la respuesta no fue la esperada.</p>

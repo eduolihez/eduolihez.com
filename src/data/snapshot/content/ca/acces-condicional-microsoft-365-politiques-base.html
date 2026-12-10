@@ -2,14 +2,14 @@
 <p>Amb sis polítiques es cobreix la major part dels atacs d'identitat habituals. No ho cobreixen tot, però són el punt de partida raonable en qualsevol inquilí.</p>
 <h2>Abans de crear-ne cap</h2>
 <ul>
-  <li><strong>Exclou els comptes d'emergència</strong> de totes les polítiques. Si una política mal configurada et deixa fora, són la manera de tornar a entrar. Ho explico a <a href="/ca/blog/post/minim-privilegi-a-microsoft-entra-id/">mínim privilegi a Entra ID</a>.</li>
+  <li><strong>Exclou els comptes d'emergència</strong> de totes les polítiques. Si una política mal configurada et deixa fora, són la manera de tornar a entrar. S'explica a <a href="/ca/blog/post/minim-privilegi-a-microsoft-entra-id/">mínim privilegi a Entra ID</a>.</li>
   <li><strong>Crea cada política en mode «només informe»</strong> (report-only). Durant una o dues setmanes registra què hauria bloquejat sense bloquejar res. Revises l'impacte i després l'actives.</li>
 </ul>
 <h2>Les sis polítiques base</h2>
 <h3>1. Bloquejar l'autenticació heretada</h3>
 <p>Protocols com POP, IMAP, SMTP AUTH o ActiveSync amb autenticació bàsica no admeten MFA, així que són la via preferida del password spraying. Microsoft va desactivar l'autenticació bàsica a Exchange Online el 2022, però bloquejar-la a l'accés condicional tanca els buits que quedin.</p>
 <h3>2. MFA resistent al phishing per a administradors</h3>
-<p>Per a tots els rols privilegiats, amb l'<em>authentication strength</em> «Phishing-resistant MFA». Per què no val qualsevol MFA ho explico a <a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">MFA resistent al phishing</a>.</p>
+<p>Per a tots els rols privilegiats, amb l'<em>authentication strength</em> «Phishing-resistant MFA». Per què no val qualsevol MFA s'explica a <a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">MFA resistent al phishing</a>.</p>
 <h3>3. MFA per a tots els usuaris</h3>
 <p>En totes les aplicacions al núvol. Les excepcions, les mínimes, documentades i revisades.</p>
 <h3>4. MFA per al registre de mètodes de seguretat</h3>

@@ -24,7 +24,7 @@
 <li>The <strong>TTP</strong> is the general description: initial access through phishing and persistence with scheduled tasks. In ATT&amp;CK these are techniques with their own identifiers (for example T1566 for phishing and T1053.005 for scheduled tasks).</li>
 </ul>
 <p>With the IOC you react. With the IOA you detect. With the TTP you decide where to spend your detection engineering time.</p>
-<h2>My rule</h2>
+<h2>The practical rule</h2>
 <p>An IOC helps you with today's attack. A good IOA helps you with tomorrow's. If all you have are IOC lists, you're always behind the attacker.</p>
 <p>When you get an intelligence report, do two passes. First, extract the IOCs and search for them in your logs to see whether it already hit you. Second, read it again looking for behaviors: which process launches which, what gets written to the registry, which connection goes out. That's where the detections that last come from.</p>
 <p>To keep an eye on public sources of exploited vulnerabilities without setting up infrastructure: <a href="/en/blog/post/monitoring-the-cisa-kev-catalog-without-keeping-a-server-running/">the CISA KEV catalog</a>.</p>

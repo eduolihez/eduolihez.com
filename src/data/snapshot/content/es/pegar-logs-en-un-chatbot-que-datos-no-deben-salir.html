@@ -8,7 +8,7 @@
 </ul>
 <p>Los dos últimos son los que más se escapan. Una URL con un parámetro <code>token=</code> o una ruta como <code>\\servidor\clientes\NombreDelCliente\factura.pdf</code> parecen texto inocente, pero cuentan mucho de tu empresa. Y un log de proxy o de servidor web guarda las URL completas, con su parte de consulta.</p>
 <p>Una vez que el texto sale de tu equipo, ya no controlas dónde se guarda, quién lo revisa ni si se usa para algo más. Eso depende de las condiciones de cada servicio, y las condiciones de una cuenta personal no son las de una cuenta de empresa.</p>
-<h2>Mi regla</h2>
+<h2>La regla práctica</h2>
 <ol>
 <li><strong>Usa solo herramientas aprobadas</strong> por tu empresa, con contrato y condiciones de tratamiento de datos. Si no sabes cuáles son, pregunta antes de pegar nada. Si no hay ninguna aprobada, la respuesta es que no pegas.</li>
 <li><strong>Anonimiza antes de pegar</strong>: sustituye usuarios, IP y nombres por etiquetas. Un script local lo hace en segundos.</li>
@@ -23,7 +23,7 @@
 <li>Recorta el log: pega solo las líneas que necesitas, no el fichero entero.</li>
 <li>Relee el resultado antes de enviarlo, buscando a mano cadenas como <code>token</code>, <code>password</code>, <code>key</code> o <code>Authorization</code>.</li>
 </ul>
-<p>Si tienes que repetirlo a menudo, vale la pena escribir un pequeño script que haga las sustituciones y guarde la tabla. Es el mismo tipo de trabajo que cuento en <a href="/blog/post/secretos-en-repositorios-como-se-filtran-y-como-evitarlo/">secretos en repositorios</a>: lo que no está en el texto no se puede filtrar.</p>
+<p>Si tienes que repetirlo a menudo, vale la pena escribir un pequeño script que haga las sustituciones y guarde la tabla. Es el mismo tipo de trabajo que se cuenta en <a href="/blog/post/secretos-en-repositorios-como-se-filtran-y-como-evitarlo/">secretos en repositorios</a>: lo que no está en el texto no se puede filtrar.</p>
 <h2>Errores frecuentes</h2>
 <ul>
 <li>Pensar que borrar el token del texto basta. Si ya lo has enviado, trátalo como expuesto.</li>

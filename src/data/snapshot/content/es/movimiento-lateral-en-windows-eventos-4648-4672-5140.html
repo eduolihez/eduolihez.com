@@ -1,4 +1,4 @@
-<p>Cuando alguien ya está dentro, intenta saltar a otros equipos. En Windows ese salto deja rastro si sabes qué mirar. Ningún evento suelto lo delata: lo que cuenta es la secuencia, quién la hace y desde dónde. Esto amplía lo que conté en <a href="/blog/post/eventos-de-windows-para-triaje-soc-4624-4625-4688/">eventos de Windows para triaje</a>.</p>
+<p>Cuando alguien ya está dentro, intenta saltar a otros equipos. En Windows ese salto deja rastro si sabes qué mirar. Ningún evento suelto lo delata: lo que cuenta es la secuencia, quién la hace y desde dónde. Esto amplía lo descrito en <a href="/blog/post/eventos-de-windows-para-triaje-soc-4624-4625-4688/">eventos de Windows para triaje</a>.</p>
 <h2>Los eventos</h2>
 <table>
 <thead><tr><th>ID</th><th>Qué significa</th><th>Por qué interesa</th></tr></thead>
@@ -21,7 +21,7 @@ SecurityEvent
 | where TargetUserName !endswith "$"
 | summarize Equipos = dcount(Computer) by TargetUserName, IpAddress, bin(TimeGenerated, 10m)
 | where Equipos &gt;= 3</code></pre>
-<p>Excluyo las cuentas de equipo (las que acaban en <code>$</code>) porque generan mucho ruido. El umbral de tres equipos es orientativo. Lo normal es que te salgan cuentas de servicio y de herramientas de gestión: apunta cuáles son y por qué son legítimas, y lo que quede es lo que miras.</p>
+<p>Conviene excluir las cuentas de equipo (las que acaban en <code>$</code>) porque generan mucho ruido. El umbral de tres equipos es orientativo. Lo normal es que te salgan cuentas de servicio y de herramientas de gestión: apunta cuáles son y por qué son legítimas, y lo que quede es lo que miras.</p>
 <h2>Qué hace falta para verlo</h2>
 <ul>
 <li>Auditoría de recursos compartidos activada (5140 no viene siempre encendido).</li>

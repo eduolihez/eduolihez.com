@@ -23,7 +23,7 @@
   Select-Object Name, SamAccountName, LastLogonDate</code></pre>
 <p>And the most useful cross-check: export the list of active users from the directory and compare it with the list of current employees from HR. Anything in the first and not in the second needs an explanation. If the explanation is "it's a service account", make sure it has an owner with a name and surname.</p>
 <h2>Periodic access reviews</h2>
-<p>Access reviews ask each owner to confirm, every so often, that their team still needs the access it has. Entra ID Governance automates them and can remove access if nobody responds. Without that tool, a quarterly spreadsheet with the sensitive groups is already a huge improvement. For admin roles, the same applies more often, as I describe in <a href="/en/blog/post/least-privilege-in-microsoft-entra-id-in-practice/">least privilege in Entra ID</a>.</p>
+<p>Access reviews ask each owner to confirm, every so often, that their team still needs the access it has. Entra ID Governance automates them and can remove access if nobody responds. Without that tool, a quarterly spreadsheet with the sensitive groups is already a huge improvement. For admin roles, the same applies more often, as described in <a href="/en/blog/post/least-privilege-in-microsoft-entra-id-in-practice/">least privilege in Entra ID</a>.</p>
 <h2>Frequently asked questions</h2>
 <h3>What is an orphaned account?</h3>
 <p>An active account that no longer belongs to any person or service that needs it, usually because its user left the organization or the service was retired without deprovisioning the identity.</p>

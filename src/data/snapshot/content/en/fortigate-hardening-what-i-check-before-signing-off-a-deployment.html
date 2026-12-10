@@ -65,7 +65,7 @@ end</code></pre>
 <h3>Should I rename the default admin account?</h3>
 <p>Fortinet recommends it in its hardening guide because it makes things harder for an attacker. You do it by first creating another administrator with a super_admin profile, logging in with it and then editing the name of the original admin account.</p>
 <h3>Are trusted hosts enough to protect management?</h3>
-<p>Not entirely. They limit which IPs can start a session, but ping still answers from any source if it's enabled. That's why I combine them with minimal <code>allowaccess</code> per interface and with a second factor.</p>
+<p>Not entirely. They limit which IPs can start a session, but ping still answers from any source if it's enabled. That's why they should be combined with minimal <code>allowaccess</code> per interface and with a second factor.</p>
 <h3>How many failed attempts should I allow?</h3>
 <p>The default is 3 attempts with a 60-second lockout, and the range goes from 1 to 10. Fortinet warns that a higher threshold increases the risk of someone getting in.</p>
 <h3>Certificate inspection or deep inspection?</h3>

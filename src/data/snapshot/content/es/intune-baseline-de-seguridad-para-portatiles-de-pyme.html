@@ -1,5 +1,5 @@
 <p>Si tu pyme ya paga Microsoft 365 con Intune, puedes dejar los portátiles en un estado razonable sin ir equipo por equipo. La idea es sencilla: defines cada ajuste una vez, lo asignas a un grupo y Intune se encarga de que se cumpla en todos los equipos inscritos. Para configurar antivirus, cifrado de disco y firewall, el nodo Seguridad de los puntos de conexión del centro de administración de Intune te da directivas con solo los ajustes de cada área, sin perderte entre cientos de opciones.</p>
-<h2>Lo que configuraría primero</h2>
+<h2>Lo que conviene configurar primero</h2>
 <ol>
 <li><strong>Cifrado de disco (BitLocker)</strong> con la clave guardada en Entra ID. Un portátil robado deja de ser una brecha. Activa el ajuste que exige copiar la información de recuperación a Entra antes de completar el cifrado: por defecto no está configurado y el cifrado puede terminar sin que quede ninguna copia.</li>
 <li><strong>Actualizaciones de Windows</strong> con anillos: un grupo piloto y el resto unos días después. Mete en el piloto a gente con equipos variados, no solo a IT.</li>

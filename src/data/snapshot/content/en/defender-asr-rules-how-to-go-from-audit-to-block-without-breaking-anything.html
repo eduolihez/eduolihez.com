@@ -1,8 +1,8 @@
-<p>Microsoft Defender for Endpoint attack surface reduction (ASR) rules can be turned on without breaking anyone's work if you start in audit mode, review what they would have blocked, and only then switch to block or warn. That is the sequence Microsoft recommends. I checked the facts in this article against Microsoft Learn on December 8, 2026.</p>
+<p>Microsoft Defender attack surface reduction (ASR) rules can be turned on without breaking anyone's work if you start in audit mode, review what they would have blocked, and only then switch to block or warn. That is the sequence Microsoft recommends. I checked the facts in this article against Microsoft Learn on December 8, 2026.</p>
 
 <h2>What modes each rule has</h2>
-<p>In Intune, each ASR rule accepts the values Not configured, Disabled, Block, Audit and Warn. Audit logs what the rule would have blocked, without blocking anything. Warn shows the user a message, and they can bypass the block for 24 hours. Warn requires Windows 10 version 1809 or later, and the documentation says some rules don't support it, for example the one that protects LSA subsystem credentials.</p>
-<p>Microsoft recommends starting most rules in audit. Rules in the standard protection group can go to block or warn sooner, but check their reference page before you decide.</p>
+<p>In Intune, each ASR rule accepts the values Not configured, Disabled, Block, Audit and Warn. Audit logs what the rule would have blocked, without blocking anything. Warn shows the user a message, and they can bypass the block for 24 hours. Since platform version 4.18.26060 of Defender Antivirus, unblocking in warn mode requires administrator approval. Warn requires Windows 10 version 1809 or later, and the documentation says some rules don't support it, for example the one that protects LSA subsystem credentials.</p>
+<p>Microsoft recommends starting most rules in audit and leaving them there for about 30 days to get a baseline (<a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-faq" rel="noopener" target="_blank">ASR FAQ</a>). Rules in the standard protection group can go straight to block without a long audit, but check the reference page of each one before you decide; the WMI persistence rule, for example, calls for extensive testing if you use Configuration Manager.</p>
 
 <h2>Where to see what happens in audit</h2>
 <p>Audit events show up in three places, and each gives you different detail.</p>
@@ -13,7 +13,7 @@
 </ul>
 
 <h2>A query to get started</h2>
-<p>This query summarizes which audit rules fire most and from which processes. After 30 days of audit, the baseline period Microsoft's guidance suggests, a clear pattern usually shows up.</p>
+<p>This query summarizes which audit rules fire most and from which processes. After about 30 days of audit, the baseline period Microsoft suggests, a clear pattern usually shows up.</p>
 <pre><code>DeviceEvents
 | where Timestamp &gt; ago(30d)
 | where ActionType startswith "Asr" and ActionType endswith "Audited"
@@ -47,4 +47,4 @@
 <li>Run the query above and note the three rules with the most events.</li>
 <li>Pick a rule with few events and move it to block in an Intune pilot group.</li>
 </ol>
-<p>Official documentation: <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-overview" rel="noopener" target="_blank">ASR rules overview</a>, <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-report" rel="noopener" target="_blank">ASR rules report</a> and <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-windows-events" rel="noopener" target="_blank">ASR events in Windows Event Viewer</a>.</p>
+<p>Official documentation: <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-overview" rel="noopener" target="_blank">ASR rules overview</a>, <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-faq" rel="noopener" target="_blank">ASR FAQ</a>, <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-report" rel="noopener" target="_blank">ASR rules report</a> and <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-windows-events" rel="noopener" target="_blank">ASR events in Windows Event Viewer</a>.</p>

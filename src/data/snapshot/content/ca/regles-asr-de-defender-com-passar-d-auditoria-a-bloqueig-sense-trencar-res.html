@@ -1,8 +1,8 @@
-<p>Les regles de reducció de superfície d'atac (ASR) de Microsoft Defender for Endpoint es poden activar sense trencar la feina de ningú si passes primer pel mode auditoria, revises què hauria bloquejat i només llavors canvies a bloqueig o avís. Aquesta és la seqüència que recomana Microsoft. Vaig comprovar les dades d'aquest article a la documentació de Microsoft Learn el 8 de desembre de 2026.</p>
+<p>Les regles de reducció de superfície d'atac (ASR) de Microsoft Defender es poden activar sense trencar la feina de ningú si passes primer pel mode auditoria, revises què hauria bloquejat i només llavors canvies a bloqueig o avís. Aquesta és la seqüència que recomana Microsoft. Vaig comprovar les dades d'aquest article a la documentació de Microsoft Learn el 8 de desembre de 2026.</p>
 
 <h2>Quins modes té cada regla</h2>
-<p>A Intune, cada regla ASR admet els valors No configurat, Desactivat, Bloquejar, Auditar i Avisar. Auditar registra el que la regla hauria bloquejat, sense bloquejar res. Avisar mostra un missatge a l'usuari, que pot saltar-se el bloqueig durant 24 hores. Avisar requereix Windows 10 versió 1809 o posterior, i la documentació indica que algunes regles no l'admeten, per exemple la que protegeix les credencials del subsistema LSA.</p>
-<p>Microsoft recomana començar la majoria de regles en auditoria. Les del grup de protecció estàndard poden anar abans a bloqueig o avís, però mira la pàgina de referència abans de decidir.</p>
+<p>A Intune, cada regla ASR admet els valors No configurat, Desactivat, Bloquejar, Auditar i Avisar. Auditar registra el que la regla hauria bloquejat, sense bloquejar res. Avisar mostra un missatge a l'usuari, que pot saltar-se el bloqueig durant 24 hores. Des de la versió 4.18.26060 de la plataforma de Defender Antivirus, desbloquejar en mode avís requereix l'aprovació d'un administrador. Avisar requereix Windows 10 versió 1809 o posterior, i la documentació indica que algunes regles no l'admeten, per exemple la que protegeix les credencials del subsistema LSA.</p>
+<p>Microsoft recomana començar la majoria de regles en auditoria i deixar-les uns 30 dies per tenir una línia base (<a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-faq" rel="noopener" target="_blank">preguntes freqüents d'ASR</a>). Les del grup de protecció estàndard poden anar directes a bloqueig sense una auditoria llarga, però convé mirar la pàgina de referència de cadascuna abans de decidir; la de persistència per WMI, per exemple, demana proves llargues si fas servir Configuration Manager.</p>
 
 <h2>On veure què passa en auditoria</h2>
 <p>Hi ha tres llocs on mirar-ho, i cadascun et dona una cosa diferent.</p>
@@ -13,7 +13,7 @@
 </ul>
 
 <h2>Una consulta per començar</h2>
-<p>Aquesta consulta resumeix quines regles en auditoria salten més i des de quins processos. Després de 30 dies d'auditoria, el marge que suggereix la guia de Microsoft com a línia base, ja sol haver-hi un patró clar.</p>
+<p>Aquesta consulta resumeix quines regles en auditoria salten més i des de quins processos. Després d'uns 30 dies d'auditoria, el marge que suggereix Microsoft com a línia base, ja sol haver-hi un patró clar.</p>
 <pre><code>DeviceEvents
 | where Timestamp &gt; ago(30d)
 | where ActionType startswith "Asr" and ActionType endswith "Audited"
@@ -47,4 +47,4 @@
 <li>Llança la consulta de dalt i apunta les tres regles amb més esdeveniments.</li>
 <li>Tria una regla amb pocs esdeveniments i passa-la a bloqueig en un grup pilot d'Intune.</li>
 </ol>
-<p>Documentació oficial: <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-overview" rel="noopener" target="_blank">visió general de les regles ASR</a>, <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-report" rel="noopener" target="_blank">informe de regles ASR</a> i <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-windows-events" rel="noopener" target="_blank">esdeveniments ASR al visor de Windows</a>.</p>
+<p>Documentació oficial: <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-overview" rel="noopener" target="_blank">visió general de les regles ASR</a>, <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-faq" rel="noopener" target="_blank">preguntes freqüents d'ASR</a>, <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-report" rel="noopener" target="_blank">informe de regles ASR</a> i <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-windows-events" rel="noopener" target="_blank">esdeveniments ASR al visor de Windows</a>.</p>

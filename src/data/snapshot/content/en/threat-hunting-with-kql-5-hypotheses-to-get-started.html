@@ -23,13 +23,13 @@ DeviceProcessEvents
 | where ProcessCommandLine has_any ("-enc", "-EncodedCommand")
 | summarize Executions = count(), Devices = dcount(DeviceName) by InitiatingProcessFileName, AccountName</code></pre>
 <p>For the hypotheses that don't have a query here, the approach is similar. For mailbox rules, look for the creation of inbox rules and pay attention to the ones that forward to external addresses or move messages to unusual folders. For remote access tools, start from a short list of the approved ones and look for any other in the software inventory and in running processes. And for impossible sign-ins, first rule out corporate VPNs and proxies, which are the most common cause of false positives.</p>
-<h2>How I work each one</h2>
+<h2>How to work each one</h2>
 <ul>
-<li>I write the hypothesis in one sentence.</li>
-<li>I run the query over 7 or 30 days.</li>
-<li>I review what comes out and set aside the legitimate results with their reason.</li>
-<li>If I find something useful, I turn it into a detection rule.</li>
-<li>If I find nothing, I note that too: it's verified coverage.</li>
+<li>Write the hypothesis in one sentence.</li>
+<li>Run the query over 7 or 30 days.</li>
+<li>Review what comes out and set aside the legitimate results with their reason.</li>
+<li>If something useful turns up, turn it into a detection rule.</li>
+<li>If nothing turns up, note that too: it's verified coverage.</li>
 </ul>
 <p>Writing down the reason matters more than it seems. If you dismiss a result because it's the IT inventory script, write that next to the query. Next time you won't have to investigate it again, and whoever inherits the hunt will understand why there's an exclusion.</p>
 <h2>Common mistakes</h2>

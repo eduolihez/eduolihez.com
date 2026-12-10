@@ -1,4 +1,4 @@
-<p>When I inherit an Active Directory domain I didn't build, there's a short list I check before anything else, long before I touch complex GPOs. These are the most common mistakes, the cheapest to fix, and the ones that do the most damage when someone exploits them.</p>
+<p>When inheriting an Active Directory domain you didn't build yourself, it's best to check a short list before anything else, long before touching complex GPOs. These are the most common mistakes, the cheapest to fix, and the ones that do the most damage when someone exploits them.</p>
 <p><strong>Short answer:</strong> the ten changes are about three things. Who holds privileges (Domain Admins, service accounts, passwords that never expire). Which inherited settings to close (unconstrained delegation, default password policy, LAPS, SMBv1). And whether you can see and recover the domain (advanced auditing, nested groups, a tested AD backup). None of them needs a budget.</p>
 
 <h2>Accounts and privileges</h2>
@@ -27,7 +27,7 @@ Set-SmbServerConfiguration -EnableSMB1Protocol $false</code></pre></li>
 
 <h2>Visibility and recovery</h2>
 <ol start="8">
-  <li><strong>Advanced auditing switched off.</strong> Without a log of group changes and failed sign-ins, every investigation starts blind. Check it with <code>auditpol /get /category:*</code>. The events I use most: 4728, 4732 and 4756 (group membership additions), 4625 (failed logon) and 4740 (account lockout).</li>
+  <li><strong>Advanced auditing switched off.</strong> Without a log of group changes and failed sign-ins, every investigation starts blind. Check it with <code>auditpol /get /category:*</code>. The key events: 4728, 4732 and 4756 (group membership additions), 4625 (failed logon) and 4740 (account lockout).</li>
   <li><strong>Undocumented nested groups.</strong> Several levels of nesting end up granting access nobody remembers giving. The <code>-Recursive</code> flag above brings them out. Write the result down the first time so you can compare it later.</li>
   <li><strong>No recovery plan for AD itself that has been properly tested.</strong> If the domain goes down, everything else goes with it. At the very least: a system state backup of one domain controller, the DSRM password stored somewhere you can find it, and a restore tested in an isolated environment. This is the piece that can least afford to fail silently.</li>
 </ol>

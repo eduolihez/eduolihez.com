@@ -1,4 +1,4 @@
-<p>Una passkey és una credencial que viu al teu dispositiu o en una clau de seguretat i no es pot teclejar en una web falsa. Per això resisteix el phishing, que és el motiu pel qual ja no recomano quedar-se en l'SMS (<a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">MFA resistent al phishing</a>). Abans de començar convé distingir dos tipus. Les passkeys <strong>device-bound</strong> viuen en un dispositiu concret: una clau de seguretat FIDO2 o Microsoft Authenticator. Les <strong>sincronitzades</strong> es guarden xifrades en un proveïdor al núvol, com iCloud o Google Password Manager, i es poden fer servir des d'altres dispositius d'aquell compte. A Entra ID les dues es gestionen dins del mètode Passkey (FIDO2).</p>
+<p>Una passkey és una credencial que viu al teu dispositiu o en una clau de seguretat i no es pot teclejar en una web falsa. Per això resisteix el phishing, que és el motiu pel qual no convé quedar-se en l'SMS (<a href="/ca/blog/post/mfa-resistent-al-phishing-per-que-sms-ja-no-basta/">MFA resistent al phishing</a>). Abans de començar convé distingir dos tipus. Les passkeys <strong>device-bound</strong> viuen en un dispositiu concret: una clau de seguretat FIDO2 o Microsoft Authenticator. Les <strong>sincronitzades</strong> es guarden xifrades en un proveïdor al núvol, com iCloud o Google Password Manager, i es poden fer servir des d'altres dispositius d'aquell compte. A Entra ID les dues es gestionen dins del mètode Passkey (FIDO2).</p>
 <h2>Pla en quatre passos</h2>
 <ol>
 <li><strong>Pilot amb un grup petit</strong>: tu, IT i dos usuaris de confiança. Apunta quins dispositius fan servir, on es queden encallats i quant triga cada registre. Aquesta llista serà la teva guia per a la resta.</li>
@@ -13,7 +13,7 @@
 <li>No tenir <strong>pla de recuperació</strong>: si algú perd la clau, com torna a entrar sense obrir un forat? Defineix qui verifica la identitat i per quin canal, i com se li dona un accés temporal per registrar una passkey nova. Si fas servir un Temporary Access Pass, que caduqui aviat.</li>
 <li>Comptes d'<strong>administrador</strong> sense clau física de reserva.</li>
 <li>Deixar el mètode feble actiu per sempre: si no el retires, l'atacant demana aquest.</li>
-<li>Registrar una sola passkey per persona. Jo demanaria sempre un segon mètode, per exemple una clau física guardada en un calaix d'IT, perquè el mòbil es trenca o es perd.</li>
+<li>Registrar una sola passkey per persona. Convé demanar sempre un segon mètode, per exemple una clau física guardada en un calaix d'IT, perquè el mòbil es trenca o es perd.</li>
 <li>No provar amb les aplicacions d'escriptori i els equips vells. Alguns fluxos antics no demanen passkey i continuen acceptant contrasenya: revisa'ls als registres d'inici de sessió.</li>
 </ul>
 <h2>Què comunicar a l'usuari</h2>

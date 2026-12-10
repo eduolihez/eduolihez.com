@@ -1,5 +1,5 @@
 <p>A break-glass (emergency access) account is the one you use when everything else fails: a badly set conditional access policy, MFA down, or your only administrator locked out. Microsoft describes them as accounts for cases where regular administrative accounts cannot be used, for example an outage of federation or of the devices where administrators registered MFA. They are not for day-to-day work, not even for urgent tasks.</p>
-<h2>How I set them up</h2>
+<h2>How to set them up</h2>
 <ul>
 <li><strong>At least two accounts</strong>, cloud-only, using the <code>onmicrosoft.com</code> domain so they don't depend on federation.</li>
 <li><strong>Global Administrator role</strong> assigned permanently (not eligible), so it doesn't depend on activating anything. If you use Privileged Identity Management, make it permanently active.</li>
@@ -8,7 +8,7 @@
 <li>No mailbox, no user licenses and no daily use.</li>
 </ul>
 <p>A practical detail: use names that don't draw attention or reveal they are administrators, and nothing that looks like a real person. An account that isn't tied to anyone won't disappear when someone leaves the company. And check that their credentials don't expire or fall into an automatic cleanup of inactive accounts.</p>
-<h2>How I monitor them</h2>
+<h2>How to monitor them</h2>
 <ul>
 <li><strong>Immediate alert</strong> on any sign-in with them. They should never be used without a reason.</li>
 <li><strong>Validation at least every 90 days</strong>, with a record of who did it.</li>

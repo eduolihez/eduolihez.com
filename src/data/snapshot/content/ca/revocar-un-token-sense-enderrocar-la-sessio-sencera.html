@@ -1,4 +1,4 @@
-<p>Una petició que he vist repetir-se: revocar l'accés d'un token concret sense forçar tothom a tornar-se a autenticar. Moltes implementacions casolanes de tokens no deixen marge per a això: o el JWT és vàlid fins que caduca per si sol, o cal invalidar la sessió sencera. BinCat va néixer de resoldre just això: emetre, validar i revocar tokens de manera individual, amb registre de cada operació.</p>
+<p>Una petició freqüent: revocar l'accés d'un token concret sense forçar tothom a tornar-se a autenticar. Moltes implementacions casolanes de tokens no deixen marge per a això: o el JWT és vàlid fins que caduca per si sol, o cal invalidar la sessió sencera. Resoldre just això exigeix emetre, validar i revocar tokens de manera individual, amb registre de cada operació.</p>
 <p><strong>Resposta curta:</strong> un JWT signat no es pot "des-emetre", perquè qui el valida només comprova la signatura i la caducitat. Per revocar-ne un de sol cal afegir estat al servidor (una llista de <code>jti</code> revocats o una versió de token per usuari) i consultar-lo a cada validació, o bé fer servir tokens de vida curta amb refresh tokens que sí es puguin revocar.</p>
 <h2>Per què un token no es pot "des-emetre"</h2>
 <p>Un JWT és autosuficient: porta a dins els seus claims i una signatura. L'RFC 7519 defineix <code>exp</code> com el moment a partir del qual el token no s'ha d'acceptar, i aquesta és tota la caducitat que el format coneix. Res al token diu "revocat", i qui el valida no necessita preguntar a ningú: si la signatura és correcta i <code>exp</code> no ha passat, el dona per bo.</p>
@@ -41,7 +41,7 @@ payload = {
 }</code></pre>
 <h3>4. Revocació per usuari o per dispositiu</h3>
 <p>Registres una sessió per dispositiu i hi lligues els tokens. Tancar la sessió del mòbil perdut no afecta el portàtil. És la combinació natural dels patrons anteriors: un <code>jti</code> o un refresh per dispositiu i una versió per usuari per al botó de "tancar totes les sessions".</p>
-<h2>Què porta el paquet</h2>
+<h2>Què inclou una solució així</h2>
 <ul>
   <li>Un SDK de Python que s'integra directament en una aplicació existent.</li>
   <li>Un panell d'una sola pàgina, tema fosc, amb recompte de tokens totals, actius, revocats i expirats, i una consola de logs que traça l'activitat a mesura que passa.</li>
@@ -49,13 +49,12 @@ payload = {
   <li>Registre a SQLite de cada emissió, validació i revocació, per poder respondre després qui tenia accés i quan va deixar de tenir-ne.</li>
 </ul>
 <h2>La clau de xifratge no es toca a mà</h2>
-<p>Si BinCat no troba cap clau a <code>.env</code> en arrencar, en genera una de criptogràficament segura pel seu compte. És la mateixa lògica que aplico a <a href="/ca/blog/post/comprovar-si-una-contrasenya-esta-filtrada-sense-enviar-la-a-ningu/">Password Sentinel</a>: com menys depèn la seguretat que algú recordi configurar alguna cosa bé, menys maneres hi ha que es quedi mal configurada. Si una clau es filtra, el procediment és simple: esborrar <code>.env</code>, deixar que se'n generi una de nova, i reemetre els tokens que estaven xifrats amb l'anterior. No hi ha rotació màgica que salvi aquest pas: cal reemetre.</p>
-<p>Els tests corren contra una base de dades SQLite aïllada, així que mai toquen la de desenvolupament ni arrosseguen estat entre execucions.</p>
+<p>Si el sistema no troba cap clau a <code>.env</code> en arrencar, en genera una de criptogràficament segura pel seu compte. És una lògica assenyada: com menys depèn la seguretat que algú recordi configurar alguna cosa bé, menys maneres hi ha que es quedi mal configurada. Si una clau es filtra, el procediment és simple: esborrar <code>.env</code>, deixar que se'n generi una de nova, i reemetre els tokens que estaven xifrats amb l'anterior. No hi ha rotació màgica que salvi aquest pas: cal reemetre.</p>
 <h2>Preguntes freqüents</h2>
 <h3>Es pot revocar un JWT sense guardar res al servidor?</h3>
 <p>No amb el format per si sol. Sense estat al servidor, l'únic que talla un token és la seva caducitat. Per això la solució és una llista de revocats, una versió per usuari o tokens molt curts.</p>
 <h3>Quina durada hauria de tenir un access token?</h3>
-<p>No hi ha una xifra oficial. OWASP indica que una expiració curta redueix la reutilització d'un token robat. Com més curta, menys dura la finestra, a canvi de més renovacions. Deu minuts, com a l'exemple, és una elecció meva d'exemple, no una norma.</p>
+<p>No hi ha una xifra oficial. OWASP indica que una expiració curta redueix la reutilització d'un token robat. Com més curta, menys dura la finestra, a canvi de més renovacions. Deu minuts, com a l'exemple, és una elecció d'exemple, no una norma.</p>
 <h3>Quina diferència hi ha entre revocar i deixar caducar?</h3>
 <p>Deixar caducar és esperar que <code>exp</code> passi, i fins llavors el token val. Revocar és invalidar-lo abans d'hora, i per això exigeix consultar un estat.</p>
 <h3>Cal guardar el token sencer a la llista de revocats?</h3>

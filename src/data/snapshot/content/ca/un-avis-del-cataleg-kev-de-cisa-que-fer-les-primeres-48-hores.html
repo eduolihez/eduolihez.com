@@ -1,4 +1,4 @@
-<p>El catàleg KEV (Known Exploited Vulnerabilities) de CISA llista vulnerabilitats que ja s'estan explotant. Si una afecta alguna cosa teva, no és un pedaç més. Jo el vigilo de manera automàtica: <a href="/ca/blog/post/vigilar-el-cataleg-kev-de-cisa-sense-servidor/">així ho vaig muntar sense servidor</a>. Quan salta un avís, el que ajuda és tenir un ordre clar, així que això és el que faria jo en les primeres 48 hores.</p>
+<p>El catàleg KEV (Known Exploited Vulnerabilities) de CISA llista vulnerabilitats que ja s'estan explotant. Si una afecta alguna cosa teva, no és un pedaç més. Es pot vigilar de manera automàtica: <a href="/ca/blog/post/vigilar-el-cataleg-kev-de-cisa-sense-servidor/">així es munta sense servidor</a>. Quan salta un avís, el que ajuda és tenir un ordre clar, així que això és el que es recomana en les primeres 48 hores.</p>
 <p>Cada entrada del <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">catàleg KEV</a> porta la data en què es va afegir, una data límit, l'acció requerida i un camp que indica si se sap que s'usa en campanyes de ransomware. El catàleg es pot descarregar en CSV i JSON. La data límit va adreçada a les agències federals dels EUA, però a tu et serveix com a referència d'urgència.</p>
 <h2>Hores 0-4: m'afecta?</h2>
 <ul>
@@ -31,6 +31,6 @@
 </ul>
 <h2>Per què no esperar al cicle mensual</h2>
 <p>Perquè en aquestes, l'atacant ja té l'exploit. Com encaixa amb la resta de prioritats: <a href="/ca/blog/post/prioritzar-cve-sense-refiar-se-nomes-del-cvss/">prioritzar CVE</a>.</p>
-<p>Un cicle mensual està pensat per al volum normal de pedaços, no per a alguna cosa que ja s'explota. La meva regla és senzilla: si és a KEV i ho tinc, surt del cicle normal i entra en una llista curta amb responsable i data.</p>
+<p>Un cicle mensual està pensat per al volum normal de pedaços, no per a alguna cosa que ja s'explota. Una regla senzilla: si és a KEV i es té, surt del cicle normal i entra en una llista curta amb responsable i data.</p>
 <p>Un error freqüent és donar l'avís per resolt en instal·lar el pedaç, sense comprovar que el sistema realment s'ha actualitzat. Verifica la versió instal·lada després del canvi, i si el servei va estar exposat durant l'avís, no et saltis el pas de revisar els logs. Aplicar el pedaç i comprovar són dues tasques diferents.</p>
 <p>Abans de tancar l'avís, anota en un registre el producte, l'estat (amb pedaç, mitigat o no afectat), qui ho ha fet i la data. D'aquí a uns mesos t'ho agrairàs.</p>

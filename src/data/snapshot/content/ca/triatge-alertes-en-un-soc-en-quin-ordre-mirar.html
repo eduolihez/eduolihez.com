@@ -1,4 +1,4 @@
-<p>El primer que s'aprèn en un SOC és que la cua no es buida. Sempre hi ha més alertes que hores, i la feina no consisteix a mirar-les totes sinó a <strong>encertar l'ordre</strong>. Això és com ho enfoco jo.</p>
+<p>El primer que s'aprèn en un SOC és que la cua no es buida. Sempre hi ha més alertes que hores, i la feina no consisteix a mirar-les totes sinó a <strong>encertar l'ordre</strong>. Aquest és un enfocament possible.</p>
 
 <h2>La severitat no és la prioritat</h2>
 <p>Tota alerta arriba amb una severitat posada pel fabricant. És un punt de partida útil i un mal criteri únic, perquè aquesta etiqueta es calcula en el buit: descriu com de greu <em>seria</em> aquell esdeveniment en abstracte, sense saber res de la teva organització.</p>
@@ -12,7 +12,7 @@
 <p>Aquest últim punt és on una plataforma XDR se separa d'un SIEM clàssic. Treballant amb <strong>Trend Micro Vision One</strong>, el que més m'ha canviat el triatge no és detectar més coses, sinó que els esdeveniments arribin ja <strong>correlacionats</strong>. Veure la cadena completa (correu, execució, connexió de sortida) evita l'error de tancar tres alertes per separat com a poc rellevants quan juntes expliquen una altra història.</p>
 
 <h2>Les tres preguntes</h2>
-<p>En obrir una alerta vaig sempre en el mateix ordre, i en aquest ordre concret:</p>
+<p>En obrir una alerta convé anar sempre en el mateix ordre, i en aquest ordre concret:</p>
 <ol>
   <li><strong>És real?</strong> Distingir detecció d'incident. La major part del volum mor aquí, i està bé que sigui així.</li>
   <li><strong>És rellevant?</strong> Pot ser perfectament real i no importar. Un escaneig bloquejat al perímetre és real i no és un incident.</li>
@@ -21,7 +21,7 @@
 <p>L'ordre importa perquè l'error car és saltar-se la tercera per continuar investigant la primera. La curiositat tècnica estira molt, i contenir és avorrit comparat amb reconstruir. Contenir primer.</p>
 
 <h2>Enriquir abans d'escalar</h2>
-<p>Una alerta escalada sense context trasllada la feina al nivell següent i no estalvia res. Abans de moure alguna cosa cap amunt intento portar respost:</p>
+<p>Una alerta escalada sense context trasllada la feina al nivell següent i no estalvia res. Abans de moure alguna cosa cap amunt convé portar respost:</p>
 <ul>
   <li>Què fa normalment aquell host o aquell usuari, per tenir amb què comparar.</li>
   <li>Si l'indicador apareix en fonts d'intel·ligència i des de quan.</li>

@@ -1,5 +1,5 @@
 <p>Un compte break-glass (d'accés d'emergència) és el que fas servir quan tota la resta falla: una política d'accés condicional mal posada, el MFA caigut o l'únic administrador sense accés. Microsoft els descriu com a comptes per a casos en què no es poden fer servir els comptes d'administració normals, per exemple una caiguda de la federació o dels dispositius on els administradors tenen registrat el MFA. No són per al dia a dia, ni tan sols per a tasques urgents.</p>
-<h2>Com els munto</h2>
+<h2>Com muntar-los</h2>
 <ul>
 <li><strong>Almenys dos comptes</strong>, només al núvol, amb domini <code>onmicrosoft.com</code> per no dependre de la federació.</li>
 <li><strong>Rol d'Administrador global</strong> assignat de manera permanent (no elegible), perquè no depengui d'activar res. Si fas servir Privileged Identity Management, que figuri com a actiu permanent.</li>
@@ -8,7 +8,7 @@
 <li>Sense bústia, sense llicències d'usuari i sense ús diari.</li>
 </ul>
 <p>Un detall pràctic: fes servir noms que no cridin l'atenció ni indiquin que són administradors, i res que s'assembli a una persona real. Que el compte no estigui lligat a ningú evita que desaparegui quan algú se'n va de l'empresa. I comprova que les seves credencials no caduquin ni entrin en una neteja automàtica de comptes inactius.</p>
-<h2>Com els vigilo</h2>
+<h2>Com vigilar-los</h2>
 <ul>
 <li><strong>Alerta immediata</strong> davant qualsevol inici de sessió amb ells. Mai haurien d'usar-se sense motiu.</li>
 <li><strong>Validació almenys cada 90 dies</strong>, amb registre de qui l'ha feta.</li>

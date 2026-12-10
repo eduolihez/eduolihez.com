@@ -1,4 +1,4 @@
-<p>Una passkey es una credencial que vive en tu dispositivo o en una llave de seguridad y no se puede teclear en una web falsa. Por eso resiste al phishing, que es el motivo por el que ya no recomiendo quedarse en SMS (<a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">MFA resistente a phishing</a>). Antes de empezar conviene distinguir dos tipos. Las passkeys <strong>device-bound</strong> viven en un dispositivo concreto: una llave de seguridad FIDO2 o Microsoft Authenticator. Las <strong>sincronizadas</strong> se guardan cifradas en un proveedor en la nube, como iCloud o Google Password Manager, y se pueden usar desde otros dispositivos de esa cuenta. En Entra ID las dos se gestionan dentro del método Passkey (FIDO2).</p>
+<p>Una passkey es una credencial que vive en tu dispositivo o en una llave de seguridad y no se puede teclear en una web falsa. Por eso resiste al phishing, que es el motivo por el que no conviene quedarse en SMS (<a href="/blog/post/mfa-resistente-a-phishing-por-que-el-sms-ya-no-basta/">MFA resistente a phishing</a>). Antes de empezar conviene distinguir dos tipos. Las passkeys <strong>device-bound</strong> viven en un dispositivo concreto: una llave de seguridad FIDO2 o Microsoft Authenticator. Las <strong>sincronizadas</strong> se guardan cifradas en un proveedor en la nube, como iCloud o Google Password Manager, y se pueden usar desde otros dispositivos de esa cuenta. En Entra ID las dos se gestionan dentro del método Passkey (FIDO2).</p>
 <h2>Plan en cuatro pasos</h2>
 <ol>
 <li><strong>Piloto con un grupo pequeño</strong>: tú, IT y dos usuarios de confianza. Apunta qué dispositivos usan, dónde se atascan y cuánto tarda cada registro. Esa lista será tu guía para el resto.</li>
@@ -13,7 +13,7 @@
 <li>No tener <strong>plan de recuperación</strong>: si alguien pierde la llave, ¿cómo vuelve a entrar sin abrir un agujero? Define quién verifica la identidad y por qué canal, y cómo se le da un acceso temporal para registrar una passkey nueva. Si usas un Temporary Access Pass, que caduque pronto.</li>
 <li>Cuentas de <strong>administrador</strong> sin llave física de respaldo.</li>
 <li>Dejar el método débil activo para siempre: sin retirarlo, el atacante pide ese.</li>
-<li>Registrar una sola passkey por persona. Yo pediría siempre un segundo método, por ejemplo una llave física guardada en un cajón de IT, porque el móvil se rompe o se pierde.</li>
+<li>Registrar una sola passkey por persona. Conviene pedir siempre un segundo método, por ejemplo una llave física guardada en un cajón de IT, porque el móvil se rompe o se pierde.</li>
 <li>No probar con las aplicaciones de escritorio y los equipos viejos. Algunos flujos antiguos no piden passkey y siguen aceptando contraseña: revísalos en los registros de inicio de sesión.</li>
 </ul>
 <h2>Qué comunicar al usuario</h2>

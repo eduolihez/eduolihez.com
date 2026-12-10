@@ -1,5 +1,5 @@
 <p>Native Windows logs fall short once you investigate something serious. Sysmon, from Sysinternals, adds what's missing: which process launched what, with what command line and where it connected. That said, it doesn't analyze anything for you and doesn't hide from an attacker: it only writes events to the Windows event log. Interpreting them is your job, which is why you want few, good ones.</p>
-<h2>The events I use most</h2>
+<h2>The most useful events</h2>
 <table>
 <thead><tr><th>ID</th><th>What it records</th><th>What it's useful for</th></tr></thead>
 <tbody>
@@ -9,7 +9,7 @@
 <tr><td>22</td><td>DNS query</td><td>Domains a process resolves</td></tr>
 </tbody>
 </table>
-<p>They complement the <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events I look at first</a>. Sysmon events are stored in <code>Applications and Services Logs/Microsoft/Windows/Sysmon/Operational</code>. Keep in mind that network connection (event 3) is disabled by default, so you'll have to turn it on in your configuration. It's the noisiest one, which is why it's worth filtering from day one. If I had to start with a single event, it would be 1: without it there's no process chain, and the other events lose context.</p>
+<p>They complement the <a href="/en/blog/post/windows-events-for-soc-triage-4624-4625-4688/">Windows events to look at first</a>. Sysmon events are stored in <code>Applications and Services Logs/Microsoft/Windows/Sysmon/Operational</code>. Keep in mind that network connection (event 3) is disabled by default, so you'll have to turn it on in your configuration. It's the noisiest one, which is why it's worth filtering from day one. To start with a single event, the recommended one is 1: without it there's no process chain, and the other events lose context.</p>
 <h2>Where to start</h2>
 <ol>
 <li>Don't write the configuration from scratch. Start from a well-known public template maintained by the community. Read it in full before deploying it: it's the fastest way to learn what each rule filters.</li>

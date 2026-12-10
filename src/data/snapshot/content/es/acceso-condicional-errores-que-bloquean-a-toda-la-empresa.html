@@ -1,5 +1,5 @@
 <p>El acceso condicional es la herramienta más potente de Entra ID y también la que más fácil deja a todos fuera, incluido quien la configura. Las políticas que activaría primero están en <a href="/blog/post/acceso-condicional-microsoft-365-politicas-base/">este post</a>. Aquí van los errores.</p>
-<h2>Los que más veo</h2>
+<h2>Los más frecuentes</h2>
 <ol>
 <li><strong>No excluir las cuentas de emergencia.</strong> Si la política falla, no hay forma de entrar a arreglarla. Microsoft recomienda un grupo de seguridad propio para ellas y excluirlo de toda política que bloquee o restrinja el inicio de sesión. Las plantillas de políticas solo excluyen a quien crea la política, así que añade tú el grupo. Más sobre cómo montarlas en <a href="/blog/post/cuentas-break-glass-en-entra-id/">cuentas break-glass</a>.</li>
 <li><strong>Activar directamente en "Activado"</strong> sin pasar por <strong>solo informe</strong>. En ese modo la política se evalúa en cada inicio de sesión, pero no se aplica.</li>
@@ -8,7 +8,7 @@
 <li><strong>Exigir equipo conforme</strong> antes de que los equipos estén inscritos. Si ninguno está inscrito, ninguno cumple.</li>
 <li><strong>Olvidar las cuentas de servicio</strong> que no pueden hacer MFA. Una cuenta de servicio que inicia sesión como usuario sí cae en las políticas de usuarios. Si la usas en scripts, valora sustituirla por una identidad administrada.</li>
 </ol>
-<h2>Cómo lo hago</h2>
+<h2>Cómo hacerlo</h2>
 <ul>
 <li>Modo solo informe una o dos semanas.</li>
 <li>Revisar el impacto en los registros de inicio de sesión.</li>

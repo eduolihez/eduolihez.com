@@ -1,5 +1,5 @@
 <p>Un EDR vigila el que passa dins de cada equip i el pot aïllar. Un SIEM recull logs de qualsevol font, els guarda i permet correlacionar-los i cercar-hi. Un XDR ajunta la telemetria de diverses capes (endpoint, correu, identitat, xarxa, cloud) normalment d'un mateix fabricant, i la correlaciona per tu en un únic incident. No són substituts exactes: es solapen, i la majoria de SOC acaben fent servir dos dels tres.</p>
-<p>Treballo a diari amb Trend Micro Vision One, que és un XDR, així que el que segueix surt d'aquesta perspectiva.</p>
+<p>Trend Micro Vision One és un XDR.</p>
 <h2>EDR: el detall de l'endpoint</h2>
 <p>L'EDR registra processos, connexions de xarxa, canvis al registre i fitxers, i detecta comportament sospitós al mateix equip. La seva força és la profunditat: pots veure l'arbre de processos complet d'un <code>winword.exe</code> que va llançar <code>powershell.exe</code> amb una ordre codificada, i aïllar l'equip de la xarxa amb un botó.</p>
 <p>El seu límit és que només veu endpoints. Un inici de sessió des d'una IP estranya a Microsoft 365 o una regla de reenviament creada en una bústia no hi passen.</p>

@@ -1,8 +1,8 @@
 <p>Hi ha una tasca que apareix a tots els SOC: l'informe periòdic. Quantes alertes, de quin tipus, quantes tancades, quina tendència. Triga hores, surt quasi idèntic cada vegada i ningú no l'enyora quan desapareix. És el candidat perfecte per automatitzar.</p>
-<p>Ho vaig muntar en Python. El codi va ser el fàcil. El que va costar va ser tota la resta.</p>
+<p>En Python, el codi és el fàcil. El que costa és tota la resta.</p>
 
 <h2>Separar les tres fases</h2>
-<p>El primer intent va ser un script que consultava, calculava i escrivia el document alhora. Va funcionar una setmana i es va tornar impossible de tocar. Refet en tres parts independents:</p>
+<p>El primer intent habitual és un script que consulta, calcula i escriu el document alhora. Funciona una setmana i es torna impossible de tocar. Millor en tres parts independents:</p>
 <ul>
   <li><strong>Extreure.</strong> Parlar amb l'API i desar la resposta crua, sense interpretar res.</li>
   <li><strong>Normalitzar.</strong> Passar aquesta resposta a una estructura pròpia, estable, que no canviï encara que canviï l'API.</li>
@@ -11,17 +11,17 @@
 <p>L'avantatge apareix a la primera incidència. Si l'informe surt estrany, se sap en quina fase mirar sense rellegir l'script sencer. I si el fabricant canvia un camp, només es toca la fase de normalitzar.</p>
 
 <h2>La paginació, que sempre mossega</h2>
-<p>L'error clàssic, i el vaig cometre: demanar les dades, rebre una llista amb bona pinta i donar-la per completa. Quasi cap API retorna tot d'un cop. Sol haver-hi un topall per pàgina i un cursor per continuar.</p>
-<p>El pitjor d'aquesta fallada és que <strong>no trenca res</strong>. No hi ha excepció ni traça. Simplement l'informe diu 200 alertes on n'hi va haver 1.400, i el número sembla perfectament plausible. Va estar malament dues setmanes abans que algú ho notés.</p>
-<p>Des de llavors, qualsevol consulta que pugui retornar més d'un element passa per una funció que esgota el cursor, i el resultat es contrasta amb el total que declara la mateixa API. Si no quadren, l'script s'atura.</p>
+<p>L'error clàssic: demanar les dades, rebre una llista amb bona pinta i donar-la per completa. Quasi cap API retorna tot d'un cop. Sol haver-hi un topall per pàgina i un cursor per continuar.</p>
+<p>El pitjor d'aquesta fallada és que <strong>no trenca res</strong>. No hi ha excepció ni traça. Simplement l'informe diu 200 alertes on n'hi va haver 1.400, i el número sembla perfectament plausible.</p>
+<p>Convé que qualsevol consulta que pugui retornar més d'un element passi per una funció que esgoti el cursor, i que el resultat es contrasti amb el total que declara la mateixa API. Si no quadren, l'script s'atura.</p>
 
 <h2>Zones horàries</h2>
 <p>L'API respon en UTC. L'informe es llegeix en hora peninsular. Entre una cosa i l'altra hi ha una o dues hores segons l'època de l'any, i això desplaça el tall de la setmana.</p>
 <p>El símptoma és subtil: les alertes del diumenge a la nit cauen a la setmana equivocada. Els totals del mes quadren, els setmanals no, i costa veure per què.</p>
-<p>La regla que segueixo ara és simple i no l'he tornat a trencar: <strong>tot es maneja en UTC i amb dates conscients de zona horària fins a l'últim moment</strong>. La conversió a hora local passa només en escriure el text, mai en un càlcul.</p>
+<p>La regla recomanable és simple: <strong>tot es maneja en UTC i amb dates conscients de zona horària fins a l'últim moment</strong>. La conversió a hora local passa només en escriure el text, mai en un càlcul.</p>
 
 <h2>Que falli en alt, no en silenci</h2>
-<p>Un script programat que falla sense avisar és pitjor que no tenir-lo, perquè l'absència d'informe s'interpreta com una setmana tranquil·la. El que vaig aprendre a cobrir:</p>
+<p>Un script programat que falla sense avisar és pitjor que no tenir-lo, perquè l'absència d'informe s'interpreta com una setmana tranquil·la. El que convé cobrir:</p>
 <ul>
   <li><strong>Reintents amb espera creixent</strong> davant de límits de peticions, en lloc de martellejar l'API.</li>
   <li><strong>Idempotència.</strong> Executar-lo dues vegades ha de produir el mateix informe, no duplicar res.</li>

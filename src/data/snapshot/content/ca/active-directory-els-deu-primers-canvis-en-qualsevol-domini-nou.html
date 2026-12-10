@@ -1,4 +1,4 @@
-<p>Quan heredo un domini d'Active Directory que no he muntat jo, hi ha una llista ràpida que reviso abans de res, abans d'entrar en GPO complexes. Són els errors més comuns, els més barats d'arreglar i els que més mal fan si algú els explota.</p>
+<p>En heretar un domini d'Active Directory que no s'ha muntat un mateix, convé revisar abans de res una llista ràpida, abans d'entrar en GPO complexes. Són els errors més comuns, els més barats d'arreglar i els que més mal fan si algú els explota.</p>
 <p><strong>Resposta curta:</strong> els deu canvis són revisar qui té privilegis (Domain Admins, comptes de servei, contrasenyes que no caduquen), tancar configuracions heretades (delegació sense restriccions, política de contrasenyes, LAPS, SMBv1) i assegurar-te que pots veure i recuperar el domini (auditoria avançada, grups imbricats, còpia d'AD provada). Cap no necessita pressupost.</p>
 
 <h2>Comptes i privilegis</h2>
@@ -27,7 +27,7 @@ Set-SmbServerConfiguration -EnableSMB1Protocol $false</code></pre></li>
 
 <h2>Visibilitat i recuperació</h2>
 <ol start="8">
-  <li><strong>Auditoria avançada sense activar.</strong> Sense registre de canvis de grup i d'autenticacions fallides, qualsevol investigació comença a cegues. Es veu amb <code>auditpol /get /category:*</code>. Els esdeveniments que més faig servir: 4728, 4732 i 4756 (alta en grups), 4625 (inici de sessió fallit) i 4740 (bloqueig de compte).</li>
+  <li><strong>Auditoria avançada sense activar.</strong> Sense registre de canvis de grup i d'autenticacions fallides, qualsevol investigació comença a cegues. Es veu amb <code>auditpol /get /category:*</code>. Els esdeveniments clau: 4728, 4732 i 4756 (alta en grups), 4625 (inici de sessió fallit) i 4740 (bloqueig de compte).</li>
   <li><strong>Grups imbricats sense documentar.</strong> Diversos nivells d'imbricació acaben donant accessos que ningú recorda haver concedit. El <code>-Recursive</code> de dalt els treu a la llum; apunta'n el resultat la primera vegada per poder-lo comparar després.</li>
   <li><strong>Sense pla de recuperació de l'AD mateix provat de veritat.</strong> Si el domini cau, tota la resta cau amb ell. Com a mínim: còpia de l'estat del sistema d'almenys un controlador, la contrasenya DSRM guardada on es pugui trobar, i una restauració provada en un entorn aïllat. És la peça que menys es pot permetre fallar en silenci.</li>
 </ol>

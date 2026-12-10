@@ -1,5 +1,5 @@
-<p>La configuració de fàbrica d'un FortiGate és un punt de partida raonable, no un estat final. He heretat més d'un tallafocs ja en producció on ningú havia tocat res d'aquesta llista des del dia de la instal·lació. No és exhaustiva: és el que reviso sempre, en aquest ordre, abans de donar un desplegament per bo. Les ordres i rutes de menú d'aquesta llista les he comprovat a FortiOS 7.2, 7.4, 7.6 i 8.0; segons la versió i la build, alguns menús canvien de lloc.</p>
-<p><strong>Resposta curta:</strong> abans de donar per bo un FortiGate comprovo quatre coses: que la gestió només entri per HTTPS des d'IP concretes i amb MFA, que cap política sigui <code>ALL a ALL</code> sense caducitat, que totes les polítiques registrin trànsit i que la inspecció SSL estigui activada almenys en mode certificat. El que no té una raó documentada, es treu.</p>
+<p>La configuració de fàbrica d'un FortiGate és un punt de partida raonable, no un estat final. És habitual trobar tallafocs en producció sense tocar des de la instal·lació. Aquesta llista no és exhaustiva: és el que convé revisar sempre, en aquest ordre, abans de donar un desplegament per bo. Les ordres i rutes de menú d'aquesta llista poden variar: segons la versió i la build, alguns menús canvien de lloc.</p>
+<p><strong>Resposta curta:</strong> abans de donar per bo un FortiGate convé comprovar quatre coses: que la gestió només entri per HTTPS des d'IP concretes i amb MFA, que cap política sigui <code>ALL a ALL</code> sense caducitat, que totes les polítiques registrin trànsit i que la inspecció SSL estigui activada almenys en mode certificat. El que no té una raó documentada, es treu.</p>
 <h2>Administració</h2>
 <ul>
   <li>Només <strong>HTTPS</strong> a la interfície de gestió, mai HTTP, i mai exposada a la WAN.</li>
@@ -7,7 +7,7 @@
   <li>Comptes nominals per administrador. Compartir l'usuari admin per defecte fa impossible saber després qui va canviar què.</li>
   <li>MFA a tots els comptes d'administració, sense excepció.</li>
 </ul>
-<p>Així es veu a la CLI. Primer, quins serveis de gestió escolten a cada interfície. A la interfície WAN no n'hi deixo cap:</p>
+<p>Així es veu a la CLI. Primer, quins serveis de gestió escolten a cada interfície. A la interfície WAN no n'hi ha de quedar cap:</p>
 <pre><code>config system interface
   edit "wan1"
     unset allowaccess
@@ -33,7 +33,7 @@ end</code></pre>
 end</code></pre>
 <p>Per defecte <code>trusthost1</code> val <code>0.0.0.0 0.0.0.0</code>, és a dir, qualsevol IPv4. Se'n poden posar fins a deu i FortiOS aplica la primera que coincideixi, així que les adreces més concretes van a dalt. El segon factor també admet <code>fortitoken-cloud</code>, <code>email</code> i <code>sms</code>. Canvia <code>accprofile</code> per un perfil amb menys permisos si la persona no necessita ser super_admin.</p>
 <h2>Polítiques</h2>
-<p>El més comú que trobo en una auditoria no és una fallada tècnica sofisticada: és una política <code>ALL a ALL</code> que va quedar allà «temporalment» fa mesos. Reviso sempre:</p>
+<p>El més comú en una auditoria no és una fallada tècnica sofisticada: és una política <code>ALL a ALL</code> que va quedar allà «temporalment» fa mesos. Convé revisar sempre:</p>
 <ul>
   <li>Que no existeixi cap regla tan àmplia sense data de caducitat.</li>
   <li>Que totes les polítiques tinguin el <strong>logging activat</strong>. Sense logs, la resta de l'stack (SIEM, XDR) no té res per correlacionar.</li>
@@ -46,7 +46,7 @@ end</code></pre>
   next
 end</code></pre>
 <h2>La inspecció SSL, que quasi sempre s'ajorna</h2>
-<p>És el punt que més es retarda perquè «pot trencar alguna cosa», i sense ell el tallafocs és efectivament cec a quasi tot el trànsit modern, que va xifrat. El que faig perquè no trenqui res en activar-la:</p>
+<p>És el punt que més es retarda perquè «pot trencar alguna cosa», i sense ell el tallafocs és efectivament cec a quasi tot el trànsit modern, que va xifrat. Perquè no trenqui res en activar-la:</p>
 <ul>
   <li>Començar en mode d'inspecció de certificat si la inspecció completa no és viable de seguida: veure almenys l'SNI i el certificat ja aporta alguna cosa.</li>
   <li>Desplegar el certificat de la CA del FortiGate per GPO als equips del domini, per no generar avisos de certificat no fiable a cada sessió.</li>
@@ -59,8 +59,8 @@ end</code></pre>
   next
 end</code></pre>
 <p>Quan passi a inspecció completa, les excepcions viuen dins del perfil, a <code>config ssl-exempt</code>, i poden ser per categoria de FortiGuard, per adreça o per <em>wildcard FQDN</em>. Per defecte el perfil re-signa amb la CA <code>Fortinet_CA_SSL</code>, que és la que cal distribuir per GPO.</p>
-<h2>La regla que més aplico</h2>
-<p>Si una política, una excepció o un compte d'administració no té una raó documentada de per què existeix, no hauria d'existir. La majoria de les exposicions que trobo en auditories no són fallades tècniques complexes: són configuracions «temporals» que ningú va tornar a mirar.</p>
+<h2>La regla més útil</h2>
+<p>Si una política, una excepció o un compte d'administració no té una raó documentada de per què existeix, no hauria d'existir. La majoria de les exposicions que apareixen en auditories no són fallades tècniques complexes: són configuracions «temporals» que ningú va tornar a mirar.</p>
 <h2>Preguntes freqüents</h2>
 <h3>Cal reanomenar el compte admin per defecte?</h3>
 <p>Fortinet ho recomana a la seva guia de hardening perquè dificulta l'accés a un atacant. Es fa creant abans un altre administrador amb perfil super_admin, entrant-hi i editant després el nom del compte admin original.</p>

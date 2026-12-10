@@ -1,6 +1,6 @@
 <p><strong>Respuesta corta:</strong> sí, se puede comprobar sin revelarla. Se calcula el SHA-1 de la contraseña en local, se envían a Have I Been Pwned solo los cinco primeros caracteres del hash y la comparación final se hace en el navegador. El servidor nunca ve ni tu contraseña ni el hash completo. Esa técnica se llama k-anonimato.</p>
-<p>Cuando construí <strong>Password Sentinel</strong>, una extensión de navegador que avisa si una contraseña aparece en filtraciones conocidas, el problema no era técnico sino de confianza. Para saber si tu contraseña está en una brecha hay que compararla contra un corpus de cientos de millones. Y ese corpus no cabe en una extensión.</p>
-<p>La solución obvia es preguntarle a un servidor. La solución obvia es también terrible: implicaría que mi extensión envía tus contraseñas a un tercero. Nadie debería instalar eso, y yo no quería escribirlo.</p>
+<p>En una extensión de navegador que avise si una contraseña aparece en filtraciones conocidas, el problema no es técnico sino de confianza. Para saber si tu contraseña está en una brecha hay que compararla contra un corpus de cientos de millones. Y ese corpus no cabe en una extensión.</p>
+<p>La solución obvia es preguntarle a un servidor. La solución obvia es también terrible: implicaría que la extensión envía tus contraseñas a un tercero. Nadie debería instalar eso.</p>
 
 <h2>El truco: preguntar sin decir qué preguntas</h2>
 <p>Have I Been Pwned resuelve esto con una técnica llamada <strong>k-anonimato</strong>. La idea es que en vez de preguntar por tu contraseña, preguntas por un grupo lo bastante grande de candidatas como para que la tuya se pierda dentro.</p>
@@ -25,10 +25,10 @@ Se compara:  en el navegador, contra la lista recibida</code></pre>
 <p><strong>TLS sigue haciendo falta.</strong> El k-anonimato protege frente al servidor. No protege frente a alguien que observe la red y vea el prefijo. Son dos capas distintas y las dos son necesarias.</p>
 <p><strong>Cero apariciones no significa contraseña buena.</strong> Este es el malentendido más común. Que una contraseña no esté en el corpus solo quiere decir que aún no se ha filtrado. <code>Barcelona2026!</code> probablemente dé cero resultados, y sigue siendo una contraseña pésima: entra en cualquier ataque de diccionario con reglas. La comprobación de filtraciones descarta lo que ya se sabe roto; no certifica lo que queda.</p>
 
-<h2>Lo que me llevé de escribirlo</h2>
-<p>El k-anonimato me interesa menos por la criptografía que por el planteamiento. La pregunta de partida no fue <em>cómo cifro esto</em>, sino <strong>qué es lo mínimo que necesita saber la otra parte para responderme</strong>. Casi siempre es mucho menos de lo que se acaba enviando por costumbre.</p>
-<p>Es el mismo razonamiento que aplico a la analítica de esta web: no guardo direcciones IP porque para contar visitantes no me hacen falta. Guardo un hash con sal y con eso basta. Recoger datos que no necesitas no es neutral: es asumir un riesgo a cambio de nada.</p>
-<p><strong>Relacionado:</strong> el mismo principio de minimizar lo que se confía en manos ajenas aparece en <a href="/blog/post/revocar-un-token-sin-derribar-la-sesion-entera/">BinCat</a>, para revocar un token sin derribar toda la sesión.</p>
+<h2>Lo que enseña este planteamiento</h2>
+<p>El k-anonimato interesa menos por la criptografía que por el planteamiento. La pregunta de partida no es <em>cómo cifro esto</em>, sino <strong>qué es lo mínimo que necesita saber la otra parte para responder</strong>. Casi siempre es mucho menos de lo que se acaba enviando por costumbre.</p>
+<p>Recoger datos que no necesitas no es neutral: es asumir un riesgo a cambio de nada.</p>
+<p><strong>Relacionado:</strong> el mismo principio de minimizar lo que se confía en manos ajenas aparece en <a href="/blog/post/revocar-un-token-sin-derribar-la-sesion-entera/">revocar un token sin derribar la sesión entera</a>.</p>
 
 <h2>Preguntas frecuentes</h2>
 <h3>¿Es seguro comprobar mi contraseña en Have I Been Pwned?</h3>

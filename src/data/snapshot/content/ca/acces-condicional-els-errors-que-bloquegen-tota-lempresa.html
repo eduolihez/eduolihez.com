@@ -1,5 +1,5 @@
 <p>L'accés condicional és l'eina més potent d'Entra ID i també la que més fàcilment deixa tothom fora, inclòs qui la configura. Les polítiques que activaria primer són a <a href="/ca/blog/post/acces-condicional-microsoft-365-politiques-base/">aquest post</a>. Aquí van els errors.</p>
-<h2>Els que més veig</h2>
+<h2>Els més freqüents</h2>
 <ol>
 <li><strong>No excloure els comptes d'emergència.</strong> Si la política falla, no hi ha manera d'entrar a arreglar-la. Microsoft recomana un grup de seguretat propi per a ells i excloure'l de tota política que bloquegi o restringeixi l'inici de sessió. Les plantilles de polítiques només exclouen qui crea la política, així que afegeix-hi tu el grup. Més sobre com muntar-los a <a href="/ca/blog/post/comptes-break-glass-a-entra-id-com-crear-los-i-vigilar-los/">comptes break-glass</a>.</li>
 <li><strong>Activar directament a "Activat"</strong> sense passar per <strong>només informe</strong>. En aquest mode la política s'avalua a cada inici de sessió, però no s'aplica.</li>
@@ -8,7 +8,7 @@
 <li><strong>Exigir equip conforme</strong> abans que els equips estiguin inscrits. Si cap no està inscrit, cap no compleix.</li>
 <li><strong>Oblidar els comptes de servei</strong> que no poden fer MFA. Un compte de servei que inicia sessió com a usuari sí que cau a les polítiques d'usuaris. Si l'uses en scripts, valora substituir-lo per una identitat administrada.</li>
 </ol>
-<h2>Com ho faig</h2>
+<h2>Com fer-ho</h2>
 <ul>
 <li>Mode només informe una o dues setmanes.</li>
 <li>Revisar l'impacte als registres d'inici de sessió.</li>

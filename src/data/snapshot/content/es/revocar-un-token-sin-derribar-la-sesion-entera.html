@@ -1,4 +1,4 @@
-<p>Una petición que he visto repetirse: revocar el acceso de un token concreto sin forzar a todo el mundo a volver a autenticarse. Muchas implementaciones caseras de tokens no dejan margen para eso: o el JWT es válido hasta que caduca por su cuenta, o hay que invalidar la sesión entera. BinCat nació de resolver justo eso: emitir, validar y revocar tokens de forma individual, con registro de cada operación.</p>
+<p>Una petición frecuente: revocar el acceso de un token concreto sin forzar a todo el mundo a volver a autenticarse. Muchas implementaciones caseras de tokens no dejan margen para eso: o el JWT es válido hasta que caduca por su cuenta, o hay que invalidar la sesión entera. Resolver justo eso exige emitir, validar y revocar tokens de forma individual, con registro de cada operación.</p>
 <p><strong>Respuesta corta:</strong> un JWT firmado no se puede "des-emitir", porque quien lo valida solo comprueba la firma y la caducidad. Para revocar uno solo hay que añadir estado en el servidor (una lista de <code>jti</code> revocados o una versión de token por usuario) y consultarlo en cada validación, o bien usar tokens de vida corta con refresh tokens que sí se puedan revocar.</p>
 <h2>Por qué un token no se puede "des-emitir"</h2>
 <p>Un JWT es autosuficiente: lleva dentro sus claims y una firma. El RFC 7519 define <code>exp</code> como el momento a partir del cual el token no debe aceptarse, y esa es toda la caducidad que el formato conoce. Nada en el token dice "revocado", y quien lo valida no necesita preguntar a nadie: si la firma es correcta y <code>exp</code> no ha pasado, lo da por bueno.</p>
@@ -41,7 +41,7 @@ payload = {
 }</code></pre>
 <h3>4. Revocación por usuario o por dispositivo</h3>
 <p>Registras una sesión por dispositivo y ligas a ella los tokens. Cerrar la sesión del móvil perdido no afecta al portátil. Es la combinación natural de los patrones anteriores: un <code>jti</code> o un refresh por dispositivo y una versión por usuario para el botón de "cerrar todas las sesiones".</p>
-<h2>Qué trae el paquete</h2>
+<h2>Qué incluye una solución así</h2>
 <ul>
   <li>Un SDK de Python que se integra directamente en una aplicación existente.</li>
   <li>Un panel de una sola página, tema oscuro, con recuento de tokens totales, activos, revocados y expirados, y una consola de logs que traza la actividad según ocurre.</li>
@@ -49,13 +49,12 @@ payload = {
   <li>Registro en SQLite de cada emisión, validación y revocación, para poder responder después quién tenía acceso y cuándo dejó de tenerlo.</li>
 </ul>
 <h2>La clave de cifrado no se toca a mano</h2>
-<p>Si BinCat no encuentra una clave en <code>.env</code> al arrancar, genera una criptográficamente segura por su cuenta. Es la misma lógica que aplico en <a href="/blog/post/comprobar-si-una-contrasena-esta-filtrada-sin-enviarsela-a-nadie/">Password Sentinel</a>: cuanto menos dependa la seguridad de que alguien recuerde configurar algo bien, menos formas hay de que se quede mal configurado. Si una clave se filtra, el procedimiento es simple: borrar <code>.env</code>, dejar que se genere una nueva, y reemitir los tokens que estaban cifrados con la anterior. No hay rotación mágica que salve ese paso: hay que reemitir.</p>
-<p>Los tests corren contra una base de datos SQLite aislada, así que nunca tocan la de desarrollo ni arrastran estado entre ejecuciones.</p>
+<p>Si el sistema no encuentra una clave en <code>.env</code> al arrancar, genera una criptográficamente segura por su cuenta. Es una lógica sensata: cuanto menos dependa la seguridad de que alguien recuerde configurar algo bien, menos formas hay de que se quede mal configurado. Si una clave se filtra, el procedimiento es simple: borrar <code>.env</code>, dejar que se genere una nueva, y reemitir los tokens que estaban cifrados con la anterior. No hay rotación mágica que salve ese paso: hay que reemitir.</p>
 <h2>Preguntas frecuentes</h2>
 <h3>¿Se puede revocar un JWT sin guardar nada en el servidor?</h3>
 <p>No con el formato por sí solo. Sin estado en el servidor, lo único que corta un token es su caducidad. Por eso la solución es una lista de revocados, una versión por usuario o tokens muy cortos.</p>
 <h3>¿Qué duración debería tener un access token?</h3>
-<p>No hay una cifra oficial. OWASP indica que una expiración corta reduce la reutilización de un token robado. Cuanto más corta, menos dura la ventana, a cambio de más renovaciones. Diez minutos, como en el ejemplo, es una elección mía de ejemplo, no una norma.</p>
+<p>No hay una cifra oficial. OWASP indica que una expiración corta reduce la reutilización de un token robado. Cuanto más corta, menos dura la ventana, a cambio de más renovaciones. Diez minutos, como en el ejemplo, es una elección de ejemplo, no una norma.</p>
 <h3>¿Qué diferencia hay entre revocar y dejar caducar?</h3>
 <p>Dejar caducar es esperar a que <code>exp</code> pase, y hasta entonces el token vale. Revocar es invalidarlo antes de tiempo, y por eso exige consultar un estado.</p>
 <h3>¿Hay que guardar el token entero en la lista de revocados?</h3>

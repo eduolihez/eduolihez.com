@@ -1,7 +1,7 @@
 <p>Els registres natius de Windows es queden curts en el moment que investigues alguna cosa seriosa. Sysmon, de Sysinternals, afegeix el que falta: quin procés va llançar què, amb quina línia d'ordres i on es va connectar. Això sí, no analitza res per tu ni s'amaga d'un atacant: només escriu esdeveniments al registre de Windows. La feina d'interpretar-los és teva, i per això convé que siguin pocs i bons.</p>
-<h2>Els esdeveniments que més faig servir</h2>
+<h2>Els esdeveniments més útils</h2>
 <table>
-<thead><tr><th>ID</th><th>Què registra</th><th>Per a què em serveix</th></tr></thead>
+<thead><tr><th>ID</th><th>Què registra</th><th>Per a què serveix</th></tr></thead>
 <tbody>
 <tr><td>1</td><td>Creació de procés (amb hash i línia d'ordres)</td><td>Veure la cadena pare → fill</td></tr>
 <tr><td>3</td><td>Connexió de xarxa</td><td>Saber a quina IP va parlar un procés estrany</td></tr>
@@ -9,7 +9,7 @@
 <tr><td>22</td><td>Consulta DNS</td><td>Dominis que resol un procés</td></tr>
 </tbody>
 </table>
-<p>Complementen els <a href="/ca/blog/post/esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688/">esdeveniments de Windows que miro primer</a>. Els esdeveniments de Sysmon es desen a <code>Applications and Services Logs/Microsoft/Windows/Sysmon/Operational</code>. Tingues en compte que la connexió de xarxa (esdeveniment 3) ve desactivada per defecte, així que l'hauràs d'activar a la teva configuració. És el que genera més volum, per això convé filtrar-lo des del principi. Si hagués de començar amb un de sol, seria l'1: sense ell no hi ha cadena de processos i la resta d'esdeveniments perden context.</p>
+<p>Complementen els <a href="/ca/blog/post/esdeveniments-de-windows-per-al-triatge-soc-4624-4625-4688/">esdeveniments de Windows que es miren primer</a>. Els esdeveniments de Sysmon es desen a <code>Applications and Services Logs/Microsoft/Windows/Sysmon/Operational</code>. Tingues en compte que la connexió de xarxa (esdeveniment 3) ve desactivada per defecte, així que l'hauràs d'activar a la teva configuració. És el que genera més volum, per això convé filtrar-lo des del principi. Per començar amb un de sol, el recomanable és l'1: sense ell no hi ha cadena de processos i la resta d'esdeveniments perden context.</p>
 <h2>Per on començar</h2>
 <ol>
 <li>No escriguis la configuració des de zero. Parteix d'una plantilla pública coneguda i mantinguda per la comunitat. Llegeix-la sencera abans de desplegar-la: és la manera més ràpida d'aprendre què filtra cada regla.</li>

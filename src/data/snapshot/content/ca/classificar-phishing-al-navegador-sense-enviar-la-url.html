@@ -8,7 +8,7 @@
   <li><strong>Nombre de subdominis.</strong> <code>banco.seguro.login.ejemplo.tk</code> té una forma característica.</li>
   <li><strong>Entropia dels caràcters</strong>, que delata dominis generats per algorisme.</li>
   <li><strong>Presència de punycode</strong>, la via clàssica de l'atac homògraf.</li>
-  <li><strong>Marca coneguda al subdomini però no al domini registrable.</strong> Aquest és el senyal més fort que he trobat, i també el més fàcil d'explicar: <code>paypal.com.verificacion-cuenta.xyz</code> no és PayPal.</li>
+  <li><strong>Marca coneguda al subdomini però no al domini registrable.</strong> És un senyal fort i fàcil d'explicar: <code>paypal.com.verificacion-cuenta.xyz</code> no és PayPal.</li>
   <li><strong>Proporció de dígits i guions</strong>, i el TLD.</li>
 </ul>
 <p>Res d'això és concloent per separat. Junts, i amb prou exemples, se separen raonablement bé.</p>
@@ -21,15 +21,15 @@
   <li><strong>El pressupost de latència és minúscul.</strong> Això s'ha de resoldre abans que la pàgina pinti. Parlem d'un grapat de mil·lisegons, no de centenars.</li>
   <li><strong>No pot dependre de la xarxa.</strong> Si necessités connexió per decidir, hauríem tornat al punt de partida.</li>
 </ul>
-<p>La integració va en <strong>Rust</strong>, que és el llenguatge del nucli sobre el qual treballo, i encaixa bé: sense recol·lector d'escombraries, sense pauses imprevisibles en una ruta que s'executa a cada navegació.</p>
+<p>La integració va en <strong>Rust</strong> i encaixa bé: sense recol·lector d'escombraries, sense pauses imprevisibles en una ruta que s'executa a cada navegació.</p>
 
 <h2>El llindar és la decisió difícil</h2>
-<p>La part que més temps m'està portant no és el model, és on posar el tall. I és perquè els dos errors no costen el mateix:</p>
+<p>La part més delicada no és el model, és on posar el tall. I és perquè els dos errors no costen el mateix:</p>
 <ul>
   <li>Un <strong>fals negatiu</strong> deixa passar una pàgina de phishing. Dolent, però és l'estat actual sense cap protecció.</li>
   <li>Un <strong>fals positiu</strong> marca el banc real de l'usuari com a fraudulent. Això és pitjor del que sembla: ensenya la gent a ignorar l'avís. I un avís que s'ignora no protegeix de res, només dona sensació que sí.</li>
 </ul>
-<p>Per això el llindar està deliberadament conservador i el senyal es planteja com a advertència, no com a bloqueig. Prefereixo cobrir menys i que l'avís conservi el seu significat.</p>
+<p>Per això el llindar està deliberadament conservador i el senyal es planteja com a advertència, no com a bloqueig. És preferible cobrir menys i que l'avís conservi el seu significat.</p>
 
 <h2>Estat</h2>
 <p>Està en desenvolupament primerenc i ho dic sense adorns: hi ha un pipeline d'extracció de característiques, un model que es comporta de manera raonable en validació i una integració que encara no consideraria llesta. El que té d'interessant el projecte, de moment, és la restricció de partida: <strong>si la URL no surt de l'equip, hi ha una categoria sencera de fuites que simplement no pot passar</strong>. Dissenyar amb aquesta limitació des del principi obliga a decisions força més honestes que afegir privadesa al final.</p>

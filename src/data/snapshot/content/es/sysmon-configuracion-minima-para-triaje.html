@@ -1,7 +1,7 @@
 <p>Los registros nativos de Windows se quedan cortos en cuanto investigas algo serio. Sysmon, de Sysinternals, añade lo que falta: qué proceso lanzó qué, con qué línea de comandos y a dónde se conectó. Eso sí, no analiza nada por ti ni se esconde de un atacante: solo escribe eventos en el registro de Windows. El trabajo de interpretarlos es tuyo, y por eso conviene que sean pocos y buenos.</p>
-<h2>Los eventos que más uso</h2>
+<h2>Los eventos más útiles</h2>
 <table>
-<thead><tr><th>ID</th><th>Qué registra</th><th>Para qué me sirve</th></tr></thead>
+<thead><tr><th>ID</th><th>Qué registra</th><th>Para qué sirve</th></tr></thead>
 <tbody>
 <tr><td>1</td><td>Creación de proceso (con hash y línea de comandos)</td><td>Ver la cadena padre → hijo</td></tr>
 <tr><td>3</td><td>Conexión de red</td><td>Saber a qué IP habló un proceso raro</td></tr>
@@ -9,7 +9,7 @@
 <tr><td>22</td><td>Consulta DNS</td><td>Dominios que resuelve un proceso</td></tr>
 </tbody>
 </table>
-<p>Complementan a los <a href="/blog/post/eventos-de-windows-para-triaje-soc-4624-4625-4688/">eventos de Windows que miro primero</a>. Los eventos de Sysmon se guardan en <code>Applications and Services Logs/Microsoft/Windows/Sysmon/Operational</code>. Ten en cuenta que la conexión de red (evento 3) viene desactivada por defecto, así que tendrás que activarla en tu configuración. Es el que más volumen genera, por eso conviene filtrarlo desde el principio. Si tuviera que empezar con uno solo, sería el 1: sin él no hay cadena de procesos y el resto de eventos pierden contexto.</p>
+<p>Complementan a los <a href="/blog/post/eventos-de-windows-para-triaje-soc-4624-4625-4688/">eventos de Windows que se miran primero</a>. Los eventos de Sysmon se guardan en <code>Applications and Services Logs/Microsoft/Windows/Sysmon/Operational</code>. Ten en cuenta que la conexión de red (evento 3) viene desactivada por defecto, así que tendrás que activarla en tu configuración. Es el que más volumen genera, por eso conviene filtrarlo desde el principio. Para empezar con uno solo, lo recomendable es el 1: sin él no hay cadena de procesos y el resto de eventos pierden contexto.</p>
 <h2>Por dónde empezar</h2>
 <ol>
 <li>No escribas la configuración desde cero. Parte de una plantilla pública conocida y mantenida por la comunidad. Léela entera antes de desplegarla: es la forma más rápida de aprender qué filtra cada regla.</li>

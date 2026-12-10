@@ -17,7 +17,7 @@
 <p>Before buying anything, try a real case: take a runbook you already do by hand, measure how long it takes and how many times a month you repeat it. If the saving is small, you don't need a platform. If it is big and several people do it, you have an argument to ask for one.</p>
 <h2>What to automate first</h2>
 <p>What is <strong>frequent, repetitive and reversible</strong>: enriching, tagging, opening tickets. Anything that cuts service (isolating machines, blocking accounts) is better with a human approving it, at least at the start.</p>
-<p>To decide, I would follow these steps:</p>
+<p>To decide, it's best to follow these steps:</p>
 <ol>
 <li>Write the runbook by hand, step by step, as a new colleague would do it.</li>
 <li>Mark the steps that are always the same and need no judgment.</li>
@@ -25,7 +25,7 @@
 <li>Let the result be saved in the ticket so there is a trail.</li>
 <li>Add the actions that change things later, always with an approval step.</li>
 </ol>
-<p>An example with a suspicious email: extracting the URLs and headers, checking their reputation and attaching the result to the ticket can be automated at low risk. The manual steps in <a href="/en/blog/post/how-to-analyze-a-suspicious-email-step-by-step-headers-and-links/">analyzing a suspicious email</a> work as a guide. Deleting the message from every mailbox already changes things: there I would ask for human confirmation. A compromised account works the same way: the sign-in query can be automated, but the block and the reset are decided by a person (<a href="/en/blog/post/compromised-microsoft-365-account-response-playbook/">the response playbook</a> covers them).</p>
+<p>An example with a suspicious email: extracting the URLs and headers, checking their reputation and attaching the result to the ticket can be automated at low risk. The manual steps in <a href="/en/blog/post/how-to-analyze-a-suspicious-email-step-by-step-headers-and-links/">analyzing a suspicious email</a> work as a guide. Deleting the message from every mailbox already changes things: there it's best to ask for human confirmation. A compromised account works the same way: the sign-in query can be automated, but the block and the reset are decided by a person (<a href="/en/blog/post/compromised-microsoft-365-account-response-playbook/">the response playbook</a> covers them).</p>
 <h2>Warning sign</h2>
 <p>If nobody knows what the playbook or the script does, it isn't automated: it's hidden.</p>
 <p>Some concrete signs that it is time to review:</p>

@@ -1,4 +1,4 @@
-<p>The first thing you learn in a SOC is that the queue never empties. There are always more alerts than hours, and the job isn't to look at all of them but to <strong>get the order right</strong>. This is how I approach it.</p>
+<p>The first thing you learn in a SOC is that the queue never empties. There are always more alerts than hours, and the job isn't to look at all of them but to <strong>get the order right</strong>. This is one possible approach.</p>
 
 <h2>Severity is not priority</h2>
 <p>Every alert arrives with a severity set by the vendor. It's a useful starting point and a bad sole criterion, because that label is calculated in a vacuum: it describes how serious that event <em>would be</em> in the abstract, knowing nothing about your organization.</p>
@@ -12,7 +12,7 @@
 <p>That last point is where an XDR platform separates from a classic SIEM. Working with <strong>Trend Micro Vision One</strong>, what changed my triage the most wasn't detecting more things, but having events arrive already <strong>correlated</strong>. Seeing the whole chain (email, execution, outbound connection) avoids the mistake of closing three alerts separately as not very relevant when together they tell a different story.</p>
 
 <h2>The three questions</h2>
-<p>When I open an alert I always go in the same order, and in this specific order:</p>
+<p>When opening an alert, it's best to always go in the same order, and in this specific order:</p>
 <ol>
   <li><strong>Is it real?</strong> Telling a detection from an incident. Most of the volume dies here, and that's as it should be.</li>
   <li><strong>Is it relevant?</strong> It can be perfectly real and not matter. A scan blocked at the perimeter is real and is not an incident.</li>
@@ -21,7 +21,7 @@
 <p>The order matters because the expensive mistake is skipping the third question to keep investigating the first. Technical curiosity pulls hard, and containing is boring compared to reconstructing. Contain first.</p>
 
 <h2>Enrich before escalating</h2>
-<p>An alert escalated without context just hands the work to the next tier and saves nothing. Before moving something up, I try to have these answered:</p>
+<p>An alert escalated without context just hands the work to the next tier and saves nothing. Before moving something up, it's best to have these answered:</p>
 <ul>
   <li>What that host or user normally does, so there's something to compare against.</li>
   <li>Whether the indicator appears in intelligence sources and since when.</li>

@@ -1,4 +1,4 @@
-<p>Microsoft publicó el martes 10 de noviembre su ronda mensual de parches. Es enorme, así que no voy a repasarla entera. Este es el orden en que yo la aplicaría en una pyme con Windows, Office y algún servidor en la oficina.</p>
+<p>Microsoft publicó el martes 10 de noviembre su ronda mensual de parches. Es enorme, así que no voy a repasarla entera. Este es el orden recomendado para aplicarla en una pyme con Windows, Office y algún servidor en la oficina.</p>
 <h2>Resumen</h2>
 <ul>
 <li><strong>Vulnerabilidades corregidas:</strong> depende de a quién preguntes. Tenable cuenta 1.093. Otros análisis dan entre 1.090 y 1.235, según incluyan o no las CVE de terceros que Microsoft republica.</li>
@@ -10,7 +10,7 @@
 <h2>Prioridad 1: ya explotadas</h2>
 <p><strong>CVE-2026-124194, Outlook.</strong> Microsoft la clasifica como suplantación (spoofing), con un CVSS de 6.5. Según Tenable, el ataque necesita un archivo de Office malicioso y puede hacer que el equipo entregue información de autenticación, como hashes NTLM, a una ubicación de red del atacante. Con ese hash se puede intentar sacar la contraseña o reutilizarlo contra otros servicios.</p>
 <p>CISA la añadió al catálogo KEV el mismo 10 de noviembre, con plazo hasta el 24 para las agencias federales. Un CVSS medio con explotación confirmada va por delante de un 9.8 que nadie está usando (<a href="/blog/post/priorizar-cves-sin-fiarse-solo-del-cvss/">por qué</a>).</p>
-<p>Qué haría esta semana:</p>
+<p>Qué conviene hacer esta semana:</p>
 <ol>
 <li>Desplegar la actualización de Office, empezando por dirección y administración, que son quienes más adjuntos abren de fuera.</li>
 <li>Comprobar que el firewall perimetral bloquea el SMB saliente (puerto 445) hacia Internet. Es la vía típica para que un equipo entregue un hash NTLM a un servidor externo.</li>
@@ -27,5 +27,5 @@
 <h2>Prioridad 3: el resto</h2>
 <p>Todo lo demás, en el ciclo habitual (<a href="/blog/post/gestion-de-parches-en-una-pyme-un-proceso-mensual/">así lo organizo</a>): un anillo de prueba con pocos equipos, unos días de margen y después el resto. Si dudas entre dos CVE parecidas, el EPSS ayuda a desempatar (<a href="/blog/post/epss-explicado-probabilidad-de-explotacion-de-una-cve/">cómo leerlo</a>).</p>
 <h2>Problemas conocidos</h2>
-<p>Cuando escribo esto no he visto una lista cerrada de problemas conocidos. OPSWAT avisa del riesgo de regresiones por los cambios en DNS y MSMQ: si tienes servidores con esos roles, pruébalos antes. Y antes de desplegar en masa, revisa Windows release health, el panel donde Microsoft publica los fallos confirmados de cada actualización.</p>
+<p>A la fecha de publicación no figura una lista cerrada de problemas conocidos. OPSWAT avisa del riesgo de regresiones por los cambios en DNS y MSMQ: si tienes servidores con esos roles, pruébalos antes. Y antes de desplegar en masa, revisa Windows release health, el panel donde Microsoft publica los fallos confirmados de cada actualización.</p>
 <p>Fuentes: <a href="https://msrc.microsoft.com/update-guide/en-US/vulnerability/CVE-2026-124194">guía de actualizaciones de seguridad de Microsoft</a>, <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">catálogo KEV de CISA</a>, <a href="https://www.tenable.com/blog/microsoft-november-2026-patch-tuesday-addresses-1093-cves-cve-2026-124194">Tenable</a>, <a href="https://blog.qualys.com/vulnerabilities-threat-research/2026/11/10/microsoft-patch-tuesday-november-2026-security-update-review">Qualys</a> y <a href="https://www.opswat.com/blog/microsoft-s-november-2026-patch-tuesday-one-flaw-in-1-095-scored-6-5-and-it-s-under-attack">OPSWAT</a>.</p>

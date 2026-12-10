@@ -23,13 +23,13 @@ DeviceProcessEvents
 | where ProcessCommandLine has_any ("-enc", "-EncodedCommand")
 | summarize Ejecuciones = count(), Equipos = dcount(DeviceName) by InitiatingProcessFileName, AccountName</code></pre>
 <p>Para las hipótesis que no tienen consulta aquí, el enfoque es parecido. En las reglas de buzón, busca la creación de reglas de bandeja de entrada y fíjate en las que reenvían a direcciones externas o mueven mensajes a carpetas poco habituales. Con las herramientas de acceso remoto, parte de una lista corta de las que sí están aprobadas y busca cualquier otra en el inventario de software y en los procesos. Y en los inicios de sesión imposibles, descarta primero las VPN y los proxies corporativos, que son la causa más habitual de falsos positivos.</p>
-<h2>Cómo trabajo cada una</h2>
+<h2>Cómo trabajar cada una</h2>
 <ul>
-<li>Escribo la hipótesis en una frase.</li>
-<li>Lanzo la consulta sobre 7 o 30 días.</li>
-<li>Reviso lo que sale y separo lo legítimo con su motivo.</li>
-<li>Si encuentro algo útil, lo convierto en regla de detección.</li>
-<li>Si no encuentro nada, también lo apunto: es cobertura comprobada.</li>
+<li>Escribir la hipótesis en una frase.</li>
+<li>Lanzar la consulta sobre 7 o 30 días.</li>
+<li>Revisar lo que sale y separar lo legítimo con su motivo.</li>
+<li>Si aparece algo útil, convertirlo en regla de detección.</li>
+<li>Si no aparece nada, también anotarlo: es cobertura comprobada.</li>
 </ul>
 <p>Lo de apuntar el motivo importa más de lo que parece. Si descartas un resultado porque es el script de inventario de TI, escríbelo junto a la consulta. La próxima vez no tendrás que volver a investigarlo, y quien herede la caza entenderá por qué hay una exclusión.</p>
 <h2>Errores frecuentes</h2>

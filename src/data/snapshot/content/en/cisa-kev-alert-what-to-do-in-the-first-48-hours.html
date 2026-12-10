@@ -1,4 +1,4 @@
-<p>CISA's KEV (Known Exploited Vulnerabilities) catalog lists vulnerabilities that are already being exploited. If one affects something of yours, it isn't just another patch. I monitor it automatically: <a href="/en/blog/post/monitoring-the-cisa-kev-catalog-without-keeping-a-server-running/">here is how I set it up without a server</a>. When an alert fires, what helps is a clear order of work, so this is what I would do in the first 48 hours.</p>
+<p>CISA's KEV (Known Exploited Vulnerabilities) catalog lists vulnerabilities that are already being exploited. If one affects something of yours, it isn't just another patch. It can be monitored automatically: <a href="/en/blog/post/monitoring-the-cisa-kev-catalog-without-keeping-a-server-running/">here is how to set it up without a server</a>. When an alert fires, what helps is a clear order of work, so this is what is recommended in the first 48 hours.</p>
 <p>Each entry in the <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">KEV catalog</a> carries the date it was added, a due date, the required action and a field saying whether it is known to be used in ransomware campaigns. The catalog can be downloaded as CSV and JSON. The due date is aimed at US federal agencies, but for you it works as a reference for urgency.</p>
 <h2>Hours 0-4: does it affect me?</h2>
 <ul>
@@ -31,6 +31,6 @@
 </ul>
 <h2>Why not wait for the monthly cycle</h2>
 <p>Because with these, the attacker already has the exploit. How it fits with the rest of your priorities: <a href="/en/blog/post/prioritizing-cves-without-relying-on-cvss-alone/">prioritizing CVEs</a>.</p>
-<p>A monthly cycle is designed for the normal volume of patches, not for something that is already being exploited. My rule is simple: if it is in KEV and I have it, it leaves the normal cycle and goes onto a short list with an owner and a date.</p>
+<p>A monthly cycle is designed for the normal volume of patches, not for something that is already being exploited. A simple rule: if it is in KEV and you have it, it leaves the normal cycle and goes onto a short list with an owner and a date.</p>
 <p>A common mistake is to treat the alert as solved once the patch is installed, without checking that the system really updated. Verify the installed version after the change, and if the service was exposed during the alert, don't skip the step of reviewing the logs. Patching and checking are two separate tasks.</p>
 <p>Before you close the alert, record the product, the status (patched, mitigated or not affected), who did it and the date. In a few months you will be glad you did.</p>

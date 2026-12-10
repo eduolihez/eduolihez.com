@@ -1,4 +1,4 @@
-<p>A passkey is a credential that lives on your device or on a security key and cannot be typed into a fake website. That is why it resists phishing, and why I no longer recommend stopping at SMS (<a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">phishing-resistant MFA</a>). Before you start, it helps to tell two types apart. <strong>Device-bound</strong> passkeys live on one specific device: a FIDO2 security key or Microsoft Authenticator. <strong>Synced</strong> passkeys are stored encrypted with a cloud provider, such as iCloud or Google Password Manager, and can be used from other devices on that account. In Entra ID both are managed under the Passkey (FIDO2) method.</p>
+<p>A passkey is a credential that lives on your device or on a security key and cannot be typed into a fake website. That is why it resists phishing, and why it isn't advisable to stop at SMS (<a href="/en/blog/post/phishing-resistant-mfa-why-sms-is-no-longer-enough/">phishing-resistant MFA</a>). Before you start, it helps to tell two types apart. <strong>Device-bound</strong> passkeys live on one specific device: a FIDO2 security key or Microsoft Authenticator. <strong>Synced</strong> passkeys are stored encrypted with a cloud provider, such as iCloud or Google Password Manager, and can be used from other devices on that account. In Entra ID both are managed under the Passkey (FIDO2) method.</p>
 <h2>A four-step plan</h2>
 <ol>
 <li><strong>Pilot with a small group</strong>: you, IT and two trusted users. Note which devices they use, where they get stuck and how long each registration takes. That list becomes your guide for everyone else.</li>
@@ -13,7 +13,7 @@
 <li>No <strong>recovery plan</strong>: if someone loses their key, how do they get back in without opening a hole? Define who verifies identity and through which channel, and how the person gets temporary access to register a new passkey. If you use a Temporary Access Pass, make it expire quickly.</li>
 <li><strong>Administrator</strong> accounts without a physical backup key.</li>
 <li>Leaving the weak method enabled forever: if you don't retire it, the attacker will ask for that one.</li>
-<li>Registering only one passkey per person. I would always ask for a second method, for example a physical key kept in an IT drawer, because phones break and get lost.</li>
+<li>Registering only one passkey per person. It's best to always require a second method, for example a physical key kept in an IT drawer, because phones break and get lost.</li>
 <li>Not testing with desktop apps and older machines. Some legacy flows don't ask for a passkey and still accept a password: check them in the sign-in logs.</li>
 </ul>
 <h2>What to tell users</h2>

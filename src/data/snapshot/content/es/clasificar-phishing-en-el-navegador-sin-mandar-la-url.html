@@ -8,7 +8,7 @@
   <li><strong>Número de subdominios.</strong> <code>banco.seguro.login.ejemplo.tk</code> tiene una forma característica.</li>
   <li><strong>Entropía de los caracteres</strong>, que delata dominios generados por algoritmo.</li>
   <li><strong>Presencia de punycode</strong>, la vía clásica del ataque homográfico.</li>
-  <li><strong>Marca conocida en el subdominio pero no en el dominio registrable.</strong> Esta es la señal más fuerte que he encontrado, y también la más fácil de explicar: <code>paypal.com.verificacion-cuenta.xyz</code> no es PayPal.</li>
+  <li><strong>Marca conocida en el subdominio pero no en el dominio registrable.</strong> Es una señal fuerte y fácil de explicar: <code>paypal.com.verificacion-cuenta.xyz</code> no es PayPal.</li>
   <li><strong>Proporción de dígitos y guiones</strong>, y el TLD.</li>
 </ul>
 <p>Nada de esto es concluyente por separado. Juntas, y con suficientes ejemplos, se separan razonablemente bien.</p>
@@ -21,15 +21,15 @@
   <li><strong>El presupuesto de latencia es minúsculo.</strong> Esto tiene que resolverse antes de que la página pinte. Hablamos de un puñado de milisegundos, no de cientos.</li>
   <li><strong>No puede depender de la red.</strong> Si necesitara conexión para decidir, habriamos vuelto al punto de partida.</li>
 </ul>
-<p>La integración va en <strong>Rust</strong>, que es el lenguaje del núcleo sobre el que trabajo, y encaja bien: sin recolector de basura, sin pausas impredecibles en una ruta que se ejecuta en cada navegación.</p>
+<p>La integración va en <strong>Rust</strong> y encaja bien: sin recolector de basura, sin pausas impredecibles en una ruta que se ejecuta en cada navegación.</p>
 
 <h2>El umbral es la decisión difícil</h2>
-<p>La parte que más tiempo me está llevando no es el modelo, es dónde poner el corte. Y es porque los dos errores no cuestan lo mismo:</p>
+<p>La parte más delicada no es el modelo, es dónde poner el corte. Y es porque los dos errores no cuestan lo mismo:</p>
 <ul>
   <li>Un <strong>falso negativo</strong> deja pasar una página de phishing. Malo, pero es el estado actual sin ninguna protección.</li>
   <li>Un <strong>falso positivo</strong> marca el banco real del usuario como fraudulento. Eso es peor de lo que parece: entrena a la gente a ignorar el aviso. Y un aviso que se ignora no protege de nada, solo da sensación de que sí.</li>
 </ul>
-<p>Por eso el umbral está deliberadamente conservador y la señal se plantea como advertencia, no como bloqueo. Prefiero cubrir menos y que el aviso conserve su significado.</p>
+<p>Por eso el umbral está deliberadamente conservador y la señal se plantea como advertencia, no como bloqueo. Es preferible cubrir menos y que el aviso conserve su significado.</p>
 
 <h2>Estado</h2>
 <p>Está en desarrollo temprano y lo digo sin adornos: hay un pipeline de extracción de características, un modelo que se comporta de forma razonable en validación y una integración que todavía no consideraria lista. Lo interesante del proyecto, de momento, es la restricción de partida: <strong>si la URL no sale del equipo, hay una categoría entera de fugas que simplemente no puede ocurrir</strong>. Diseñar con esa limitación desde el principio obliga a decisiones bastante más honestas que añadir privacidad al final.</p>

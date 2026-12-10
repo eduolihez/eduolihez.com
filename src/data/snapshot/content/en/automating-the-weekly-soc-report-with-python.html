@@ -1,8 +1,8 @@
 <p>There's one task that shows up in every SOC: the periodic report. How many alerts, of what type, how many closed, what trend. It takes hours, comes out almost identical every time and nobody misses it when it disappears. It's the perfect candidate for automation.</p>
-<p>I built it in Python. The code was the easy part. Everything else was what took the effort.</p>
+<p>In Python, the code is the easy part. Everything else is what takes the effort.</p>
 
 <h2>Separating the three phases</h2>
-<p>The first attempt was a script that queried, calculated and wrote the document all at once. It worked for a week and became impossible to touch. I rebuilt it in three independent parts:</p>
+<p>The usual first attempt is a script that queries, calculates and writes the document all at once. It works for a week and becomes impossible to touch. Better as three independent parts:</p>
 <ul>
   <li><strong>Extract.</strong> Talk to the API and save the raw response, without interpreting anything.</li>
   <li><strong>Normalize.</strong> Turn that response into a structure of my own, a stable one that doesn't change when the API does.</li>
@@ -11,17 +11,17 @@
 <p>The benefit shows up with the first incident. If the report comes out strange, you know which phase to look at without rereading the whole script. And if the vendor changes a field, only the normalize phase gets touched.</p>
 
 <h2>Pagination, which always bites</h2>
-<p>The classic mistake, and I made it: request the data, get a list that looks fine and assume it's complete. Almost no API returns everything at once. There's usually a cap per page and a cursor to continue.</p>
-<p>The worst thing about this bug is that <strong>it breaks nothing</strong>. No exception, no traceback. The report simply says 200 alerts where there were 1,400, and the number looks perfectly plausible. It was wrong for two weeks before anyone noticed.</p>
-<p>Since then, any query that can return more than one item goes through a function that exhausts the cursor, and the result is checked against the total the API itself declares. If they don't match, the script stops.</p>
+<p>The classic mistake: request the data, get a list that looks fine and assume it's complete. Almost no API returns everything at once. There's usually a cap per page and a cursor to continue.</p>
+<p>The worst thing about this bug is that <strong>it breaks nothing</strong>. No exception, no traceback. The report simply says 200 alerts where there were 1,400, and the number looks perfectly plausible.</p>
+<p>Any query that can return more than one item should go through a function that exhausts the cursor, and the result should be checked against the total the API itself declares. If they don't match, the script stops.</p>
 
 <h2>Time zones</h2>
 <p>The API responds in UTC. The report is read in Spanish mainland time. Between the two there's a one- or two-hour difference depending on the time of year, and that shifts the weekly cutoff.</p>
 <p>The symptom is subtle: Sunday night alerts land in the wrong week. Monthly totals add up, weekly ones don't, and it's hard to see why.</p>
-<p>The rule I follow now is simple and I haven't broken it since: <strong>everything is handled in UTC, with timezone-aware dates, until the very last moment</strong>. Conversion to local time happens only when writing the text, never in a calculation.</p>
+<p>The recommended rule is simple: <strong>everything is handled in UTC, with timezone-aware dates, until the very last moment</strong>. Conversion to local time happens only when writing the text, never in a calculation.</p>
 
 <h2>Fail loudly, not silently</h2>
-<p>A scheduled script that fails without warning is worse than not having one, because the absence of a report gets read as a quiet week. What I learned to cover:</p>
+<p>A scheduled script that fails without warning is worse than not having one, because the absence of a report gets read as a quiet week. What is worth covering:</p>
 <ul>
   <li><strong>Retries with growing backoff</strong> on rate limits, instead of hammering the API.</li>
   <li><strong>Idempotency.</strong> Running it twice must produce the same report, not duplicate anything.</li>

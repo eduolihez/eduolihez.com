@@ -1,4 +1,4 @@
-<p>Cuando heredo un dominio de Active Directory que no monté yo, hay una lista rápida que reviso antes que nada, antes de meterme en GPOs complejas. Son los fallos más comunes, los más baratos de arreglar y los que más daño hacen si alguien los explota.</p>
+<p>Al heredar un dominio de Active Directory que no se ha montado uno mismo, conviene revisar antes que nada una lista rápida, antes de meterse en GPOs complejas. Son los fallos más comunes, los más baratos de arreglar y los que más daño hacen si alguien los explota.</p>
 <p><strong>Respuesta corta:</strong> los diez cambios son revisar quién tiene privilegios (Domain Admins, cuentas de servicio, contraseñas que no caducan), cerrar configuraciones heredadas (delegación sin restricciones, política de contraseñas, LAPS, SMBv1) y asegurarte de que puedes ver y recuperar el dominio (auditoría avanzada, grupos anidados, copia de AD probada). Ninguno necesita presupuesto.</p>
 
 <h2>Cuentas y privilegios</h2>
@@ -27,7 +27,7 @@ Set-SmbServerConfiguration -EnableSMB1Protocol $false</code></pre></li>
 
 <h2>Visibilidad y recuperación</h2>
 <ol start="8">
-  <li><strong>Auditoría avanzada sin activar.</strong> Sin registro de cambios de grupo y autenticaciones fallidas, cualquier investigación empieza a ciegas. Se ve con <code>auditpol /get /category:*</code>. Los eventos que más uso: 4728, 4732 y 4756 (alta en grupos), 4625 (inicio de sesión fallido) y 4740 (bloqueo de cuenta).</li>
+  <li><strong>Auditoría avanzada sin activar.</strong> Sin registro de cambios de grupo y autenticaciones fallidas, cualquier investigación empieza a ciegas. Se ve con <code>auditpol /get /category:*</code>. Los eventos clave: 4728, 4732 y 4756 (alta en grupos), 4625 (inicio de sesión fallido) y 4740 (bloqueo de cuenta).</li>
   <li><strong>Grupos anidados sin documentar.</strong> Varios niveles de anidamiento acaban dando accesos que nadie recuerda haber concedido. El <code>-Recursive</code> de arriba los saca a la luz; apunta el resultado la primera vez para poder compararlo después.</li>
   <li><strong>Sin plan de recuperación del propio AD probado de verdad.</strong> Si el dominio cae, todo lo demás cae con él. Como mínimo: copia del estado del sistema de al menos un controlador, la contraseña DSRM guardada donde se pueda encontrar, y una restauración probada en un entorno aislado. Es la pieza que menos se puede permitir fallar en silencio.</li>
 </ol>

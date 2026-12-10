@@ -17,7 +17,7 @@
 <p>Antes de comprar nada, prueba con un caso real: toma un runbook que ya haces a mano, mide cuánto tardas y cuántas veces al mes lo repites. Si el ahorro es pequeño, no necesitas una plataforma. Si es grande y lo hacen varias personas, tienes un argumento para pedirla.</p>
 <h2>Qué automatizar primero</h2>
 <p>Lo que es <strong>frecuente, repetitivo y reversible</strong>: enriquecer, etiquetar, abrir tickets. Lo que corta servicio (aislar equipos, bloquear cuentas) mejor con un humano que aprueba, al menos al principio.</p>
-<p>Para decidir, yo seguiría estos pasos:</p>
+<p>Para decidir, conviene seguir estos pasos:</p>
 <ol>
 <li>Escribe el runbook a mano, paso a paso, como lo haría un compañero nuevo.</li>
 <li>Marca los pasos que son siempre iguales y que no requieren criterio.</li>
@@ -25,7 +25,7 @@
 <li>Deja que el resultado se guarde en el ticket para que quede rastro.</li>
 <li>Añade las acciones que cambian cosas más tarde, siempre con un paso de aprobación.</li>
 </ol>
-<p>Un ejemplo con un correo sospechoso: extraer las URL y las cabeceras, consultar su reputación y adjuntar el resultado al ticket se puede automatizar con poco riesgo. Los pasos manuales de <a href="/blog/post/como-analizar-un-correo-sospechoso-paso-a-paso/">analizar un correo sospechoso</a> te sirven de guía. Borrar el mensaje de todos los buzones ya cambia cosas: ahí pediría una confirmación humana. Con una cuenta comprometida pasa igual: la consulta de inicios de sesión se automatiza, pero el bloqueo y el restablecimiento los decide una persona (<a href="/blog/post/cuenta-microsoft-365-comprometida-playbook-de-respuesta/">el playbook de respuesta</a> los detalla).</p>
+<p>Un ejemplo con un correo sospechoso: extraer las URL y las cabeceras, consultar su reputación y adjuntar el resultado al ticket se puede automatizar con poco riesgo. Los pasos manuales de <a href="/blog/post/como-analizar-un-correo-sospechoso-paso-a-paso/">analizar un correo sospechoso</a> te sirven de guía. Borrar el mensaje de todos los buzones ya cambia cosas: ahí conviene pedir una confirmación humana. Con una cuenta comprometida pasa igual: la consulta de inicios de sesión se automatiza, pero el bloqueo y el restablecimiento los decide una persona (<a href="/blog/post/cuenta-microsoft-365-comprometida-playbook-de-respuesta/">el playbook de respuesta</a> los detalla).</p>
 <h2>Señal de alarma</h2>
 <p>Si nadie sabe qué hace el playbook o el script, no está automatizado: está escondido.</p>
 <p>Algunas señales concretas de que ha llegado el momento de revisar:</p>

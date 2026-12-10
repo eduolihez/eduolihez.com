@@ -1,4 +1,4 @@
-<p>El catálogo KEV (Known Exploited Vulnerabilities) de CISA lista vulnerabilidades que ya se están explotando. Si una afecta a algo tuyo, no es un parche más. Yo lo vigilo de forma automática: <a href="/blog/post/vigilar-el-catalogo-kev-de-cisa-sin-servidor/">así lo monté sin servidor</a>. Cuando salta un aviso, lo que ayuda es tener un orden claro, así que esto es lo que haría yo en las primeras 48 horas.</p>
+<p>El catálogo KEV (Known Exploited Vulnerabilities) de CISA lista vulnerabilidades que ya se están explotando. Si una afecta a algo tuyo, no es un parche más. Se puede vigilar de forma automática: <a href="/blog/post/vigilar-el-catalogo-kev-de-cisa-sin-servidor/">así se monta sin servidor</a>. Cuando salta un aviso, lo que ayuda es tener un orden claro, así que esto es lo recomendable en las primeras 48 horas.</p>
 <p>Cada entrada del <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">catálogo KEV</a> trae la fecha en que se añadió, una fecha límite, la acción requerida y un campo que indica si se sabe que se usa en campañas de ransomware. El catálogo se puede descargar en CSV y JSON. La fecha límite va dirigida a las agencias federales de EE. UU., pero a ti te sirve como referencia de urgencia.</p>
 <h2>Horas 0-4: ¿me afecta?</h2>
 <ul>
@@ -31,6 +31,6 @@
 </ul>
 <h2>Por qué no esperar al ciclo mensual</h2>
 <p>Porque en estas, el atacante ya tiene el exploit. Cómo encaja con el resto de prioridades: <a href="/blog/post/priorizar-cves-sin-fiarse-solo-del-cvss/">priorizar CVEs</a>.</p>
-<p>Un ciclo mensual está pensado para el volumen normal de parches, no para algo que ya se explota. Mi regla es sencilla: si está en KEV y lo tengo, sale del ciclo normal y entra en una lista corta con responsable y fecha.</p>
+<p>Un ciclo mensual está pensado para el volumen normal de parches, no para algo que ya se explota. Una regla sencilla: si está en KEV y se tiene, sale del ciclo normal y entra en una lista corta con responsable y fecha.</p>
 <p>Un error frecuente es dar el aviso por resuelto al instalar el parche, sin comprobar que el sistema realmente se actualizó. Verifica la versión instalada después del cambio, y si el servicio estuvo expuesto durante el aviso, no saltes el paso de revisar los logs. Parchear y comprobar son dos tareas distintas.</p>
 <p>Antes de cerrar el aviso, anota en un registro el producto, el estado (parcheado, mitigado o no afectado), quién lo hizo y la fecha. Dentro de unos meses te lo agradecerás.</p>

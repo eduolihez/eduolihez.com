@@ -1,6 +1,6 @@
 <p><strong>Resposta curta:</strong> sí, es pot comprovar sense revelar-la. Es calcula el SHA-1 de la contrasenya en local, s'envien a Have I Been Pwned només els cinc primers caràcters del hash i la comparació final es fa al navegador. El servidor mai no veu ni la teva contrasenya ni el hash complet. Aquesta tècnica es diu k-anonimat.</p>
-<p>Quan vaig construir <strong>Password Sentinel</strong>, una extensió de navegador que avisa si una contrasenya apareix en filtracions conegudes, el problema no era tècnic sinó de confiança. Per saber si la teva contrasenya és en una bretxa cal comparar-la amb un corpus de centenars de milions. I aquest corpus no cap en una extensió.</p>
-<p>La solució òbvia és preguntar-ho a un servidor. La solució òbvia és també terrible: implicaria que la meva extensió envia les teves contrasenyes a un tercer. Ningú no hauria d'instal·lar això, i jo no volia escriure-ho.</p>
+<p>En una extensió de navegador que avisi si una contrasenya apareix en filtracions conegudes, el problema no és tècnic sinó de confiança. Per saber si la teva contrasenya és en una bretxa cal comparar-la amb un corpus de centenars de milions. I aquest corpus no cap en una extensió.</p>
+<p>La solució òbvia és preguntar-ho a un servidor. La solució òbvia és també terrible: implicaria que l'extensió envia les teves contrasenyes a un tercer. Ningú no hauria d'instal·lar això.</p>
 
 <h2>El truc: preguntar sense dir què preguntes</h2>
 <p>Have I Been Pwned ho resol amb una tècnica anomenada <strong>k-anonimat</strong>. La idea és que, en comptes de preguntar per la teva contrasenya, preguntes per un grup prou gran de candidates perquè la teva s'hi perdi dins.</p>
@@ -25,10 +25,10 @@ Es compara:  al navegador, contra la llista rebuda</code></pre>
 <p><strong>TLS continua fent falta.</strong> El k-anonimat et protegeix del servidor. No et protegeix d'algú que observi la xarxa i vegi el prefix. Són dues capes diferents i les dues són necessàries.</p>
 <p><strong>Zero aparicions no vol dir contrasenya bona.</strong> Aquest és el malentès més comú. Que una contrasenya no sigui al corpus només vol dir que encara no s'ha filtrat. <code>Barcelona2026!</code> probablement doni zero resultats, i continua sent una contrasenya pèssima: cau en qualsevol atac de diccionari amb regles. La comprovació de filtracions descarta el que ja se sap trencat; no certifica el que queda.</p>
 
-<h2>El que em vaig endur d'escriure-ho</h2>
-<p>El k-anonimat m'interessa menys per la criptografia que pel plantejament. La pregunta de partida no va ser <em>com ho xifro</em>, sinó <strong>què és el mínim que ha de saber l'altra part per respondre'm</strong>. Gairebé sempre és molt menys del que s'acaba enviant per costum.</p>
-<p>És el mateix raonament que aplico a l'analítica d'aquest web: no deso adreces IP perquè per comptar visitants no me'n fan falta. Deso un hash amb sal i amb això n'hi ha prou. Recollir dades que no necessites no és neutre: és assumir un risc a canvi de res.</p>
-<p><strong>Relacionat:</strong> el mateix principi de minimitzar el que es confia a mans alienes apareix a <a href="/ca/blog/post/revocar-un-token-sense-enderrocar-la-sessio-sencera/">BinCat</a>, per revocar un token sense enderrocar tota la sessió.</p>
+<h2>El que ensenya aquest plantejament</h2>
+<p>El k-anonimat interessa menys per la criptografia que pel plantejament. La pregunta de partida no és <em>com ho xifro</em>, sinó <strong>què és el mínim que ha de saber l'altra part per respondre</strong>. Gairebé sempre és molt menys del que s'acaba enviant per costum.</p>
+<p>Recollir dades que no necessites no és neutre: és assumir un risc a canvi de res.</p>
+<p><strong>Relacionat:</strong> el mateix principi de minimitzar el que es confia a mans alienes apareix a <a href="/ca/blog/post/revocar-un-token-sense-enderrocar-la-sessio-sencera/">revocar un token sense enderrocar la sessió sencera</a>.</p>
 
 <h2>Preguntes freqüents</h2>
 <h3>És segur comprovar la meva contrasenya a Have I Been Pwned?</h3>

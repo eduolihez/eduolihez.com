@@ -1,5 +1,5 @@
 <p>Conditional Access is the most powerful tool in Entra ID, and also the one that most easily locks everyone out, including whoever configures it. The policies I would turn on first are in <a href="/en/blog/post/conditional-access-microsoft-365-baseline-policies/">this post</a>. Here are the mistakes.</p>
-<h2>The ones I see most</h2>
+<h2>The most frequent ones</h2>
 <ol>
 <li><strong>Not excluding the emergency accounts.</strong> If the policy fails, there is no way in to fix it. Microsoft recommends a dedicated security group for them, excluded from every policy that blocks or restricts sign-in. Policy templates only exclude the person creating the policy, so add the group yourself. More on setting them up in <a href="/en/blog/post/break-glass-accounts-in-entra-id-create-and-monitor/">break-glass accounts</a>.</li>
 <li><strong>Going straight to "On"</strong> without passing through <strong>report-only</strong>. In that mode the policy is evaluated at every sign-in but not enforced.</li>
@@ -8,7 +8,7 @@
 <li><strong>Requiring a compliant device</strong> before the devices are enrolled. If none is enrolled, none complies.</li>
 <li><strong>Forgetting service accounts</strong> that can't do MFA. A service account that signs in as a user does fall under user policies. If you use it in scripts, consider replacing it with a managed identity.</li>
 </ol>
-<h2>How I do it</h2>
+<h2>How to do it</h2>
 <ul>
 <li>Report-only mode for a week or two.</li>
 <li>Check the impact in the sign-in logs.</li>

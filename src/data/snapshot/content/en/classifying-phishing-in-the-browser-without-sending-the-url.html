@@ -8,7 +8,7 @@
   <li><strong>Number of subdomains.</strong> <code>banco.seguro.login.ejemplo.tk</code> has a characteristic shape.</li>
   <li><strong>Character entropy</strong>, which gives away algorithmically generated domains.</li>
   <li><strong>Presence of punycode</strong>, the classic route for homograph attacks.</li>
-  <li><strong>A known brand in the subdomain but not in the registrable domain.</strong> It's a strong signal and easy to explain: <code>paypal.com.verificacion-cuenta.xyz</code> is not PayPal.</li>
+  <li><strong>A known brand in the subdomain but not in the registrable domain.</strong> This is the strongest signal I've found, and also the easiest to explain: <code>paypal.com.verificacion-cuenta.xyz</code> is not PayPal.</li>
   <li><strong>Ratio of digits and hyphens</strong>, and the TLD.</li>
 </ul>
 <p>None of this is conclusive on its own. Together, and with enough examples, they separate reasonably well.</p>
@@ -29,8 +29,8 @@
   <li>A <strong>false negative</strong> lets a phishing page through. Bad, but it's the current state with no protection at all.</li>
   <li>A <strong>false positive</strong> flags the user's real bank as fraudulent. That's worse than it looks: it trains people to ignore the warning. And a warning that gets ignored protects nothing, it only gives the feeling that it does.</li>
 </ul>
-<p>That's why the threshold is deliberately conservative and the signal is presented as a warning, not a block. It's preferable to cover less and have the warning keep its meaning.</p>
+<p>That's why the threshold is deliberately conservative and the signal is presented as a warning, not a block. I'd rather cover less and have the warning keep its meaning.</p>
 
 <h2>Status</h2>
 <p>It's in early development: there's a feature extraction pipeline, a model that behaves reasonably in validation, and an integration that isn't ready yet. The interesting part of the project, for now, is the starting constraint: <strong>if the URL never leaves the machine, an entire category of leaks simply can't happen</strong>. Designing with that limitation from the start forces much more honest decisions than bolting privacy on at the end.</p>
-<p><strong>Related:</strong> <a href="/en/blog/post/classifier-disagreement-loses-to-something-far-simpler/">a later measurement of whether disagreement between several classifiers helps prioritize which email to review</a> — the answer wasn't the expected one.</p>
+<p><strong>Related:</strong> <a href="/en/blog/post/classifier-disagreement-loses-to-something-far-simpler/">I later measured whether disagreement between several classifiers helps prioritize which email to review</a> — the answer wasn't the one I expected.</p>

@@ -8,7 +8,7 @@
   <li><strong>Número de subdominios.</strong> <code>banco.seguro.login.ejemplo.tk</code> tiene una forma característica.</li>
   <li><strong>Entropía de los caracteres</strong>, que delata dominios generados por algoritmo.</li>
   <li><strong>Presencia de punycode</strong>, la vía clásica del ataque homográfico.</li>
-  <li><strong>Marca conocida en el subdominio pero no en el dominio registrable.</strong> Es una señal fuerte y fácil de explicar: <code>paypal.com.verificacion-cuenta.xyz</code> no es PayPal.</li>
+  <li><strong>Marca conocida en el subdominio pero no en el dominio registrable.</strong> Esta es la señal más fuerte que he encontrado, y también la más fácil de explicar: <code>paypal.com.verificacion-cuenta.xyz</code> no es PayPal.</li>
   <li><strong>Proporción de dígitos y guiones</strong>, y el TLD.</li>
 </ul>
 <p>Nada de esto es concluyente por separado. Juntas, y con suficientes ejemplos, se separan razonablemente bien.</p>
@@ -29,8 +29,8 @@
   <li>Un <strong>falso negativo</strong> deja pasar una página de phishing. Malo, pero es el estado actual sin ninguna protección.</li>
   <li>Un <strong>falso positivo</strong> marca el banco real del usuario como fraudulento. Eso es peor de lo que parece: entrena a la gente a ignorar el aviso. Y un aviso que se ignora no protege de nada, solo da sensación de que sí.</li>
 </ul>
-<p>Por eso el umbral está deliberadamente conservador y la señal se plantea como advertencia, no como bloqueo. Es preferible cubrir menos y que el aviso conserve su significado.</p>
+<p>Por eso el umbral está deliberadamente conservador y la señal se plantea como advertencia, no como bloqueo. Prefiero cubrir menos y que el aviso conserve su significado.</p>
 
 <h2>Estado</h2>
 <p>Está en desarrollo temprano: hay un pipeline de extracción de características, un modelo que se comporta de forma razonable en validación y una integración que todavía no está lista. Lo interesante del proyecto, de momento, es la restricción de partida: <strong>si la URL no sale del equipo, hay una categoría entera de fugas que simplemente no puede ocurrir</strong>. Diseñar con esa limitación desde el principio obliga a decisiones bastante más honestas que añadir privacidad al final.</p>
-<p><strong>Relacionado:</strong> <a href="/blog/post/el-desacuerdo-entre-clasificadores-pierde-contra-algo-mas-simple/">después se midió si el desacuerdo entre varios clasificadores ayuda a priorizar qué correo revisar</a> — la respuesta no fue la esperada.</p>
+<p><strong>Relacionado:</strong> <a href="/blog/post/el-desacuerdo-entre-clasificadores-pierde-contra-algo-mas-simple/">medí después si el desacuerdo entre varios clasificadores ayuda a priorizar qué correo revisar</a> — la respuesta no fue la esperada.</p>

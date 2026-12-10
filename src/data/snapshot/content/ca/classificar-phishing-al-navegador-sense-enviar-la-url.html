@@ -8,7 +8,7 @@
   <li><strong>Nombre de subdominis.</strong> <code>banco.seguro.login.ejemplo.tk</code> té una forma característica.</li>
   <li><strong>Entropia dels caràcters</strong>, que delata dominis generats per algorisme.</li>
   <li><strong>Presència de punycode</strong>, la via clàssica de l'atac homògraf.</li>
-  <li><strong>Marca coneguda al subdomini però no al domini registrable.</strong> És un senyal fort i fàcil d'explicar: <code>paypal.com.verificacion-cuenta.xyz</code> no és PayPal.</li>
+  <li><strong>Marca coneguda al subdomini però no al domini registrable.</strong> Aquest és el senyal més fort que he trobat, i també el més fàcil d'explicar: <code>paypal.com.verificacion-cuenta.xyz</code> no és PayPal.</li>
   <li><strong>Proporció de dígits i guions</strong>, i el TLD.</li>
 </ul>
 <p>Res d'això és concloent per separat. Junts, i amb prou exemples, se separen raonablement bé.</p>
@@ -29,8 +29,8 @@
   <li>Un <strong>fals negatiu</strong> deixa passar una pàgina de phishing. Dolent, però és l'estat actual sense cap protecció.</li>
   <li>Un <strong>fals positiu</strong> marca el banc real de l'usuari com a fraudulent. Això és pitjor del que sembla: ensenya la gent a ignorar l'avís. I un avís que s'ignora no protegeix de res, només dona sensació que sí.</li>
 </ul>
-<p>Per això el llindar està deliberadament conservador i el senyal es planteja com a advertència, no com a bloqueig. És preferible cobrir menys i que l'avís conservi el seu significat.</p>
+<p>Per això el llindar està deliberadament conservador i el senyal es planteja com a advertència, no com a bloqueig. Prefereixo cobrir menys i que l'avís conservi el seu significat.</p>
 
 <h2>Estat</h2>
 <p>Està en desenvolupament primerenc: hi ha un pipeline d'extracció de característiques, un model que es comporta de manera raonable en validació i una integració que encara no està llesta. El que té d'interessant el projecte, de moment, és la restricció de partida: <strong>si la URL no surt de l'equip, hi ha una categoria sencera de fuites que simplement no pot passar</strong>. Dissenyar amb aquesta limitació des del principi obliga a decisions força més honestes que afegir privadesa al final.</p>
-<p><strong>Relacionat:</strong> <a href="/ca/blog/post/el-desacord-entre-classificadors-perd-contra-alguna-cosa-mes-simple/">després es va mesurar si el desacord entre diversos classificadors ajuda a prioritzar quin correu revisar</a> — la resposta no va ser l'esperada.</p>
+<p><strong>Relacionat:</strong> <a href="/ca/blog/post/el-desacord-entre-classificadors-perd-contra-alguna-cosa-mes-simple/">vaig mesurar després si el desacord entre diversos classificadors ajuda a prioritzar quin correu revisar</a> — la resposta no va ser l'esperada.</p>

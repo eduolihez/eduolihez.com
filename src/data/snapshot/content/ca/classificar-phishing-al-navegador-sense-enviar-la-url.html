@@ -2,7 +2,7 @@
 <p><strong>NorthGate Browser</strong> és un projecte en desenvolupament primerenc on estic explorant l'altra direcció: en lloc d'enviar la URL al model, enviar el model al navegador.</p>
 
 <h2>Què es pot saber només amb la URL</h2>
-<p>Abans de descarregar res, la mateixa cadena ja diu bastant. Els senyals que faig servir surten tots d'aquí:</p>
+<p>Abans de descarregar res, la mateixa cadena ja diu bastant. Els senyals que s'utilitzen surten tots d'aquí:</p>
 <ul>
   <li><strong>Longitud i profunditat</strong> del domini i de la ruta.</li>
   <li><strong>Nombre de subdominis.</strong> <code>banco.seguro.login.ejemplo.tk</code> té una forma característica.</li>
@@ -21,7 +21,7 @@
   <li><strong>El pressupost de latència és minúscul.</strong> Això s'ha de resoldre abans que la pàgina pinti. Parlem d'un grapat de mil·lisegons, no de centenars.</li>
   <li><strong>No pot dependre de la xarxa.</strong> Si necessités connexió per decidir, hauríem tornat al punt de partida.</li>
 </ul>
-<p>La integració va en <strong>Rust</strong>, que és el llenguatge del nucli sobre el qual treballo, i encaixa bé: sense recol·lector d'escombraries, sense pauses imprevisibles en una ruta que s'executa a cada navegació.</p>
+<p>La integració va en <strong>Rust</strong>, que és el llenguatge del nucli del projecte, i encaixa bé: sense recol·lector d'escombraries, sense pauses imprevisibles en una ruta que s'executa a cada navegació.</p>
 
 <h2>El llindar és la decisió difícil</h2>
 <p>La part que més temps m'està portant no és el model, és on posar el tall. I és perquè els dos errors no costen el mateix:</p>

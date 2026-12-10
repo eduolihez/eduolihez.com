@@ -2,7 +2,7 @@
 <p><strong>NorthGate Browser</strong> es un proyecto en desarrollo temprano donde estoy explorando la otra dirección: en lugar de mandar la URL al modelo, mandar el modelo al navegador.</p>
 
 <h2>Qué se puede saber solo con la URL</h2>
-<p>Antes de descargar nada, la propia cadena ya dice bastante. Las señales que estoy usando salen todas de ahí:</p>
+<p>Antes de descargar nada, la propia cadena ya dice bastante. Las señales que se usan salen todas de ahí:</p>
 <ul>
   <li><strong>Longitud y profundidad</strong> del dominio y de la ruta.</li>
   <li><strong>Número de subdominios.</strong> <code>banco.seguro.login.ejemplo.tk</code> tiene una forma característica.</li>
@@ -21,7 +21,7 @@
   <li><strong>El presupuesto de latencia es minúsculo.</strong> Esto tiene que resolverse antes de que la página pinte. Hablamos de un puñado de milisegundos, no de cientos.</li>
   <li><strong>No puede depender de la red.</strong> Si necesitara conexión para decidir, habriamos vuelto al punto de partida.</li>
 </ul>
-<p>La integración va en <strong>Rust</strong>, que es el lenguaje del núcleo sobre el que trabajo, y encaja bien: sin recolector de basura, sin pausas impredecibles en una ruta que se ejecuta en cada navegación.</p>
+<p>La integración va en <strong>Rust</strong>, que es el lenguaje del núcleo del proyecto, y encaja bien: sin recolector de basura, sin pausas impredecibles en una ruta que se ejecuta en cada navegación.</p>
 
 <h2>El umbral es la decisión difícil</h2>
 <p>La parte que más tiempo me está llevando no es el modelo, es dónde poner el corte. Y es porque los dos errores no cuestan lo mismo:</p>

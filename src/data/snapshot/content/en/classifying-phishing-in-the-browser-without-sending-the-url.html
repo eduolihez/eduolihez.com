@@ -2,7 +2,7 @@
 <p><strong>NorthGate Browser</strong> is an early-stage project where I'm exploring the opposite direction: instead of sending the URL to the model, send the model to the browser.</p>
 
 <h2>What you can know from the URL alone</h2>
-<p>Before downloading anything, the string itself already says quite a lot. The signals I'm using all come from there:</p>
+<p>Before downloading anything, the string itself already says quite a lot. The signals used all come from there:</p>
 <ul>
   <li><strong>Length and depth</strong> of the domain and the path.</li>
   <li><strong>Number of subdomains.</strong> <code>banco.seguro.login.ejemplo.tk</code> has a characteristic shape.</li>
@@ -21,7 +21,7 @@
   <li><strong>The latency budget is tiny.</strong> This has to be resolved before the page paints. We're talking a handful of milliseconds, not hundreds.</li>
   <li><strong>It can't depend on the network.</strong> If it needed a connection to decide, we'd be back at the starting point.</li>
 </ul>
-<p>The integration is in <strong>Rust</strong>, which is the language of the core I work on, and it fits well: no garbage collector, no unpredictable pauses on a path that runs on every navigation.</p>
+<p>The integration is in <strong>Rust</strong>, which is the language of the project's core, and it fits well: no garbage collector, no unpredictable pauses on a path that runs on every navigation.</p>
 
 <h2>The threshold is the hard decision</h2>
 <p>The part taking me the most time isn't the model, it's where to put the cutoff. That's because the two errors don't cost the same:</p>

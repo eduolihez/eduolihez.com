@@ -1,8 +1,8 @@
 <p>Els navegadors fa anys que protegeixen contra el phishing amb llistes de reputació. Funciona bé i té un cost que quasi mai s'esmenta: per saber si un lloc és perillós, algú s'ha d'assabentar que vas a visitar-lo. Les implementacions serioses fan servir trucs per reduir-ho, però la forma del problema no canvia.</p>
-<p><strong>NorthGate Browser</strong> és un projecte en desenvolupament primerenc on s'explora l'altra direcció: en lloc d'enviar la URL al model, enviar el model al navegador.</p>
+<p><strong>NorthGate Browser</strong> és un projecte en desenvolupament primerenc on estic explorant l'altra direcció: en lloc d'enviar la URL al model, enviar el model al navegador.</p>
 
 <h2>Què es pot saber només amb la URL</h2>
-<p>Abans de descarregar res, la mateixa cadena ja diu bastant. Els senyals utilitzats surten tots d'aquí:</p>
+<p>Abans de descarregar res, la mateixa cadena ja diu bastant. Els senyals que faig servir surten tots d'aquí:</p>
 <ul>
   <li><strong>Longitud i profunditat</strong> del domini i de la ruta.</li>
   <li><strong>Nombre de subdominis.</strong> <code>banco.seguro.login.ejemplo.tk</code> té una forma característica.</li>
@@ -21,10 +21,10 @@
   <li><strong>El pressupost de latència és minúscul.</strong> Això s'ha de resoldre abans que la pàgina pinti. Parlem d'un grapat de mil·lisegons, no de centenars.</li>
   <li><strong>No pot dependre de la xarxa.</strong> Si necessités connexió per decidir, hauríem tornat al punt de partida.</li>
 </ul>
-<p>La integració va en <strong>Rust</strong> i encaixa bé: sense recol·lector d'escombraries, sense pauses imprevisibles en una ruta que s'executa a cada navegació.</p>
+<p>La integració va en <strong>Rust</strong>, que és el llenguatge del nucli sobre el qual treballo, i encaixa bé: sense recol·lector d'escombraries, sense pauses imprevisibles en una ruta que s'executa a cada navegació.</p>
 
 <h2>El llindar és la decisió difícil</h2>
-<p>La part més delicada no és el model, és on posar el tall. I és perquè els dos errors no costen el mateix:</p>
+<p>La part que més temps m'està portant no és el model, és on posar el tall. I és perquè els dos errors no costen el mateix:</p>
 <ul>
   <li>Un <strong>fals negatiu</strong> deixa passar una pàgina de phishing. Dolent, però és l'estat actual sense cap protecció.</li>
   <li>Un <strong>fals positiu</strong> marca el banc real de l'usuari com a fraudulent. Això és pitjor del que sembla: ensenya la gent a ignorar l'avís. I un avís que s'ignora no protegeix de res, només dona sensació que sí.</li>
@@ -32,5 +32,5 @@
 <p>Per això el llindar està deliberadament conservador i el senyal es planteja com a advertència, no com a bloqueig. Prefereixo cobrir menys i que l'avís conservi el seu significat.</p>
 
 <h2>Estat</h2>
-<p>Està en desenvolupament primerenc: hi ha un pipeline d'extracció de característiques, un model que es comporta de manera raonable en validació i una integració que encara no està llesta. El que té d'interessant el projecte, de moment, és la restricció de partida: <strong>si la URL no surt de l'equip, hi ha una categoria sencera de fuites que simplement no pot passar</strong>. Dissenyar amb aquesta limitació des del principi obliga a decisions força més honestes que afegir privadesa al final.</p>
+<p>Està en desenvolupament primerenc i ho dic sense adorns: hi ha un pipeline d'extracció de característiques, un model i una integració que encara no consideraria llesta. El que té d'interessant el projecte, de moment, és la restricció de partida: <strong>si la URL no surt de l'equip, hi ha una categoria sencera de fuites que simplement no pot passar</strong>. Dissenyar amb aquesta limitació des del principi obliga a decisions força més honestes que afegir privadesa al final.</p>
 <p><strong>Relacionat:</strong> <a href="/ca/blog/post/el-desacord-entre-classificadors-perd-contra-alguna-cosa-mes-simple/">vaig mesurar després si el desacord entre diversos classificadors ajuda a prioritzar quin correu revisar</a> — la resposta no va ser l'esperada.</p>

@@ -1,5 +1,5 @@
 <p>There's one task that shows up in every SOC: the periodic report. How many alerts, of what type, how many closed, what trend. It takes hours, comes out almost identical every time and nobody misses it when it disappears. It's the perfect candidate for automation.</p>
-<p>In Python, the code is the easy part. Everything else is what takes the effort.</p>
+<p>In Python the code is usually the easy part; everything else is what takes the effort.</p>
 
 <h2>Separating the three phases</h2>
 <p>The usual first attempt is a script that queries, calculates and writes the document all at once. It works for a week and becomes impossible to touch. Better as three independent parts:</p>
@@ -32,4 +32,4 @@
 <h2>What not to automate</h2>
 <p>The analysis. The script gathers the data, calculates the figures and leaves the document assembled. Reading <em>why</em> detections of a particular type have gone up, or whether a drop is good news or a downed sensor, is still done by a person.</p>
 <p>Automating the collection gives back the hours that went into copy-paste. Automating the conclusion produces reports nobody believes, and rightly so.</p>
-<p>A weekly generator like this can grow into something more complete: a system that also enriches each CVE against NVD, CISA KEV and EPSS before putting it in the report.</p>
+<p>A weekly generator like this can be extended to also enrich each CVE against NVD, CISA KEV and EPSS before including it in the report.</p>

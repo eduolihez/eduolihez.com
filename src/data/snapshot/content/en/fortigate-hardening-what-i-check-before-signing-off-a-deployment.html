@@ -1,4 +1,4 @@
-<p>A FortiGate's factory configuration is a reasonable starting point, not a final state. It's common to find firewalls in production that haven't been touched since installation. This list isn't exhaustive: it's what should always be reviewed, in this order, before signing off a deployment. The commands and menu paths in this list may vary: depending on the version and build, some menus move around.</p>
+<p>A FortiGate's factory configuration is a reasonable starting point, not a final state. Firewalls in production that haven't been touched since installation are a frequent finding. This list isn't exhaustive: it's what should always be reviewed, in this order, before signing off a deployment. The commands and menu paths in this list may vary: depending on the version and build, some menus move around.</p>
 <p><strong>Short answer:</strong> before signing off a FortiGate, check four things: that management is only reachable over HTTPS from specific IPs and with MFA, that no policy is <code>ALL to ALL</code> without an expiry, that every policy logs traffic, and that SSL inspection is enabled at least in certificate mode. Anything without a documented reason gets removed.</p>
 <h2>Administration</h2>
 <ul>
@@ -33,7 +33,7 @@ end</code></pre>
 end</code></pre>
 <p>By default <code>trusthost1</code> is <code>0.0.0.0 0.0.0.0</code>, meaning any IPv4 address. You can set up to ten and FortiOS applies the first one that matches, so the most specific addresses go at the top. The second factor also supports <code>fortitoken-cloud</code>, <code>email</code> and <code>sms</code>. Change <code>accprofile</code> to a profile with fewer permissions if the person doesn't need to be super_admin.</p>
 <h2>Policies</h2>
-<p>The most common thing in an audit isn't a sophisticated technical flaw: it's an <code>ALL to ALL</code> policy that was left there "temporarily" months ago. Always check:</p>
+<p>A typical flaw in a review isn't a sophisticated technical one: it's a "temporary" <code>ALL to ALL</code> policy that nobody removed. Always check:</p>
 <ul>
   <li>That no rule that broad exists without an expiry date.</li>
   <li>That every policy has <strong>logging enabled</strong>. Without logs, the rest of the stack (SIEM, XDR) has nothing to correlate.</li>
@@ -60,7 +60,7 @@ end</code></pre>
 end</code></pre>
 <p>When you move to full inspection, the exceptions live inside the profile, in <code>config ssl-exempt</code>, and can be by FortiGuard category, by address or by <em>wildcard FQDN</em>. By default the profile re-signs with the <code>Fortinet_CA_SSL</code> CA, which is the one you need to distribute by GPO.</p>
 <h2>The most useful rule</h2>
-<p>If a policy, an exception or an administration account doesn't have a documented reason for existing, it shouldn't exist. Most of the exposures that show up in audits aren't complex technical flaws: they're "temporary" configurations nobody looked at again.</p>
+<p>If a policy, an exception or an administration account doesn't have a documented reason for existing, it shouldn't exist. Many exposures aren't complex technical flaws: they're "temporary" configurations nobody looked at again.</p>
 <h2>Frequently asked questions</h2>
 <h3>Should I rename the default admin account?</h3>
 <p>Fortinet recommends it in its hardening guide because it makes things harder for an attacker. You do it by first creating another administrator with a super_admin profile, logging in with it and then editing the name of the original admin account.</p>

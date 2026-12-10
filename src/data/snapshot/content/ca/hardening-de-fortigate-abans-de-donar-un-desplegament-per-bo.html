@@ -1,4 +1,4 @@
-<p>La configuració de fàbrica d'un FortiGate és un punt de partida raonable, no un estat final. És habitual trobar tallafocs en producció sense tocar des de la instal·lació. Aquesta llista no és exhaustiva: és el que convé revisar sempre, en aquest ordre, abans de donar un desplegament per bo. Les ordres i rutes de menú d'aquesta llista poden variar: segons la versió i la build, alguns menús canvien de lloc.</p>
+<p>La configuració de fàbrica d'un FortiGate és un punt de partida raonable, no un estat final. Els tallafocs en producció sense tocar des de la instal·lació són una troballa freqüent. Aquesta llista no és exhaustiva: és el que convé revisar sempre, en aquest ordre, abans de donar un desplegament per bo. Les ordres i rutes de menú d'aquesta llista poden variar: segons la versió i la build, alguns menús canvien de lloc.</p>
 <p><strong>Resposta curta:</strong> abans de donar per bo un FortiGate convé comprovar quatre coses: que la gestió només entri per HTTPS des d'IP concretes i amb MFA, que cap política sigui <code>ALL a ALL</code> sense caducitat, que totes les polítiques registrin trànsit i que la inspecció SSL estigui activada almenys en mode certificat. El que no té una raó documentada, es treu.</p>
 <h2>Administració</h2>
 <ul>
@@ -33,7 +33,7 @@ end</code></pre>
 end</code></pre>
 <p>Per defecte <code>trusthost1</code> val <code>0.0.0.0 0.0.0.0</code>, és a dir, qualsevol IPv4. Se'n poden posar fins a deu i FortiOS aplica la primera que coincideixi, així que les adreces més concretes van a dalt. El segon factor també admet <code>fortitoken-cloud</code>, <code>email</code> i <code>sms</code>. Canvia <code>accprofile</code> per un perfil amb menys permisos si la persona no necessita ser super_admin.</p>
 <h2>Polítiques</h2>
-<p>El més comú en una auditoria no és una fallada tècnica sofisticada: és una política <code>ALL a ALL</code> que va quedar allà «temporalment» fa mesos. Convé revisar sempre:</p>
+<p>Una fallada típica en una revisió no és tècnica ni sofisticada: és una política <code>ALL a ALL</code> «temporal» que ningú no va retirar. Convé revisar sempre:</p>
 <ul>
   <li>Que no existeixi cap regla tan àmplia sense data de caducitat.</li>
   <li>Que totes les polítiques tinguin el <strong>logging activat</strong>. Sense logs, la resta de l'stack (SIEM, XDR) no té res per correlacionar.</li>
@@ -60,7 +60,7 @@ end</code></pre>
 end</code></pre>
 <p>Quan passi a inspecció completa, les excepcions viuen dins del perfil, a <code>config ssl-exempt</code>, i poden ser per categoria de FortiGuard, per adreça o per <em>wildcard FQDN</em>. Per defecte el perfil re-signa amb la CA <code>Fortinet_CA_SSL</code>, que és la que cal distribuir per GPO.</p>
 <h2>La regla més útil</h2>
-<p>Si una política, una excepció o un compte d'administració no té una raó documentada de per què existeix, no hauria d'existir. La majoria de les exposicions que apareixen en auditories no són fallades tècniques complexes: són configuracions «temporals» que ningú va tornar a mirar.</p>
+<p>Si una política, una excepció o un compte d'administració no té una raó documentada de per què existeix, no hauria d'existir. Moltes exposicions no són fallades tècniques complexes: són configuracions «temporals» que ningú va tornar a mirar.</p>
 <h2>Preguntes freqüents</h2>
 <h3>Cal reanomenar el compte admin per defecte?</h3>
 <p>Fortinet ho recomana a la seva guia de hardening perquè dificulta l'accés a un atacant. Es fa creant abans un altre administrador amb perfil super_admin, entrant-hi i editant després el nom del compte admin original.</p>

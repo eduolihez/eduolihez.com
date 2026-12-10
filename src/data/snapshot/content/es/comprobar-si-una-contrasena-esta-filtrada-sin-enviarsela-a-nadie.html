@@ -1,5 +1,5 @@
 <p><strong>Respuesta corta:</strong> sí, se puede comprobar sin revelarla. Se calcula el SHA-1 de la contraseña en local, se envían a Have I Been Pwned solo los cinco primeros caracteres del hash y la comparación final se hace en el navegador. El servidor nunca ve ni tu contraseña ni el hash completo. Esa técnica se llama k-anonimato.</p>
-<p>En una extensión de navegador que avise si una contraseña aparece en filtraciones conocidas, el problema no es técnico sino de confianza. Para saber si tu contraseña está en una brecha hay que compararla contra un corpus de cientos de millones. Y ese corpus no cabe en una extensión.</p>
+<p>En cualquier extensión de navegador que avise de contraseñas filtradas, el problema no es técnico sino de confianza. Para saber si tu contraseña está en una brecha hay que compararla contra un corpus de cientos de millones. Y ese corpus no cabe en una extensión.</p>
 <p>La solución obvia es preguntarle a un servidor. La solución obvia es también terrible: implicaría que la extensión envía tus contraseñas a un tercero. Nadie debería instalar eso.</p>
 
 <h2>El truco: preguntar sin decir qué preguntas</h2>

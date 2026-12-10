@@ -19,7 +19,7 @@
   <li><strong><code>p=quarantine</code> amb <code>pct</code> baix.</strong> Comença amb <code>pct=10</code> o <code>25</code>, revisa informes, puja.</li>
   <li><strong><code>p=reject</code></strong> quan els informes portin un temps nets. Aquí també convé <code>sp=reject</code> per als subdominis, que és per on entra la suplantació quan el domini principal ja està protegit.</li>
 </ol>
-<p>Els informes agregats són XML i llegir-los a mà és una tortura. Per revisar un missatge concret, l'<a href="/ca/blog/post/blue-team-hub-per-que-vaig-treure-el-vidre-esmerilat/">analitzador de capçaleres de Blue Team Hub</a> mostra el resultat de SPF, DKIM i DMARC i els salts del correu sense enviar res a cap servidor.</p>
+<p>Els informes agregats són XML i llegir-los a mà és una tortura. Per revisar un missatge concret, l'<a href="/ca/blog/post/blue-team-hub-per-que-vaig-treure-el-vidre-esmerilat/">analitzador de capçaleres de Blue Team Hub</a> (el meu projecte, publicat en obert) mostra el resultat de SPF, DKIM i DMARC i els salts del correu sense enviar res a cap servidor.</p>
 <h2>El que DMARC no fa</h2>
 <p>DMARC protegeix el teu domini exacte. No impedeix que algú registri <code>tudominio-pagos.com</code> o faci servir un nom visible enganyós amb un compte de Gmail. Contra això calen filtres del costat receptor i formació. Tampoc serveix si l'atacant entra en una bústia real de la teva organització, que és l'escenari del <a href="/ca/blog/post/business-email-compromise-senyals-a-microsoft-365/">BEC amb compte compromès</a>.</p>
 <h2>Preguntes freqüents</h2>

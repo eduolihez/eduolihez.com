@@ -9,7 +9,7 @@
   <li>A successful sign-in right after the user clicked a link in an email.</li>
 </ul>
 <h2>2. Inbox rules</h2>
-<p>This is the most reliable signal and the one that gives the fewest false positives, because the first thing the attacker does is hide: a rule that moves to "RSS" or "Archive" and marks as read any email containing "invoice", "payment", "transfer" or the name of the vendor they want to impersonate. That way the victim doesn't see the replies.</p>
+<p>This is one of the most reliable signals and one with few false positives, because the first thing the attacker does is hide: a rule that moves to "RSS" or "Archive" and marks as read any email containing "invoice", "payment", "transfer" or the name of the vendor they want to impersonate. That way the victim doesn't see the replies.</p>
 <p>In the unified audit log, look for the operations <code>New-InboxRule</code>, <code>Set-InboxRule</code> and <code>UpdateInboxRules</code>. Be suspicious of rules with single-character names (".", "..", "a") or that move mail to folders nobody uses.</p>
 <h2>3. External forwarding</h2>
 <p>A <code>Set-Mailbox</code> with <code>ForwardingSmtpAddress</code> pointing to an external address, or a rule that forwards a copy of everything. Ideally you block automatic external forwarding in the outbound anti-spam policy and create exceptions only when there is a reason.</p>

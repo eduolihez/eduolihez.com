@@ -19,7 +19,7 @@
   <li><strong><code>p=quarantine</code> con <code>pct</code> bajo.</strong> Empieza con <code>pct=10</code> o <code>25</code>, revisa informes, sube.</li>
   <li><strong><code>p=reject</code></strong> cuando los informes lleven un tiempo limpios. Aquí también conviene <code>sp=reject</code> para los subdominios, que es por donde entra la suplantación cuando el dominio principal ya está protegido.</li>
 </ol>
-<p>Los informes agregados son XML y leerlos a mano es una tortura. Para revisar un mensaje concreto, el <a href="/blog/post/blue-team-hub-por-que-quite-el-cristal-esmerilado/">analizador de cabeceras de Blue Team Hub</a> muestra el resultado de SPF, DKIM y DMARC y los saltos del correo sin enviar nada a ningún servidor.</p>
+<p>Los informes agregados son XML y leerlos a mano es una tortura. Para revisar un mensaje concreto, el <a href="/blog/post/blue-team-hub-por-que-quite-el-cristal-esmerilado/">analizador de cabeceras de Blue Team Hub</a> (mi proyecto, publicado en abierto) muestra el resultado de SPF, DKIM y DMARC y los saltos del correo sin enviar nada a ningún servidor.</p>
 <h2>Lo que DMARC no hace</h2>
 <p>DMARC protege tu dominio exacto. No impide que alguien registre <code>tudominio-pagos.com</code> o use un nombre visible engañoso con una cuenta de Gmail. Contra eso hacen falta filtros del lado receptor y formación. Tampoco sirve si el atacante entra en un buzón real de tu organización, que es el escenario del <a href="/blog/post/business-email-compromise-senales-en-microsoft-365/">BEC con cuenta comprometida</a>.</p>
 <h2>Preguntas frecuentes</h2>

@@ -1,5 +1,5 @@
 <p>Hi ha una tasca que apareix a tots els SOC: l'informe periòdic. Quantes alertes, de quin tipus, quantes tancades, quina tendència. Triga hores, surt quasi idèntic cada vegada i ningú no l'enyora quan desapareix. És el candidat perfecte per automatitzar.</p>
-<p>En Python, el codi és el fàcil. El que costa és tota la resta.</p>
+<p>En Python el codi sol ser el fàcil; el que costa és tota la resta.</p>
 
 <h2>Separar les tres fases</h2>
 <p>El primer intent habitual és un script que consulta, calcula i escriu el document alhora. Funciona una setmana i es torna impossible de tocar. Millor en tres parts independents:</p>
@@ -32,4 +32,4 @@
 <h2>Què convé no automatitzar</h2>
 <p>L'anàlisi. L'script reuneix les dades, calcula les xifres i deixa el document muntat. La lectura de <em>per què</em> han pujat les deteccions d'un tipus concret, o si una caiguda és bona notícia o un sensor caigut, continua fent-la una persona.</p>
 <p>Automatitzar la recollida retorna les hores que se n'anaven a copiar i enganxar. Automatitzar la conclusió produeix informes que ningú no es creu, i amb raó.</p>
-<p>Un generador setmanal així pot créixer fins a convertir-se en alguna cosa més completa: un sistema que també enriqueix cada CVE contra NVD, CISA KEV i EPSS abans de posar-lo a l'informe.</p>
+<p>Un generador setmanal així es pot ampliar per enriquir també cada CVE contra NVD, CISA KEV i EPSS abans d'incloure'l a l'informe.</p>

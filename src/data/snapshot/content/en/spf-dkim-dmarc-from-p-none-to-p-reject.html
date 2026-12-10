@@ -19,7 +19,7 @@
   <li><strong><code>p=quarantine</code> with a low <code>pct</code>.</strong> Start with <code>pct=10</code> or <code>25</code>, review the reports, raise it.</li>
   <li><strong><code>p=reject</code></strong> once the reports have been clean for a while. Here it's also worth setting <code>sp=reject</code> for subdomains, which is where spoofing gets in once the main domain is already protected.</li>
 </ol>
-<p>Aggregate reports are XML and reading them by hand is torture. To check a specific message, the <a href="/en/blog/post/blue-team-hub-why-i-removed-the-frosted-glass-from-my-own-tool/">Blue Team Hub header analyzer</a> shows the SPF, DKIM and DMARC results and the hops the email took without sending anything to any server.</p>
+<p>Aggregate reports are XML and reading them by hand is torture. To check a specific message, the <a href="/en/blog/post/blue-team-hub-why-i-removed-the-frosted-glass-from-my-own-tool/">Blue Team Hub header analyzer</a> (my project, published in the open) shows the SPF, DKIM and DMARC results and the hops the email took without sending anything to any server.</p>
 <h2>What DMARC doesn't do</h2>
 <p>DMARC protects your exact domain. It doesn't stop someone from registering <code>tudominio-pagos.com</code> or using a deceptive display name with a Gmail account. Against that you need receiver-side filters and training. It also doesn't help if the attacker gets into a real mailbox in your organization, which is the scenario of <a href="/en/blog/post/business-email-compromise-signals-in-microsoft-365/">BEC with a compromised account</a>.</p>
 <h2>Frequently asked questions</h2>

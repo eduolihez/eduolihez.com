@@ -1,8 +1,8 @@
 <p>Browsers have protected against phishing with reputation lists for years. It works well and has a cost almost nobody mentions: to know whether a site is dangerous, someone has to find out you're about to visit it. Serious implementations use tricks to reduce that, but the shape of the problem doesn't change.</p>
-<p><strong>NorthGate Browser</strong> is an early-stage project where the opposite direction is explored: instead of sending the URL to the model, send the model to the browser.</p>
+<p><strong>NorthGate Browser</strong> is an early-stage project where I'm exploring the opposite direction: instead of sending the URL to the model, send the model to the browser.</p>
 
 <h2>What you can know from the URL alone</h2>
-<p>Before downloading anything, the string itself already says quite a lot. The signals used all come from there:</p>
+<p>Before downloading anything, the string itself already says quite a lot. The signals I'm using all come from there:</p>
 <ul>
   <li><strong>Length and depth</strong> of the domain and the path.</li>
   <li><strong>Number of subdomains.</strong> <code>banco.seguro.login.ejemplo.tk</code> has a characteristic shape.</li>
@@ -21,10 +21,10 @@
   <li><strong>The latency budget is tiny.</strong> This has to be resolved before the page paints. We're talking a handful of milliseconds, not hundreds.</li>
   <li><strong>It can't depend on the network.</strong> If it needed a connection to decide, we'd be back at the starting point.</li>
 </ul>
-<p>The integration is in <strong>Rust</strong> and it fits well: no garbage collector, no unpredictable pauses on a path that runs on every navigation.</p>
+<p>The integration is in <strong>Rust</strong>, which is the language of the core I work on, and it fits well: no garbage collector, no unpredictable pauses on a path that runs on every navigation.</p>
 
 <h2>The threshold is the hard decision</h2>
-<p>The most delicate part isn't the model, it's where to put the cutoff. That's because the two errors don't cost the same:</p>
+<p>The part taking me the most time isn't the model, it's where to put the cutoff. That's because the two errors don't cost the same:</p>
 <ul>
   <li>A <strong>false negative</strong> lets a phishing page through. Bad, but it's the current state with no protection at all.</li>
   <li>A <strong>false positive</strong> flags the user's real bank as fraudulent. That's worse than it looks: it trains people to ignore the warning. And a warning that gets ignored protects nothing, it only gives the feeling that it does.</li>
@@ -32,5 +32,5 @@
 <p>That's why the threshold is deliberately conservative and the signal is presented as a warning, not a block. I'd rather cover less and have the warning keep its meaning.</p>
 
 <h2>Status</h2>
-<p>It's in early development: there's a feature extraction pipeline, a model that behaves reasonably in validation, and an integration that isn't ready yet. The interesting part of the project, for now, is the starting constraint: <strong>if the URL never leaves the machine, an entire category of leaks simply can't happen</strong>. Designing with that limitation from the start forces much more honest decisions than bolting privacy on at the end.</p>
+<p>It's in early development and I'll say so plainly: there's a feature extraction pipeline, a model, and an integration I still wouldn't consider ready. The interesting part of the project, for now, is the starting constraint: <strong>if the URL never leaves the machine, an entire category of leaks simply can't happen</strong>. Designing with that limitation from the start forces much more honest decisions than bolting privacy on at the end.</p>
 <p><strong>Related:</strong> <a href="/en/blog/post/classifier-disagreement-loses-to-something-far-simpler/">I later measured whether disagreement between several classifiers helps prioritize which email to review</a> — the answer wasn't the one I expected.</p>

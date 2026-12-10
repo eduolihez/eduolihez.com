@@ -15,7 +15,7 @@
   <li>If it's not in KEV but the <strong>EPSS is high</strong>, it goes next. That's the signal that exploitation is starting.</li>
   <li>A high CVSS with a low EPSS and outside KEV can wait for the normal patching cycle.</li>
 </ol>
-<p>The first time you apply this, the surprise is usually the same: the final list looks nothing like the one you get by sorting by CVSS alone.</p>
+<p>The first time you apply this, the final list may look nothing like the one you get by sorting by CVSS alone.</p>
 <h2>The full method, step by step</h2>
 <p>The rule above is completed by two pieces of data that don't come from any public database: where the asset is and what happens if it goes down. It is applied in five steps:</p>
 <ol>
@@ -47,10 +47,10 @@ jq -r '.vulnerabilities[] | select(.cveID=="CVE-2021-44228") | [.cveID, .dateAdd
 </ul>
 <p>Patching order: B first (KEV, exposed, and remote access is a common target), D second (KEV, although the asset weighs little), C third (high EPSS and exposed) and A last, despite having the highest CVSS. Sorting by CVSS alone would have given A, D, C, B: the flaw already being exploited on the internet came last.</p>
 <h2>Why it's worth automating</h2>
-<p>Crossing three sources by hand every month doesn't scale, and it's exactly the kind of task that gets skipped when you're in a hurry, which is precisely when it's needed most. It's worth automating: every CVE that appears is automatically enriched against the three sources before it goes into the document, with a disk cache so it doesn't query again for a CVE that was already looked up.</p>
+<p>Crossing three sources by hand every month doesn't scale, and it's exactly the kind of task that gets skipped when you're in a hurry, which is precisely when it's needed most. It's worth automating: enrich each CVE against the three sources before it goes into the document, with a disk cache to avoid repeating queries.</p>
 <h2>What none of the three know</h2>
 <p>Neither NVD, KEV nor EPSS know whether the affected asset is a test laptop or a domain controller. Only someone who knows the network knows that. The automation sorts by technical signal; the business context is still supplied by a person, and that's where it's really decided what gets patched this week and what waits until next month.</p>
-<p><strong>Related:</strong> <a href="/en/blog/post/monitoring-the-cisa-kev-catalog-without-keeping-a-server-running/">Monitoring of the KEV catalog itself</a> can be automated so nobody depends on remembering to check it.</p>
+<p><strong>Related:</strong> <a href="/en/blog/post/monitoring-the-cisa-kev-catalog-without-keeping-a-server-running/">Monitoring of the KEV catalog</a> can be automated so nobody depends on remembering to check it.</p>
 <h2>Frequently asked questions</h2>
 <h3>What is EPSS and what does a value of 0.10 mean?</h3>
 <p>EPSS (Exploit Prediction Scoring System) is a FIRST model that estimates the probability that a CVE will be exploited in the next 30 days and publishes a score between 0 and 1 every day. A 0.10 is an estimated probability of 10%. Since most CVEs have values close to zero, a 0.10 already sits above the vast majority.</p>

@@ -1,10 +1,10 @@
-<p>A frequent request: revoke the access of a single token without forcing everyone to authenticate again. Many home-grown token setups leave no room for that: either the JWT is valid until it expires on its own, or you have to invalidate the whole session. Solving exactly that requires issuing, validating and revoking tokens one by one, with a record of every operation.</p>
+<p>A frequent request: revoke the access of a single token without forcing everyone to authenticate again. Many home-grown token setups leave no room for that: either the JWT is valid until it expires on its own, or you have to invalidate the whole session.</p>
 <p><strong>Short answer:</strong> a signed JWT can't be "un-issued", because whoever validates it only checks the signature and the expiry. To revoke a single one you need to add server-side state (a list of revoked <code>jti</code> values or a token version per user) and check it on every validation, or else use short-lived tokens with refresh tokens that can be revoked.</p>
 <h2>Why a token can't be "un-issued"</h2>
 <p>A JWT is self-contained: it carries its claims and a signature. RFC 7519 defines <code>exp</code> as the moment on or after which the token must not be accepted, and that is all the expiry the format knows. Nothing in the token says "revoked", and whoever validates it doesn't need to ask anyone: if the signature is correct and <code>exp</code> hasn't passed, they accept it.</p>
 <p>RFC 7009, which defines revocation in OAuth 2.0, acknowledges this: with self-contained tokens, revoking instantly requires an interaction with the backend that isn't standardized today. And OWASP warns about the cost: as soon as you store a list of revoked tokens, sessions are no longer fully stateless. It's a trade-off, not a design flaw.</p>
 <h2>Two kinds of token, each for its own case</h2>
-<p>Fernet, from the <code>cryptography</code> library, for symmetric encryption when the same system issues and validates. Cryptographically signed JWTs with stateful claims, for when the token travels between different services. Expiry intervals are configured from the API or from the dashboard, and any individual token can be revoked instantly without touching the others, which is the difference compared with relying only on natural expiry.</p>
+<p>Fernet, from the <code>cryptography</code> library, for symmetric encryption when the same system issues and validates. Cryptographically signed JWTs with stateful claims, for when the token travels between different services.</p>
 <h2>Patterns for revoking a specific token</h2>
 <h3>1. Revocation list by jti</h3>
 <p>Each token carries a unique identifier in <code>jti</code>. When you revoke, you store that identifier; when you validate, you check it isn't in the list. RFC 7519 designed <code>jti</code> precisely to identify the token uniquely, and OWASP recommends building the list on <code>jti</code> and not on the raw token or its SHA-256 hash, because JWT malleability lets an attacker get around that key. You only need to keep each entry until the token expires.</p>
@@ -41,15 +41,8 @@ payload = {
 }</code></pre>
 <h3>4. Revocation per user or per device</h3>
 <p>You register one session per device and tie the tokens to it. Closing the session on the lost phone doesn't affect the laptop. It's the natural combination of the previous patterns: a <code>jti</code> or a refresh token per device, and a version per user for the "sign out of all sessions" button.</p>
-<h2>What a solution like this includes</h2>
-<ul>
-  <li>A Python SDK that plugs straight into an existing application.</li>
-  <li>A single-page dashboard, dark theme, with counts of total, active, revoked and expired tokens, and a log console that traces activity as it happens.</li>
-  <li>A REST API with six endpoints: generate, validate, revoke, purge, and query the log of the last fifty operations.</li>
-  <li>SQLite logging of every issuance, validation and revocation, so you can answer afterwards who had access and when they stopped having it.</li>
-</ul>
 <h2>You never touch the encryption key by hand</h2>
-<p>If the system doesn't find a key in <code>.env</code> at startup, it generates a cryptographically secure one on its own. It's a sensible logic: the less security depends on someone remembering to configure something correctly, the fewer ways there are for it to end up misconfigured. If a key leaks, the procedure is simple: delete <code>.env</code>, let a new one be generated, and reissue the tokens that were encrypted with the old one. There is no magic rotation that saves you that step: you have to reissue.</p>
+<p>If the system doesn't find a key in <code>.env</code> at startup, it's best if it generates a cryptographically secure one on its own. It's a sensible logic: the less security depends on someone remembering to configure something correctly, the fewer ways there are for it to end up misconfigured. If a key leaks, the procedure is simple: delete <code>.env</code>, let a new one be generated, and reissue the tokens that were encrypted with the old one. There is no magic rotation that saves you that step: you have to reissue.</p>
 <h2>Frequently asked questions</h2>
 <h3>Can you revoke a JWT without storing anything on the server?</h3>
 <p>Not with the format alone. Without server-side state, the only thing that cuts off a token is its expiry. That's why the solution is a revocation list, a version per user, or very short tokens.</p>

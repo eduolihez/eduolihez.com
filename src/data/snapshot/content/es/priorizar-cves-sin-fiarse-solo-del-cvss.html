@@ -15,7 +15,7 @@
   <li>Si no está en KEV pero el <strong>EPSS es alto</strong>, va después. Es la señal de que empieza a explotarse.</li>
   <li>CVSS alto con EPSS bajo y fuera de KEV puede esperar al ciclo normal de parcheo.</li>
 </ol>
-<p>Al aplicar esto por primera vez, la sorpresa suele ser la misma: la lista final no se parece nada a la que sale de ordenar solo por CVSS.</p>
+<p>Al aplicar esto por primera vez, la lista final puede no parecerse en nada a la que sale de ordenar solo por CVSS.</p>
 <h2>El método completo, paso a paso</h2>
 <p>La regla de arriba se completa con dos datos que no salen de ninguna base pública: dónde está el activo y qué pasa si cae. Se aplica en cinco pasos:</p>
 <ol>
@@ -47,10 +47,10 @@ jq -r '.vulnerabilities[] | select(.cveID=="CVE-2021-44228") | [.cveID, .dateAdd
 </ul>
 <p>Orden de parcheo: B primero (KEV, expuesto, y el acceso remoto es un blanco habitual), D segundo (KEV, aunque el activo pesa poco), C tercero (EPSS alto y expuesto) y A al final, a pesar de tener el CVSS más alto. Ordenando solo por CVSS habría salido A, D, C, B: el fallo que ya se explota en internet quedaba el último.</p>
 <h2>Por qué conviene automatizarlo</h2>
-<p>Cruzar tres fuentes a mano cada mes no escala, y es justo el tipo de tarea que se salta cuando hay prisa, que es precisamente cuando más falta hace. Conviene automatizarlo: cada CVE que aparece se enriquece automáticamente contra las tres fuentes antes de entrar en el documento, con cache en disco para no volver a preguntar por un CVE que ya se consultó.</p>
+<p>Cruzar tres fuentes a mano cada mes no escala, y es justo el tipo de tarea que se salta cuando hay prisa, que es precisamente cuando más falta hace. Conviene automatizarlo: enriquecer cada CVE contra las tres fuentes antes de incluirlo en el documento, con caché en disco para no repetir consultas.</p>
 <h2>Lo que ninguna de las tres sabe</h2>
 <p>Ni NVD, ni KEV, ni EPSS saben si el activo afectado es un portátil de pruebas o un controlador de dominio. Eso solo lo sabe quien conoce la red. La automatización ordena por señal técnica; el contexto de negocio lo sigue poniendo una persona, y ahí es donde de verdad se decide qué se parchea esta semana y qué espera al mes que viene.</p>
-<p><strong>Relacionado:</strong> <a href="/blog/post/vigilar-el-catalogo-kev-de-cisa-sin-servidor/">la vigilancia del propio catálogo KEV</a> se puede automatizar para no depender de acordarse de consultarlo.</p>
+<p><strong>Relacionado:</strong> <a href="/blog/post/vigilar-el-catalogo-kev-de-cisa-sin-servidor/">la vigilancia del catálogo KEV</a> se puede automatizar para no depender de acordarse de consultarlo.</p>
 <h2>Preguntas frecuentes</h2>
 <h3>¿Qué es EPSS y qué significa un valor de 0,10?</h3>
 <p>EPSS (Exploit Prediction Scoring System) es un modelo de FIRST que estima la probabilidad de que un CVE se explote en los próximos 30 días y publica una puntuación entre 0 y 1 cada día. Un 0,10 es una probabilidad estimada del 10 %. Como la mayoría de CVEs tienen valores cercanos a cero, un 0,10 ya queda por encima de la gran mayoría.</p>

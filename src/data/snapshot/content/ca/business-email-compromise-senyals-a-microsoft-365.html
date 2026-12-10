@@ -9,7 +9,7 @@
   <li>Un inici de sessió correcte just després que l'usuari fes clic en un enllaç d'un correu.</li>
 </ul>
 <h2>2. Les regles de la safata d'entrada</h2>
-<p>És el senyal més fiable i el que menys falsos positius dona, perquè el primer que fa l'atacant és amagar-se: una regla que mou a «RSS» o «Arxiu» i marca com a llegit qualsevol correu que contingui «factura», «pagament», «transferència» o el nom del proveïdor que vol suplantar. Així la víctima no veu les respostes.</p>
+<p>És un dels senyals més fiables i amb pocs falsos positius, perquè el primer que fa l'atacant és amagar-se: una regla que mou a «RSS» o «Arxiu» i marca com a llegit qualsevol correu que contingui «factura», «pagament», «transferència» o el nom del proveïdor que vol suplantar. Així la víctima no veu les respostes.</p>
 <p>Al registre d'auditoria unificat, les operacions <code>New-InboxRule</code>, <code>Set-InboxRule</code> i <code>UpdateInboxRules</code>. Desconfia de regles amb noms d'un sol caràcter («.», «..», «a») o que mouen a carpetes que ningú fa servir.</p>
 <h2>3. Reenviaments externs</h2>
 <p>Un <code>Set-Mailbox</code> amb <code>ForwardingSmtpAddress</code> cap a una adreça externa, o una regla que reenvia còpia de tot. L'ideal és bloquejar el reenviament automàtic extern a la política antispam de sortida i crear excepcions només quan hi hagi un motiu.</p>

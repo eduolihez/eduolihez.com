@@ -9,7 +9,7 @@
   <li>Un inicio de sesión correcto justo después de que el usuario hiciera clic en un enlace de un correo.</li>
 </ul>
 <h2>2. Las reglas de bandeja de entrada</h2>
-<p>Es la señal más fiable y la que menos falsos positivos da, porque lo primero que hace el atacante es esconderse: una regla que mueve a "RSS" o "Archivo" y marca como leído cualquier correo que contenga "factura", "pago", "transferencia" o el nombre del proveedor que quiere suplantar. Así la víctima no ve las respuestas.</p>
+<p>Es una de las señales más fiables y con menos falsos positivos, porque lo primero que hace el atacante es esconderse: una regla que mueve a "RSS" o "Archivo" y marca como leído cualquier correo que contenga "factura", "pago", "transferencia" o el nombre del proveedor que quiere suplantar. Así la víctima no ve las respuestas.</p>
 <p>En el registro de auditoría unificado, las operaciones <code>New-InboxRule</code>, <code>Set-InboxRule</code> y <code>UpdateInboxRules</code>. Desconfía de reglas con nombres de un solo carácter (".", "..", "a") o que mueven a carpetas que nadie usa.</p>
 <h2>3. Reenvíos externos</h2>
 <p>Un <code>Set-Mailbox</code> con <code>ForwardingSmtpAddress</code> a una dirección externa, o una regla que reenvía copia de todo. Lo ideal es bloquear el reenvío automático externo en la política antispam saliente y crear excepciones solo cuando haya un motivo.</p>

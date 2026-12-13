@@ -1,0 +1,89 @@
+---
+/**
+ * /clip-factory/ — Ficha de Clip Factory, la herramienta personal que sube
+ * clips como borrador a la bandeja de TikTok de Edu. Es la «web oficial» que
+ * pide el portal de TikTok for Developers. Solo en espanol y noindex: no es
+ * contenido del portfolio y no va en el sitemap.
+ *
+ * NOTA PARA EDU: texto claro y breve, sin revision de un abogado. Revisalo antes de publicar.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const lang = 'es';
+const title = 'Clip Factory | Eduardo Olivares';
+const description =
+  'Herramienta personal que sube como borrador a mi bandeja de TikTok los clips que apruebo. No publica nada: los publico yo desde la app.';
+const updated = '2026-12-12';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang={lang}
+  path="/clip-factory/"
+  withFaq={false}
+  noindex={true}
+  breadcrumbName="Clip Factory"
+>
+  <section class="py-14 sm:py-20">
+    <div class="container-page">
+      <a href="/" class="back-link no-print">Volver al inicio</a>
+
+      <div class="doc-head">
+        <h1 class="page-title">Clip Factory</h1>
+        <p class="page-lede">
+          Una herramienta personal que uso para preparar clips de vídeo y dejarlos como borrador en mi
+          propia cuenta de TikTok.
+        </p>
+        <p class="doc-meta">Última actualización: <time datetime={updated}>12 de diciembre de 2026</time></p>
+      </div>
+
+      <div>
+        <section id="que-hace" aria-labelledby="que-hace-h" class="doc-section">
+          <h2 id="que-hace-h" class="doc-h2">Qué hace</h2>
+          <p>
+            Clip Factory corre en un servidor mío. Prepara clips verticales y me los manda por Telegram.
+            Cuando apruebo uno, lo sube como borrador a la bandeja de mi cuenta de TikTok.
+          </p>
+          <p>
+            No publica nada. Abro el borrador en la app de TikTok, lo reviso, le pongo la descripción y
+            lo publico yo.
+          </p>
+        </section>
+
+        <section id="para-quien" aria-labelledby="para-quien-h" class="doc-section">
+          <h2 id="para-quien-h" class="doc-h2">Para quién es</h2>
+          <p>
+            Solo para mí. No es un servicio abierto: no tiene registro ni trabaja con cuentas de otras
+            personas.
+          </p>
+        </section>
+
+        <section id="permisos" aria-labelledby="permisos-h" class="doc-section">
+          <h2 id="permisos-h" class="doc-h2">Qué permiso pide a TikTok</h2>
+          <p>
+            Solo el de subir vídeos como borrador (<code>video.upload</code>) a la cuenta que lo
+            autoriza. No lee mensajes, seguidores ni datos de otras cuentas.
+          </p>
+        </section>
+
+        <section id="quien" aria-labelledby="quien-h" class="doc-section">
+          <h2 id="quien-h" class="doc-h2">Quién la gestiona</h2>
+          <p>
+            Eduardo Olivares, desde Badalona. Para cualquier duda:
+            <a href="mailto:hola@eduolihez.com">hola@eduolihez.com</a>.
+          </p>
+          <p>Clip Factory no es una app oficial de TikTok ni tiene relación con TikTok.</p>
+        </section>
+
+        <section id="documentos" aria-labelledby="documentos-h" class="doc-section">
+          <h2 id="documentos-h" class="doc-h2">Términos y privacidad</h2>
+          <ul>
+            <li><a href="/clip-factory/terminos/">Términos de uso</a></li>
+            <li><a href="/clip-factory/privacidad/">Política de privacidad</a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

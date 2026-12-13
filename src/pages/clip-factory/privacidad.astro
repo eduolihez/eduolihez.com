@@ -1,0 +1,112 @@
+---
+/**
+ * /clip-factory/privacidad/ — Politica de privacidad de Clip Factory (la pide
+ * el portal de TikTok for Developers). Solo en espanol y noindex. La politica
+ * general de la web sigue en /privacy/.
+ *
+ * NOTA PARA EDU: texto claro y breve, sin revision de un abogado. Revisalo antes de publicar.
+ * El borrado de permisos al retirar el acceso es manual (el codigo no lo hace aun; tarea 4 del PLAN de
+ * clip-factory). La limpieza de clips a 7+ dias existe (`cf limpieza --real`): comprueba que corre sola.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const lang = 'es';
+const title = 'Privacidad de Clip Factory | Eduardo Olivares';
+const description = 'Qué datos trata Clip Factory, para qué, dónde se guardan y cómo retirar el acceso.';
+const updated = '2026-12-12';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang={lang}
+  path="/clip-factory/privacidad/"
+  withFaq={false}
+  noindex={true}
+  breadcrumbs={[{ name: 'Clip Factory', path: '/clip-factory/' }]}
+  breadcrumbName="Política de privacidad"
+>
+  <section class="py-14 sm:py-20">
+    <div class="container-page">
+      <a href="/clip-factory/" class="back-link no-print">Volver a Clip Factory</a>
+
+      <div class="doc-head">
+        <h1 class="page-title">Política de privacidad de Clip Factory</h1>
+        <p class="page-lede">
+          Qué datos usa Clip Factory, para qué y cómo puedes pedir que se borren. La privacidad del resto
+          de esta web está en <a href="/privacy/">su propia página</a>.
+        </p>
+        <p class="doc-meta">Última actualización: <time datetime={updated}>12 de diciembre de 2026</time></p>
+      </div>
+
+      <div>
+        <section id="responsable" aria-labelledby="responsable-h" class="doc-section">
+          <h2 id="responsable-h" class="doc-h2">Responsable</h2>
+          <p>
+            Eduardo Olivares. Contacto: <a href="mailto:hola@eduolihez.com">hola@eduolihez.com</a>.
+          </p>
+        </section>
+
+        <section id="datos" aria-labelledby="datos-h" class="doc-section">
+          <h2 id="datos-h" class="doc-h2">Qué datos trata</h2>
+          <ul>
+            <li>El identificador de la cuenta de TikTok que TikTok entrega al autorizar la herramienta.</li>
+            <li>Los permisos de acceso que TikTok entrega para poder subir los borradores.</li>
+            <li>Los clips de vídeo que se suben a la bandeja de esa cuenta.</li>
+          </ul>
+        </section>
+
+        <section id="finalidad" aria-labelledby="finalidad-h" class="doc-section">
+          <h2 id="finalidad-h" class="doc-h2">Para qué</h2>
+          <p>
+            Solo para subir como borrador los clips que he aprobado. No se usan para publicidad ni para
+            hacer perfiles, y no se venden.
+          </p>
+        </section>
+
+        <section id="donde" aria-labelledby="donde-h" class="doc-section">
+          <h2 id="donde-h" class="doc-h2">Dónde se guardan</h2>
+          <p>
+            En un servidor propio con acceso restringido. Los permisos de acceso van en un fichero
+            aparte que solo puede leer el servicio, fuera del código y de los registros.
+          </p>
+        </section>
+
+        <section id="tiempo" aria-labelledby="tiempo-h" class="doc-section">
+          <h2 id="tiempo-h" class="doc-h2">Cuánto tiempo</h2>
+          <p>
+            Los permisos de acceso caducan solos. Si retiras el acceso, dejan de servir y yo los borro
+            del servidor a mano. Los clips se borran del servidor con la limpieza de la herramienta, a
+            partir de los 7 días.
+          </p>
+        </section>
+
+        <section id="terceros" aria-labelledby="terceros-h" class="doc-section">
+          <h2 id="terceros-h" class="doc-h2">Con quién se comparten</h2>
+          <p>
+            Con TikTok, que recibe los clips al subirlos, y con Telegram, por donde me llegan para
+            aprobarlos. No se ceden a nadie más.
+          </p>
+        </section>
+
+        <section id="derechos" aria-labelledby="derechos-h" class="doc-section">
+          <h2 id="derechos-h" class="doc-h2">Tus derechos</h2>
+          <p>
+            Puedes pedir acceso a tus datos, corregirlos, borrarlos u oponerte a su uso escribiendo a
+            <a href="mailto:hola@eduolihez.com">hola@eduolihez.com</a>. Si crees que no se ha atendido
+            bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos
+            (<a href="https://www.aepd.es" rel="noopener">aepd.es</a>).
+          </p>
+        </section>
+
+        <section id="retirar" aria-labelledby="retirar-h" class="doc-section">
+          <h2 id="retirar-h" class="doc-h2">Cómo retirar el acceso</h2>
+          <p>
+            Desde los ajustes de seguridad de TikTok, donde aparecen las apps conectadas a la cuenta.
+            También puedes escribirme y lo borro yo.
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,100 @@
+---
+/**
+ * /clip-factory/terminos/ — Terminos de uso de Clip Factory (los pide el
+ * portal de TikTok for Developers). Solo en espanol y noindex.
+ *
+ * NOTA PARA EDU: texto claro y breve, sin revision de un abogado. Revisalo antes de publicar.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const lang = 'es';
+const title = 'Términos de uso de Clip Factory | Eduardo Olivares';
+const description = 'Términos de uso de Clip Factory, la herramienta personal con la que subo borradores a mi cuenta de TikTok.';
+const updated = '2026-12-12';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang={lang}
+  path="/clip-factory/terminos/"
+  withFaq={false}
+  noindex={true}
+  breadcrumbs={[{ name: 'Clip Factory', path: '/clip-factory/' }]}
+  breadcrumbName="Términos de uso"
+>
+  <section class="py-14 sm:py-20">
+    <div class="container-page">
+      <a href="/clip-factory/" class="back-link no-print">Volver a Clip Factory</a>
+
+      <div class="doc-head">
+        <h1 class="page-title">Términos de uso de Clip Factory</h1>
+        <p class="page-lede">Las condiciones para usar Clip Factory, explicadas sin rodeos.</p>
+        <p class="doc-meta">Última actualización: <time datetime={updated}>12 de diciembre de 2026</time></p>
+      </div>
+
+      <div>
+        <section id="quien" aria-labelledby="quien-h" class="doc-section">
+          <h2 id="quien-h" class="doc-h2">Quién la ofrece</h2>
+          <p>
+            Clip Factory es una herramienta de Eduardo Olivares. Contacto:
+            <a href="mailto:hola@eduolihez.com">hola@eduolihez.com</a>.
+          </p>
+        </section>
+
+        <section id="uso-personal" aria-labelledby="uso-personal-h" class="doc-section">
+          <h2 id="uso-personal-h" class="doc-h2">Uso personal</h2>
+          <p>
+            La uso yo, con mi propia cuenta. No se ofrece como servicio a otras personas y no admite
+            registro.
+          </p>
+        </section>
+
+        <section id="que-hace" aria-labelledby="que-hace-h" class="doc-section">
+          <h2 id="que-hace-h" class="doc-h2">Qué hace y qué no hace</h2>
+          <ul>
+            <li>
+              Sube como borrador, a la bandeja de la cuenta de TikTok que la autoriza, los clips que he
+              aprobado antes.
+            </li>
+            <li>No publica nada. Cada borrador lo reviso y lo publico yo desde la app de TikTok.</li>
+            <li>No lee datos de otras cuentas ni cambia nada del perfil.</li>
+          </ul>
+        </section>
+
+        <section id="retirar" aria-labelledby="retirar-h" class="doc-section">
+          <h2 id="retirar-h" class="doc-h2">Dejar de usarla</h2>
+          <p>
+            Se puede dejar de usar en cualquier momento. El acceso se retira desde los ajustes de
+            seguridad de TikTok, donde aparecen las apps conectadas a la cuenta. A partir de ahí no
+            puede subir nada más.
+          </p>
+        </section>
+
+        <section id="garantias" aria-labelledby="garantias-h" class="doc-section">
+          <h2 id="garantias-h" class="doc-h2">Sin garantías</h2>
+          <p>
+            Clip Factory se ofrece tal cual, sin garantía de que funcione siempre. Depende de los
+            servicios de TikTok, y no respondo de sus caídas, cambios o bloqueos.
+          </p>
+        </section>
+
+        <section id="cambios" aria-labelledby="cambios-h" class="doc-section">
+          <h2 id="cambios-h" class="doc-h2">Cambios en estos términos</h2>
+          <p>
+            Puedo cambiar estos términos. La fecha de arriba indica cuándo se actualizaron por última
+            vez.
+          </p>
+        </section>
+
+        <section id="mas" aria-labelledby="mas-h" class="doc-section">
+          <h2 id="mas-h" class="doc-h2">Más información</h2>
+          <p>
+            Qué datos trata y cómo: <a href="/clip-factory/privacidad/">política de privacidad</a>.
+            Cualquier duda, a <a href="mailto:hola@eduolihez.com">hola@eduolihez.com</a>.
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -15,11 +15,11 @@ import type { AdminDeps, AdminEnv } from './router';
 /** Pagina de error con su codigo HTTP. `msg` es HTML ya escapado por quien llama. */
 export function errorPage(status: number, title: string, msg = '', bare = false): Response {
   const back = bare ? '<p class="hint"><a href="/admin">Volver a entrar</a></p>' : '';
-  const dlg = `<div class="dlg">${icon('error', 32)}<div><p class="dlg__code">Error ${status}</p>${msg ? `<p class="dlg__msg">${msg}</p>` : ''}${back}</div></div>`;
-  return page(title, `${header(title)}${dlg}`, { status, bare, icon: 'error' });
+  const dlg = `<div class="dlg">${icon('error', 32)}<div><p class="dlg__code">${status}</p><h1>${esc(title)}</h1>${msg ? `<p class="dlg__msg">${msg}</p>` : ''}${back}</div></div>`;
+  return page(title, bare ? dlg : `<div class="panel">${dlg}</div>`, { status, bare });
 }
 
-/** Ventana «Acerca del panel» del resumen (destino del icono «Acerca de»): texto fijo, sin datos. */
+/** Seccion «Acerca del panel» del resumen: texto fijo, sin datos. */
 const ABOUT = `<p>Panel privado de <span class="mono">eduolihez.com</span>: tráfico de la web, proyectos que envían eventos, buzón del formulario de contacto y registro de acciones.</p>
 <p class="hint">Todo se pinta en el servidor, detrás de Cloudflare Access, y la CSP no deja que el navegador pida nada. Con JS, <kbd>Ctrl</kbd> <kbd>K</kbd> abre la paleta de comandos y <kbd>?</kbd> enseña los atajos.</p>`;
 
@@ -43,12 +43,10 @@ export async function overview(db: D1Like | null, env: AdminEnv, deps: AdminDeps
   ]);
   const links = `<p class="links"><a href="/admin/apps">Ver todos los proyectos${apps ? ` (${fmt(apps.length)})` : ''}</a><a class="button" href="/admin/apps#nuevo">Nuevo proyecto</a></p>`;
   let projects: string;
-  let topStatus: string[] | undefined;
   if (!apps) {
     projects = notice('error', '<p>Sin base de datos: falta el binding D1 (DB) en el Worker. Los proyectos y los mensajes no están disponibles.</p>');
   } else {
     const top = apps.filter((a) => a.c7 > 0).sort((a, b) => b.c7 - a.c7 || (b.last_at ?? 0) - (a.last_at ?? 0)).slice(0, TOP);
-    topStatus = [`${fmt(top.length)} de ${fmt(apps.length)} ${apps.length === 1 ? 'proyecto' : 'proyectos'}`, 'Orden: eventos en 7 días'];
     projects = top.length
       ? table(
           [{ label: 'Proyecto' }, { label: '7 d', num: true }, { label: '30 d', num: true }, { label: 'Último evento' }],
@@ -71,10 +69,9 @@ ${webSection(web, contact, stored)}`,
       inbox,
       statusBar: [esc(`Cloudflare Analytics${web.ok ? '' : ' (no disponible)'} · D1${db ? '' : ' (sin binding)'}`), esc(`Generado ${fmtDate(t)}`)],
       windows: [
-        { id: 'proyectos', title: 'Más activos · 7 días', icon: 'proyectos', body: projects + links, statusBar: topStatus },
-        { id: 'acerca', title: 'Acerca del panel', icon: 'acerca', body: ABOUT },
+        { id: 'proyectos', title: 'Más activos · 7 días', body: projects + links },
+        { id: 'acerca', title: 'Acerca del panel', body: ABOUT },
       ],
-      split: 'main',
     },
   );
 }
@@ -132,7 +129,7 @@ ${form}
       email,
       inbox,
       statusBar: [esc(count), esc(`${fmt(withKey)} con clave activa · ${fmt(ext.length - withKey)} sin generar`), 'La clave filtra la lista'],
-      windows: [{ id: 'nuevo', title: 'Nuevo proyecto', icon: 'nuevo', body: NEW_FORM, statusBar: ['Crea el proyecto y su clave de API (se ve una sola vez)'] }],
+      windows: [{ id: 'nuevo', title: 'Nuevo proyecto', body: NEW_FORM }],
     },
   );
 }

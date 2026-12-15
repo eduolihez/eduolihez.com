@@ -215,7 +215,7 @@ describe('flash (POST 303 a GET)', () => {
   });
 });
 
-const CSP_EXACT = "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+const CSP_EXACT = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 const noInlineStyle = (html: string) => {
   expect(html).not.toMatch(/\sstyle\s*=/i);
   expect(html).not.toMatch(/<style[\s>]/i);
@@ -329,11 +329,11 @@ describe('lista de proyectos (GET /admin/apps)', () => {
     expect(slugsIn(html)).toEqual(['eduolihez-web', 'nueva', 'vieja', 'muda']);
     expect(html).toContain('<a href="/admin/apps" aria-current="page">Proyectos</a>');
     expect(html).toContain('<caption class="sr-only">Todos los proyectos</caption>');
-    expect(html).toContain('<th scope="row"><a href="/admin/app/vieja">');
+    expect(html).toContain('<th scope="row" data-l="Proyecto"><a href="/admin/app/vieja">');
     expect(html).toContain('<span class="tag tag-warn">sin generar</span>');
     expect(html).toContain('<span class="tag tag-ok">activa</span>');
-    expect(html).toMatch(/app\/vieja">Vieja.*?<td class="num">2<\/td><\/tr>/);
-    expect(html).toMatch(/app\/muda">Muda.*?<td class="num">0<\/td><\/tr>/);
+    expect(html).toMatch(/app\/vieja">Vieja.*?<td class="num" data-l="Orígenes">2<\/td><\/tr>/);
+    expect(html).toMatch(/app\/muda">Muda.*?<td class="num" data-l="Orígenes">0<\/td><\/tr>/);
     expect(html).toContain('4 proyectos');
     expect(html).toContain('id="nuevo"');
     expect(html).toContain('action="/admin/apps"');
@@ -470,7 +470,7 @@ describe('resumen (GET /admin)', () => {
 });
 
 /** Numero de filas de evento en la pagina (celdas de fecha de la tabla de eventos). */
-const eventRows = (html: string) => (html.split('id="eventos"')[1] ?? '').match(/<tr><th scope="row"><span class="date">/g)?.length ?? 0;
+const eventRows = (html: string) => (html.split('id="eventos"')[1] ?? '').match(/<tr><th scope="row" data-l="[^"]*"><span class="date">/g)?.length ?? 0;
 
 describe('detalle de app: eventos paginados y filtros', () => {
   beforeEach(() => addApp('pag', 'Pag'));
@@ -632,7 +632,7 @@ describe('helpers', () => {
   it('table, stat, section y notice escapan y marcan columnas numericas', () => {
     const t = table([{ label: '<A>' }, { label: 'N', num: true }], [['x', '1']]);
     expect(t).toContain('<th scope="col">&lt;A&gt;</th><th scope="col" class="num">N</th>');
-    expect(t).toContain('<td class="num">1</td>');
+    expect(t).toContain('<td class="num" data-l="N">1</td>');
     expect(table([{ label: 'A' }], [], 'Vacío')).toContain('<td colspan="1" class="muted">Vacío</td>');
     expect(stat('1', '<b>')).toContain('&lt;b&gt;');
     expect(section('T', 'x', 'id1')).toBe('<section id="id1"><h2>T</h2>x</section>');

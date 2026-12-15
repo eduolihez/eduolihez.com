@@ -15,23 +15,26 @@ export function ratio(a: string, b: string): number {
 
 /** Texto (>=4,5:1): primer plano sobre cada fondo en el que aparece. */
 const TEXT: [string, string[]][] = [
-  ['--text', ['--face', '--field', '--head', '--status', '--sel', '--zebra', '--task', '--tab-on', '--ctl-bg', '--ctl-hover']],
-  ['--muted', ['--face', '--field', '--head', '--status', '--zebra', '--task', '--ctl-bg', '--sel']],
-  ['--link', ['--face', '--field', '--sel', '--zebra', '--status']],
-  ['--on-accent', ['--accent']],
-  ['--bar-text', ['--bar']],
-  ['--desk-text', ['--desk']],
-  ['--ok', ['--face', '--field', '--zebra', '--sel']],
-  ['--warn', ['--face', '--field', '--zebra', '--sel']],
-  ['--danger', ['--face', '--field', '--ctl-bg', '--ctl-hover', '--zebra']],
+  ['--text', ['--bg', '--soft', '--accent-soft', '--sel']],
+  ['--muted', ['--bg', '--soft', '--accent-soft']],
+  ['--accent', ['--bg', '--soft', '--accent-soft']],
+  ['--accent-hover', ['--bg', '--soft', '--accent-soft']],
+  ['--on-accent', ['--accent', '--accent-hover']],
+  ['--bg', ['--danger']], // boton «Borrar» al pasar el raton
+  ['--ok', ['--bg', '--soft']],
+  ['--warn', ['--bg', '--soft']],
+  ['--danger', ['--bg', '--soft']],
+  ['--on-ink', ['--ink', '--ink-active']],
+  ['--on-ink-muted', ['--ink', '--ink-active']],
+  ['--ink-accent', ['--ink', '--ink-active']],
+  ['--ink', ['--ink-accent']], // contador de nuevos y boton de tema activo
 ];
 /** Componentes no textuales (>=3:1): bordes de control y foco sobre sus fondos. */
 const UI: [string, string[]][] = [
-  ['--ctl', ['--face', '--field', '--ctl-bg', '--status']],
-  ['--focus', ['--face', '--field', '--sel', '--task', '--tab-on', '--status', '--head', '--ctl-bg']],
-  ['--accent', ['--tab-on']],
-  ['--desk-focus', ['--desk']],
-  ['--chart', ['--field']],
+  ['--ctl', ['--bg', '--soft']],
+  ['--accent', ['--bg', '--soft', '--accent-soft']],
+  ['--ink-ctl', ['--ink', '--ink-active']],
+  ['--ink-accent', ['--ink', '--ink-active']],
 ];
 
 describe.each([
@@ -51,14 +54,14 @@ describe('tokens del panel', () => {
   it('claro y oscuro declaran los mismos tokens', () => {
     expect(Object.keys(PANEL_TOKENS.dark)).toEqual(Object.keys(PANEL_TOKENS.light));
   });
-  // Translucidos a proposito (se mezclan con el fondo que tengan debajo): velo, sombra y realces de hover/seleccion.
-  const OVERLAY = new Set(['--btn-hover', '--icon-hover', '--icon-sel', '--icon-sel-line']);
-  it('los colores son hex de 6 cifras (salvo sombra, velo y realces translucidos)', () => {
+  it('los colores son hex de 6 cifras (salvo el velo del dialogo, translucido a proposito)', () => {
     for (const t of [PANEL_TOKENS.light, PANEL_TOKENS.dark] as Tokens[])
-      for (const [k, v] of Object.entries(t)) {
-        if (k === '--shadow' || k === '--scrim') continue;
-        expect(v, k).toMatch(OVERLAY.has(k) ? /^rgb\(\d{1,3} \d{1,3} \d{1,3} \/ \.\d+\)$/ : /^#[0-9a-f]{6}$/);
-      }
+      for (const [k, v] of Object.entries(t)) expect(v, k).toMatch(k === '--scrim' ? /^rgb\(\d{1,3} \d{1,3} \d{1,3} \/ 0?\.\d+\)$/ : /^#[0-9a-f]{6}$/);
+  });
+  it('misma identidad que la web: acento azul de DESIGN.md en claro y en oscuro', () => {
+    expect(PANEL_TOKENS.light['--accent']).toBe('#1631e0');
+    expect(PANEL_TOKENS.dark['--accent']).toBe('#8fa2ff');
+    expect(PANEL_TOKENS.light['--ink']).toBe('#0d0d0d');
   });
 });
 
@@ -68,25 +71,25 @@ describe('CSS del panel', () => {
   it.each([
     ['admin.css', ADMIN_CSS],
     ['min.css', MIN_CSS],
-  ])('%s: ningun color fuera de los tokens (la paleta fria antigua no vuelve)', (_n, sheet) => {
+  ])('%s: ningun color fuera de los tokens', (_n, sheet) => {
     for (const h of hexes(sheet)) expect(allowed.has(h), h).toBe(true);
-    expect(sheet).not.toContain('#1f3faf');
   });
   it.each([
     ['admin.css', ADMIN_CSS],
     ['min.css', MIN_CSS],
   ])('%s: ningun rgb()/rgba()/hsl()/hsla() fuera de la declaracion de tokens', (_n, sheet) => {
     const rules = sheet.replace(/--[a-z0-9_-]+:[^;}]+/gi, '');
-    if (sheet === ADMIN_CSS) expect(rules).toContain('.wbtn:hover{background:var(--btn-hover)');
     expect(rules).not.toMatch(/(^|[^a-z-])(rgba?|hsla?)[(]/i);
   });
   it.each([
     ['admin.css', ADMIN_CSS],
     ['min.css', MIN_CSS],
-  ])('%s: tema explicito y del sistema, sin fuentes externas', (_n, sheet) => {
+  ])('%s: tema explicito y del sistema; solo fuentes propias de /fonts/, sin @import ni urls externas', (_n, sheet) => {
     expect(sheet).toContain(':root[data-theme="dark"]{');
     expect(sheet).toContain('@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){');
-    expect(sheet).not.toMatch(/@import|@font-face|url\(/);
+    expect(sheet).not.toMatch(/@import|https?:/);
+    const urls = [...sheet.matchAll(/url\(([^)]*)\)/g)].map((m) => m[1]);
+    expect(urls).toEqual(['"/fonts/archivo-latin-wdth-normal.woff2"', '"/fonts/ibm-plex-mono-latin-400-normal.woff2"']);
   });
   it.each([
     ['admin.css', ADMIN_CSS],
@@ -95,12 +98,23 @@ describe('CSS del panel', () => {
     const declared = new Set([...sheet.matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
     for (const m of sheet.matchAll(/var\((--[\w-]+)\)/g)) expect(declared.has(m[1]), m[1]).toBe(true);
   });
-  it('foco visible y movimiento reducido', () => {
-    expect(ADMIN_CSS).toContain(':focus-visible{outline:2px solid var(--focus)');
+  it.each([
+    ['admin.css', ADMIN_CSS],
+    ['min.css', MIN_CSS],
+  ])('%s: estetica Informe: radio 0, sin sombras ni degradados', (_n, sheet) => {
+    expect(sheet).toContain('border-radius:0');
+    expect(sheet).not.toMatch(/box-shadow|text-shadow|gradient\(|backdrop-filter|border-radius:[1-9]/);
+  });
+  it('la hoja completa no arrastra nada del escritorio antiguo', () => {
+    expect(ADMIN_CSS).not.toMatch(/\.win\b|\.win__|\.taskbar|\.tb-|\.desk|\.icons|html\.wm|\.start__menu|\.wbtn/);
+  });
+  it('foco visible, movimiento reducido y tabla apilada en movil', () => {
+    expect(ADMIN_CSS).toContain(':focus-visible{outline:2px solid var(--accent)');
     expect(ADMIN_CSS).toContain('@media (prefers-reduced-motion:reduce)');
-    // El unico outline anulado es el del enlace de la barra de tareas, que pasa el foco a su ::after.
+    expect(ADMIN_CSS).toContain('.stack td::before{content:attr(data-l)');
+    // El unico outline anulado es el del enlace de la barra lateral, que pasa el foco a su ::after estirado.
     const killed = [...ADMIN_CSS.matchAll(/([^}]*)\{[^}]*outline:\s*(?:none|0)[;}]/g)].map((m) => m[1].trim());
-    expect(killed).toEqual(['.tb-tasks a:focus-visible']);
-    expect(ADMIN_CSS).toContain('.tb-tasks a:focus-visible::after{outline:2px solid var(--focus)');
+    expect(killed).toEqual(['.nav a:focus-visible']);
+    expect(ADMIN_CSS).toContain('.nav a:focus-visible::after{outline:2px solid var(--ink-accent)');
   });
 });

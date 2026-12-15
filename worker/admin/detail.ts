@@ -97,7 +97,7 @@ ${section(
   'Zona peligrosa',
   `<form method="post" action="/admin/app/${s}/delete" class="panel danger-zone"><label><span>Escribe <code>${s}</code> para borrar el proyecto y TODOS sus eventos</span><input name="confirm" autocomplete="off"></label><div class="actions"><button class="danger">Borrar proyecto</button></div></form>`,
 )}`;
-  // Dos ventanas, como en el boceto D13 (proyecto.html): datos, clave y zona peligrosa / eventos (ancla #eventos).
+  // Pagina con datos, clave y zona peligrosa, y al final la seccion de eventos (ancla #eventos).
   const sum30 = values.reduce((a, b) => a + b, 0);
   return page(
     app.display_name,
@@ -114,12 +114,9 @@ ${manage}`,
         {
           id: 'eventos',
           title: `Eventos · ${app.slug}`,
-          icon: 'eventos',
           body: eventsBody,
-          statusBar: [esc(`${fmt(events.length)} de ${fmt(total)} en pantalla`), esc(`${PAGE_SIZE} por página · máx. ${MAX_PAGES} páginas`)],
         },
       ],
-      split: 'side',
     },
   );
 }

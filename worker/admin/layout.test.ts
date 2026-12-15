@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { FAVICON, header, page } from './layout';
+import { CSP, FAVICON, header, icon, page } from './layout';
 import { countryCell, flag } from './flags';
 import { section, table } from './components';
 
@@ -22,31 +22,78 @@ describe('layout del panel', () => {
     expect(html).not.toMatch(/<style/i);
     for (const m of html.matchAll(/<script([^>]*)>/gi)) expect(m[1]).toMatch(/\ssrc="\/admin\/_\/admin\.js\?v=/);
   });
-  it('una ventana principal con la barra de titulo (icono + h1) y el cuerpo', async () => {
+  it('cabecera de pagina: miga, h1, subtitulo y acciones; sin ventanas ni barra de titulo', async () => {
     const html = await render();
-    expect(html.match(/<section class="win"/g)).toHaveLength(1);
-    expect(html).toMatch(/<section class="win" aria-labelledby="win-t"><header class="win__bar"><svg class="ico"[^>]*aria-hidden="true"[^>]*>.*?<\/svg><h1 class="win__title" id="win-t">Resumen<\/h1>/);
-    expect(html).toContain('<div class="win__btns" hidden>');
-    expect(html).toContain('<div class="win__body"><div class="head"><p class="crumb"><a href="/admin">Inicio</a></p><p class="sub">eduolihez.com · últimos 30 días</p></div><section><h2>Web</h2>');
+    expect(html).toContain('<main id="main" class="main"><header class="pagehead"><div><p class="crumb"><a href="/admin">Inicio</a></p><h1>Resumen</h1><p class="sub">eduolihez.com · últimos 30 días</p></div></header><section><h2>Web</h2>');
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect(html).not.toMatch(/win__|taskbar|icons-nav|tb-tray|class="start/);
   });
-  it('sin JS: Inicio es <details>, secciones por enlaces, tema por formulario POST', async () => {
+  it('header(): sin miga ni subtitulo no pinta parrafos vacios; con acciones las envuelve; escapa el titulo', () => {
+    expect(header('Hola')).toBe('<header class="pagehead"><div><h1>Hola</h1></div></header>');
+    expect(header('<i>', '', '', '<a class="button" href="/x">Ir</a>')).toBe('<header class="pagehead"><div><h1>&lt;i&gt;</h1></div><div class="actions"><a class="button" href="/x">Ir</a></div></header>');
+  });
+  it('barra lateral: marca, secciones con la activa marcada, contador y sesion; sin JS los botones salen ocultos', async () => {
     const html = await render();
-    expect(html).toContain('<details class="start"><summary class="tb-start">');
-    expect(html).toContain('<div class="side"><nav aria-label="Panel"><ul class="tb-tasks">');
-    for (const href of ['/admin', '/admin/apps', '/admin/mensajes', '/admin/auditoria']) expect(html).toContain(`<a href="${href}"`);
+    expect(html).toContain('<aside class="side"><a class="brand" href="/admin"><strong>eduolihez.com</strong>');
+    expect(html).toContain('<nav class="nav-wrap" aria-label="Panel">');
+    for (const href of ['/admin', '/admin/apps', '/admin/mensajes', '/admin/certificaciones', '/admin/auditoria']) expect(html).toContain(`<a href="${href}"`);
     expect(html).toContain('<a href="/admin/mensajes" aria-current="page">Mensajes <span class="count">3<span class="sr-only"> nuevos</span></span></a>');
-    expect(html.match(/<form method="post" action="\/admin\/tema" class="theme">/g)).toHaveLength(1);
-    expect(html).toContain('<p class="session">Sesión de Access: <span class="mono">e@x.y</span></p>');
-    // Los botones que solo sirven con JS salen ocultos.
+    expect(html.match(/aria-current="page"/g)).toHaveLength(2); // barra lateral y menu movil
+    expect(html).toContain('<p class="who"><strong>Sesión de Access</strong>e@x.y</p>');
     expect(html).toMatch(/data-open="cmd" hidden/);
     expect(html).toMatch(/data-open="keys" hidden/);
+    expect(html).toContain('href="/admin/mensajes.csv" download');
   });
-  it('bare: sin barra de tareas, sin script y con la hoja minima', async () => {
+  it('menu movil: <details> con las mismas secciones y su propio formulario de tema (ids distintos)', async () => {
+    const html = await render();
+    expect(html).toContain('<details class="mtop"><summary><strong>eduolihez · admin</strong>');
+    expect(html.match(/<form method="post" action="\/admin\/tema" class="theme">/g)).toHaveLength(2);
+    expect(html).toContain('id="tema-l"');
+    expect(html).toContain('id="tema-l-m"');
+    expect(html.match(/ id="[^"]+"/g)!.filter((v, i, all) => all.indexOf(v) !== i)).toEqual([]);
+  });
+  it('contador: 0, null o ausente no se pinta; mas de 999 sale como 999+; uno es «nuevo»', async () => {
+    for (const inbox of [0, null, undefined]) {
+      const html = await page('X', '', { active: 'mensajes', inbox }).text();
+      expect(html).not.toContain('class="count"');
+      expect(html).toContain('<a href="/admin/mensajes" aria-current="page">Mensajes</a>');
+    }
+    expect(await page('X', '', { inbox: 1000 }).text()).toContain('999+<span class="sr-only"> nuevos</span>');
+    expect(await page('X', '', { inbox: 1 }).text()).toContain('1<span class="sr-only"> nuevo</span>');
+  });
+  it('sin email la sesion dice Cloudflare Access; el email se escapa', async () => {
+    expect(await page('X', '').text()).toContain('<strong>Sesión de Access</strong>Cloudflare Access');
+    expect(await page('X', '', { email: '<b>@x' }).text()).toContain('&lt;b&gt;@x');
+  });
+  it('secciones extra al final con h2 y ancla; el pie solo si hay trozos', async () => {
+    const html = await page('X', '<p>cuerpo</p>', { windows: [{ id: 'nuevo', title: 'Nuevo <x>', body: '<p>f</p>' }], statusBar: ['uno', 'dos'] }).text();
+    expect(html).toContain('<section id="nuevo" aria-labelledby="nuevo-t"><h2 id="nuevo-t">Nuevo &lt;x&gt;</h2><p>f</p></section><p class="foot"><span>uno</span><span>dos</span></p></main>');
+    expect(await page('X', '<p>cuerpo</p>').text()).not.toContain('class="foot"');
+  });
+  it('paleta y ayuda de atajos: dialogos ocultos con role=dialog; la ayuda ya no habla de ventanas', async () => {
+    const html = await render();
+    expect(html).toContain('<div class="overlay" id="cmd" hidden>');
+    expect(html).toContain('<div class="overlay" id="keys" hidden>');
+    expect(html.match(/role="dialog" aria-modal="true"/g)).toHaveLength(2);
+    expect(html).not.toMatch(/Minimizar|F6|Alt<\/kbd>/);
+  });
+  it('CSP: fuentes y scripts propios, nada externo', async () => {
+    const r = page('X', '');
+    expect(r.headers.get('Content-Security-Policy')).toBe(CSP);
+    expect(CSP).toContain("font-src 'self'");
+    expect(CSP).toContain("default-src 'none'");
+  });
+  it('bare: sin barra lateral, sin script y con la hoja minima', async () => {
     const html = await render(true);
-    expect(html).not.toContain('taskbar');
+    expect(html).not.toContain('class="side"');
+    expect(html).not.toContain('mtop');
     expect(html).not.toContain('<script');
     expect(html).toContain('/admin/_/min.css?v=');
-    expect(html).toContain('<main id="main" class="bare-main"><section class="win"');
+    expect(html).toContain('<main id="main" class="bare-main"><div class="bare-box"><div class="bare-top">eduolihez.com · admin</div>');
+  });
+  it('icon(): SVG decorativo con aria-hidden y el tamano pedido', () => {
+    expect(icon('mensajes', 24)).toMatch(/^<svg class="ico" width="24" height="24"[^>]*aria-hidden="true"/);
+    expect(icon('error')).toContain('width="18"');
   });
 
   it.each([false, true])('bare=%s: lleva el favicon en papel como data: URI (la CSP solo permite img-src data:)', async (bare) => {

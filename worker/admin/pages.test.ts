@@ -6,9 +6,9 @@ import { detail } from './detail';
 import { messageDetail, messagesPage } from './inbox-page';
 import { appsList, errorPage, overview } from './pages';
 
-// Criterios del marco «escritorio profesional» en TODAS las pantallas del panel:
+// Criterios del marco «Informe» en TODAS las pantallas del panel:
 // sin estilos/manejadores/scripts en linea (CSP), una sola h1, tablas con caption
-// y th scope, nav de la barra de tareas e iconos con aria-label.
+// y th scope, barra lateral con las cinco secciones y nada del escritorio antiguo.
 const NOW = new Date('2026-12-05T21:50:00Z');
 const T = Math.floor(NOW.getTime() / 1000);
 const DAY = 86400;
@@ -89,42 +89,54 @@ describe('todas las pantallas del panel', async () => {
   });
   it.each(pages)('%s: una sola h1, tablas con caption y th con scope', (_n, _s, html) => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-    expect((html.match(/<table/g) ?? []).length).toBe((html.match(/<table><caption/g) ?? []).length);
+    expect((html.match(/<table/g) ?? []).length).toBe((html.match(/<table class="stack"><caption/g) ?? []).length);
     expect(html).not.toMatch(/<th(?![^>]*scope=)[\s>]/);
   });
-  it.each(pages.filter(([n]) => n !== 'error403-access'))('%s: barra de tareas e iconos con aria-label, bandeja enlazada', (_n, _s, html) => {
-    expect(html).toContain('<nav aria-label="Panel"><ul class="tb-tasks">');
-    expect(html).toContain('<nav class="icons-nav" aria-label="Escritorio">');
-    expect(html).toContain('<div class="tb-tray"><a class="tray-mail" href="/admin/mensajes">');
-    expect(html).toContain('<a class="icon" href="/admin#acerca">');
+  it.each(pages)('%s: ninguna pieza del escritorio antiguo (ventanas, barra de tareas, iconos, bandeja)', (_n, _s, html) => {
+    expect(html).not.toMatch(/win__|class="win"|taskbar|icons-nav|tb-tray|tb-tasks|class="start/);
   });
-  it('403 de Access: sin barra, sin iconos y sin JS', () => {
+  it.each(pages.filter(([n]) => n !== 'error403-access'))('%s: barra lateral y menu movil con las 5 secciones', (_n, _s, html) => {
+    expect(html).toContain('<nav class="nav-wrap" aria-label="Panel">');
+    expect(html).toContain('<nav aria-label="Panel (móvil)">');
+    for (const l of ['Resumen', 'Proyectos', 'Mensajes', 'Certificaciones', 'Auditoría']) expect(html).toMatch(new RegExp(`<a href="/admin[^"]*"[^>]*>${l}`));
+    expect(html).toMatch(/<main id="main" class="main">(<header class="pagehead">|<div class="panel"><div class="dlg">)/);
+  });
+  it('403 de Access: sin barra lateral y sin JS, con el codigo en grande', () => {
     const html = pages.find(([n]) => n === 'error403-access')![2];
-    expect(html).not.toContain('taskbar');
-    expect(html).not.toContain('icons-nav');
+    expect(html).not.toContain('class="side"');
     expect(html).not.toContain('<script');
-    expect(html).toContain('<p class="dlg__code">Error 403</p>');
+    expect(html).toContain('<p class="dlg__code">403</p><h1>Acceso denegado</h1>');
+    expect(html).toContain('<a href="/admin">Volver a entrar</a>');
   });
-  it('resumen: ventanas secundarias con h2 y ancla; el icono «Acerca de» tiene destino', () => {
+  it('error dentro del panel: caja con barra lateral y sin enlace «Volver a entrar»', () => {
+    const html = pages.find(([n]) => n === 'error404')![2];
+    expect(html).toContain('class="side"');
+    expect(html).toContain('<div class="panel"><div class="dlg">');
+    expect(html).not.toContain('Volver a entrar');
+  });
+  it('resumen: secciones extra con h2 y ancla; contador de nuevos en la barra', () => {
     const html = pages.find(([n]) => n === 'resumen')![2];
-    expect(html).toContain('<section class="win" id="proyectos" aria-labelledby="proyectos-t">');
-    expect(html).toContain('<h2 class="win__title" id="proyectos-t">Más activos · 7 días</h2>');
-    expect(html).toContain('id="acerca"');
+    expect(html).toContain('<section id="proyectos" aria-labelledby="proyectos-t"><h2 id="proyectos-t">Más activos · 7 días</h2>');
+    expect(html).toContain('<section id="acerca" aria-labelledby="acerca-t"><h2 id="acerca-t">Acerca del panel</h2>');
     expect(html).toContain('<span>Generado 2026-12-05 21:50 UTC</span>');
-    expect(html).toContain('<span class="sr-only">Mensajes:</span> <span class="count">2<span class="sr-only"> nuevos</span></span>');
+    expect(html).toContain('<a href="/admin/mensajes">Mensajes <span class="count">2<span class="sr-only"> nuevos</span></span></a>');
   });
-  it('detalle: dos ventanas, datos y gestion / eventos', () => {
+  it('detalle: datos, gestion y zona peligrosa antes; eventos como seccion al final', () => {
     const html = pages.find(([n]) => n === 'proyecto')![2];
-    const [first, events] = html.split('<section class="win" id="eventos"');
+    const [first, events] = html.split('<section id="eventos"');
     expect(events).toBeTruthy();
     expect(first).toContain('Zona peligrosa');
     expect(first).toContain('Por tipo');
-    expect(events).toContain('<h2 class="win__title" id="eventos-t">Eventos · app-ejemplo</h2>');
+    expect(events).toContain('<h2 id="eventos-t">Eventos · app-ejemplo</h2>');
     expect(events).toContain('class="filters"');
   });
-  it('sin mensajes nuevos la bandeja no pinta contador', async () => {
+  it('proyectos: el formulario de alta es una seccion con ancla #nuevo', () => {
+    const html = pages.find(([n]) => n === 'proyectos')![2];
+    expect(html).toContain('<section id="nuevo" aria-labelledby="nuevo-t"><h2 id="nuevo-t">Nuevo proyecto</h2>');
+  });
+  it('sin mensajes nuevos la barra no pinta contador', async () => {
     const html = await overview(seed(), ENV, deps as never, 'e', null, 0).then((r) => r.text());
-    expect(html).toContain('<span class="sr-only">Mensajes: ninguno nuevo</span>');
     expect(html).not.toContain('class="count"');
+    expect(html).toContain('<a href="/admin/mensajes">Mensajes</a>');
   });
 });

@@ -329,11 +329,11 @@ describe('lista de proyectos (GET /admin/apps)', () => {
     expect(slugsIn(html)).toEqual(['eduolihez-web', 'nueva', 'vieja', 'muda']);
     expect(html).toContain('<a href="/admin/apps" aria-current="page">Proyectos</a>');
     expect(html).toContain('<caption class="sr-only">Todos los proyectos</caption>');
-    expect(html).toContain('<th scope="row" data-l="Proyecto"><a href="/admin/app/vieja">');
+    expect(html).toContain('<th scope="row" data-l="Proyecto" role="rowheader"><a href="/admin/app/vieja">');
     expect(html).toContain('<span class="tag tag-warn">sin generar</span>');
     expect(html).toContain('<span class="tag tag-ok">activa</span>');
-    expect(html).toMatch(/app\/vieja">Vieja.*?<td class="num" data-l="Orígenes">2<\/td><\/tr>/);
-    expect(html).toMatch(/app\/muda">Muda.*?<td class="num" data-l="Orígenes">0<\/td><\/tr>/);
+    expect(html).toMatch(/app\/vieja">Vieja.*?<td class="num" data-l="Orígenes" role="cell">2<\/td><\/tr>/);
+    expect(html).toMatch(/app\/muda">Muda.*?<td class="num" data-l="Orígenes" role="cell">0<\/td><\/tr>/);
     expect(html).toContain('4 proyectos');
     expect(html).toContain('id="nuevo"');
     expect(html).toContain('action="/admin/apps"');
@@ -470,7 +470,7 @@ describe('resumen (GET /admin)', () => {
 });
 
 /** Numero de filas de evento en la pagina (celdas de fecha de la tabla de eventos). */
-const eventRows = (html: string) => (html.split('id="eventos"')[1] ?? '').match(/<tr><th scope="row" data-l="[^"]*"><span class="date">/g)?.length ?? 0;
+const eventRows = (html: string) => (html.split('id="eventos"')[1] ?? '').match(/<tr role="row"><th scope="row" data-l="[^"]*" role="rowheader"><span class="date">/g)?.length ?? 0;
 
 describe('detalle de app: eventos paginados y filtros', () => {
   beforeEach(() => addApp('pag', 'Pag'));
@@ -631,9 +631,12 @@ describe('helpers', () => {
   });
   it('table, stat, section y notice escapan y marcan columnas numericas', () => {
     const t = table([{ label: '<A>' }, { label: 'N', num: true }], [['x', '1']]);
-    expect(t).toContain('<th scope="col">&lt;A&gt;</th><th scope="col" class="num">N</th>');
-    expect(t).toContain('<td class="num" data-l="N">1</td>');
-    expect(table([{ label: 'A' }], [], 'Vacío')).toContain('<td colspan="1" class="muted">Vacío</td>');
+    expect(t).toContain('<th scope="col" role="columnheader">&lt;A&gt;</th><th scope="col" class="num" role="columnheader">N</th>');
+    expect(t).toContain('<td class="num" data-l="N" role="cell">1</td>');
+    // Roles explicitos: la tabla apilada (display:block en movil) conserva su semantica.
+    expect(t).toContain('<table class="stack" role="table">');
+    expect(t).toContain('<tr role="row">');
+    expect(table([{ label: 'A' }], [], 'Vacío')).toContain('<td colspan="1" class="muted" role="cell">Vacío</td>');
     expect(stat('1', '<b>')).toContain('&lt;b&gt;');
     expect(section('T', 'x', 'id1')).toBe('<section id="id1"><h2>T</h2>x</section>');
     expect(section('T', 'x')).toBe('<section><h2>T</h2>x</section>');

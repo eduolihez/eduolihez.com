@@ -44,14 +44,16 @@ function filter(v) {
   v = v.trim().toLowerCase();
   var any = false;
   items.forEach(function (li) { var m = !v || li.textContent.toLowerCase().indexOf(v) >= 0; li.hidden = !m; if (m) any = true; });
-  if (empty) empty.hidden = any;
+  // Region role=status siempre en el DOM: el lector anuncia el texto cuando aparece.
+  if (empty) empty.textContent = any ? '' : 'Ningún destino coincide.';
 }
 function show(id) {
   var o = d.getElementById(id);
   if (!o) return;
+  var from = d.activeElement;
   if (open) hide(false);
   closeMenu(false);
-  opener = d.activeElement;
+  opener = from;
   o.hidden = false;
   open = o;
   body.classList.add('modal-open');
@@ -65,7 +67,9 @@ function hide(restore) {
   open = null;
   body.classList.remove('modal-open');
   // Si el opener no admite foco (body), el foco no se queda en un control oculto.
-  if (restore !== false && opener && opener.focus) opener.focus();
+  // Si el dialogo se abrio desde el menu movil (ya cerrado), el foco vuelve al boton del menu.
+  var back = opener && mtop && mtop.contains(opener) && !mtop.open ? mtop.querySelector('summary') : opener;
+  if (restore !== false && back && back.focus) back.focus();
   if (inside && d.activeElement === inside && inside.blur) inside.blur();
   opener = null;
 }

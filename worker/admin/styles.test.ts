@@ -108,6 +108,11 @@ describe('CSS del panel', () => {
   it('la hoja completa no arrastra nada del escritorio antiguo', () => {
     expect(ADMIN_CSS).not.toMatch(/\.win\b|\.win__|\.taskbar|\.tb-|\.desk|\.icons|html\.wm|\.start__menu|\.wbtn/);
   });
+  it('menu movil abierto con scroll propio y anclas que no quedan bajo la barra', () => {
+    expect(ADMIN_CSS).toContain('.mtop[open]{max-height:100vh;max-height:100dvh;overflow:auto}');
+    expect(ADMIN_CSS).toContain('html{scroll-padding-top:64px}');
+    expect(ADMIN_CSS).toContain('.stack td{flex-wrap:wrap}');
+  });
   it('foco visible, movimiento reducido y tabla apilada en movil', () => {
     expect(ADMIN_CSS).toContain(':focus-visible{outline:2px solid var(--accent)');
     expect(ADMIN_CSS).toContain('@media (prefers-reduced-motion:reduce)');

@@ -113,7 +113,7 @@ const seed = (n: number, action = 'app.key_rotate', slug: string | null = 'viva'
   const ins = db.raw.prepare('INSERT INTO admin_audit (at, actor, action, app_slug, detail) VALUES (?, ?, ?, ?, ?)');
   for (let i = 0; i < n; i++) ins.run(T - 1000 + i, actor, action, slug, null);
 };
-const rowsIn = (html: string) => (html.match(/<tr>/g) ?? []).length - 1; // menos la cabecera
+const rowsIn = (html: string) => (html.match(/<tr[ >]/g) ?? []).length - 1; // menos la cabecera
 
 describe('pantalla de auditoria (GET /admin/auditoria)', () => {
   it('lista con etiquetas en espanol, enlace al proyecto si existe, detalle legible y aria-current', async () => {

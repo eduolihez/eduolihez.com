@@ -237,7 +237,9 @@ body.modal-open{overflow:hidden}
 .mtop[open] .menu-open{display:none}
 .mtop[open] .menu-close{display:inline}
 .mtop .nav li,.mtop .nav a{min-height:48px}
-.mtop .side__foot{max-height:calc(100vh - 52px - 5 * 48px);overflow:auto}
+.mtop[open]{max-height:100vh;max-height:100dvh;overflow:auto}
+html{scroll-padding-top:64px}
+.main>section{scroll-margin-top:64px}
 h1{font-size:25px}
 .pagehead{padding:20px 0 16px;margin-bottom:20px;align-items:flex-start}
 button,a.button,a.button-ghost{min-height:44px}
@@ -250,7 +252,9 @@ input,select,textarea{min-height:44px}
 .meta-list dt{border-top:1px solid var(--line);padding-bottom:0}
 .meta-list dd{border-top:0;padding-top:2px}
 .links{justify-content:flex-start}
-td pre{min-width:12rem}
+td pre{min-width:0}
+.stack td{flex-wrap:wrap}
+.stack .slug,.stack .date{white-space:normal;overflow-wrap:anywhere}
 table.stack,.stack tbody,.stack tr,.stack td,.stack tbody th{display:block;width:100%}
 .stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 .stack tr{padding:10px 0;border-bottom:1px solid var(--line)}

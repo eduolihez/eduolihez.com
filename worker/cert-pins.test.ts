@@ -158,7 +158,7 @@ describe('GET /admin/certificaciones', () => {
   });
   it('subir en la primera y bajar en la ultima salen desactivados', async () => {
     const { html } = await get('/admin/certificaciones');
-    const rows = html.split('<tr>').filter((r) => r.includes('/subir'));
+    const rows = html.split(/<tr[ >]/).filter((r) => r.includes('/subir'));
     expect(rows[0]).toMatch(/action="\/admin\/certificaciones\/subir">[^]*?<button class="button-ghost" disabled>/);
     expect(rows[1]).toMatch(/action="\/admin\/certificaciones\/bajar">[^]*?<button class="button-ghost" disabled>/);
   });

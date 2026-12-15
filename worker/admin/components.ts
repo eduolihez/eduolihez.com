@@ -36,22 +36,23 @@ export interface Col {
   num?: boolean;
 }
 /**
- * Tabla con cabecera mono; en movil cada fila se apila como una ficha (class stack + data-l). Las celdas llegan ya escapadas; `empty` si no hay filas.
+ * Tabla con cabecera mono; en movil cada fila se apila como una ficha (class stack + data-l); los roles explicitos conservan la tabla al ser display:block. Las celdas llegan ya escapadas; `empty` si no hay filas.
  * `caption` describe la tabla para lectores de pantalla (oculta a la vista: el h2
  * de la seccion ya la titula). Con `rowHead`, la primera celda de cada fila es <th scope="row">.
  */
 export function table(cols: Col[], rows: string[][], empty = 'Sin datos.', caption = '', rowHead = false): string {
-  const head = cols.map((c) => `<th scope="col"${c.num ? ' class="num"' : ''}>${esc(c.label)}</th>`).join('');
+  const head = cols.map((c) => `<th scope="col"${c.num ? ' class="num"' : ''} role="columnheader">${esc(c.label)}</th>`).join('');
   const cell = (c: string, i: number) => {
     const tag = rowHead && i === 0 ? 'th scope="row"' : 'td';
+    const role = rowHead && i === 0 ? 'rowheader' : 'cell';
     // data-l: la etiqueta de la columna, que el CSS movil pone delante de cada celda (fila apilada).
-    return `<${tag}${cols[i]?.num ? ' class="num"' : ''} data-l="${esc(cols[i]?.label ?? '')}">${c}</${tag.slice(0, 2)}>`;
+    return `<${tag}${cols[i]?.num ? ' class="num"' : ''} data-l="${esc(cols[i]?.label ?? '')}" role="${role}">${c}</${tag.slice(0, 2)}>`;
   };
   const body = rows.length
-    ? rows.map((r) => `<tr>${r.map(cell).join('')}</tr>`).join('')
-    : `<tr><td colspan="${cols.length}" class="muted">${esc(empty)}</td></tr>`;
+    ? rows.map((r) => `<tr role="row">${r.map(cell).join('')}</tr>`).join('')
+    : `<tr role="row"><td colspan="${cols.length}" class="muted" role="cell">${esc(empty)}</td></tr>`;
   const cap = caption ? `<caption class="sr-only">${esc(caption)}</caption>` : '';
-  return `<div class="table"><table class="stack">${cap}<thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="table"><table class="stack" role="table">${cap}<thead><tr role="row">${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 /** Etiqueta del estado de la clave, con color de familia (ok/warn) desde el CSS. */

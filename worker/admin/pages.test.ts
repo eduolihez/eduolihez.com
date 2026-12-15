@@ -89,7 +89,7 @@ describe('todas las pantallas del panel', async () => {
   });
   it.each(pages)('%s: una sola h1, tablas con caption y th con scope', (_n, _s, html) => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-    expect((html.match(/<table/g) ?? []).length).toBe((html.match(/<table class="stack"><caption/g) ?? []).length);
+    expect((html.match(/<table/g) ?? []).length).toBe((html.match(/<table class="stack" role="table"><caption/g) ?? []).length);
     expect(html).not.toMatch(/<th(?![^>]*scope=)[\s>]/);
   });
   it.each(pages)('%s: ninguna pieza del escritorio antiguo (ventanas, barra de tareas, iconos, bandeja)', (_n, _s, html) => {

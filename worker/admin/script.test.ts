@@ -101,7 +101,11 @@ describe('paleta y atajos (jsdom)', () => {
     expect(navigated).toEqual(['/admin/auditoria']);
     q.value = 'zzz';
     q.dispatchEvent(new Event('input'));
-    expect($('cmd-empty').hidden).toBe(false);
+    expect($('cmd-empty').textContent).toBe('Ningún destino coincide.');
+    expect($('cmd-empty').getAttribute('role')).toBe('status');
+    q.value = '';
+    q.dispatchEvent(new Event('input'));
+    expect($('cmd-empty').textContent).toBe('');
   });
   it('el foco queda atrapado en el dialogo (Tab y Shift+Tab dan la vuelta)', () => {
     key('k', { ctrlKey: true });
@@ -176,6 +180,18 @@ describe('paleta y atajos (jsdom)', () => {
     // Con el menu cerrado, Esc no hace nada.
     key('Escape', {}, summary);
     expect(menu.open).toBe(false);
+  });
+  it('abrir «Comandos» desde el menu movil: al cerrar el foco vuelve al boton del menu, no al body', () => {
+    const menu = document.querySelector<HTMLDetailsElement>('details.mtop')!;
+    menu.open = true;
+    const btn = menu.querySelector<HTMLButtonElement>('[data-open="cmd"]')!;
+    btn.focus();
+    btn.click();
+    expect(menu.open).toBe(false);
+    expect($('cmd').hidden).toBe(false);
+    key('Escape');
+    expect($('cmd').hidden).toBe(true);
+    expect(document.activeElement).toBe(menu.querySelector('summary'));
   });
   it('abrir la paleta cierra el menu movil', () => {
     const menu = document.querySelector<HTMLDetailsElement>('details.mtop')!;

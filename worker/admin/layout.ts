@@ -104,7 +104,7 @@ const DIALOGS = `<div class="overlay" id="cmd" hidden><div class="dialog" role="
 <p class="dlg-title" id="cmd-t">Ir a</p>
 <label class="sr-only" for="cmd-q">Buscar destino</label><input id="cmd-q" type="search" autocomplete="off" placeholder="Buscar destino" aria-controls="cmd-list">
 <ul class="cmd-list" id="cmd-list"><li><a href="/admin">Resumen <kbd>g r</kbd></a></li><li><a href="/admin/apps">Proyectos <kbd>g p</kbd></a></li><li><a href="/admin/mensajes">Mensajes <kbd>g m</kbd></a></li><li><a href="/admin/certificaciones">Certificaciones <kbd>g c</kbd></a></li><li><a href="/admin/auditoria">Auditoría <kbd>g a</kbd></a></li><li><a href="/admin/mensajes.csv" download>Exportar buzón (CSV)</a></li></ul>
-<p class="muted" id="cmd-empty" hidden>Ningún destino coincide.</p>
+<p class="muted" id="cmd-empty" role="status"></p>
 <button type="button" class="button-ghost" data-close>Cerrar</button></div></div>
 <div class="overlay" id="keys" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="keys-t">
 <p class="dlg-title" id="keys-t">Atajos de teclado</p>

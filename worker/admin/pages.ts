@@ -160,7 +160,7 @@ function webSection(web: WebStatsResult, contact: TypeCount[] | null, stored: nu
   return section(
     'Web',
     `<div class="stats">${stat(fmt(s.totals.pageViews), 'Páginas vistas')}${stat(fmt(s.totals.uniques), 'Visitantes (suma de únicos diarios)')}${stat(fmt(s.totals.requests), 'Peticiones')}${stat(fmtBytes(s.totals.bytes), 'Transferido')}</div>
-<div class="gap"><h3>Páginas vistas por día</h3>${bars(s.days.map((d) => d.pageViews), s.days.map((d) => d.date))}</div>
+<div class="gap"><h3>Páginas vistas por día</h3>${bars(s.days.map((d) => d.pageViews), s.days.map((d) => d.date), 80, 'Páginas vistas por día')}</div>
 <div class="cols">${list('Países', s.countries, countryCell)}${list('Respuestas', s.statuses)}</div>${contactStats}`,
   );
 }

@@ -52,7 +52,9 @@ export function table(cols: Col[], rows: string[][], empty = 'Sin datos.', capti
     ? rows.map((r) => `<tr role="row">${r.map(cell).join('')}</tr>`).join('')
     : `<tr role="row"><td colspan="${cols.length}" class="muted" role="cell">${esc(empty)}</td></tr>`;
   const cap = caption ? `<caption class="sr-only">${esc(caption)}</caption>` : '';
-  return `<div class="table"><table class="stack" role="table">${cap}<thead><tr role="row">${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  // Con titulo, la zona con scroll es una region con nombre y alcanzable con teclado.
+  const region = caption ? ` role="region" aria-label="${esc(caption)}" tabindex="0"` : '';
+  return `<div class="table"${region}><table class="stack" role="table">${cap}<thead><tr role="row">${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 /** Etiqueta del estado de la clave, con color de familia (ok/warn) desde el CSS. */
@@ -75,10 +77,10 @@ export function section(title: string, body: string, id = ''): string {
 }
 
 /**
- * Barras SVG: values[i] con etiqueta labels[i]. La primera y la ultima etiqueta
+ * Barras SVG: values[i] con etiqueta labels[i]; el SVG es una imagen para el lector, asi que los valores de cada barra van tambien en una tabla oculta a la vista (`caption`). La primera y la ultima etiqueta
  * van en un pie HTML (legible a cualquier ancho); el color sale del CSS (--chart).
  */
-export function bars(values: number[], labels: string[], height = 80): string {
+export function bars(values: number[], labels: string[], height = 80, caption = 'Valores del gráfico'): string {
   if (!values.length) return '<p class="muted">Sin datos.</p>';
   const max = Math.max(1, ...values);
   const w = 600;
@@ -89,7 +91,7 @@ export function bars(values: number[], labels: string[], height = 80): string {
       return `<rect x="${(i * bw + 1).toFixed(1)}" y="${height - h}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${h}"><title>${esc(labels[i])}: ${fmt(v)}</title></rect>`;
     })
     .join('');
-  return `<figure class="chart"><svg viewBox="0 0 ${w} ${height}" preserveAspectRatio="none" role="img" aria-label="Gráfico de barras, máximo ${fmt(max)}">${rects}</svg><figcaption><span>${esc(labels[0])}</span><span>${esc(labels[labels.length - 1])} · máx. ${fmt(max)}</span></figcaption></figure>`;
+  return `<figure class="chart"><svg viewBox="0 0 ${w} ${height}" preserveAspectRatio="none" role="img" aria-label="Gráfico de barras, máximo ${fmt(max)}">${rects}</svg><figcaption><span>${esc(labels[0])}</span><span>${esc(labels[labels.length - 1])} · máx. ${fmt(max)}</span></figcaption><div class="sr-only">${table([{ label: 'Día' }, { label: 'Valor', num: true }], labels.map((l, i) => [esc(l), fmt(values[i])]), 'Sin datos.', caption, true)}</div></figure>`;
 }
 
 /** Navegacion anterior/siguiente; los extremos sin enlace. `href(n)` ya conserva los filtros. */

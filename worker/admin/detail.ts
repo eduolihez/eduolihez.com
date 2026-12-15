@@ -102,7 +102,7 @@ ${section(
   return page(
     app.display_name,
     `${header(app.display_name, app.slug, '<a href="/admin/apps">Proyectos</a>')}<p class="meta">Clave ${keyTag(app.slug, app.has_key, WEB_SLUG)}${isWeb ? '' : ` · ${fmt(origins.length)} ${origins.length === 1 ? 'origen' : 'orígenes'}`}</p>${flashBlock(flash)}
-${section('Eventos · últimos 30 días', bars(values, labels))}
+${section('Eventos · últimos 30 días', bars(values, labels, 80, 'Eventos por día, últimos 30 días'))}
 ${section('Por tipo', byType)}
 ${manage}`,
     {

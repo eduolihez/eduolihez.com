@@ -629,6 +629,18 @@ describe('helpers', () => {
     expect(svg).not.toMatch(/\s(fill|stroke|rx|style|font-size)=/);
     expect(svg).toContain('&lt;c&gt; · máx. 5');
   });
+  it('bars: los valores de cada barra tambien van en una tabla para el lector, con el titulo dado', () => {
+    const html = bars([3, 0, 1200], ['a', '<b>', 'c'], 80, 'Eventos por día');
+    expect(html).toContain('<div class="sr-only"><div class="table" role="region" aria-label="Eventos por día" tabindex="0">');
+    expect(html).toContain('<caption class="sr-only">Eventos por día</caption>');
+    expect(html).toContain('data-l="Día" role="rowheader">&lt;b&gt;</th><td class="num" data-l="Valor" role="cell">0</td>');
+    expect(html).toContain('>1200</td>');
+    expect(bars([1], ['a'])).toContain('aria-label="Valores del gráfico"');
+  });
+  it('table con titulo: zona con scroll como region con nombre y foco de teclado; sin titulo, sin ellos', () => {
+    expect(table([{ label: 'A' }], [['x']], '', 'Mi tabla')).toContain('<div class="table" role="region" aria-label="Mi tabla" tabindex="0">');
+    expect(table([{ label: 'A' }], [['x']])).toContain('<div class="table"><table');
+  });
   it('table, stat, section y notice escapan y marcan columnas numericas', () => {
     const t = table([{ label: '<A>' }, { label: 'N', num: true }], [['x', '1']]);
     expect(t).toContain('<th scope="col" role="columnheader">&lt;A&gt;</th><th scope="col" class="num" role="columnheader">N</th>');

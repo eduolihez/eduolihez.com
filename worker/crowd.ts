@@ -9,7 +9,10 @@
  * Es un servicio publico (la extension no puede guardar secretos), asi que la
  * defensa es en capas: solo origenes de extension, limite por IP, destinos solo
  * https publicos y quorum de contribuyentes distintos antes de servir nada.
- * Del contribuyente solo se guarda un hash (nunca la IP).
+ * El Origin de extension solo frena a webs dentro de un navegador: cualquier
+ * cliente fuera de el puede falsificarlo, asi que la defensa real es el limite
+ * por IP, el tope diario por contribuyente y el quorum.
+ * Del contribuyente solo se guarda un hash con sal secreta (CROWD_PEPPER), nunca la IP.
  */
 import { json } from './respond';
 import { type D1Like, nowSec, sha256Hex } from './db';
@@ -33,6 +36,29 @@ const EXT_ORIGIN_RE = /^(?:chrome|moz)-extension:\/\/[a-z0-9-]{8,64}$/i;
 const DOMAIN_RE = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const PATH_RE = /^[\x21-\x7e]{1,512}$/;
 const IPV4_RE = /^\d+(?:\.\d+){0,3}$/;
+/** Los votos cuentan 30 dias; votos y reportes se purgan a los 90 (ver purgeOldCrowd). */
+const VOTE_TTL = 30 * 86400;
+const RETENTION = 90 * 86400;
+/** Topes diarios por contribuyente. */
+const MAX_VOTES_PER_DAY = 100;
+const MAX_REPORTS_PER_DAY = 30;
+
+/** IPv6 agrupada por /64 (un atacante controla un /64 entero); IPv4 tal cual. */
+export function voterKey(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const [head, tail = ''] = ip.toLowerCase().split('::');
+  const a = head ? head.split(':') : [];
+  const b = tail ? tail.split(':') : [];
+  const groups = ip.includes('::') ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b] : a;
+  return groups.slice(0, 4).map((g) => g.padStart(4, '0')).join(':');
+}
+
+/** Borra votos y reportes antiguos (los llama el cron diario). */
+export async function purgeOldCrowd(db: D1Like, now: () => Date = () => new Date()): Promise<void> {
+  const cutoff = nowSec(now) - RETENTION;
+  await db.prepare('DELETE FROM crowd_votes WHERE created_at < ?').bind(cutoff).run();
+  await db.prepare('DELETE FROM crowd_reports WHERE created_at < ?').bind(cutoff).run();
+}
 
 /** https publico: sin credenciales, sin IP ni nombres internos. */
 export function cleanTarget(value: string): string | null {
@@ -43,10 +69,10 @@ export function cleanTarget(value: string): string | null {
   } catch {
     return null;
   }
-  const host = u.hostname.toLowerCase();
+  const host = u.hostname.toLowerCase().replace(/\.+$/, '');
   if (u.protocol !== 'https:' || u.username || u.password) return null;
   if (host.startsWith('[') || IPV4_RE.test(host) || !host.includes('.')) return null;
-  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) return null;
+  if (host === 'localhost' || /\.(?:localhost|local|internal|lan|corp|home|intranet|arpa)$/.test(host)) return null;
   return u.href;
 }
 
@@ -62,7 +88,8 @@ function cors(origin: string): Record<string, string> {
 
 export async function handleCrowd(request: Request, env: CrowdEnv, deps: CrowdDeps = {}): Promise<Response> {
   const db = env.DB;
-  if (!db) return json({ ok: false, error: 'not_configured' }, 503);
+  // Sin pepper el hash de una IPv4 se revierte por fuerza bruta: mejor no servir.
+  if (!db || !env.CROWD_PEPPER) return json({ ok: false, error: 'not_configured' }, 503);
   const action = new URL(request.url).pathname.replace(/^\/api\/crowd\//, '');
   if (action !== 'query' && action !== 'contribute' && action !== 'report') return json({ ok: false, error: 'not_found' }, 404);
 
@@ -78,19 +105,23 @@ export async function handleCrowd(request: Request, env: CrowdEnv, deps: CrowdDe
     if (!r.success) return json({ ok: false, error: 'rate_limited' }, 429, { ...headers, 'Retry-After': '60' });
   }
 
+  if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY) return json({ ok: false, error: 'too_large' }, 413, headers);
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json({ ok: false, error: 'too_large' }, 413, headers);
   const form = new URLSearchParams(raw);
   const domain = (form.get('domain') ?? '').toLowerCase();
   const path = form.get('path') ?? '';
-  const voter = await sha256Hex(`crowd:${env.CROWD_PEPPER ?? ''}:${ip}`);
+  const now = nowSec(deps.now);
+  const voter = await sha256Hex(`crowd:${env.CROWD_PEPPER}:${voterKey(ip)}`);
 
   if (action === 'report') {
     const kind = form.get('kind') ?? '';
     if (!DOMAIN_RE.test(domain) || (kind !== 'broken' && kind !== 'missing')) return json({ ok: false, error: 'bad_report' }, 400, headers);
+    const today = await db.prepare('SELECT COUNT(*) AS n FROM crowd_reports WHERE reporter = ? AND created_at > ?').bind(voter, now - 86400).first<{ n: number }>();
+    if ((today?.n ?? 0) >= MAX_REPORTS_PER_DAY) return json({ ok: false, error: 'rate_limited' }, 429, headers);
     await db
       .prepare('INSERT OR IGNORE INTO crowd_reports (domain, kind, reporter, created_at) VALUES (?, ?, ?, ?)')
-      .bind(domain, kind, voter, nowSec(deps.now))
+      .bind(domain, kind, voter, now)
       .run();
     return json({ ok: true }, 200, headers);
   }
@@ -98,13 +129,15 @@ export async function handleCrowd(request: Request, env: CrowdEnv, deps: CrowdDe
   if (!DOMAIN_RE.test(domain) || !PATH_RE.test(path)) return json({ ok: false, error: 'bad_link' }, 400, headers);
 
   if (action === 'query') {
-    const row = await db
+    const { results } = await db
       .prepare(
-        'SELECT target, COUNT(*) AS n, MAX(created_at) AS last FROM crowd_votes WHERE domain = ? AND path = ? GROUP BY target HAVING n >= ? ORDER BY n DESC, last DESC LIMIT 1',
+        'SELECT target, COUNT(*) AS n FROM crowd_votes WHERE domain = ? AND path = ? AND created_at > ? GROUP BY target HAVING n >= ? ORDER BY n DESC LIMIT 2',
       )
-      .bind(domain, path, QUORUM)
-      .first<{ target: string }>();
-    return new Response(row?.target ?? '', {
+      .bind(domain, path, now - VOTE_TTL, QUORUM)
+      .all<{ target: string; n: number }>();
+    // Un empate en cabeza no es consenso: no se sirve nada.
+    const win = results.length === 1 || (results.length === 2 && results[0].n > results[1].n) ? results[0] : undefined;
+    return new Response(win?.target ?? '', {
       status: 200,
       headers: {
         ...headers,
@@ -117,9 +150,11 @@ export async function handleCrowd(request: Request, env: CrowdEnv, deps: CrowdDe
 
   const target = cleanTarget(form.get('target') ?? '');
   if (!target) return json({ ok: false, error: 'bad_target' }, 400, headers);
+  const today = await db.prepare('SELECT COUNT(*) AS n FROM crowd_votes WHERE voter = ? AND created_at > ?').bind(voter, now - 86400).first<{ n: number }>();
+  if ((today?.n ?? 0) >= MAX_VOTES_PER_DAY) return json({ ok: false, error: 'rate_limited' }, 429, headers);
   await db
     .prepare('INSERT OR IGNORE INTO crowd_votes (domain, path, target, voter, created_at) VALUES (?, ?, ?, ?, ?)')
-    .bind(domain, path, target, voter, nowSec(deps.now))
+    .bind(domain, path, target, voter, now)
     .run();
   return json({ ok: true }, 200, headers);
 }

@@ -3,7 +3,7 @@
  * lo que los assets no pueden hacer:
  *   - POST /api/contact  (formulario, ver ./contact.ts)
  *   - POST /api/events   (telemetria de proyectos, ver ./ingest.ts)
- *   - POST /api/crowd/query|contribute (crowd bypass de NoWait, ver ./crowd.ts)
+ *   - POST /api/crowd/query|contribute|report (crowd bypass de NoWait, ver ./crowd.ts)
  *   - GET  /api/cert-pins (certificaciones fijadas desde el panel, ver ./cert-pins.ts)
  *   - GET  /desde/<canal> (origen de la visita, ver ./source.ts)
  *   - GET  /cv/<fichero>.pdf (el CV y su recuento de aperturas, ver ./cv.ts)

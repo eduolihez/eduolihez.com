@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vitest';
 import { handleCrowd, QUORUM } from './crowd';
+import { dailyPurge } from './cron';
 import { makeTestDb } from './test-db';
 
 let db: ReturnType<typeof makeTestDb>;
@@ -13,7 +14,7 @@ const req = (path: 'query' | 'contribute', form: Record<string, string>, ip = '1
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: EXT, 'CF-Connecting-IP': ip, ...headers },
     body: new URLSearchParams(form).toString(),
   });
-const call = (r: Request, env: Record<string, unknown> = {}) => handleCrowd(r, { DB: db, ...env }, { now: () => NOW });
+const call = (r: Request, env: Record<string, unknown> = {}) => handleCrowd(r, { DB: db, CROWD_PEPPER: 'pepper-de-test', ...env }, { now: () => NOW });
 const contribute = (target: string, ip: string, domain = 'tii.la', path = 'abc') =>
   call(req('contribute', { domain, path, target }, ip));
 
@@ -122,6 +123,55 @@ describe('reportes de enlaces rotos / sitios que faltan', () => {
     expect((await report({ domain: 'no es host', kind: 'broken' })).status).toBe(400);
     expect((await report({ domain: 'a.example.com', kind: 'broken' }, '1.1.1.1', { Origin: 'https://evil.example' })).status).toBe(403);
     const n = db.raw.prepare('SELECT COUNT(*) AS n FROM crowd_reports').get() as { n: number };
+    expect(n.n).toBe(0);
+  });
+});
+
+describe('endurecimiento del crowd', () => {
+  it('las IPs de un mismo /64 IPv6 cuentan como un solo contribuyente', async () => {
+    for (let i = 1; i <= 5; i++) await contribute('https://example.com/a', `2001:db8:1:2::${i}`);
+    const res = await call(req('query', { domain: 'tii.la', path: 'abc' }));
+    expect(await res.text()).toBe('');
+  });
+
+  it('sin CROWD_PEPPER el servicio no funciona (503) en vez de hashear sin sal', async () => {
+    const r = await handleCrowd(req('query', { domain: 'tii.la', path: 'abc' }), { DB: db }, { now: () => NOW });
+    expect(r.status).toBe(503);
+  });
+
+  it('un empate entre dos destinos no sirve ninguno', async () => {
+    for (let i = 1; i <= QUORUM; i++) await contribute('https://a.example/x', `4.4.4.${i}`);
+    for (let i = 1; i <= QUORUM; i++) await contribute('https://b.example/x', `5.5.5.${i}`);
+    const res = await call(req('query', { domain: 'tii.la', path: 'abc' }));
+    expect(await res.text()).toBe('');
+  });
+
+  it('los votos de mas de 30 dias ya no cuentan', async () => {
+    for (let i = 1; i <= QUORUM; i++) await contribute('https://example.com/a', `6.6.6.${i}`);
+    const later = new Date(NOW.getTime() + 31 * 86400_000);
+    const res = await handleCrowd(req('query', { domain: 'tii.la', path: 'abc' }), { DB: db, CROWD_PEPPER: 'pepper-de-test' }, { now: () => later });
+    expect(await res.text()).toBe('');
+  });
+
+  it('un contribuyente tiene tope diario de aportes', async () => {
+    let last = 200;
+    for (let i = 0; i < 130; i++) last = (await contribute(`https://example.com/${i}`, '9.9.9.9', 'tii.la', `p${i}`)).status;
+    expect(last).toBe(429);
+    const n = db.raw.prepare('SELECT COUNT(*) AS n FROM crowd_votes').get() as { n: number };
+    expect(n.n).toBeLessThanOrEqual(100);
+  });
+
+  it('rechaza destinos internos con punto final o sufijos de red local', async () => {
+    for (const t of ['https://localhost./', 'https://router.lan/', 'https://nas.home.arpa/', 'https://x.corp/', 'https://foo.local./']) {
+      expect((await contribute(t, '1.2.3.4')).status, t).toBe(400);
+    }
+  });
+
+  it('la purga diaria borra votos y reportes antiguos', async () => {
+    await contribute('https://example.com/a', '1.1.1.1');
+    const later = new Date(NOW.getTime() + 100 * 86400_000);
+    await dailyPurge(db, () => later);
+    const n = db.raw.prepare('SELECT COUNT(*) AS n FROM crowd_votes').get() as { n: number };
     expect(n.n).toBe(0);
   });
 });

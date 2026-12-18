@@ -88,3 +88,40 @@ describe('handleCrowd', () => {
     expect(JSON.stringify(db.raw.prepare('SELECT * FROM crowd_votes').all())).not.toContain('5.6.7.8');
   });
 });
+
+describe('reportes de enlaces rotos / sitios que faltan', () => {
+  const report = (form: Record<string, string>, ip = '1.1.1.1', headers: Record<string, string> = {}) =>
+    call(
+      new Request('https://eduolihez.com/api/crowd/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: EXT, 'CF-Connecting-IP': ip, ...headers },
+        body: new URLSearchParams(form).toString(),
+      }),
+    );
+
+  it('guarda el reporte con dominio y tipo, sin ruta ni IP', async () => {
+    const res = await report({ domain: 'Nuevo.Example.com', kind: 'missing' }, '7.7.7.7');
+    expect(res.status).toBe(200);
+    const rows = db.raw.prepare('SELECT domain, kind, reporter FROM crowd_reports').all() as { domain: string; kind: string; reporter: string }[];
+    expect(rows).toHaveLength(1);
+    expect(rows[0].domain).toBe('nuevo.example.com');
+    expect(rows[0].kind).toBe('missing');
+    expect(rows[0].reporter).toMatch(/^[a-f0-9]{64}$/);
+    expect(JSON.stringify(rows)).not.toContain('7.7.7.7');
+  });
+
+  it('el mismo usuario no suma dos veces el mismo reporte', async () => {
+    await report({ domain: 'a.example.com', kind: 'broken' }, '8.8.8.8');
+    await report({ domain: 'a.example.com', kind: 'broken' }, '8.8.8.8');
+    const n = db.raw.prepare('SELECT COUNT(*) AS n FROM crowd_reports').get() as { n: number };
+    expect(n.n).toBe(1);
+  });
+
+  it('rechaza tipos y dominios invalidos y exige origen de extension', async () => {
+    expect((await report({ domain: 'a.example.com', kind: 'otra' })).status).toBe(400);
+    expect((await report({ domain: 'no es host', kind: 'broken' })).status).toBe(400);
+    expect((await report({ domain: 'a.example.com', kind: 'broken' }, '1.1.1.1', { Origin: 'https://evil.example' })).status).toBe(403);
+    const n = db.raw.prepare('SELECT COUNT(*) AS n FROM crowd_reports').get() as { n: number };
+    expect(n.n).toBe(0);
+  });
+});

@@ -3,6 +3,7 @@
  * ---------------------------------------------------------------------------
  *   POST /api/crowd/query       domain, path           -> text/plain: destino o vacio
  *   POST /api/crowd/contribute  domain, path, target   -> {ok:true}
+ *   POST /api/crowd/report      domain, kind           -> {ok:true}  (kind: broken|missing)
  * Cuerpo application/x-www-form-urlencoded, como lo manda la extension.
  *
  * Es un servicio publico (la extension no puede guardar secretos), asi que la
@@ -63,7 +64,7 @@ export async function handleCrowd(request: Request, env: CrowdEnv, deps: CrowdDe
   const db = env.DB;
   if (!db) return json({ ok: false, error: 'not_configured' }, 503);
   const action = new URL(request.url).pathname.replace(/^\/api\/crowd\//, '');
-  if (action !== 'query' && action !== 'contribute') return json({ ok: false, error: 'not_found' }, 404);
+  if (action !== 'query' && action !== 'contribute' && action !== 'report') return json({ ok: false, error: 'not_found' }, 404);
 
   const origin = request.headers.get('Origin') ?? '';
   if (!EXT_ORIGIN_RE.test(origin)) return json({ ok: false, error: 'origin' }, 403);
@@ -82,6 +83,18 @@ export async function handleCrowd(request: Request, env: CrowdEnv, deps: CrowdDe
   const form = new URLSearchParams(raw);
   const domain = (form.get('domain') ?? '').toLowerCase();
   const path = form.get('path') ?? '';
+  const voter = await sha256Hex(`crowd:${env.CROWD_PEPPER ?? ''}:${ip}`);
+
+  if (action === 'report') {
+    const kind = form.get('kind') ?? '';
+    if (!DOMAIN_RE.test(domain) || (kind !== 'broken' && kind !== 'missing')) return json({ ok: false, error: 'bad_report' }, 400, headers);
+    await db
+      .prepare('INSERT OR IGNORE INTO crowd_reports (domain, kind, reporter, created_at) VALUES (?, ?, ?, ?)')
+      .bind(domain, kind, voter, nowSec(deps.now))
+      .run();
+    return json({ ok: true }, 200, headers);
+  }
+
   if (!DOMAIN_RE.test(domain) || !PATH_RE.test(path)) return json({ ok: false, error: 'bad_link' }, 400, headers);
 
   if (action === 'query') {
@@ -104,7 +117,6 @@ export async function handleCrowd(request: Request, env: CrowdEnv, deps: CrowdDe
 
   const target = cleanTarget(form.get('target') ?? '');
   if (!target) return json({ ok: false, error: 'bad_target' }, 400, headers);
-  const voter = await sha256Hex(`crowd:${env.CROWD_PEPPER ?? ''}:${ip}`);
   await db
     .prepare('INSERT OR IGNORE INTO crowd_votes (domain, path, target, voter, created_at) VALUES (?, ?, ?, ?, ?)')
     .bind(domain, path, target, voter, nowSec(deps.now))

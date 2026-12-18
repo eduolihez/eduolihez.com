@@ -106,8 +106,8 @@ export const apps: AppData[] = [
       {
         title: { es: 'Crowd bypass (opcional, desactivado por defecto)', en: 'Crowd bypass (optional, off by default)' },
         description: {
-          es: 'Para acortadores sin bypass automática todavía, consulta y comparte destinos ya descubiertos por la comunidad de FastForward.',
-          en: 'For shorteners without an automatic bypass yet, it looks up and shares destinations already discovered by the FastForward community.',
+          es: 'Para acortadores sin bypass automática todavía, consulta un servicio propio donde los usuarios comparten destinos. Un destino solo se sirve cuando dos personas distintas coinciden. Empieza vacío y crece con el uso.',
+          en: 'For shorteners without an automatic bypass yet, it queries a first-party service where users share destinations. A destination is only served once two different people agree on it. It starts empty and grows with use.',
         },
         icon: 'refresh',
       },
@@ -166,8 +166,12 @@ export const apps: AppData[] = [
           en: 'The only telemetry sent (to a first-party server) is the domain of the bypassed shortener and which bypass module ran — never the full destination URL, its path or its parameters.',
         },
         {
-          es: 'El "crowd bypass" es opcional y está desactivado por defecto; cuando se activa, usa el servicio comunitario de FastForward bajo su propia política de privacidad.',
-          en: 'Crowd bypass is optional and off by default; when enabled, it uses the FastForward community service under its own privacy policy.',
+          es: 'El "crowd bypass" es opcional y está desactivado por defecto. Al activarlo, consulta y aporta destinos a un servicio propio en eduolihez.com. Se envía el dominio y la ruta del enlace corto y, al aportar, su destino; tu IP no se guarda, solo un hash con sal secreta, y los votos se borran a los 90 días.',
+          en: 'Crowd bypass is optional and off by default. When enabled, it queries and contributes destinations to a first-party service at eduolihez.com. The shortener domain and path are sent and, when contributing, its destination; your IP is not stored, only a hash with a secret salt, and votes are deleted after 90 days.',
+        },
+        {
+          es: 'Si un sitio falla o falta, el botón «Reportar un sitio» del popup envía solo su dominio y el tipo de problema, y solo cuando lo pulsas.',
+          en: 'If a site is broken or missing, the popup’s “Report a site” button sends only its domain and the kind of problem, and only when you press it.',
         },
         {
           es: 'Las definiciones de bypass se empaquetan en cada build de la extensión: no hay descarga de definiciones en tiempo real.',

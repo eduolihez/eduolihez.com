@@ -75,8 +75,8 @@ export const apps: AppData[] = [
       en: 'Automatically skips link shorteners and waiting pages',
     },
     description: {
-      es: 'NoWait evita automáticamente acortadores de enlaces, "link-lockers" y páginas de espera artificiales — Linkvertise, ouo.io, adf.ly y otros 90+ sitios — para llegar directo al destino final, sin captchas, temporizadores ni anuncios intermedios. Es un fork mantenido de FastForward (dominio público), con una diferencia clave: el content script solo se inyecta en los dominios con una bypass registrada, no en cualquier página que visitas.',
-      en: 'NoWait automatically bypasses link shorteners, "link-lockers" and artificial waiting pages — Linkvertise, ouo.io, adf.ly and 90+ other sites — so you land directly on the final destination, with no captchas, timers or interstitial ads. It is a maintained fork of FastForward (public domain), with one key difference: the content script only runs on domains with a registered bypass, not on every page you visit.',
+      es: 'NoWait evita automáticamente acortadores de enlaces, "link-lockers" y páginas de espera artificiales (Linkvertise, ouo.io, adf.ly y otros 90+ sitios) para llegar directo al destino final, sin captchas, temporizadores ni anuncios intermedios. Es un fork mantenido de FastForward (dominio público), con una diferencia clave: el content script solo se inyecta en los dominios con una bypass registrada, no en cualquier página que visitas.',
+      en: 'NoWait automatically bypasses link shorteners, "link-lockers" and artificial waiting pages (Linkvertise, ouo.io, adf.ly and 90+ other sites) so you land directly on the final destination, with no captchas, timers or interstitial ads. It is a maintained fork of FastForward (public domain), with one key difference: the content script only runs on domains with a registered bypass, not on every page you visit.',
     },
     features: [
       {
@@ -122,8 +122,8 @@ export const apps: AppData[] = [
       {
         title: { es: 'Manifest V3 nativo en ambos navegadores', en: 'Native Manifest V3 on both browsers' },
         description: {
-          es: 'Build independiente para Chrome/Chromium y Firefox, cada uno con su propio manifest — no es un empaquetado genérico adaptado a posteriori.',
-          en: 'Independent build for Chrome/Chromium and Firefox, each with its own manifest — not a generic package retrofitted after the fact.',
+          es: 'Build independiente para Chrome/Chromium y Firefox, cada uno con su propio manifest; no es un empaquetado genérico adaptado a posteriori.',
+          en: 'Independent build for Chrome/Chromium and Firefox, each with its own manifest, not a generic package retrofitted after the fact.',
         },
         icon: 'code',
       },
@@ -147,7 +147,7 @@ export const apps: AppData[] = [
         title: { es: 'Llegas al destino', en: 'You land on the destination' },
         description: {
           es: 'Te redirige directo a la URL final, sin captchas, anuncios ni temporizadores.',
-          en: 'You get redirected straight to the final URL — no captchas, ads or timers.',
+          en: 'You get redirected straight to the final URL, with no captchas, ads or timers.',
         },
       },
     ],
@@ -162,8 +162,8 @@ export const apps: AppData[] = [
           en: 'The destination URL never leaves your device through the main bypass mechanism.',
         },
         {
-          es: 'La única telemetría enviada (a un servidor propio) es el dominio del acortador evadido y qué módulo de bypass se activó — nunca la URL completa de destino, su ruta ni sus parámetros.',
-          en: 'The only telemetry sent (to a first-party server) is the domain of the bypassed shortener and which bypass module ran — never the full destination URL, its path or its parameters.',
+          es: 'La única telemetría enviada (a un servidor propio) es el dominio del acortador evadido y qué módulo de bypass se activó. Nunca la URL completa de destino, su ruta ni sus parámetros.',
+          en: 'The only telemetry sent (to a first-party server) is the domain of the bypassed shortener and which bypass module ran. Never the full destination URL, its path or its parameters.',
         },
         {
           es: 'El "crowd bypass" es opcional y está desactivado por defecto. Al activarlo, consulta y aporta destinos a un servicio propio en eduolihez.com. Se envía el dominio y la ruta del enlace corto y, al aportar, su destino; tu IP no se guarda, solo un hash con sal secreta, y los votos se borran a los 90 días.',
@@ -183,8 +183,8 @@ export const apps: AppData[] = [
       {
         name: 'storage',
         reason: {
-          es: 'Guarda localmente tus preferencias (lista blanca, activación de crowd bypass) — nunca se sincroniza con terceros.',
-          en: 'Stores your preferences locally (whitelist, crowd bypass toggle) — never synced to third parties.',
+          es: 'Guarda localmente tus preferencias (lista blanca, activación de crowd bypass). Nunca se sincroniza con terceros.',
+          en: 'Stores your preferences locally (whitelist, crowd bypass toggle). It is never synced to third parties.',
         },
       },
       {
@@ -548,8 +548,8 @@ export const apps: AppData[] = [
           en: 'Saved prompts, PRO status and the usage counter are stored exclusively in browser-local storage.',
         },
         {
-          es: 'Reporta a un endpoint propio (api.eduolihez.com) eventos anónimos de instalación/actualización y de uso categorizado (p. ej. "se usó mejorar", "se guardó un prompt") para saber cómo se usa la extensión — nunca el texto de tus prompts ni las respuestas de la IA.',
-          en: 'It reports anonymous install/update and categorized usage events (e.g. "enhance used", "prompt saved") to a first-party endpoint (api.eduolihez.com) to understand how the extension is used — never your prompt text or AI responses.',
+          es: 'Reporta a un endpoint propio (api.eduolihez.com) eventos anónimos de instalación/actualización y de uso categorizado (p. ej. "se usó mejorar", "se guardó un prompt") para saber cómo se usa la extensión, sin enviar nunca el texto de tus prompts ni las respuestas de la IA.',
+          en: 'It reports anonymous install/update and categorized usage events (e.g. "enhance used", "prompt saved") to a first-party endpoint (api.eduolihez.com) to understand how the extension is used, and never your prompt text or AI responses.',
         },
       ],
     },

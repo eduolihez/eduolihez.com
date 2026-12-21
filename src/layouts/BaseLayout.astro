@@ -48,6 +48,8 @@ interface Props {
   breadcrumbName?: string;
   /** og:type. Ver <Seo />. */
   ogType?: 'profile' | 'article';
+  /** Ruta de una tarjeta og:image propia (p. ej. '/og/soc/es.png'). Ver <Seo />. */
+  ogImage?: string;
   /** Nodo Blog con la lista de articulos (solo indices del blog). Ver <Seo />. */
   blogIndex?: { name: string; description: string; posts: { headline: string; url: string; datePublished: string }[] };
   /** Nodo BlogPosting del detalle de un articulo. Ver <Seo />. */
@@ -74,6 +76,7 @@ const {
   breadcrumbs,
   breadcrumbName,
   ogType,
+  ogImage,
   article,
   blogIndex,
 } = Astro.props;
@@ -124,6 +127,7 @@ const t = useTranslations(lang);
       breadcrumbs={breadcrumbs}
       breadcrumbName={breadcrumbName}
       ogType={ogType}
+      ogImage={ogImage}
       article={article}
       blogIndex={blogIndex}
     />

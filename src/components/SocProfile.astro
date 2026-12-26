@@ -39,7 +39,7 @@ const home = lang === 'es' ? '/' : `/${lang}/`;
       </div>
 
       {p.sections.map((s) => (
-        <div class="soc-block">
+        <div class="soc-block" data-reveal>
           <h2 class="doc-h2 mb-3">{s.h}</h2>
           <ul>
             {s.items.map((i) => <li>{i}</li>)}
@@ -47,7 +47,7 @@ const home = lang === 'es' ? '/' : `/${lang}/`;
         </div>
       ))}
 
-      <div class="soc-block">
+      <div class="soc-block" data-reveal>
         <h2 class="doc-h2 mb-1">{p.faqTitle}</h2>
         <dl class="soc-faq">
           {p.faq.map((f) => (
@@ -60,7 +60,7 @@ const home = lang === 'es' ? '/' : `/${lang}/`;
       </div>
 
       {articles.length > 0 && (
-        <div class="soc-block">
+        <div class="soc-block" data-reveal>
           <h2 class="doc-h2 mb-3">{socArticlesTitle[lang]}</h2>
           <ul>
             {articles.map((a) => (

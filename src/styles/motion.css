@@ -121,6 +121,45 @@
   }
 }
 
+/* --- Entrada de las paginas interiores ------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Solo desplazamiento (el h1 suele ser el LCP). El titulo del post no: es el
+     que viaja en la transicion desde la lista. */
+  main h1:not(.hero__name, .post-title) {
+    animation: hero-name var(--motion-reveal) var(--motion-ease-out) backwards;
+  }
+  :is(.app-meta, .post-head-meta, .post-byline, .error-page__actions) {
+    animation: hero-rise var(--motion-reveal) var(--motion-ease-out) 80ms backwards;
+  }
+}
+
+/* --- Tacto: respuesta al pulsar donde no hay raton ------------------------ */
+@media (hover: none) {
+  :is(.nav--mob a, .faq summary, .faq-more > summary):active {
+    background-color: var(--bg-soft);
+  }
+  :is(.cert, .card):active {
+    border-color: var(--accent);
+  }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  :is(.chip, .theme-btn, .skillchip, .menu summary, .cert, .card) {
+    transition-property: color, background-color, border-color, transform;
+    transition-duration: var(--motion-press);
+  }
+  :is(.chip, .theme-btn, .skillchip, .menu summary):active {
+    transform: scale(0.95);
+  }
+  :is(.cert, .card):active {
+    transform: scale(0.98);
+  }
+}
+
+/* «Pausar animaciones» (decor.ts) para tambien la banda y el arbolito. */
+[data-motion-off] :is(.skillband__track, .brand__light) {
+  animation-play-state: paused !important;
+}
+
 /* --- Entrada del hero ----------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
   /* El h1 es el LCP: las lineas del nombre solo se desplazan, nunca se ocultan. */
@@ -257,7 +296,8 @@ html.theme-vt::view-transition-new(root) {
       background: var(--accent);
       transform-origin: left;
       animation-name: post-progress;
-      animation-duration: auto;
+      animation-duration: 1ms; /* la marca el scroll; Firefox exige que no sea 0 */
+      animation-fill-mode: both;
       animation-timing-function: linear;
       animation-timeline: scroll();
     }

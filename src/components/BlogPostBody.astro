@@ -117,7 +117,7 @@ const showToc = toc.length >= 3;
 
     {
       related.length > 0 && (
-        <aside class="post-related" aria-labelledby="post-related-title">
+        <aside class="post-related" data-reveal aria-labelledby="post-related-title">
           <h2 id="post-related-title" class="post-aside-title">{moreTitle}</h2>
           <ul>
             {related.map((r) => (
@@ -130,7 +130,7 @@ const showToc = toc.length >= 3;
       )
     }
 
-    <aside class="post-author" aria-labelledby="post-author-title">
+    <aside class="post-author" data-reveal aria-labelledby="post-author-title">
       <h2 id="post-author-title" class="post-aside-title">{t('post.author.title')}</h2>
       <p class="post-author-body">{t('post.author.body')}</p>
       <ul class="post-author-links">

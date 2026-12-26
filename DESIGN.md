@@ -222,6 +222,7 @@ Columna de 38rem, Archivo 1.0625rem con interlineado 1.7. Cada `h2` abre con reg
 - Duraciones: pulsar 140 ms, estado 160 ms, interfaz 220 ms, cambio de página 200 ms. Nada de interfaz pasa de 300 ms.
 - Apariciones de 450 ms y una sola vez. Excepciones: el retrato del hero (escala, 900 ms) y las barras de la Fig. 1 (700 ms).
 - El nombre y el retrato del hero nunca arrancan ocultos: cuentan para el LCP.
+- En pantallas táctiles, lo pulsable responde al tocar (escala o fondo `bg-soft`).
 - Sin parallax ni nada ligado al scroll, salvo la barra de progreso de lectura.
 - Todo desplazamiento va dentro de `prefers-reduced-motion: no-preference`. Con `reduce`, animaciones y transiciones bajan a 0.001 ms y se apaga el desplazamiento suave.
 

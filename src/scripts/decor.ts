@@ -201,6 +201,8 @@ function mountMotionToggle(lang: Lang, onChange: (off: boolean) => void): () => 
     const text = inMenu ? document.createElement('span') : null;
     if (text) button.appendChild(text);
     paints.push(() => {
+      // La banda de habilidades y el arbolito se paran con este atributo (motion.css).
+      document.documentElement.toggleAttribute('data-motion-off', off);
       const label = off ? RESUME_LABEL[lang] : PAUSE_LABEL[lang];
       icon.innerHTML = off ? PLAY_SVG : PAUSE_SVG;
       if (text) text.textContent = label;
@@ -213,6 +215,7 @@ function mountMotionToggle(lang: Lang, onChange: (off: boolean) => void): () => 
 
   return () => {
     controller.abort();
+    document.documentElement.removeAttribute('data-motion-off');
     slots.forEach((slot) => slot.replaceChildren());
   };
 }

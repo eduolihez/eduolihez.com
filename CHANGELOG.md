@@ -7,6 +7,12 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ## [Unreleased]
 
+### Security
+
+- Dependencias de compilación al día: `semver` 7.8.6 y, mediante `overrides` bajo `svgo`,
+  `css-select` 7, `css-what` 8.1 y `domutils` 4.1.2. `npm audit` queda en 0 avisos. El
+  `overrides` se puede quitar cuando `svgo` publique una versión que ya los pida.
+
 ### Changed
 
 - **Movimiento en toda la web**, sin librerías (`src/styles/motion.css` y scripts propios).

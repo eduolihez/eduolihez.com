@@ -1,0 +1,1 @@
+import{t as e}from"./theme.Cnba_poG.js";e(),document.addEventListener(`touchstart`,()=>{},{passive:!0}),document.addEventListener(`astro:page-load`,e);

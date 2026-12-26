@@ -253,7 +253,7 @@ html.theme-vt::view-transition-new(root) {
     .post-progress {
       display: block;
       position: fixed;
-      inset: var(--header-h) 0 auto;
+      inset: calc(var(--header-h) + 1px) 0 auto; /* bajo el borde de la cabecera */
       z-index: 40;
       height: 2px;
       background: var(--accent);

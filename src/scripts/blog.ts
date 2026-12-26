@@ -133,10 +133,6 @@ export function initBlogList(): void {
 
         posts.forEach((post) => grid.appendChild(card(post, { lang, detailBase })));
 
-        // Las tarjetas nacen despues de que initReveal() haya observado el DOM,
-        // asi que se marcan visibles a mano en lugar de quedarse en opacidad 0.
-        grid.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
-
         if (filters) initTagFilters(filters, grid, posts, allLabel);
       })
       .catch(() => setState('error', errorMsg));

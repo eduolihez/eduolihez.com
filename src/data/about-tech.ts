@@ -539,9 +539,9 @@ export const techSections: TechSection[] = [
       },
       {
         term: {
-          es: 'Animaciones que no mueven el contenido',
-          en: 'Motion that never shifts the content',
-          ca: 'Animacions que no mouen el contingut',
+          es: 'Apariciones que no mueven el contenido',
+          en: 'Entrances that never shift the content',
+          ca: 'Aparicions que no mouen el contingut',
         },
         detail: {
           es: 'La entrada escalonada del perfil y las apariciones al hacer scroll solo usan transform y opacidad, así que no empeoran el CLS. El paso de una página a otra y el cambio de tema usan View Transitions, sin librerías. Si el sistema pide menos movimiento, no hay desplazamientos y el contenido se ve entero desde el principio.',

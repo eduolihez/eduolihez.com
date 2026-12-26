@@ -29,6 +29,7 @@ export function initReveal() {
           });
           el.classList.remove('is-pending');
           el.classList.add('is-visible');
+          if (el.matches(':focus-within')) el.classList.add('is-done'); // con el foco dentro no se anima
           observer.unobserve(el); // solo una vez
         });
     },

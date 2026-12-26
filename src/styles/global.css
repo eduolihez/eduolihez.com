@@ -2,7 +2,7 @@
    Estilos globales — direccion A «Informe»: papel calido, serif de texto,
    mono para datos, un acento ambar, plano.
    Tailwind aporta el grueso de los estilos (clases utilitarias en los .astro).
-   Aqui: tema (@theme), fuentes (solo subset latino), base, reveal on scroll,
+   Aqui: tema (@theme), fuentes (solo subset latino), base, aparicion al hacer scroll en motion.css,
    modal e impresion.
 
    TAILWIND 4: la configuracion ya no vive en tailwind.config.mjs sino en el

@@ -45,18 +45,16 @@
 @media screen {
   .sec :is(.row__title, .card__title) a,
   .cert__name a,
-  .blog-entry-link,
-  .post-item-title {
+  .blog-entry-link {
     text-decoration-line: underline;
     text-decoration-color: transparent;
   }
+}
+@media (hover: hover) and (pointer: fine) {
   .sec :is(.row__title, .card__title) a:hover,
   .cert__name a:hover {
     text-decoration-color: currentColor;
   }
-}
-.post-item-title {
-  transition: text-decoration-color var(--motion-state);
 }
 @media (prefers-reduced-motion: no-preference) {
   .nav--desk a::after {

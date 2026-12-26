@@ -122,6 +122,17 @@ describe('initReveal()', () => {
     expect(a.classList.contains('is-visible')).toBe(true);
   });
 
+  it('si tiene el foco dentro, se muestra sin animar', () => {
+    const io = fakeObserver();
+    const [a, b] = setup([BELOW, BELOW]);
+    a.innerHTML = '<a href="#x">x</a>';
+    initReveal();
+    a.querySelector('a')!.focus();
+    io.fire([a, b]);
+    expect(a.classList.contains('is-done')).toBe(true);
+    expect(b.classList.contains('is-done')).toBe(false);
+  });
+
   it('con prefers-reduced-motion no marca nada', () => {
     const io = fakeObserver();
     const [a] = setup([BELOW]);

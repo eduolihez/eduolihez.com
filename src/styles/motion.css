@@ -69,6 +69,10 @@
 ::view-transition-new(*) {
   animation-duration: var(--motion-page);
 }
+/* Las capturas no se comen los clics mientras dura la transicion. */
+::view-transition {
+  pointer-events: none;
+}
 /* La cabecera va en su propio grupo para que no parpadee. */
 .site-head {
   view-transition-name: site-head;

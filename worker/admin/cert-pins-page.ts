@@ -91,7 +91,7 @@ export async function certsPage(db: D1Like, env: Pick<AdminEnv, 'ASSETS'>, url: 
     : notice('warn', '<p>No se pudo leer la lista de certificaciones (<code>/data/certifications.json</code>). Aun así puedes soltar o reordenar las fijadas.</p>');
 
   const body = `${header('Certificaciones', 'Fijadas en la web')}${flashBlock(flash)}
-<p class="muted gap">Las fijadas salen primero en «Todas» y en su emisor, con la etiqueta «Fijada». Máximo ${MAX_PINS}. El cambio se ve en la web en menos de un minuto, sin recompilar.${full ? ' <b>Has llegado al máximo: suelta una para fijar otra.</b>' : ''}</p>
+<p class="muted gap">Las fijadas salen primero en «Todas» y en su emisor. Máximo ${MAX_PINS}. El cambio se ve en la web en menos de un minuto, sin recompilar.${full ? ' <b>Has llegado al máximo: suelta una para fijar otra.</b>' : ''}</p>
 ${section(`Fijadas (${pins.length} de ${MAX_PINS})`, pinned, 'fijadas')}
 ${section(`Resto (${certs ? rest.length : '?'})`, restTable, 'resto')}`;
   return page('Certificaciones', body, { active: 'certificaciones', email, inbox, statusBar: [esc(`${pins.length} de ${MAX_PINS} fijadas`)] });

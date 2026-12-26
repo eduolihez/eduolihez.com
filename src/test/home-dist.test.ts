@@ -74,14 +74,12 @@ describeDist('portada de casos (dist)', () => {
     expect(lis[0]).toContain('Azure AI Fundamentals');
     expect(lis[1]).toContain('cert--pinned');
     expect(lis[1]).toContain('IT Specialist - Python');
-    expect(lis[0]).toContain('class="cert__pin"');
     expect(section.match(/<li class="cert cert--pinned"/g)!.length).toBe(2);
-    // Cada tarjeta lleva su clave estable y su posicion original; la etiqueta existe en todas (oculta salvo en las fijadas).
+    // Cada tarjeta lleva su clave estable y su posicion original. Van primeras, sin etiqueta que lo cuente.
+    expect(section).not.toContain('cert__pin');
     const total = section.match(/<li class="cert[ "]/g)!.length;
     expect(section.match(/data-cert-key="[^"]+"/g)!.length).toBe(total);
     expect(section.match(/data-order="\d+"/g)!.length).toBe(total);
-    expect(section.match(/class="cert__pin"/g)!.length).toBe(total);
-    expect(section.match(/class="cert__pin" hidden/g)!.length).toBe(total - 2);
     expect(lis[0]).toContain('data-cert-key="microsoft certified: azure ai fundamentals"');
     expect(section).toContain('https://www.credly.com/users/eduolihez');
   });
@@ -98,17 +96,17 @@ describeDist('portada de casos (dist)', () => {
     // 2 pistas x 2 vueltas; solo una tarjeta por grupo es accesible (aria-controls, sin tabindex=-1).
     expect(sk.match(/<a class="skillchip" href="#skill-\d+"/g)!.length).toBe(panels * 4);
     expect(sk.match(/<a class="skillchip"[^>]*aria-controls=/g)!.length).toBe(panels);
-    expect(sk).toContain('class="skillband__hint--touch"');
     // Banner a sangre: el CSS lo saca de la columna y main recorta el sobrante.
     expect(html).toMatch(/\.skillband__view\{[^}]*width:100vw/);
     expect(html).toMatch(/main:has\(\.skillband\)\{overflow-x:clip\}/);
   });
 
-  it.each(HOMES)('%s: la cabecera tiene el hueco del icono de temporada junto a la marca', (rel) => {
+  it.each(HOMES)('%s: junto al nombre no hay ningun icono; el boton de pausa va en el menu y en el pie', (rel) => {
     const html = readFileSync(distPath(rel), 'utf8');
-    expect(html).toMatch(/<div class="brand-wrap">\s*<span id="season-slot" class="season-slot"><\/span>\s*<a class="brand"/);
-    // El arbolito va dentro del enlace, antes del nombre, y oculto por defecto (CSS).
-    expect(html).toMatch(/<a class="brand"[^>]*><svg class="brand__tree"[^>]*aria-hidden="true"/);
+    const wrap = html.match(/<div class="brand-wrap">([\s\S]*?)<\/div>/)![1];
+    expect(wrap.trim()).toMatch(/^<a class="brand"[^>]*>[^<]+<\/a>$/);
+    expect(html).not.toMatch(/season-slot|brand__tree/);
+    expect(html.match(/class="motion-slot"/g)).toHaveLength(2);
   });
 
   it.each(HOMES)('%s: proyectos en rejilla con phishing-triage destacado y la Fig. 1', (rel) => {
@@ -126,14 +124,16 @@ describeDist('portada de casos (dist)', () => {
     expect(feat).toMatch(/role="img" aria-label="[^"]*14[.,]10 ?%[^"]*22[.,]62 ?%/);
     expect(section.match(/card--feat/g)).toHaveLength(1);
     expect(html.match(/class="fig1"/g)).toHaveLength(1);
-    // Titulo y boton "Ver codigo": dos enlaces al repo, ambos accesibles (ninguno oculto).
+    // Titulo y enlace "Ver codigo": dos enlaces al repo, ambos accesibles (ninguno oculto).
     const featLinks = [...feat.matchAll(/<a [^>]*href="https:\/\/github\.com\/eduolihez\/phishing-triage"[^>]*>/g)].map((m) => m[0]);
     expect(featLinks).toHaveLength(2);
     expect(featLinks.filter((a) => /aria-hidden="true"|tabindex="-1"/.test(a))).toHaveLength(0);
-    expect(featLinks.filter((a) => /class="btn btn--primary"/.test(a))).toHaveLength(1);
-    // Todas las tarjetas tienen boton de codigo, y Blue Team Hub ademas su demo.
-    expect(section.match(/class="btn btn--(primary|secondary)" href="https:\/\/github\.com\//g)!.length).toBe(cards.length);
-    expect(section).toMatch(/class="btn btn--secondary" href="https:\/\/eduolihez\.github\.io\/"/);
+    // Las acciones son enlaces, no botones: cada proyecto tiene su codigo, y Blue Team Hub ademas su demo.
+    expect(section).not.toContain('class="btn');
+    const actions = [...section.matchAll(/<p class="card__actions"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1]);
+    expect(actions).toHaveLength(cards.length);
+    for (const a of actions) expect(a).toMatch(/<a href="https:\/\/github\.com\//);
+    expect(actions.some((a) => a.includes('href="https://eduolihez.github.io/"'))).toBe(true);
   });
 
   it.each(HOMES)('%s: blog en columnas, FAQ compacta y contacto con email gigante', (rel) => {

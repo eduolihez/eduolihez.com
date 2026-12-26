@@ -2,8 +2,6 @@ import { ART } from './art';
 import { describe, it, expect } from 'vitest';
 import {
   SEASONS,
-  CLOSE_LABEL,
-  WHAT_LABEL,
   PAUSE_LABEL,
   RESUME_LABEL,
   activeSeason,
@@ -11,8 +9,6 @@ import {
   easterSunday,
   nthWeekday,
   programmersDay,
-  wikiUrl,
-  WIKI_LABEL,
 } from './seasons';
 
 const d = (y: number, m: number, day: number) => new Date(y, m - 1, day, 12);
@@ -67,7 +63,6 @@ describe('activeSeason()', () => {
     expect(idOn(2027, 4, 23)).toBe('santjordi');
     expect(idOn(2027, 5, 4)).toBe('starwars');
     expect(idOn(2027, 5, 17)).toBe('internet-dia');
-    expect(idOn(2027, 6, 28)).toBe('orgullo');
     expect(idOn(2027, 9, 11)).toBe('diada');
     expect(idOn(2027, 11, 30)).toBe('seguridad-informatica');
   });
@@ -152,43 +147,9 @@ describe('fechas moviles y empates', () => {
     expect(idOn(2028, 5, 4)).toBe('starwars'); // starwars y password
     expect(idOn(2031, 5, 4)).toBe('madre');
   });
-  it('Nochevieja y Reyes mantienen el arbolito de Navidad (lo pone el CSS por data-season)', () => {
-    expect(idOn(2026, 12, 31)).toBe('nochevieja');
-    expect(idOn(2027, 1, 6)).toBe('reyes');
-  });
-});
-
-describe('wikiUrl()', () => {
-  it('articulo directo: espacios a guion bajo y caracteres escapados', () => {
-    expect(wikiUrl('es', 'Día de π')).toBe('https://es.wikipedia.org/wiki/D%C3%ADa_de_%CF%80');
-    expect(wikiUrl('en', "April Fools' Day")).toBe("https://en.wikipedia.org/wiki/April_Fools'_Day");
-  });
-  it('con ? abre la busqueda del idioma', () => {
-    expect(wikiUrl('ca', "?Dia d'Internet Segur")).toBe(
-      "https://ca.wikipedia.org/w/index.php?search=Dia%20d'Internet%20Segur",
-    );
-  });
-  it('la etiqueta existe en los tres idiomas', () => {
-    expect(Object.keys(WIKI_LABEL).sort()).toEqual(['ca', 'en', 'es']);
-  });
 });
 
 describe('datos del calendario', () => {
-  it('toda temporada con explicacion lleva Wikipedia en los tres idiomas, y solo ellas', () => {
-    for (const s of SEASONS) {
-      if (!s.info) {
-        expect(s.wiki, s.id).toBeUndefined();
-        continue;
-      }
-      for (const l of ['es', 'en', 'ca'] as const) {
-        expect(s.wiki?.[l], `${s.id}/${l}`).toBeTruthy();
-        expect(wikiUrl(l, s.wiki![l]), `${s.id}/${l}`).toMatch(
-          new RegExp(String.raw`^https://${l}\.wikipedia\.org/(wiki/|w/index\.php\?search=)[^\s<>"]+$`),
-        );
-      }
-    }
-  });
-
   it('los id son unicos', () => {
     const ids = SEASONS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -199,46 +160,20 @@ describe('datos del calendario', () => {
     expect(seasonById('nope')).toBeUndefined();
   });
 
-  it('cada explicacion esta completa en es, en y ca', () => {
-    const withInfo = SEASONS.filter((s) => s.info);
-    expect(withInfo.length).toBeGreaterThanOrEqual(12);
-    for (const s of withInfo) {
-      for (const lang of ['es', 'en', 'ca'] as const) {
-        expect(s.info![lang].title.length, `${s.id}/${lang} titulo`).toBeGreaterThan(3);
-        expect(s.info![lang].body.length, `${s.id}/${lang} texto`).toBeGreaterThan(60);
-      }
-    }
-  });
-
-  it('toda temporada con explicacion tiene icono (es el boton)', () => {
-    for (const s of SEASONS.filter((x) => x.info)) expect(s.icon, s.id).toBeTruthy();
-  });
-
-  it('todo tiene al menos un minimo de decoracion (icono o efecto)', () => {
-    for (const s of SEASONS) expect(s.icon || s.effect, s.id).toBeTruthy();
-  });
-
-  it('solo las fechas muy obvias van sin explicacion', () => {
-    const obvias = SEASONS.filter((s) => !s.info).map((s) => s.id).sort();
-    expect(obvias).toEqual(['carnaval', 'halloween', 'madre', 'navidad', 'nochevieja', 'orgullo', 'padre', 'pascua', 'reyes', 'sanvalentin']);
-  });
-
-  it('el arte referenciado existe y ninguna cadena lleva emojis ni HTML', () => {
-    const EMOJI = /\p{Extended_Pictographic}|️|‍/u;
+  it('todo el arte referenciado existe y no sobra ninguno', () => {
+    const used = new Set<string>();
     for (const s of SEASONS) {
-      const specs = [s.icon, ...(s.effect?.kind === 'sprites' ? s.effect.sprites : [])].filter(Boolean);
-      for (const sp of specs) {
-        expect(Object.keys(ART), s.id).toContain(sp!.art);
-        expect(sp!.color ?? '', s.id).toMatch(/^(#[0-9a-f]{3,8})?$/i);
-      }
-      for (const lang of ['es', 'en', 'ca'] as const) {
-        const t = s.info?.[lang];
-        if (t) {
-          expect(t.title + t.body, `${s.id}/${lang}`).not.toMatch(EMOJI);
-          expect(t.title + t.body, `${s.id}/${lang}`).not.toMatch(/[<>]/);
-        }
+      for (const sp of s.effect.kind === 'sprites' ? s.effect.sprites : []) {
+        expect(Object.keys(ART), s.id).toContain(sp.art);
+        expect(sp.color ?? '', s.id).toMatch(/^(#[0-9a-f]{3,8})?$/i);
+        used.add(sp.art);
       }
     }
+    expect([...used].sort()).toEqual(Object.keys(ART).sort());
+  });
+
+  it('ninguna temporada trae icono ni textos: solo efecto', () => {
+    for (const s of SEASONS) expect(Object.keys(s).sort(), s.id).toEqual(['effect', 'id', 'priority', 'range']);
   });
 
   it('los rangos son validos (inicio <= fin) en varios anos', () => {
@@ -253,26 +188,19 @@ describe('datos del calendario', () => {
   it('los efectos traen dibujos o colores', () => {
     for (const s of SEASONS) {
       const e = s.effect;
-      if (e?.kind === 'sprites') expect(e.sprites.length, s.id).toBeGreaterThan(0);
-      if (e?.kind === 'fireworks') expect(e.palette.length, s.id).toBeGreaterThan(0);
+      if (e.kind === 'sprites') expect(e.sprites.length, s.id).toBeGreaterThan(0);
+      if (e.kind === 'fireworks') expect(e.palette.length, s.id).toBeGreaterThan(0);
     }
   });
 
   it('Sant Joan, Nochevieja, 4 de julio y Bonfire Night llevan cohetes', () => {
     for (const id of ['santjoan', 'nochevieja', 'independence', 'bonfire']) {
-      expect(seasonById(id)?.effect?.kind, id).toBe('fireworks');
+      expect(seasonById(id)?.effect.kind, id).toBe('fireworks');
     }
   });
 
-  it('el Orgullo es solo la bandera de seis franjas, sin efecto', () => {
-    const o = seasonById('orgullo')!;
-    expect(o.icon?.art).toBe('prideflag');
-    expect(o.effect).toBeUndefined();
-    expect(o.info).toBeUndefined();
-  });
-
   it('hay etiquetas en los tres idiomas', () => {
-    for (const labels of [CLOSE_LABEL, WHAT_LABEL, PAUSE_LABEL, RESUME_LABEL]) {
+    for (const labels of [PAUSE_LABEL, RESUME_LABEL]) {
       expect(Object.keys(labels).sort()).toEqual(['ca', 'en', 'es']);
     }
   });

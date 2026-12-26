@@ -47,8 +47,6 @@ export function applyPins(root: HTMLElement, pins: string[]): boolean {
     const pinned = pins.includes(c.key);
     if (c.el.classList.contains('cert--pinned') !== pinned) flags = true;
     c.el.classList.toggle('cert--pinned', pinned);
-    const tag = c.el.querySelector<HTMLElement>('.cert__pin');
-    if (tag) tag.hidden = !pinned;
   }
   if (same) return flags;
   sorted.forEach((c) => grid.appendChild(c.el));

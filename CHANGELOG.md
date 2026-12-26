@@ -7,6 +7,14 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ## [Unreleased]
 
+### Removed
+
+- **Iconos de temporada junto al nombre**, todos: el arbolito, los de cada fecha, su «?» y el
+  panel con la explicación. También sus datos, así que el JS de cada página pesa menos. El
+  Orgullo solo tenía icono y desaparece del calendario; el resto conserva sus partículas.
+- La etiqueta «Fijada» y el borde azul de las certificaciones, y la pista de uso del banner de
+  habilidades.
+
 ### Security
 
 - Dependencias de compilación al día: `semver` 7.8.6 y, mediante `overrides` bajo `svgo`,
@@ -15,6 +23,9 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Changed
 
+- **Portada más limpia.** Proyectos sin caja y con enlaces en lugar de botones, 8
+  certificaciones a la vista en vez de 12 y formulario sin marco. «Pausar animaciones» pasa de
+  la cabecera al pie (en móvil sigue también en el menú).
 - **Movimiento en toda la web**, sin librerías (`src/styles/motion.css` y scripts propios).
   Fundido entre páginas con la cabecera fija, el título de un post viaja de la lista al
   artículo y el tema cambia en círculo desde el botón. El hero entra escalonado y las

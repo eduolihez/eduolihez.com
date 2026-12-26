@@ -3,7 +3,7 @@ import { initCertsFilter } from './certsFilter';
 import { applyPins, initCertPins, parsePins, PINS_URL, sortCards } from './certPins';
 
 const card = (key: string, order: number, pinned = false) =>
-  `<li class="cert${pinned ? ' cert--pinned' : ''}" data-cert-key="${key}" data-order="${order}" data-group="g" data-text="${key}"><span class="cert__pin"${pinned ? '' : ' hidden'}>Fijada</span><span class="cert__name">${key}</span></li>`;
+  `<li class="cert${pinned ? ' cert--pinned' : ''}" data-cert-key="${key}" data-order="${order}" data-group="g" data-text="${key}"><span class="cert__name">${key}</span></li>`;
 
 // Orden de compilacion: b y d fijadas por defecto.
 const HTML = `<div data-certs data-preview="2"><div class="certs__tools" hidden><button class="chip" data-filter="all" aria-pressed="true"></button></div>
@@ -47,8 +47,6 @@ describe('applyPins', () => {
     expect(applyPins(root(), ['e', 'a'])).toBe(true);
     expect(keys()).toEqual(['e', 'a', 'b', 'c', 'd']);
     expect(pinned()).toEqual(['e', 'a']);
-    const labels = [...document.querySelectorAll<HTMLElement>('.cert__pin')].map((t) => !t.hidden);
-    expect(labels).toEqual([true, true, false, false, false]);
   });
   it('unpinning everything sends each card back to its original place', () => {
     expect(applyPins(root(), [])).toBe(true);

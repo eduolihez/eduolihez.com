@@ -182,7 +182,7 @@ Neutros sin tinte (papel blanco, gris muy claro, tinta casi negra) y un acento a
 
 ## Layout
 
-Contenedor centrado `container-page`: `max-w-5xl` (64rem) con relleno lateral de 1.25rem, 1.5rem desde sm y 2rem desde lg. Cabecera fija de 4rem; los saltos de ancla compensan `4rem + 16px`. Columna de lectura de 38rem para prosa y documentos.
+Contenedor centrado `container-page`: `max-w-5xl` (64rem) con relleno lateral de 1.25rem, 1.5rem desde sm y 2rem desde lg. La marca es solo el nombre: sin iconos, insignias ni adornos de temporada al lado. Cabecera fija de 4rem; los saltos de ancla compensan `4rem + 16px`. Columna de lectura de 38rem para prosa y documentos.
 
 Las secciones van con título, subtítulo `text-muted` y filas separadas por reglas de 1 px, no tarjetas. Espaciado en pasos de 0.25rem (0.5, 0.75, 1, 1.25, 1.5, 2, 2.5rem). Objetivos táctiles de 44 px como mínimo; botones de acción de 48 px.
 
@@ -206,6 +206,9 @@ Esquinas rectas: radio 0 en botones, campos, filas, paneles de estado, modales y
 - **Ghost:** igual medida, relleno transparente, borde y texto de tinta; hover: fondo `bg-soft` y subrayado.
 - **Botón de barra:** 44 por 44 px, borde de 1 px `border`, hover con borde de tinta y fondo suave.
 - Foco global: contorno de tinta de 3 px con separación de 2 px (`--on-ink` sobre bandas de tinta).
+
+### Listados de la portada
+Los proyectos van sin caja: filete de 1 px arriba (2 px de tinta en el destacado) y acciones como enlaces, no como botones. El único botón azul de la portada es el del hero. Las certificaciones fijadas van primeras, sin etiqueta ni borde propio. El formulario de contacto no lleva marco.
 
 ### Enlaces
 Texto corrido: azul, subrayado de 1 px con offset 0.25em; hover más profundo y subrayado de 2 px. Navegación y filas: sin subrayado hasta pasar el ratón.

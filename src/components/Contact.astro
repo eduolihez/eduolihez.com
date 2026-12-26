@@ -57,7 +57,7 @@ const messages = {
     <h3 class="ct-form__title">{t('contact.writeForm')}</h3>
         <form
           id="contact-form"
-          class="ct-card p-5 sm:p-8"
+          class="ct-card"
           novalidate
           data-api={apiUrl}
           data-settings={settingsUrl}
@@ -364,10 +364,6 @@ const messages = {
   /* Hueco del widget de Turnstile (300x65) reservado (CLS). */
   .cf-turnstile {
     min-height: 74px;
-  }
-  .ct-card {
-    border: 1px solid var(--text);
-    background: var(--bg-card);
   }
   .ct-card :global(:focus-visible) {
     outline: 3px solid var(--text);

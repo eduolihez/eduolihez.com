@@ -65,6 +65,38 @@ function syncPressed(): void {
     .forEach((btn) => btn.setAttribute('aria-pressed', String(dark)));
 }
 
+// Ultima transicion lanzada: una anterior que acaba tarde no limpia la nueva.
+let themeTransition: ViewTransition | null = null;
+
+/** Cambio desde el boton: el tema nuevo crece en circulo desde su centro. */
+function toggleFrom(btn: HTMLElement): void {
+  const change = () => {
+    toggleTheme();
+    syncPressed();
+  };
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion)').matches) {
+    change();
+    return;
+  }
+
+  const root = document.documentElement;
+  /** Con coordenadas activa theme-vt; con cadenas vacias lo quita todo. */
+  const setOrigin = (x: string, y: string) => {
+    root.style.setProperty('--vt-x', x);
+    root.style.setProperty('--vt-y', y);
+    root.classList.toggle('theme-vt', !!x);
+  };
+  const { x, y, width, height } = btn.getBoundingClientRect();
+  setOrigin(`${x + width / 2}px`, `${y + height / 2}px`);
+
+  const transition = document.startViewTransition(change);
+  themeTransition = transition;
+  const clean = () => {
+    if (themeTransition === transition) setOrigin('', '');
+  };
+  transition.finished.then(clean, clean);
+}
+
 // Una sola instancia viva: reiniciar (astro:page-load) suelta los listeners de
 // la anterior, si no el boton alternaria dos veces por clic.
 let teardown: AbortController | null = null;
@@ -82,14 +114,7 @@ export function initThemeToggle(): void {
 
   syncPressed();
   buttons.forEach((btn) =>
-    btn.addEventListener(
-      'click',
-      () => {
-        toggleTheme();
-        syncPressed();
-      },
-      { signal },
-    ),
+    btn.addEventListener('click', () => toggleFrom(btn), { signal }),
   );
 
   // Si se sigue al sistema y este cambia, el boton y la barra se actualizan.

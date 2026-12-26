@@ -57,3 +57,73 @@
     }
   }
 }
+
+/* --- Entre paginas (View Transitions, sin JS) ----------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--motion-page);
+}
+/* La cabecera va en su propio grupo para que no parpadee. */
+.site-head {
+  view-transition-name: site-head;
+}
+
+/* Titulo del post (lista -> articulo). postTitleTransition.ts pone .vt-title
+   en el enlace pulsado, y entonces el titulo actual cede el nombre. */
+.post-title {
+  view-transition-name: post-title;
+}
+:root:has(.vt-title) .post-title {
+  view-transition-name: none;
+}
+/* En bloque: un enlace en linea de varias lineas no se captura. */
+.vt-title {
+  view-transition-name: post-title;
+  display: block;
+}
+.post-title,
+.vt-title {
+  width: fit-content;
+}
+/* Las dos capturas conservan su proporcion: el texto no se estira. */
+::view-transition-old(post-title),
+::view-transition-new(post-title) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
+}
+
+/* --- Cambio de tema en circulo desde el boton (clase puesta por theme.ts) - */
+html.theme-vt .site-head,
+html.theme-vt .post-title {
+  view-transition-name: none;
+}
+html.theme-vt *,
+html.theme-vt *::before,
+html.theme-vt *::after {
+  transition: none !important;
+}
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-vt::view-transition-new(root) {
+  animation: theme-circle 300ms var(--motion-ease-in-out);
+}
+@keyframes theme-circle {
+  from {
+    clip-path: circle(0 at var(--vt-x) var(--vt-y));
+  }
+  to {
+    /* 142% llega a la esquina mas lejana desde cualquier punto. */
+    clip-path: circle(142% at var(--vt-x) var(--vt-y));
+  }
+}

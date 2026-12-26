@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   THEME_STORAGE_KEY,
   applyTheme,
@@ -11,10 +11,10 @@ import {
   toggleTheme,
 } from './theme';
 
-function mockSystemDark(dark: boolean): void {
+function mockSystemDark(dark: boolean, reduceMotion = false): void {
   window.matchMedia = ((query: string) =>
     ({
-      matches: query.includes('dark') ? dark : false,
+      matches: query.includes('dark') ? dark : query.includes('reduced-motion') && reduceMotion,
       media: query,
       addEventListener: () => {},
       removeEventListener: () => {},
@@ -166,6 +166,83 @@ describe('initThemeToggle', () => {
 
   it('does nothing when there is no toggle in the page', () => {
     expect(() => initThemeToggle()).not.toThrow();
+  });
+});
+
+describe('theme toggle view transition', () => {
+  const root = document.documentElement;
+  let pending: { resolve: () => void; reject: (e: Error) => void }[] = [];
+  const start = vi.fn((update: () => void) => {
+    update();
+    const finished = new Promise<void>((resolve, reject) => pending.push({ resolve, reject }));
+    return { finished };
+  });
+
+  beforeEach(() => {
+    pending = [];
+    start.mockClear();
+    Object.assign(document, { startViewTransition: start });
+    document.body.innerHTML = '<button data-theme-toggle aria-pressed="false"></button>';
+    const btn = document.querySelector('button')!;
+    btn.getBoundingClientRect = () => ({ x: 100, y: 10, width: 40, height: 20 }) as DOMRect;
+    initThemeToggle();
+  });
+  afterEach(() => {
+    delete (document as Partial<Document>).startViewTransition;
+    root.classList.remove('theme-vt');
+    root.removeAttribute('style');
+  });
+
+  const click = () => document.querySelector('button')!.click();
+  const flush = () => new Promise((r) => setTimeout(r));
+
+  it('wraps the change and grows from the button centre', async () => {
+    click();
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(root.dataset.theme).toBe('dark');
+    expect(document.querySelector('button')!.getAttribute('aria-pressed')).toBe('true');
+    expect(root.classList.contains('theme-vt')).toBe(true);
+    expect(root.style.getPropertyValue('--vt-x')).toBe('120px');
+    expect(root.style.getPropertyValue('--vt-y')).toBe('20px');
+
+    pending[0].resolve();
+    await flush();
+    expect(root.classList.contains('theme-vt')).toBe(false);
+    expect(root.style.getPropertyValue('--vt-x')).toBe('');
+    expect(root.style.getPropertyValue('--vt-y')).toBe('');
+  });
+
+  it('cleans up when the transition rejects', async () => {
+    click();
+    pending[0].reject(new Error('skipped'));
+    await flush();
+    expect(root.classList.contains('theme-vt')).toBe(false);
+  });
+
+  it('keeps the class while a newer transition is still running', async () => {
+    click();
+    click();
+    pending[0].resolve();
+    await flush();
+    expect(root.classList.contains('theme-vt')).toBe(true);
+    pending[1].resolve();
+    await flush();
+    expect(root.classList.contains('theme-vt')).toBe(false);
+  });
+
+  it('changes directly with reduced motion', () => {
+    mockSystemDark(false, true);
+    click();
+    expect(start).not.toHaveBeenCalled();
+    expect(root.dataset.theme).toBe('dark');
+    expect(root.classList.contains('theme-vt')).toBe(false);
+  });
+
+  it('changes directly without startViewTransition', () => {
+    delete (document as Partial<Document>).startViewTransition;
+    click();
+    expect(root.dataset.theme).toBe('dark');
+    expect(root.classList.contains('theme-vt')).toBe(false);
   });
 });
 

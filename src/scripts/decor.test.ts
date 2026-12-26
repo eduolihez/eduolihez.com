@@ -42,6 +42,22 @@ describe('decor', () => {
   const button = () => slot().querySelector<HTMLButtonElement>('button.season-badge');
   const panel = () => document.getElementById('season-pop') as HTMLElement | null;
 
+  describe('boton de pausa', () => {
+    it('marca <html> para parar tambien la banda y el arbolito, y teardown lo quita', () => {
+      mountDecor(d(2027, 12, 20));
+      const toggle = document.querySelector<HTMLButtonElement>('.motion-toggle')!;
+      const off = () => document.documentElement.hasAttribute('data-motion-off');
+      expect(off()).toBe(false);
+      toggle.click();
+      expect(off()).toBe(true);
+      toggle.click();
+      expect(off()).toBe(false);
+      toggle.click();
+      teardown();
+      expect(off()).toBe(false);
+    });
+  });
+
   describe('pickSeason()', () => {
     it('usa la fecha', () => {
       expect(pickSeason(d(2027, 9, 11))?.id).toBe('diada');

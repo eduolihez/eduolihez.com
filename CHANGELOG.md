@@ -9,6 +9,15 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Changed
 
+- **Movimiento en toda la web**, sin librerías (`src/styles/motion.css` y scripts propios).
+  Fundido entre páginas con la cabecera fija, el título de un post viaja de la lista al
+  artículo y el tema cambia en círculo desde el botón. El hero entra escalonado y las
+  secciones aparecen una vez al hacer scroll. Transiciones en enlaces, botones, preguntas
+  frecuentes, menú, filtros y ventana del CV. El menú marca la sección activa y los artículos
+  llevan una línea de progreso de lectura. Con «menos movimiento» no se desplaza nada, y sin
+  JavaScript o al imprimir se ve todo. En móvil, lo pulsable responde al tocar, y «Pausar
+  animaciones» para también la banda de habilidades y el arbolito.
+
 - **Logo y favicons nuevos: monograma «EO»** con la estética de la web (tinta #0d0d0d, papel,
   radio 0 y un filete de acento azul). `npm run icons` genera `favicon.svg`, `favicon.ico`
   (16/32/48), `favicon-32.png`, los iconos 192/512/180 y la portada OG desde un único SVG con

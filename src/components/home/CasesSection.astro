@@ -31,7 +31,7 @@ const isExt = (href: string) => href.startsWith('https://');
 ---
 
 <section class="sec" id="casos" aria-labelledby="casos-title">
-  <header class="sec__head">
+  <header class="sec__head" data-reveal>
     <h2 id="casos-title">{t('cases.title')}</h2>
     <p class="sec__sub">{t('cases.subtitle')}</p>
   </header>
@@ -39,7 +39,7 @@ const isExt = (href: string) => href.startsWith('https://');
   <ol class="list cols cols--2">
     {
       rows.map((row) => (
-        <li class="row" id={row.id}>
+        <li class="row" data-reveal id={row.id}>
           <p class="row__meta">
             {t(`cases.kind.${row.kind}`)}
             {row.org && <> · {row.org}</>}

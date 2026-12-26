@@ -43,13 +43,13 @@ const demoAttrs = (u: string) => (/^https?:\/\//i.test(u) ? ext : {});
 ---
 
 <section class="sec" id="proyectos" aria-labelledby="proyectos-title">
-  <header class="sec__head">
+  <header class="sec__head" data-reveal>
     <h2 id="proyectos-title">{t('projects.title')}</h2>
   </header>
   <ul class="grid">
     {
       feat && (
-        <li class="card card--feat">
+        <li class="card card--feat" data-reveal>
           <div class="feat__text">
             <p class="card__kicker">{t('projects.featured')}</p>
             <h3 class="card__title">
@@ -79,7 +79,7 @@ const demoAttrs = (u: string) => (/^https?:\/\//i.test(u) ? ext : {});
     }
     {
       rest.map((p) => (
-        <li class="card">
+        <li class="card" data-reveal>
           <h3 class="card__title">
             <a href={p.repo} {...ext}>
               {p.title}

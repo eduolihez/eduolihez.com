@@ -2,7 +2,7 @@
    Estilos globales — direccion A «Informe»: papel calido, serif de texto,
    mono para datos, un acento ambar, plano.
    Tailwind aporta el grueso de los estilos (clases utilitarias en los .astro).
-   Aqui: tema (@theme), fuentes (solo subset latino), base, reveal on scroll,
+   Aqui: tema (@theme), fuentes (solo subset latino), base, aparicion al hacer scroll en motion.css,
    modal e impresion.
 
    TAILWIND 4: la configuracion ya no vive en tailwind.config.mjs sino en el
@@ -676,30 +676,6 @@
 @media (max-width: 480px) {
   .palette-footer {
     display: none;
-  }
-}
-
-@layer utilities {
-  /* Reveal on scroll — CON GATE .js-reveal (B1):
-     el ocultado SOLO se aplica si el JS de reveal se ejecuta (anade .js-reveal
-     a <html>). Sin JS o si el script falla, el contenido queda SIEMPRE visible. */
-  .js-reveal .reveal {
-    opacity: 0;
-    transform: translateY(18px);
-    transition:
-      opacity 0.5s ease-out,
-      transform 0.5s ease-out;
-    transition-delay: var(--reveal-delay, 0s);
-  }
-  .js-reveal .reveal.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .js-reveal .reveal {
-      opacity: 1;
-      transform: none;
-    }
   }
 }
 

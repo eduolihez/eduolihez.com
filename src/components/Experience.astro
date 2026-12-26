@@ -19,7 +19,7 @@ const t = useTranslations(lang);
 ---
 
 <section class="sec" id="experiencia" aria-labelledby="experiencia-title">
-  <header class="sec__head">
+  <header class="sec__head" data-reveal>
     <h2 id="experiencia-title">{t('experience.title')}</h2>
     <p class="sec__sub">{t('experience.subtitle')}</p>
   </header>
@@ -27,7 +27,7 @@ const t = useTranslations(lang);
   <ol class="list list--wide">
     {
       experiences.map((role) => (
-        <li class="job">
+        <li class="job" data-reveal>
           <p class="row__meta">
             <span class="data">{pick(role.period, lang)}</span>
             {role.current && <span> · {t('experience.current')}</span>}

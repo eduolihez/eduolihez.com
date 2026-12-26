@@ -7,6 +7,7 @@
 import '../styles/global.css';
 import '../styles/rediseno.css';
 import '../styles/formal.css';
+import '../styles/motion.css';
 /*
  * Solo se precarga Archivo (variable): titulares y texto, el h1 es el LCP.
  * La mono (datos) carga sola
@@ -176,6 +177,9 @@ const t = useTranslations(lang);
 
     <!-- Decoración de temporada (calendario en lib/seasons.ts; fuera de fechas no hace nada) -->
     <script src="../scripts/decor.ts"></script>
+
+    <!-- Titulo del post en la transicion lista -> articulo -->
+    <script src="../scripts/postTitleTransition.ts"></script>
 
   </body>
 </html>

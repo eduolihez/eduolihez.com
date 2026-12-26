@@ -133,10 +133,6 @@ export function initBlogList(): void {
 
         posts.forEach((post) => grid.appendChild(card(post, { lang, detailBase })));
 
-        // Las tarjetas nacen despues de que initReveal() haya observado el DOM,
-        // asi que se marcan visibles a mano en lugar de quedarse en opacidad 0.
-        grid.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
-
         if (filters) initTagFilters(filters, grid, posts, allLabel);
       })
       .catch(() => setState('error', errorMsg));
@@ -171,7 +167,9 @@ function bindBlogView(filters: HTMLElement, grid: HTMLElement): void {
     grid.querySelectorAll<HTMLElement>('article').forEach((cardEl) => {
       const ok = filter === 'all' || cardEl.dataset.category === filter;
       if (ok) matching += 1;
-      cardEl.classList.toggle('hidden', !ok || matching > shown);
+      const hide = !ok || matching > shown;
+      if (!hide && cardEl.classList.contains('hidden')) cardEl.classList.add('is-shown'); // motion.css la funde
+      cardEl.classList.toggle('hidden', hide);
     });
     remaining = Math.max(0, matching - shown);
     wrap?.classList.toggle('hidden', matching <= BLOG_PAGE_SIZE);

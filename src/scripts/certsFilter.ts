@@ -57,6 +57,7 @@ export function initCertsFilter(): void {
   function render(): void {
     const shown = new Set(visibleIndexes(items, state, preview));
     lis.forEach((li, i) => {
+      if (li.hidden && shown.has(i)) li.classList.add('is-shown'); // motion.css la funde
       li.hidden = !shown.has(i);
     });
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === state.group)));

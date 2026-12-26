@@ -70,6 +70,19 @@
   color-scheme: light;
 }
 
+/* Bloque aparte: el test de tokens exige que claro y oscuro declaren lo mismo. */
+:root {
+  /* Movimiento (no dependen del tema). Prefijo --motion- para no pisar el
+     --ease-out de Tailwind. */
+  --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --motion-press: 140ms;
+  --motion-state: 160ms;
+  --motion-ui: 220ms;
+  --motion-page: 200ms;
+  --motion-reveal: 450ms;
+}
+
 /* --- Oscuro --------------------------------------------------------------- */
 :root[data-theme='dark'] {
   --bg: #121212;

@@ -1,42 +1,46 @@
 /**
  * reveal.ts - Animacion de aparicion al hacer scroll.
- * Anade la clase "is-visible" a cualquier elemento con clase "reveal"
- * cuando entra en el viewport. Usa IntersectionObserver (nativo, sin librerias).
+ * Solo lo que esta por debajo de la pantalla queda "is-pending"; al entrar pasa
+ * a "is-visible" y al acabar su animacion a "is-done" (CSS en motion.css).
+ * Sin este script, con "menos movimiento" o sin IntersectionObserver no se
+ * marca nada y todo se ve.
  */
 export function initReveal() {
-  // Gate de progressive enhancement (B1): solo AHORA, con JS ejecutandose,
-  // activamos el ocultado inicial. Si este script no corre, el CSS deja todo
-  // visible y nunca se queda nada oculto.
-  document.documentElement.classList.add('js-reveal');
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
 
-  const elements = document.querySelectorAll<HTMLElement>('.reveal');
-  if (elements.length === 0) return;
-
-  // Sin soporte de IntersectionObserver, o con "menos movimiento" pedido: se
-  // muestra todo de golpe. Sin este segundo caso, quien pide menos movimiento
-  // seguia teniendo que hacer scroll para que el contenido "apareciera" -- la
-  // transicion se acortaba a 0.001ms (global.css), pero el gate por scroll
-  // seguia ahi. De paso evita que una herramienta de captura de pantalla
-  // completa (sin scroll simulado) vea secciones en blanco.
-  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    elements.forEach((el) => el.classList.add('is-visible'));
-    return;
-  }
+  const below = [...document.querySelectorAll<HTMLElement>('.reveal, [data-reveal]')].filter(
+    (el) => !el.classList.contains('is-visible') && el.getBoundingClientRect().top > window.innerHeight,
+  );
+  if (below.length === 0) return;
 
   const observer = new IntersectionObserver(
     (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target); // solo una vez
-        }
-      });
+      let i = 0; // orden en la tanda, sin contar lo que un salto de ancla deja por encima
+      entries
+        .filter((entry) => entry.isIntersecting)
+        .forEach((entry) => {
+          const el = entry.target as HTMLElement;
+          el.style.setProperty('--reveal-delay', `${Math.min(i, 5) * 50}ms`);
+          if (entry.boundingClientRect.bottom > 0) i++;
+          // Los animationend de los hijos burbujean: solo cuenta el propio.
+          el.addEventListener('animationend', (e) => {
+            if (e.target === el) el.classList.add('is-done');
+          });
+          el.classList.remove('is-pending');
+          el.classList.add('is-visible');
+          if (el.matches(':focus-within')) el.classList.add('is-done'); // con el foco dentro no se anima
+          observer.unobserve(el); // solo una vez
+        });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+    // Margen superior enorme: un salto de ancla marca tambien lo que queda arriba.
+    { threshold: 0, rootMargin: '100000px 0px -40px 0px' },
   );
 
-  elements.forEach((el) => observer.observe(el));
+  below.forEach((el) => {
+    el.classList.add('is-pending');
+    observer.observe(el);
+  });
 }
 
 // Se ejecuta tanto en carga normal como al navegar con View Transitions.

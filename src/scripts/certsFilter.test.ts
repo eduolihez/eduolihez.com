@@ -72,4 +72,14 @@ describe('initCertsFilter', () => {
     input.dispatchEvent(new Event('input', { bubbles: true }));
     expect(shown()).toBe(2);
   });
+  it('marks as is-shown only the cards that come out of hidden', () => {
+    const lis = [...document.querySelectorAll<HTMLElement>('.cert')];
+    const wasVisible = lis.filter((li) => !li.hidden);
+    const wasHidden = lis.filter((li) => li.hidden);
+    expect(wasHidden.length).toBeGreaterThan(0);
+    expect(lis.some((li) => li.classList.contains('is-shown'))).toBe(false);
+    document.querySelector<HTMLButtonElement>('[data-more]')!.click();
+    expect(wasVisible.some((li) => li.classList.contains('is-shown'))).toBe(false);
+    expect(wasHidden.every((li) => li.classList.contains('is-shown'))).toBe(true);
+  });
 });

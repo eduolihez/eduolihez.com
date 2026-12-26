@@ -22,7 +22,7 @@ const rows = ordered.slice(0, limit).map((c) => caseRow(c, lang));
 <ol class="type-rows case-list">
   {
     rows.map((row) => (
-      <li>
+      <li data-reveal>
         <CaseCard row={row} lang={lang} open={row.id === FLAGSHIP_CASE} />
       </li>
     ))

@@ -1,0 +1,348 @@
+/* ==========================================================================
+   Movimiento. Reglas comunes (ver DESIGN.md, «Motion»); los tokens --motion-*
+   estan en tokens.css. Se importa el ultimo de las hojas de estilo.
+   ========================================================================== */
+
+/* Transicion de color por defecto. En @layer base a proposito: sin capa
+   pisaria a los componentes y a las utilidades. */
+@layer base {
+  :where(a, button, summary, input, select, textarea, li.card, li.cert) {
+    transition-property: color, background-color, border-color, text-decoration-color;
+    transition-duration: var(--motion-state);
+    transition-timing-function: ease;
+  }
+}
+
+/* --- Microinteracciones --------------------------------------------------- */
+/* Menu de cabecera: subrayado que se dibuja; fijo en la seccion activa. */
+.nav--desk a {
+  position: relative;
+}
+.nav--desk a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.nav--desk a[aria-current='true']::after {
+  transform: none;
+}
+.nav--mob a[aria-current='true'] {
+  text-decoration: underline;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav--desk a:hover {
+    text-decoration: none;
+  }
+  .nav--desk a:hover::after {
+    transform: none;
+  }
+}
+/* Titulos: el subrayado esta siempre, transparente, para que pueda fundirse. */
+@media screen {
+  .sec :is(.row__title, .card__title) a,
+  .cert__name a,
+  .blog-entry-link {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .sec :is(.row__title, .card__title) a:hover,
+  .cert__name a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav--desk a::after {
+    transition: transform var(--motion-ui) var(--motion-ease-out);
+  }
+  .btn,
+  .btn-primary,
+  .btn-ghost {
+    transition-property: color, background-color, border-color, text-decoration-color, transform;
+    transition-duration: var(--motion-press);
+  }
+  :is(.btn, .btn-primary, .btn-ghost):active {
+    transform: scale(0.98);
+  }
+}
+
+/* --- Abrir y cerrar ------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Solo donde la altura se puede animar hasta auto; el resto, como siempre. */
+  @supports (interpolate-size: allow-keywords) {
+    :is(.faq details, .faq-more) {
+      interpolate-size: allow-keywords;
+    }
+    :is(.faq details, .faq-more)::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      overflow-clip-margin: 6px; /* no recorta el contorno del foco */
+      transition-property: opacity, block-size, content-visibility;
+      transition-duration: var(--motion-ui);
+      transition-behavior: allow-discrete;
+    }
+    :is(.faq details, .faq-more)[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+  .menu[open] .nav--mob,
+  .skillpanel.is-open {
+    animation: ui-in var(--motion-ui) var(--motion-ease-out);
+  }
+  @keyframes ui-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  .modal-backdrop > div {
+    transform: scale(0.97);
+    transition: transform var(--motion-ui) var(--motion-ease-out);
+  }
+  .modal-backdrop.open > div {
+    transform: none;
+  }
+  /* Filtros: solo se funde lo que sale de hidden (.is-shown lo pone el JS);
+     manda sobre la aparicion por scroll para no animar dos veces. */
+  :is(.cert, .blog-entry).is-shown {
+    animation: shown-in var(--motion-page) ease;
+  }
+  @keyframes shown-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* --- Entrada de las paginas interiores ------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Solo desplazamiento (el h1 suele ser el LCP). El titulo del post no: es el
+     que viaja en la transicion desde la lista. */
+  main h1:not(.hero__name, .post-title) {
+    animation: hero-name var(--motion-reveal) var(--motion-ease-out) backwards;
+  }
+  :is(.app-meta, .post-head-meta, .post-byline, .error-page__actions) {
+    animation: hero-rise var(--motion-reveal) var(--motion-ease-out) 80ms backwards;
+  }
+}
+
+/* --- Tacto: respuesta al pulsar donde no hay raton ------------------------ */
+@media (hover: none) {
+  :is(.nav--mob a, .faq summary, .faq-more > summary):active {
+    background-color: var(--bg-soft);
+  }
+  :is(.cert, .card):active {
+    border-color: var(--accent);
+  }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  :is(.chip, .theme-btn, .skillchip, .menu summary, .cert, .card) {
+    transition-property: color, background-color, border-color, transform;
+    transition-duration: var(--motion-press);
+  }
+  :is(.chip, .theme-btn, .skillchip, .menu summary):active {
+    transform: scale(0.95);
+  }
+  :is(.cert, .card):active {
+    transform: scale(0.98);
+  }
+}
+
+/* «Pausar animaciones» (decor.ts) para tambien la banda y el arbolito. */
+[data-motion-off] :is(.skillband__track, .brand__light) {
+  animation-play-state: paused !important;
+}
+
+/* --- Entrada del hero ----------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* El h1 es el LCP: las lineas del nombre solo se desplazan, nunca se ocultan. */
+  .hero__l {
+    animation: hero-name var(--motion-reveal) var(--motion-ease-out) backwards;
+  }
+  .hero__l + .hero__l {
+    animation-delay: 60ms;
+  }
+  .hero__role,
+  .hero__cta,
+  .hero__meta {
+    animation: hero-rise var(--motion-reveal) var(--motion-ease-out) backwards;
+  }
+  .hero__role {
+    animation-delay: 100ms;
+  }
+  .hero__cta {
+    animation-delay: 150ms;
+  }
+  .hero__meta {
+    animation-delay: 200ms;
+  }
+  .hero__photo img {
+    animation: hero-photo 900ms var(--motion-ease-out) backwards;
+  }
+
+  @keyframes hero-name {
+    from {
+      transform: translateY(24px);
+    }
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes hero-photo {
+    from {
+      transform: scale(1.04);
+    }
+  }
+}
+
+/* --- Entre paginas (View Transitions, sin JS) ----------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--motion-page);
+}
+/* Las capturas no se comen los clics mientras dura la transicion. */
+::view-transition {
+  pointer-events: none;
+}
+/* La cabecera va en su propio grupo para que no parpadee. */
+.site-head {
+  view-transition-name: site-head;
+}
+
+/* Titulo del post (lista -> articulo). postTitleTransition.ts pone .vt-title
+   en el enlace pulsado, y entonces el titulo actual cede el nombre. */
+.post-title {
+  view-transition-name: post-title;
+}
+:root:has(.vt-title) .post-title {
+  view-transition-name: none;
+}
+/* En bloque: un enlace en linea de varias lineas no se captura. */
+.vt-title {
+  view-transition-name: post-title;
+  display: block;
+}
+.post-title,
+.vt-title {
+  width: fit-content;
+}
+/* Las dos capturas conservan su proporcion: el texto no se estira. */
+::view-transition-old(post-title),
+::view-transition-new(post-title) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
+}
+
+/* --- Cambio de tema en circulo desde el boton (clase puesta por theme.ts) - */
+html.theme-vt .site-head,
+html.theme-vt .post-title {
+  view-transition-name: none;
+}
+html.theme-vt *,
+html.theme-vt *::before,
+html.theme-vt *::after {
+  transition: none !important;
+}
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-vt::view-transition-new(root) {
+  animation: theme-circle 300ms var(--motion-ease-in-out);
+}
+@keyframes theme-circle {
+  from {
+    clip-path: circle(0 at var(--vt-x) var(--vt-y));
+  }
+  to {
+    /* 142% llega a la esquina mas lejana desde cualquier punto. */
+    clip-path: circle(142% at var(--vt-x) var(--vt-y));
+  }
+}
+
+/* --- Progreso de lectura y Fig. 1 ----------------------------------------- */
+.post-progress {
+  display: none;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Solo longhands: el minificador fusiona el shorthand con animation-timeline
+     y Chrome descarta la regla. */
+  @supports (animation-timeline: scroll()) {
+    .post-progress {
+      display: block;
+      position: fixed;
+      inset: calc(var(--header-h) + 1px) 0 auto; /* bajo el borde de la cabecera */
+      z-index: 40;
+      height: 2px;
+      background: var(--accent);
+      transform-origin: left;
+      animation-name: post-progress;
+      animation-duration: 1ms; /* la marca el scroll; Firefox exige que no sea 0 */
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-timeline: scroll();
+    }
+    @keyframes post-progress {
+      from {
+        transform: scaleX(0);
+      }
+    }
+  }
+  /* Solo crecen si la tarjeta aparece al hacer scroll (.is-visible). */
+  .card.is-visible .fig1__bar {
+    transform-origin: left;
+    animation: fig-grow 700ms var(--motion-ease-out) backwards;
+  }
+  @keyframes fig-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+/* --- Aparicion al hacer scroll (clases puestas por reveal.ts) ------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Un enlace con el foco del teclado nunca esta oculto. */
+  .is-pending:not(:focus-within, .is-shown) {
+    opacity: 0;
+  }
+  /* Animacion y no transicion: asi no pisa las transiciones de hover. */
+  .is-visible {
+    animation: reveal-in var(--motion-reveal) var(--motion-ease-out) var(--reveal-delay, 0s) backwards;
+  }
+  .is-done {
+    animation: none;
+  }
+  @keyframes reveal-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}
+@media print {
+  .is-pending,
+  .is-visible {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}

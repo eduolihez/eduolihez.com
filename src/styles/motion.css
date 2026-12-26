@@ -127,3 +127,30 @@ html.theme-vt::view-transition-new(root) {
     clip-path: circle(142% at var(--vt-x) var(--vt-y));
   }
 }
+
+/* --- Aparicion al hacer scroll (clases puestas por reveal.ts) ------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .is-pending {
+    opacity: 0;
+  }
+  /* Animacion y no transicion: asi no pisa las transiciones de hover. */
+  .is-visible {
+    animation: reveal-in var(--motion-reveal) var(--motion-ease-out) var(--reveal-delay, 0s) backwards;
+  }
+  .is-done {
+    animation: none;
+  }
+  @keyframes reveal-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}
+@media print {
+  .is-pending,
+  .is-visible {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}

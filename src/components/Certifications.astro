@@ -51,7 +51,7 @@ const items = pinFirst(certs.map((c, order) => ({ ...c, order }))).map((c) => ({
 ---
 
 <section class="sec" id="certificaciones" aria-labelledby="certificaciones-title">
-  <header class="sec__head">
+  <header class="sec__head" data-reveal>
     <h2 id="certificaciones-title">{t('certs.title')}</h2>
     <p class="sec__sub">
       {t('certs.subtitle')} · <span class="data">{total}</span> {t('certs.countLabel')}
@@ -85,7 +85,7 @@ const items = pinFirst(certs.map((c, order) => ({ ...c, order }))).map((c) => ({
 
         <ul class="certs__grid">
           {items.map((c) => (
-            <li class={c.pinned ? 'cert cert--pinned' : 'cert'} data-cert-key={certKey(c.name)} data-order={c.order} data-group={c.group} data-text={`${c.name} ${c.issuer ?? ''} ${c.category ?? ''}`.toLowerCase()}>
+            <li class={c.pinned ? 'cert cert--pinned' : 'cert'} data-reveal data-cert-key={certKey(c.name)} data-order={c.order} data-group={c.group} data-text={`${c.name} ${c.issuer ?? ''} ${c.category ?? ''}`.toLowerCase()}>
               <span class="cert__logo" aria-hidden="true">
                 {c.logo ? (
                   <img src={c.logo} alt="" width="56" height="56" loading="lazy" decoding="async" />

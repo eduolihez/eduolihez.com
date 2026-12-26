@@ -14,7 +14,7 @@ interface Props {
 const { item, lang } = Astro.props;
 ---
 
-<details>
+<details data-reveal>
   <summary>{pick(item.question, lang)}</summary>
   <p>{pick(item.answer, lang)}</p>
 </details>

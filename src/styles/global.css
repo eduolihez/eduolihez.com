@@ -679,30 +679,6 @@
   }
 }
 
-@layer utilities {
-  /* Reveal on scroll — CON GATE .js-reveal (B1):
-     el ocultado SOLO se aplica si el JS de reveal se ejecuta (anade .js-reveal
-     a <html>). Sin JS o si el script falla, el contenido queda SIEMPRE visible. */
-  .js-reveal .reveal {
-    opacity: 0;
-    transform: translateY(18px);
-    transition:
-      opacity 0.5s ease-out,
-      transform 0.5s ease-out;
-    transition-delay: var(--reveal-delay, 0s);
-  }
-  .js-reveal .reveal.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .js-reveal .reveal {
-      opacity: 1;
-      transform: none;
-    }
-  }
-}
-
 /* --- Modal de detalle de proyecto --- */
 .modal-backdrop {
   position: fixed;

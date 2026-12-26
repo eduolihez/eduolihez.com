@@ -144,7 +144,7 @@ describeDist('portada de casos (dist)', () => {
     expect(blog).toMatch(/<p class="sec__more"[^>]*>\s*<a href="[^"]*blog\/"/);
     const faq = html.slice(html.indexOf('id="faq"'), html.indexOf('id="contacto"'));
     expect(faq).toMatch(/<div class="faq"[ >]/);
-    expect(faq.match(/<details>\s*<summary>/g)!.length).toBeGreaterThanOrEqual(4);
+    expect(faq.match(/<details[^>]*>\s*<summary>/g)!.length).toBeGreaterThanOrEqual(4);
     expect(faq).toMatch(/<details class="faq-more"/);
     const contact = html.slice(html.indexOf('id="contacto"'));
     expect(contact).toMatch(/<p class="contact__mail"[^>]*><a href="mailto:[^"]+"[^>]*>[^<]*@<wbr[^>]*>[^<]*<\/a><\/p>/);

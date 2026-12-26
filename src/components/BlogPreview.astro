@@ -32,7 +32,7 @@ const shown = (p: PostSummary) => iso(p).split('-').reverse().join('.');
 {
   latest && (
     <section class="sec" id="blog" aria-labelledby="blog-title">
-      <header class="sec__head">
+      <header class="sec__head" data-reveal>
         <h2 id="blog-title">{t('blog.title')}</h2>
         <p class="sec__sub">{t('blog.homeSubtitle')}</p>
       </header>
@@ -40,7 +40,7 @@ const shown = (p: PostSummary) => iso(p).split('-').reverse().join('.');
       <p class="sec__kicker">{t('blog.latest')}</p>
       <ul class="cols cols--3 cols--blog">
         {[latest].map((post) => (
-          <li class="row row--tight">
+          <li class="row row--tight" data-reveal>
             <p class="row__meta">
               <time class="data" datetime={iso(post)}>{shown(post)}</time>
             </p>
@@ -57,7 +57,7 @@ const shown = (p: PostSummary) => iso(p).split('-').reverse().join('.');
             <p class="sec__kicker">{t('blog.startHere')}</p>
             <ul class="cols cols--3 cols--blog">
               {guides.map((post) => (
-                <li class="row row--tight">
+                <li class="row row--tight" data-reveal>
                   <p class="row__meta">
                     <time class="data" datetime={iso(post)}>{shown(post)}</time>
                   </p>

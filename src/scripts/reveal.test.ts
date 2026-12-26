@@ -12,7 +12,7 @@ function setup(tops: number[]): HTMLElement[] {
 
 function fakeObserver() {
   const fake = {
-    fire: (_els: Element[], _isIntersecting = true) => {},
+    fire: (_els: Element[], _isIntersecting = true, _bottoms: number[] = []) => {},
     options: undefined as IntersectionObserverInit | undefined,
     observe: vi.fn(),
     unobserve: vi.fn(),
@@ -22,8 +22,14 @@ function fakeObserver() {
     class {
       constructor(cb: IntersectionObserverCallback, options?: IntersectionObserverInit) {
         fake.options = options;
-        fake.fire = (els, isIntersecting = true) =>
-          cb(els.map((target) => ({ target, isIntersecting }) as IntersectionObserverEntry), {} as IntersectionObserver);
+        fake.fire = (els, isIntersecting = true, bottoms = []) =>
+          cb(
+            els.map(
+              (target, i) =>
+                ({ target, isIntersecting, boundingClientRect: { bottom: bottoms[i] ?? 100 } }) as unknown as IntersectionObserverEntry,
+            ),
+            {} as IntersectionObserver,
+          );
       }
       observe = fake.observe;
       unobserve = fake.unobserve;
@@ -90,6 +96,15 @@ describe('initReveal()', () => {
     expect(els.map((el) => el.style.getPropertyValue('--reveal-delay'))).toEqual(
       [0, 50, 100, 150, 200, 250, 250, 250].map((ms) => `${ms}ms`),
     );
+  });
+
+  it('tras un salto de ancla, lo que queda por encima no retrasa lo visible', () => {
+    const io = fakeObserver();
+    const els = setup(Array(4).fill(BELOW));
+    initReveal();
+    io.fire(els, true, [-900, -300, 200, 400]);
+    expect(els.every((el) => el.classList.contains('is-visible'))).toBe(true);
+    expect(els.slice(2).map((el) => el.style.getPropertyValue('--reveal-delay'))).toEqual(['0ms', '50ms']);
   });
 
   it('pone is-done al acabar su propia animacion, no la de un hijo', () => {

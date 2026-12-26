@@ -16,11 +16,13 @@ export function initReveal() {
 
   const observer = new IntersectionObserver(
     (entries) => {
+      let i = 0; // orden en la tanda, sin contar lo que un salto de ancla deja por encima
       entries
         .filter((entry) => entry.isIntersecting)
-        .forEach((entry, i) => {
+        .forEach((entry) => {
           const el = entry.target as HTMLElement;
           el.style.setProperty('--reveal-delay', `${Math.min(i, 5) * 50}ms`);
+          if (entry.boundingClientRect.bottom > 0) i++;
           // Los animationend de los hijos burbujean: solo cuenta el propio.
           el.addEventListener('animationend', (e) => {
             if (e.target === el) el.classList.add('is-done');

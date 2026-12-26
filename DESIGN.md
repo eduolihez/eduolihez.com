@@ -218,7 +218,7 @@ Columna de 38rem, Archivo 1.0625rem con interlineado 1.7. Cada `h2` abre con reg
 
 ### Motion
 - Tokens `--motion-*` en `tokens.css`; las reglas comunes viven en `motion.css`.
-- Solo se animan `transform`, `opacity` y `clip-path`; los colores, solo al pasar el ratón o al enfocar.
+- Solo se animan `transform`, `opacity` y `clip-path`; los colores, solo al pasar el ratón o al enfocar. Excepción: la altura en acordeones (detalle de las filas y preguntas frecuentes).
 - Duraciones: pulsar 140 ms, estado 160 ms, interfaz 220 ms, cambio de página 200 ms. Nada de interfaz pasa de 300 ms.
 - Apariciones de 450 ms y una sola vez. El retrato del hero es la excepción (escala, 900 ms).
 - El nombre y el retrato del hero nunca arrancan ocultos: cuentan para el LCP.

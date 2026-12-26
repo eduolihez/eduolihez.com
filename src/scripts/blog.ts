@@ -190,6 +190,7 @@ function bindBlogView(filters: HTMLElement, grid: HTMLElement): void {
     target.className = `${FILTER_BASE} ${FILTER_ACTIVE}`;
     filter = target.dataset.filter || 'all';
     shown = BLOG_PAGE_SIZE;
+    grid.dataset.touched = 'true'; // motion.css funde las tarjetas solo tras interactuar
     apply();
   });
 
@@ -202,6 +203,7 @@ function bindBlogView(filters: HTMLElement, grid: HTMLElement): void {
         // Al contraer, la pagina vuelve al inicio del listado.
         grid.scrollIntoView?.({ block: 'start' });
       }
+      grid.dataset.touched = 'true';
       apply();
     };
   }

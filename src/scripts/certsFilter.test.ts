@@ -72,4 +72,18 @@ describe('initCertsFilter', () => {
     input.dispatchEvent(new Event('input', { bubbles: true }));
     expect(shown()).toBe(2);
   });
+  it('sets data-touched only after the user interacts', () => {
+    const root = document.querySelector<HTMLElement>('[data-certs]')!;
+    root.dispatchEvent(new Event('certs:reorder'));
+    expect(root.dataset.touched).toBeUndefined();
+    document.querySelector<HTMLButtonElement>('[data-filter="fortinet"]')!.click();
+    expect(root.dataset.touched).toBe('true');
+  });
+  it.each([
+    ['the search box', () => document.querySelector('input')!.dispatchEvent(new Event('input'))],
+    ['the more button', () => document.querySelector<HTMLButtonElement>('[data-more]')!.click()],
+  ])('sets data-touched from %s', (_name, act) => {
+    act();
+    expect(document.querySelector<HTMLElement>('[data-certs]')!.dataset.touched).toBe('true');
+  });
 });

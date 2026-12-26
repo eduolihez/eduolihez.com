@@ -13,6 +13,115 @@
   }
 }
 
+/* --- Microinteracciones --------------------------------------------------- */
+/* Menu de cabecera: subrayado que se dibuja; fijo en la seccion activa. */
+.nav--desk a {
+  position: relative;
+}
+.nav--desk a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.nav--desk a[aria-current='true']::after {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav--desk a:hover {
+    text-decoration: none;
+  }
+  .nav--desk a:hover::after {
+    transform: none;
+  }
+}
+/* Titulos: el subrayado esta siempre, transparente, para que pueda fundirse. */
+@media screen {
+  .sec :is(.row__title, .card__title) a,
+  .cert__name a,
+  .blog-entry-link,
+  .post-item-title {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+  }
+  .sec :is(.row__title, .card__title) a:hover,
+  .cert__name a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+.post-item-title {
+  transition: text-decoration-color var(--motion-state);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav--desk a::after {
+    transition: transform var(--motion-ui) var(--motion-ease-out);
+  }
+  .btn,
+  .btn-primary,
+  .btn-ghost {
+    transition-property: color, background-color, border-color, text-decoration-color, transform;
+    transition-duration: var(--motion-press);
+  }
+  :is(.btn, .btn-primary, .btn-ghost):active {
+    transform: scale(0.98);
+  }
+}
+
+/* --- Abrir y cerrar ------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.faq details, .faq-more)::details-content {
+    opacity: 0;
+    transition-property: opacity, block-size, content-visibility;
+    transition-duration: var(--motion-ui);
+    transition-behavior: allow-discrete;
+  }
+  :is(.faq details, .faq-more)[open]::details-content {
+    opacity: 1;
+  }
+  /* Altura solo donde se puede animar hasta auto; sin soporte, como antes. */
+  @supports (interpolate-size: allow-keywords) {
+    :is(.faq details, .faq-more) {
+      interpolate-size: allow-keywords;
+    }
+    :is(.faq details, .faq-more)::details-content {
+      block-size: 0;
+      overflow: clip;
+    }
+    :is(.faq details, .faq-more)[open]::details-content {
+      block-size: auto;
+    }
+  }
+  .menu[open] .nav--mob,
+  .skillpanel.is-open {
+    animation: ui-in var(--motion-ui) var(--motion-ease-out);
+  }
+  @keyframes ui-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  .modal-backdrop > div {
+    transform: scale(0.97);
+    transition: transform var(--motion-ui) var(--motion-ease-out);
+  }
+  .modal-backdrop.open > div {
+    transform: none;
+  }
+  /* Filtros (data-touched lo pone el JS). No pisa una aparicion en curso. */
+  [data-touched] :is(.cert, .blog-entry):not(.is-pending):is(.is-done, :not(.is-visible)) {
+    animation: touched-in var(--motion-page) ease;
+  }
+  @keyframes touched-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
 /* --- Entrada del hero ----------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
   /* El h1 es el LCP: las lineas del nombre solo se desplazan, nunca se ocultan. */

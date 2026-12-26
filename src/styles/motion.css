@@ -30,6 +30,9 @@
 .nav--desk a[aria-current='true']::after {
   transform: none;
 }
+.nav--mob a[aria-current='true'] {
+  text-decoration: underline;
+}
 @media (hover: hover) and (pointer: fine) {
   .nav--desk a:hover {
     text-decoration: none;
@@ -238,6 +241,45 @@ html.theme-vt::view-transition-new(root) {
   to {
     /* 142% llega a la esquina mas lejana desde cualquier punto. */
     clip-path: circle(142% at var(--vt-x) var(--vt-y));
+  }
+}
+
+/* --- Progreso de lectura y Fig. 1 ----------------------------------------- */
+.post-progress {
+  display: none;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Solo longhands: el minificador fusiona el shorthand con animation-timeline
+     y Chrome descarta la regla. */
+  @supports (animation-timeline: scroll()) {
+    .post-progress {
+      display: block;
+      position: fixed;
+      inset: var(--header-h) 0 auto;
+      z-index: 40;
+      height: 2px;
+      background: var(--accent);
+      transform-origin: left;
+      animation-name: post-progress;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-timeline: scroll();
+    }
+    @keyframes post-progress {
+      from {
+        transform: scaleX(0);
+      }
+    }
+  }
+  /* Solo crecen si la tarjeta aparece al hacer scroll (.is-visible). */
+  .card.is-visible .fig1__bar {
+    transform-origin: left;
+    animation: fig-grow 700ms var(--motion-ease-out) backwards;
+  }
+  @keyframes fig-grow {
+    from {
+      transform: scaleX(0);
+    }
   }
 }
 

@@ -114,7 +114,10 @@ const langLinks: { code: Lang; href: string }[] = [
 
 <script>
   import { initMobileMenu } from '../scripts/mobileMenu';
+  import { initSectionNav } from '../scripts/sectionNav';
 
   initMobileMenu();
   document.addEventListener('astro:page-load', initMobileMenu);
+  initSectionNav();
+  document.addEventListener('astro:page-load', initSectionNav);
 </script>

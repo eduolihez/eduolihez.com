@@ -9,9 +9,9 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Removed
 
-- **Iconos de temporada junto al nombre**, todos: el arbolito, los de cada fecha, su «?» y el
-  panel con la explicación. También sus datos, así que el JS de cada página pesa menos. El
-  Orgullo solo tenía icono y desaparece del calendario; el resto conserva sus partículas.
+- **Toda la decoración de temporada**: los iconos junto al nombre con su «?» y su panel, la
+  nieve, los cohetes y los dibujos que caían por la pantalla, y `?deco=`. Cada página carga
+  bastante menos JavaScript.
 - La etiqueta «Fijada» y el borde azul de las certificaciones, y la pista de uso del banner de
   habilidades.
 

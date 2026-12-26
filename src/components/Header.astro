@@ -58,7 +58,7 @@ const langLinks: { code: Lang; href: string }[] = [
         <summary>{t('nav.menu')}</summary>
         <nav class="nav nav--mob" aria-label={t('nav.mobile')}>
           {nav.map((item) => <a href={item.href}>{item.label}</a>)}
-          {/* Pausar animaciones: lo rellena decor.ts solo si hay efecto; tambien va en el pie. */}
+          {/* Pausar animaciones: lo rellena motionToggle.ts; tambien va en el pie. */}
           <span class="motion-slot"></span>
         </nav>
       </details>

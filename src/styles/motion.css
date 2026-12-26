@@ -155,7 +155,7 @@
   }
 }
 
-/* «Pausar animaciones» (decor.ts) para tambien la banda. */
+/* «Pausar animaciones» (motionToggle.ts) para la banda de habilidades. */
 [data-motion-off] .skillband__track {
   animation-play-state: paused !important;
 }

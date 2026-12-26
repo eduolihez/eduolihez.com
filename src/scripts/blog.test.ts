@@ -295,18 +295,14 @@ describe('listado progresivo (initStaticBlogFilters + #blog-show-more)', () => {
     expect(btn().getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('data-touched: no esta al cargar y aparece al filtrar', () => {
+  it('is-shown: solo en las tarjetas que salen de hidden', () => {
     setup(30);
-    const grid = document.getElementById('blog-grid')!;
-    expect(grid.dataset.touched).toBeUndefined();
-    document.querySelector<HTMLButtonElement>('[data-filter="python"]')!.click();
-    expect(grid.dataset.touched).toBe('true');
-  });
-
-  it('data-touched: aparece tambien con "Ver mas"', () => {
-    setup(30);
+    const cards = [...document.querySelectorAll('#blog-grid article')];
+    expect(cards.some((c) => c.classList.contains('is-shown'))).toBe(false);
+    const wasHidden = cards.map((c) => c.classList.contains('hidden'));
     btn().click();
-    expect(document.getElementById('blog-grid')!.dataset.touched).toBe('true');
+    btn().click();
+    expect(cards.map((c) => c.classList.contains('is-shown'))).toEqual(wasHidden);
   });
 
   it('rama corta: con <= 12 entradas no hay boton ni se oculta nada', () => {

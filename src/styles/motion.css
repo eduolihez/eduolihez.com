@@ -75,26 +75,23 @@
 
 /* --- Abrir y cerrar ------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
-  :is(.faq details, .faq-more)::details-content {
-    opacity: 0;
-    transition-property: opacity, block-size, content-visibility;
-    transition-duration: var(--motion-ui);
-    transition-behavior: allow-discrete;
-  }
-  :is(.faq details, .faq-more)[open]::details-content {
-    opacity: 1;
-  }
-  /* Altura solo donde se puede animar hasta auto; sin soporte, como antes. */
+  /* Solo donde la altura se puede animar hasta auto; el resto, como siempre. */
   @supports (interpolate-size: allow-keywords) {
     :is(.faq details, .faq-more) {
       interpolate-size: allow-keywords;
     }
     :is(.faq details, .faq-more)::details-content {
       block-size: 0;
+      opacity: 0;
       overflow: clip;
+      overflow-clip-margin: 6px; /* no recorta el contorno del foco */
+      transition-property: opacity, block-size, content-visibility;
+      transition-duration: var(--motion-ui);
+      transition-behavior: allow-discrete;
     }
     :is(.faq details, .faq-more)[open]::details-content {
       block-size: auto;
+      opacity: 1;
     }
   }
   .menu[open] .nav--mob,
@@ -114,11 +111,12 @@
   .modal-backdrop.open > div {
     transform: none;
   }
-  /* Filtros (data-touched lo pone el JS). No pisa una aparicion en curso. */
-  [data-touched] :is(.cert, .blog-entry):not(.is-pending):is(.is-done, :not(.is-visible)) {
-    animation: touched-in var(--motion-page) ease;
+  /* Filtros: solo se funde lo que sale de hidden (.is-shown lo pone el JS);
+     manda sobre la aparicion por scroll para no animar dos veces. */
+  :is(.cert, .blog-entry).is-shown {
+    animation: shown-in var(--motion-page) ease;
   }
-  @keyframes touched-in {
+  @keyframes shown-in {
     from {
       opacity: 0;
     }
@@ -286,7 +284,7 @@ html.theme-vt::view-transition-new(root) {
 /* --- Aparicion al hacer scroll (clases puestas por reveal.ts) ------------- */
 @media (prefers-reduced-motion: no-preference) {
   /* Un enlace con el foco del teclado nunca esta oculto. */
-  .is-pending:not(:focus-within) {
+  .is-pending:not(:focus-within, .is-shown) {
     opacity: 0;
   }
   /* Animacion y no transicion: asi no pisa las transiciones de hover. */

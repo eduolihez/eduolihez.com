@@ -171,7 +171,9 @@ function bindBlogView(filters: HTMLElement, grid: HTMLElement): void {
     grid.querySelectorAll<HTMLElement>('article').forEach((cardEl) => {
       const ok = filter === 'all' || cardEl.dataset.category === filter;
       if (ok) matching += 1;
-      cardEl.classList.toggle('hidden', !ok || matching > shown);
+      const hide = !ok || matching > shown;
+      if (!hide && cardEl.classList.contains('hidden')) cardEl.classList.add('is-shown'); // motion.css la funde
+      cardEl.classList.toggle('hidden', hide);
     });
     remaining = Math.max(0, matching - shown);
     wrap?.classList.toggle('hidden', matching <= BLOG_PAGE_SIZE);
@@ -190,7 +192,6 @@ function bindBlogView(filters: HTMLElement, grid: HTMLElement): void {
     target.className = `${FILTER_BASE} ${FILTER_ACTIVE}`;
     filter = target.dataset.filter || 'all';
     shown = BLOG_PAGE_SIZE;
-    grid.dataset.touched = 'true'; // motion.css funde las tarjetas solo tras interactuar
     apply();
   });
 
@@ -203,7 +204,6 @@ function bindBlogView(filters: HTMLElement, grid: HTMLElement): void {
         // Al contraer, la pagina vuelve al inicio del listado.
         grid.scrollIntoView?.({ block: 'start' });
       }
-      grid.dataset.touched = 'true';
       apply();
     };
   }

@@ -57,6 +57,7 @@ export function initCertsFilter(): void {
   function render(): void {
     const shown = new Set(visibleIndexes(items, state, preview));
     lis.forEach((li, i) => {
+      if (li.hidden && shown.has(i)) li.classList.add('is-shown'); // motion.css la funde
       li.hidden = !shown.has(i);
     });
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === state.group)));
@@ -74,7 +75,6 @@ export function initCertsFilter(): void {
       'click',
       () => {
         state.group = chip.dataset.filter ?? 'all';
-        root.dataset.touched = 'true';
         render();
       },
       { signal },
@@ -84,7 +84,6 @@ export function initCertsFilter(): void {
     'input',
     () => {
       state.query = input.value;
-      root.dataset.touched = 'true';
       render();
     },
     { signal },
@@ -93,7 +92,6 @@ export function initCertsFilter(): void {
     'click',
     () => {
       state.expanded = !state.expanded;
-      root.dataset.touched = 'true'; // motion.css funde las tarjetas solo tras interactuar
       render();
     },
     { signal },

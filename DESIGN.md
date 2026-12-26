@@ -217,7 +217,13 @@ Cabecera fija de 4rem, fondo `bg`, borde inferior de 1 px, navegación en fuente
 Columna de 38rem, Archivo 1.0625rem con interlineado 1.7. Cada `h2` abre con regla de 1 px y 1.25rem de aire (1.5rem, 600); `h3` a 600. Citas con borde izquierdo de tinta, tablas con regla de tinta arriba y hover de fila `bg-soft`. Código en mono.
 
 ### Motion
-Cambios de estado inmediatos o transiciones de 0.15 s. Con `prefers-reduced-motion: reduce` toda animación o transición baja a 0.001 ms y el desplazamiento suave se desactiva.
+- Tokens `--motion-*` en `tokens.css`; las reglas comunes viven en `motion.css`.
+- Solo se animan `transform`, `opacity` y `clip-path`; los colores, solo al pasar el ratón o al enfocar.
+- Duraciones: pulsar 140 ms, estado 160 ms, interfaz 220 ms, cambio de página 200 ms. Nada de interfaz pasa de 300 ms.
+- Apariciones de 450 ms y una sola vez. El retrato del hero es la excepción (escala, 900 ms).
+- El nombre y el retrato del hero nunca arrancan ocultos: cuentan para el LCP.
+- Sin parallax ni nada ligado al scroll, salvo la barra de progreso de lectura.
+- Todo desplazamiento va dentro de `prefers-reduced-motion: no-preference`. Con `reduce`, animaciones y transiciones bajan a 0.001 ms y se apaga el desplazamiento suave.
 
 ## Do's and Don'ts
 

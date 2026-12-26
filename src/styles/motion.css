@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Movimiento. Reglas comunes (ver DESIGN.md, «Motion»); los tokens --motion-*
+   estan en tokens.css. Se importa el ultimo de las hojas de estilo.
+   ========================================================================== */
+
+/* Transicion de color por defecto. En @layer base a proposito: sin capa
+   pisaria a los componentes y a las utilidades. */
+@layer base {
+  :where(a, button, summary, input, select, textarea, li.card, li.cert) {
+    transition-property: color, background-color, border-color, text-decoration-color;
+    transition-duration: var(--motion-state);
+    transition-timing-function: ease;
+  }
+}
+
+/* --- Entrada del hero ----------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* El h1 es el LCP: las lineas del nombre solo se desplazan, nunca se ocultan. */
+  .hero__l {
+    animation: hero-name var(--motion-reveal) var(--motion-ease-out) backwards;
+  }
+  .hero__l + .hero__l {
+    animation-delay: 60ms;
+  }
+  .hero__role,
+  .hero__cta,
+  .hero__meta {
+    animation: hero-rise var(--motion-reveal) var(--motion-ease-out) backwards;
+  }
+  .hero__role {
+    animation-delay: 100ms;
+  }
+  .hero__cta {
+    animation-delay: 150ms;
+  }
+  .hero__meta {
+    animation-delay: 200ms;
+  }
+  .hero__photo img {
+    animation: hero-photo 900ms var(--motion-ease-out) backwards;
+  }
+
+  @keyframes hero-name {
+    from {
+      transform: translateY(24px);
+    }
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes hero-photo {
+    from {
+      transform: scale(1.04);
+    }
+  }
+}

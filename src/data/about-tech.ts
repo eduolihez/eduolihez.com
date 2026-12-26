@@ -539,16 +539,16 @@ export const techSections: TechSection[] = [
       },
       {
         term: {
-          es: 'Animaciones solo con transform y opacidad',
-          en: 'Animation with transform and opacity only',
-          ca: 'Animacions només amb transform i opacitat',
+          es: 'Animaciones que no mueven el contenido',
+          en: 'Motion that never shifts the content',
+          ca: 'Animacions que no mouen el contingut',
         },
         detail: {
-          es: 'La entrada escalonada del perfil, el pulso de estado y las apariciones al hacer scroll no tocan el layout, así que no mueven el contenido ni empeoran el CLS. Si el sistema pide menos movimiento, las duraciones se reducen a cero y todo queda en su estado final.',
-          en: 'The staggered profile entrance, the status pulse and the scroll reveals never touch layout, so they do not shift content or hurt CLS. If the system asks for reduced motion, durations drop to zero and everything lands in its final state.',
-          ca: "L'entrada esglaonada del perfil, el pols d'estat i les aparicions en fer scroll no toquen el layout, així que no mouen el contingut ni empitjoren el CLS. Si el sistema demana menys moviment, les durades es redueixen a zero i tot queda en el seu estat final.",
+          es: 'La entrada escalonada del perfil y las apariciones al hacer scroll solo usan transform y opacidad, así que no empeoran el CLS. El paso de una página a otra y el cambio de tema usan View Transitions, sin librerías. Si el sistema pide menos movimiento, no hay desplazamientos y el contenido se ve entero desde el principio.',
+          en: 'The staggered profile entrance and the scroll reveals only use transform and opacity, so they do not hurt CLS. Moving between pages and switching theme use View Transitions, with no libraries. If the system asks for reduced motion, nothing slides and all the content is visible from the start.',
+          ca: "L'entrada esglaonada del perfil i les aparicions en fer scroll només fan servir transform i opacitat, així que no empitjoren el CLS. El pas d'una pàgina a una altra i el canvi de tema fan servir View Transitions, sense llibreries. Si el sistema demana menys moviment, no hi ha desplaçaments i el contingut es veu sencer des del principi.",
         },
-        source: 'src/styles/global.css',
+        source: 'src/styles/motion.css',
       },
     ],
   },

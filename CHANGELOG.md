@@ -9,6 +9,11 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Fixed
 
+- **Blog:** las fechas de publicación vuelven a ser las reales. 48 artículos por idioma llevaban
+  una fecha repartida por el año; ahora constan el día en que entraron en la web.
+- **Imágenes OG y portadas:** usan Archivo e IBM Plex Mono incluidas en el repo, no las fuentes
+  de la máquina que compila.
+- **Dependabot:** ya no intenta actualizar `/e2e`, que no existe.
 - **Contacto:** si falla Turnstile (o su clave), el Worker responde 500 en vez de 403 y el
   formulario usa Formspree; antes el mensaje se perdía. La verificación tiene un plazo de 6 s.
 - **`/api/events`:** el límite por IP va antes de cualquier consulta a D1, también en el preflight.

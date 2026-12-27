@@ -1,10 +1,10 @@
 ---
 /**
- * <Footer /> - Pie de la web formal: una linea con nombre y ubicacion a la
- * izquierda y enlaces a la derecha, y debajo los proyectos publicados.
+ * <Footer /> - Pie en tinta: cuatro columnas de enlaces, una linea con el
+ * nombre y «Volver arriba», y el nombre gigante de lado a lado.
  * Estilos en src/styles/formal.css (.site-foot*).
  */
-import { useTranslations } from '../i18n/utils';
+import { useTranslations, localeBase } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import { SITE } from '../config';
 import { socAlternates, socProfile } from '../data/soc-profile';
@@ -18,6 +18,8 @@ const t = useTranslations(lang);
 const year = new Date().getFullYear();
 const aboutPath =
   lang === 'en' ? '/en/about-this-website/' : lang === 'ca' ? '/ca/sobre-aquesta-web/' : '/sobre-esta-web/';
+const casesPath = lang === 'en' ? '/en/cases/' : `${localeBase(lang)}casos/`;
+const blogPath = `${localeBase(lang)}blog/`;
 
 /**
  * Proyectos publicados bajo /projects/ y /apps/.
@@ -36,39 +38,50 @@ const projects = [
   { name: 'Zéora', href: '/projects/zeora/' },
   { name: 'Blue Team Hub', href: 'https://eduolihez.github.io/', external: true },
 ];
+
+const base = localeBase(lang);
+const web = [
+  { href: `${base}#experiencia`, label: t('nav.experience') },
+  { href: casesPath, label: t('nav.cases') },
+  { href: `${base}#certificaciones`, label: t('nav.certifications') },
+  { href: blogPath, label: t('nav.blog') },
+  { href: socAlternates[lang], label: socProfile[lang].breadcrumb },
+];
+
+// Mismo corte que el hero: «Edu» en azul dentro de «Eduardo».
+const [first, last] = SITE.name.split(' ');
+const short = SITE.shortName.split(' ')[0];
+const edu = first.startsWith(short) ? short : '';
 ---
 
 <footer class="site-foot">
   <div class="site-foot__in">
-    <p>&copy; {year} {SITE.name} · {t('footer.location')}</p>
-    <ul class="site-foot__links">
-      <li><a href="#top">{t('footer.backTop')}</a></li>
-      <li><a href={aboutPath}>{t('footer.aboutSite')}</a></li>
-      <li><a href={socAlternates[lang]}>{socProfile[lang].breadcrumb}</a></li>
-      <li><a href={privacyPaths[lang]}>{privacyMeta.footerLabel[lang]}</a></li>
-      {/* Reabre el aviso de cookies (consent.ts); sin JS lleva a la politica de privacidad. */}
-      <li><a href={`${privacyPaths[lang]}#cookies`}>{t('footer.cookies')}</a></li>
-      {/* Pausar animaciones (motionToggle.ts); sin banda de habilidades queda vacio y no se ve. */}
-      <li class="motion-slot"></li>
-    </ul>
-  </div>
-
-  <div class="site-foot__in">
-    <ul class="site-foot__links" aria-label={t('footer.contact')}>
-      <li><a href={`mailto:${SITE.social.email}`}>{SITE.social.email}</a></li>
-      <li><a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-      <li><a href={SITE.social.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
-      {/* El pie abre el selector de idioma del CV (ver CvModal). */}
-      <li>
-        <button type="button" data-cv-open aria-haspopup="dialog" aria-controls="cv-modal" class="site-foot__btn">
-          {t('hero.cta.cv')}
-        </button>
-      </li>
-    </ul>
-    <!-- Proyectos publicados (enlaces estaticos: ver nota de SEO arriba) -->
-    <nav aria-label={t('footer.projects')}>
+    <nav class="site-foot__col" aria-labelledby="foot-web">
+      <h2 class="site-foot__h" id="foot-web">{t('footer.web')}</h2>
       <ul class="site-foot__links">
-        <li><a href="/projects/">{t('footer.projects')}</a>:</li>
+        {web.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="site-foot__col">
+      <h2 class="site-foot__h" id="foot-contact">{t('footer.contact')}</h2>
+      <ul class="site-foot__links" aria-labelledby="foot-contact">
+        <li><a href={`mailto:${SITE.social.email}`}>{SITE.social.email}</a></li>
+        <li><a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href={SITE.social.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        {/* El pie abre el selector de idioma del CV (ver CvModal). */}
+        <li>
+          <button type="button" data-cv-open aria-haspopup="dialog" aria-controls="cv-modal" class="site-foot__btn">
+            {t('hero.cta.cv')}
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    {/* Proyectos publicados (enlaces estaticos: ver nota de SEO arriba) */}
+    <nav class="site-foot__col site-foot__col--wide" aria-labelledby="foot-projects">
+      <h2 class="site-foot__h" id="foot-projects"><a href="/projects/">{t('footer.projects')}</a></h2>
+      <ul class="site-foot__links">
         {
           projects.map((p) => (
             <li>
@@ -84,5 +97,28 @@ const projects = [
         }
       </ul>
     </nav>
+
+    <div class="site-foot__col site-foot__col--site">
+      <h2 class="site-foot__h" id="foot-site">{t('footer.site')}</h2>
+      <ul class="site-foot__links" aria-labelledby="foot-site">
+        <li><a href={aboutPath}>{t('footer.aboutSite')}</a></li>
+        <li><a href={privacyPaths[lang]}>{privacyMeta.footerLabel[lang]}</a></li>
+        {/* Reabre el aviso de cookies (consent.ts); sin JS lleva a la politica de privacidad. */}
+        <li><a href={`${privacyPaths[lang]}#cookies`}>{t('footer.cookies')}</a></li>
+        {/* Pausar animaciones (motionToggle.ts); sin banda de habilidades queda vacio y no se ve. */}
+        <li class="motion-slot"></li>
+      </ul>
+    </div>
   </div>
+
+  <div class="site-foot__base">
+    <p>&copy; {year} {SITE.name} · {t('footer.location')}</p>
+    <a class="site-foot__top" href="#top">{t('footer.backTop')} <span aria-hidden="true">↑</span></a>
+  </div>
+
+  {/* Nombre de lado a lado. Decorativo: el nombre ya esta en la linea de arriba. */}
+  <p class="site-foot__mark" aria-hidden="true" data-reveal>
+    <span><b>{edu}</b>{first.slice(edu.length)}</span>
+    <span>{last}</span>
+  </p>
 </footer>

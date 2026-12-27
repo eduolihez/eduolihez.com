@@ -23,6 +23,8 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Changed
 
+- **Pie nuevo:** bloque en tinta con los enlaces ordenados en columnas y el nombre gigante de lado
+  a lado, que sube al llegar abajo.
 - **Móvil:** bastante menos scroll en la portada y en los casos (certificaciones en filas,
   filtros en una línea que se desliza, proyectos plegados tras «Ver más»), enlaces más fáciles
   de tocar y precarga del retrato. El escritorio no cambia.

@@ -11,6 +11,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { SITE } from '../../../config';
 import { ui, type Lang } from '../../../i18n/ui';
 import { buildProfileCoverSvg } from '../../../lib/cover';
+import { OG_FONT } from '../../../lib/ogFonts';
 
 export const prerender = true;
 
@@ -44,7 +45,7 @@ export const GET: APIRoute = ({ params }) => {
   });
 
   const png = new Resvg(svg, {
-    font: { loadSystemFonts: true },
+    font: OG_FONT,
     fitTo: { mode: 'width', value: 1200 },
   })
     .render()

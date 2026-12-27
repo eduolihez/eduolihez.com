@@ -23,7 +23,7 @@ const PAD = 64;
 // Tokens de src/styles/global.css (:root), copiados a mano: este modulo corre
 // en Node durante el build, fuera del navegador, asi que no hay CSS del que
 // leer var(--color-*).
-const SERIF = "'Source Serif 4',Georgia,'Times New Roman',serif";
+const SANS = "'Archivo',sans-serif";
 
 const COLORS = {
   bg: '#121212',
@@ -135,7 +135,7 @@ export function buildCoverSvg({ title, kicker, meta, tags }: CoverData): string 
     .map((tag) => {
       const label = escapeXml(tag);
       const chipWidth = label.length * 8.2 + 28;
-      const chip = `<rect x="${chipX}" y="${chipY}" width="${chipWidth}" height="${chipHeight}" rx="4" fill="none" stroke="${COLORS.border}" stroke-width="1"/><text x="${chipX + chipWidth / 2}" y="${chipY + chipHeight / 2 + 5}" font-family="'JetBrains Mono','Courier New',monospace" font-size="15" fill="${COLORS.textMuted}" text-anchor="middle">${label}</text>`;
+      const chip = `<rect x="${chipX}" y="${chipY}" width="${chipWidth}" height="${chipHeight}" rx="4" fill="none" stroke="${COLORS.border}" stroke-width="1"/><text x="${chipX + chipWidth / 2}" y="${chipY + chipHeight / 2 + 5}" font-family="'IBM Plex Mono',monospace" font-size="15" fill="${COLORS.textMuted}" text-anchor="middle">${label}</text>`;
       chipX += chipWidth + 12;
       return chip;
     })
@@ -145,15 +145,15 @@ export function buildCoverSvg({ title, kicker, meta, tags }: CoverData): string 
   <rect width="${WIDTH}" height="${HEIGHT}" fill="${COLORS.bg}"/>
   <rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${HEIGHT - 1}" fill="none" stroke="${COLORS.border}" stroke-width="1"/>
 
-  <text x="${PAD}" y="112" font-family="'JetBrains Mono','Courier New',monospace" font-size="20" font-weight="600" letter-spacing="4" fill="${COLORS.accent}">${escapeXml(kicker.toUpperCase())}</text>
+  <text x="${PAD}" y="112" font-family="'IBM Plex Mono',monospace" font-size="20" font-weight="600" letter-spacing="4" fill="${COLORS.accent}">${escapeXml(kicker.toUpperCase())}</text>
   <line x1="${PAD}" y1="140" x2="${WIDTH - PAD}" y2="140" stroke="${COLORS.border}" stroke-width="1"/>
 
-  <text font-family="${SERIF}" font-size="${titleFontSize}" font-weight="700" letter-spacing="-1" fill="${COLORS.textTitle}">${titleTspans}</text>
+  <text font-family="${SANS}" font-size="${titleFontSize}" font-weight="700" letter-spacing="-1" fill="${COLORS.textTitle}">${titleTspans}</text>
 
   ${chips}
-  <text x="${PAD}" y="${HEIGHT - 40}" font-family="'JetBrains Mono','Courier New',monospace" font-size="16" fill="${COLORS.textMuted}">${escapeXml(meta)}</text>
+  <text x="${PAD}" y="${HEIGHT - 40}" font-family="'IBM Plex Mono',monospace" font-size="16" fill="${COLORS.textMuted}">${escapeXml(meta)}</text>
 
-  <text x="${WIDTH - PAD}" y="${HEIGHT - 40}" font-family="'JetBrains Mono','Courier New',monospace" font-size="16" fill="${COLORS.accent}" text-anchor="end">&gt;_ eduolihez.com</text>
+  <text x="${WIDTH - PAD}" y="${HEIGHT - 40}" font-family="'IBM Plex Mono',monospace" font-size="16" fill="${COLORS.accent}" text-anchor="end">&gt;_ eduolihez.com</text>
 </svg>`;
 }
 
@@ -205,7 +205,7 @@ export function buildProfileCoverSvg({ name, role, location, tags }: ProfileCove
       const label = escapeXml(tag);
       // Ancho a partir del texto SIN escapar: "&amp;" ocupa un caracter en pantalla.
       const chipWidth = tag.length * 10.4 + 32;
-      const chip = `<g data-chip="1"><rect x="${chipX}" y="${chipY}" width="${chipWidth}" height="${chipHeight}" rx="4" fill="none" stroke="${COLORS.accent}" stroke-opacity="0.45" stroke-width="1"/><text x="${chipX + chipWidth / 2}" y="${chipY + chipHeight / 2 + 6}" font-family="'JetBrains Mono','Courier New',monospace" font-size="18" fill="${COLORS.textTitle}" text-anchor="middle">${label}</text></g>`;
+      const chip = `<g data-chip="1"><rect x="${chipX}" y="${chipY}" width="${chipWidth}" height="${chipHeight}" rx="4" fill="none" stroke="${COLORS.accent}" stroke-opacity="0.45" stroke-width="1"/><text x="${chipX + chipWidth / 2}" y="${chipY + chipHeight / 2 + 6}" font-family="'IBM Plex Mono',monospace" font-size="18" fill="${COLORS.textTitle}" text-anchor="middle">${label}</text></g>`;
       chipX += chipWidth + 14;
       return chip;
     })
@@ -216,15 +216,15 @@ export function buildProfileCoverSvg({ name, role, location, tags }: ProfileCove
   <rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${HEIGHT - 1}" fill="none" stroke="${COLORS.border}" stroke-width="1"/>
   <rect x="0" y="0" width="8" height="${HEIGHT}" fill="${COLORS.accent}"/>
 
-  <text x="${PAD}" y="112" font-family="'JetBrains Mono','Courier New',monospace" font-size="20" font-weight="600" letter-spacing="4" fill="${COLORS.accent}">&gt;_ EDUOLIHEZ.COM</text>
+  <text x="${PAD}" y="112" font-family="'IBM Plex Mono',monospace" font-size="20" font-weight="600" letter-spacing="4" fill="${COLORS.accent}">&gt;_ EDUOLIHEZ.COM</text>
   <line x1="${PAD}" y1="140" x2="${WIDTH - PAD}" y2="140" stroke="${COLORS.border}" stroke-width="1"/>
 
-  <text x="${PAD}" y="240" font-family="${SERIF}" font-size="${nameFontSize}" font-weight="700" letter-spacing="-1.5" fill="${COLORS.textTitle}">${escapeXml(name)}</text>
-  <text font-family="${SERIF}" font-size="${roleFontSize}" font-weight="500" fill="${COLORS.textMuted}">${roleTspans}</text>
+  <text x="${PAD}" y="240" font-family="${SANS}" font-size="${nameFontSize}" font-weight="700" letter-spacing="-1.5" fill="${COLORS.textTitle}">${escapeXml(name)}</text>
+  <text font-family="${SANS}" font-size="${roleFontSize}" font-weight="500" fill="${COLORS.textMuted}">${roleTspans}</text>
 
   ${chips}
 
-  <text x="${PAD}" y="${HEIGHT - 52}" font-family="'JetBrains Mono','Courier New',monospace" font-size="20" fill="${COLORS.textMuted}">${escapeXml(location)}</text>
-  <text x="${WIDTH - PAD}" y="${HEIGHT - 52}" font-family="'JetBrains Mono','Courier New',monospace" font-size="20" fill="${COLORS.accent}" text-anchor="end">eduolihez.com</text>
+  <text x="${PAD}" y="${HEIGHT - 52}" font-family="'IBM Plex Mono',monospace" font-size="20" fill="${COLORS.textMuted}">${escapeXml(location)}</text>
+  <text x="${WIDTH - PAD}" y="${HEIGHT - 52}" font-family="'IBM Plex Mono',monospace" font-size="20" fill="${COLORS.accent}" text-anchor="end">eduolihez.com</text>
 </svg>`;
 }

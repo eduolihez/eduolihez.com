@@ -28,7 +28,7 @@ const groups = groupByCompany(experiences);
 
   <ol class="list list--wide">
     {(() => {
-      // Logros, tecnologias y enlace: iguales en un puesto suelto y dentro de un ascenso.
+      // Logros, tecnologias y enlace: iguales en un puesto suelto y dentro de una empresa.
       const details = (role: Experience) => (
         <Fragment>
           <ul class="job__points">
@@ -58,17 +58,11 @@ const groups = groupByCompany(experiences);
             <Fragment>
               <h3 class="row__title">{company}</h3>
               <ol class="job__steps">
-                {roles.map((role, i) => (
+                {roles.map((role) => (
                   <li class="job__step">
                     <h4 class="row__title">{pick(role.role, lang)}</h4>
                     <p class="row__meta">
                       <span class="data">{pick(role.period, lang)}</span>
-                      {i === 0 && (
-                        <Fragment>
-                          {' · '}
-                          <strong class="job__promo">{t('experience.promotion')}</strong>
-                        </Fragment>
-                      )}
                     </p>
                     {details(role)}
                   </li>

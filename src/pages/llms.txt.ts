@@ -43,9 +43,8 @@ export const GET: APIRoute = () => {
   const experienceBlock = groupByCompany(experiences)
     .map(({ company, roles }) => {
       if (roles.length === 1) return roleBlock(roles[0], `### ${roles[0].role.es} — ${company}`);
-      const from = roles[roles.length - 1].role.es;
       return [
-        `### ${company} — ascenso de ${from} a ${roles[0].role.es}`,
+        `### ${company}`,
         ...roles.map((exp) => roleBlock(exp, `#### ${exp.role.es}`)),
       ].join('\n\n');
     })

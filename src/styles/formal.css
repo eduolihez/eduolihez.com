@@ -826,7 +826,7 @@
     padding-top: 36px;
   }
 
-  /* Ascenso: puestos de una misma empresa unidos por una linea. */
+  /* Puestos de una misma empresa unidos por una linea. */
   .job__steps {
     margin-top: 16px;
   }
@@ -857,10 +857,6 @@
   }
   .sec .job__step .row__title {
     font-size: 20px;
-  }
-  .job__promo {
-    font-weight: 600;
-    color: var(--text);
   }
 
   .sec .cols {

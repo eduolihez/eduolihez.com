@@ -35,12 +35,10 @@ const COLORS = {
 };
 
 /**
- * Ancho medio de un caracter en una serif en negrita (Georgia Bold ronda
- * 0.55-0.58; DejaVu Serif Bold, el fallback habitual en Linux, 0.65), como
- * fraccion del tamano de fuente. 0.56 sirve para Georgia en espanol/ingles/catalan;
- * medido a ojo con las OG de los tres idiomas (ver docs/rebranding/capturas).
- * resvg no lee woff2 ni fuentes variables, asi que Source Serif 4 solo se usa
- * si esta instalada en el sistema; si no, cae a Georgia o a la serif generica.
+ * Ancho medio de un caracter como fraccion del tamano de fuente, para partir
+ * lineas sin medir el texto. 0.56 deja margen con Archivo en negrita (la fuente
+ * de lib/ogFonts.ts): con los titulos del blog de dic-2026, la linea mas ancha
+ * ocupa 990 de 1072 px.
  */
 const AVG_CHAR_WIDTH_RATIO = 0.56;
 

@@ -18,8 +18,9 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Fixed
 
-- **Blog:** las fechas de publicación vuelven a ser las reales. 48 artículos por idioma llevaban
-  una fecha repartida por el año; ahora constan el día en que entraron en la web.
+- **Blog:** los artículos que entraron en la web a partir del 7 de diciembre constan con su día
+  real; 48 por idioma llevaban una fecha repartida por el año. Los anteriores a la migración
+  conservan la fecha que tenían.
 - **Imágenes OG y portadas:** usan Archivo e IBM Plex Mono incluidas en el repo, no las fuentes
   de la máquina que compila.
 - **Dependabot:** ya no intenta actualizar `/e2e`, que no existe.

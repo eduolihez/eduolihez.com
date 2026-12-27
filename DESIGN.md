@@ -214,7 +214,7 @@ Los proyectos van sin caja: filete de 1 px arriba (2 px de tinta en el destacado
 Texto corrido: azul, subrayado de 1 px con offset 0.25em; hover más profundo y subrayado de 2 px. Navegación y filas: sin subrayado hasta pasar el ratón.
 
 ### Cabecera y pie
-Cabecera fija de 4rem, fondo `bg`, borde inferior de 1 px, navegación en fuente del sistema. Pie con borde superior de tinta de 1 px; datos (localización, correo, año) en mono 0.75rem.
+Cabecera fija de 4rem, fondo `bg`, borde inferior de 1 px, navegación en fuente del sistema. Pie en bloque de tinta (igual en claro y en oscuro): cuatro columnas de enlaces en `on-ink`, una línea con el nombre y «Volver arriba», y el nombre gigante en Archivo condensada de lado a lado, con «Edu» en `accent-on-ink`. Las letras suben una vez al llegar.
 
 ### Prose
 Columna de 38rem, Archivo 1.0625rem con interlineado 1.7. Cada `h2` abre con regla de 1 px y 1.25rem de aire (1.5rem, 600); `h3` a 600. Citas con borde izquierdo de tinta, tablas con regla de tinta arriba y hover de fila `bg-soft`. Código en mono.

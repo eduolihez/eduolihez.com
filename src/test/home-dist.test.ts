@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describeDist, distPath } from './dist';
 import { featuredCases } from '../config';
 
@@ -107,6 +107,20 @@ describeDist('portada de casos (dist)', () => {
     expect(wrap.trim()).toMatch(/^<a class="brand"[^>]*>[^<]+<\/a>$/);
     expect(html).not.toMatch(/season-slot|brand__tree/);
     expect(html.match(/class="motion-slot"/g)).toHaveLength(2);
+  });
+
+  it.each(HOMES)('%s: pie con sus cuatro bloques, todos los proyectos enlazados y el nombre gigante decorativo', (rel) => {
+    const html = readFileSync(distPath(rel), 'utf8');
+    const foot = html.slice(html.indexOf('<footer class="site-foot"'), html.indexOf('</footer>'));
+    expect(foot.match(/<h2 class="site-foot__h"/g)).toHaveLength(4);
+    // SEO: estas paginas no tienen otro enlace estatico (ver Footer.astro).
+    for (const p of ['/apps/password-centinel/', '/apps/prompt-master/', '/apps/nowait/', '/projects/followguard/', '/projects/fluence/', '/projects/zeora/', '/projects/'])
+      expect(foot, p).toContain(`href="${p}"`);
+    expect(foot).toContain('data-cv-open');
+    expect(foot).toMatch(/#cookies"/);
+    // Los enlaces internos existen en el build.
+    for (const [, href] of foot.matchAll(/href="(\/[^"#]*)/g)) expect(existsSync(distPath(`${href.slice(1)}${/\/$|^\/$/.test(href) ? 'index.html' : ''}`)), href).toBe(true);
+    expect(foot).toMatch(/<p class="site-foot__mark" aria-hidden="true"/);
   });
 
   it.each(HOMES)('%s: proyectos en rejilla con phishing-triage destacado y la Fig. 1', (rel) => {

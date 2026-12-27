@@ -319,6 +319,24 @@ html.theme-vt::view-transition-new(root) {
   }
 }
 
+/* --- Nombre del pie: las letras suben desde el borde -------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .site-foot__mark.is-visible {
+    animation-duration: 1ms; /* solo se mueven las palabras */
+  }
+  .site-foot__mark.is-visible span {
+    animation: foot-rise 800ms var(--motion-ease-out) backwards;
+  }
+  .site-foot__mark.is-visible span + span {
+    animation-delay: 90ms;
+  }
+  @keyframes foot-rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
 /* --- Aparicion al hacer scroll (clases puestas por reveal.ts) ------------- */
 @media (prefers-reduced-motion: no-preference) {
   /* Un enlace con el foco del teclado nunca esta oculto. */

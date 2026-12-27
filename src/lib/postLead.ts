@@ -26,6 +26,6 @@ const plain = (html: string) =>
 /** ¿El primer parrafo del cuerpo empieza igual que la entradilla? */
 export function leadRepeatsBody(summary: string, html: string): boolean {
   const lead = plain(summary).slice(0, 60);
-  const first = /<p[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1];
+  const first = /<p\b[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1];
   return lead.length >= 30 && !!first && plain(first).startsWith(lead);
 }

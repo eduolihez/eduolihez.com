@@ -66,7 +66,7 @@ export async function handleIngest(request: Request, env: IngestEnv, deps: Inges
   // Antes que nada: tambien el preflight consulta D1.
   const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
   if (env.EVENTS_LIMITER) {
-    const r = await env.EVENTS_LIMITER.limit({ key: `ip:${ip}` });
+    const r = await env.EVENTS_LIMITER.limit({ key: `${request.method === 'OPTIONS' ? 'preflight' : 'ip'}:${ip}` });
     if (!r.success) return json({ ok: false, error: 'rate_limited' }, 429, { 'Retry-After': '60' });
   }
 

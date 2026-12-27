@@ -11,17 +11,19 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: smoke
-  cancel-in-progress: true
-
 jobs:
   smoke:
     name: Navegador contra eduolihez.com
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.check_run.name == 'Workers Builds: eduolihez-web' &&
-       github.event.check_run.conclusion == 'success')
+       github.event.check_run.conclusion == 'success' &&
+       github.event.check_run.check_suite.head_branch == 'master')
+    # Aqui y no arriba: otros checks (CodeQL) tambien disparan el workflow y, sin
+    # pasar el `if`, cancelarian la prueba en curso.
+    concurrency:
+      group: smoke
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

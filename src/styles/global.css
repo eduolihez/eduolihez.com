@@ -1426,11 +1426,6 @@
   display: none;
 }
 @media (max-width: 767px) {
-  #proyectos,
-  #experiencia,
-  #habilidades {
-    padding-block: 2.5rem;
-  }
   #experiencia .section-subtitle,
 #habilidades .section-subtitle {
     margin-top: 0.25rem;

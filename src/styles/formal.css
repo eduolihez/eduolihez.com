@@ -1377,9 +1377,6 @@
     .skills {
       margin-top: 48px;
     }
-    .sec:has(> .skills) {
-      padding-bottom: 0;
-    }
     .sec .list {
       gap: 28px;
     }

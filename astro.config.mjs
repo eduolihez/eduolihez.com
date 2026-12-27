@@ -8,8 +8,8 @@ export default defineConfig({
   // las URLs canonicas, el sitemap y las etiquetas Open Graph (LinkedIn).
   site: 'https://eduolihez.com',
 
-  // Salida 100% estatica -> genera HTML/CSS/JS en la carpeta dist/
-  // que subiras por FTP a CDMON. NO necesita Node en produccion.
+  // Salida 100% estatica -> genera HTML/CSS/JS en la carpeta dist/,
+  // que sirve el Worker de Cloudflare (wrangler.jsonc).
   output: 'static',
 
   // i18n nativo de Astro: espanol en "/", ingles en "/en/", catalan en "/ca/".

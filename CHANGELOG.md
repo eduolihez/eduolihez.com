@@ -7,6 +7,18 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Contacto:** si falla Turnstile (o su clave), el Worker responde 500 en vez de 403 y el
+  formulario usa Formspree; antes el mensaje se perdía. La verificación tiene un plazo de 6 s.
+- **`/api/events`:** el límite por IP va antes de cualquier consulta a D1, también en el preflight.
+- **Blog:** la entradilla no se repite con el primer párrafo ni sale cortada a media frase.
+
+### Added
+
+- Aviso por correo si falla la limpieza diaria de D1, y prueba en navegador de la web publicada
+  tras cada despliegue (`scripts/smoke.mjs`).
+
 ### Removed
 
 - **Toda la decoración de temporada**: los iconos junto al nombre con su «?» y su panel, la
@@ -23,6 +35,8 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Changed
 
+- **Experiencia** en 3-5 logros de una línea. El texto completo sigue en el JSON-LD y `/llms.txt`.
+- 88 reglas de CSS sin uso fuera, y comentarios y docs sin restos del backend antiguo.
 - **Pie nuevo:** bloque en tinta con los enlaces ordenados en columnas y el nombre gigante de lado
   a lado, que sube al llegar abajo.
 - **Móvil:** bastante menos scroll en la portada y en los casos (certificaciones en filas,

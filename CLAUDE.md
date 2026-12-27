@@ -9,10 +9,9 @@ breaks `npm run build` silently. Tests for `src/pages/` files go in
 `src/pages/llms.txt.ts` → `src/test/pages/llms.txt.test.ts`). Full context in
 `TESTING.md`.
 
-Covers `src/` (TypeScript/Astro) via Vitest. `server/` (PHP) has a separate
-PHPUnit suite: `composer install` then `composer test`. Only tests code with
-no DB dependency (`server/tests/bootstrap.php` explains why). Full context in
-`TESTING.md`.
+Covers `src/` (TypeScript/Astro) and `worker/` (Cloudflare Worker, with an
+in-memory D1 in `worker/test-db.ts`). Tests in `src/test/*-dist.test.ts` read
+`dist/`: run `npm run build` first. Full context in `TESTING.md`.
 
 Expectations:
 - 100% coverage is the goal — tests make changes safe to make quickly.

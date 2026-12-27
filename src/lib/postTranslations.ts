@@ -1,14 +1,12 @@
 /**
  * Mapas de traduccion de articulos: ES -> CA y ES -> EN (el mismo contenido).
  * ---------------------------------------------------------------------------
- * Los articulos viven en MySQL y cada idioma tiene sus propias filas con su
- * propio slug, asi que nada en la base de datos dice que dos filas son el
- * mismo articulo. Este mapa lo declara, y de el salen los hreflang de los
+ * Cada idioma tiene su lista en src/data/snapshot/posts.<lang>.json con sus
+ * propios slugs, asi que nada alli dice que dos entradas son el mismo articulo. Este mapa lo declara, y de el salen los hreflang de los
  * articulos (sin hreflang, Google puede tomar la version catalana por una
  * copia de la castellana en vez de por su traduccion).
  *
- * Las filas se crean en database/schema.sql (bloque "Blog: SEO local y
- * catalan"). Si cambias un slug alli, cambialo aqui: postTranslations.test.ts
+ * Si cambias un slug en el snapshot, cambialo aqui: postTranslations.test.ts
  * vigila que la relacion siga siendo 1 a 1.
  */
 import type { Lang } from '../i18n/ui';

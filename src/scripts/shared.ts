@@ -10,15 +10,8 @@
 // Incluye mailto: (proyectos/certificaciones ya lo aceptaban; blog.ts no,
 // pero blog.ts solo lo usa para imagenes de portada, donde un mailto: nunca
 // llegaria a cargar nada -- unificar no abre ningun hueco nuevo).
-//
-// Nota de paridad: esto acepta http:// ademas de https://, a diferencia de
-// validate_public_url() en server/lib/validate.php (solo https://). Es
-// intencional en direcciones distintas: el backend valida lo que un ADMIN
-// escribe a mano (fuerza https, coherente con que todo el sitio fuerza TLS);
-// esto valida datos que YA estan en la API publica (enlaces a terceros como
-// GitHub/Credly, donde exigir https podria ocultar un enlace real). No hay
-// un tipo compartido entre PHP y TS que fuerce que ambas reglas evolucionen
-// juntas -- si cambias el esquema aceptado aqui, revisa tambien el otro lado.
+// Acepta http:// ademas de https://: son enlaces a terceros ya publicados y
+// exigir https podria ocultar uno real.
 export function safeUrl(url: unknown): string {
   if (typeof url !== 'string') return '';
   const u = url.trim();
@@ -111,16 +104,12 @@ export function fetchWithRetry(
 const settingsCache = new Map<string, Promise<unknown>>();
 
 /**
- * Ajustes publicos (/api/settings.php) compartidos por toda la pagina.
+ * Ajustes publicos (/data/settings.<lang>.json) compartidos por toda la pagina.
  * ---------------------------------------------------------------------------
  * Hero (disponibilidad), Announcement (banner) y Contact (formulario on/off)
- * leen el mismo JSON. Antes cada uno hacia su propio fetch: 3 peticiones a la
- * vez que, sumadas a proyectos, certificaciones, posts y la visita, abrian
- * 6-7 conexiones MySQL simultaneas. El hosting compartido rechaza conexiones
- * a partir de ~4 y la API devolvia 500 "No se pudo conectar a la base de
- * datos" en una de cada pocas visitas (reproducido en produccion).
+ * leen el mismo JSON.
  *
- * Ahora la primera llamada lanza la peticion y las demas reciben la misma
+ * La primera llamada lanza la peticion y las demas reciben la misma
  * promesa. Un fallo se borra de la cache para que el siguiente que pregunte
  * reintente en vez de heredar el error.
  */

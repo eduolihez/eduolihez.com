@@ -24,27 +24,6 @@ Serif 4 ni JetBrains Mono. Hay que añadir ficheros TTF estáticos y cargarlos e
 **Priority:** P3
 **Depends on:** Ninguno.
 
-### Sección compacta de proyectos en la portada
-
-**What:** Decidir si la portada vuelve a llevar una sección compacta de proyectos
-además de los casos destacados.
-**Why:** Decisión abierta tras el rebranding; los proyectos siguen en `/projects/`.
-**Pendiente de Edu:** decidir si hace falta.
-
-**Effort:** M
-**Priority:** P3
-**Depends on:** Decisión de Edu.
-
-### Barra de la cabecera a 320 px
-
-**What:** Revisar la barra de la cabecera con una anchura de 320 px (navegación,
-selector de idioma y tema).
-**Why:** Es el ancho mínimo que se quiere cubrir y no se ha comprobado a mano.
-
-**Effort:** S
-**Priority:** P3
-**Depends on:** Ninguno.
-
 ### Capturas del panel
 
 **What:** Hacer las capturas del panel `/admin` (`docs/rebranding/capturas/` solo tiene las OG y la portada del blog)

@@ -1,6 +1,6 @@
 /**
- * certifications.ts - Trae las certificaciones desde /api/certifications.php
- * EN BUILD TIME (snapshot public/data/certifications.json). <Certifications />
+ * certifications.ts - Lee las certificaciones en build de
+ * public/data/certifications.json. <Certifications />
  * pinta con ellas la tira y el listado completo en el HTML estatico, sin JS.
  * Fallo en build = array vacio, nunca build roto.
  */

@@ -1,6 +1,6 @@
 /**
  * Agrupa puestos consecutivos de una misma empresa para mostrarlos como una
- * progresion (ascenso). La lista va del puesto mas reciente al mas antiguo.
+ * progresion. La lista va del puesto mas reciente al mas antiguo.
  */
 import type { Experience } from '../data/experience';
 import type { Lang } from '../i18n/ui';

@@ -67,7 +67,6 @@ export const ui = {
     'experience.title': 'Experiencia',
     'experience.subtitle': 'Trayectoria profesional en ciberseguridad y sistemas',
     'experience.current': 'Actual',
-    'experience.promotion': 'Ascenso',
     'experience.tech': 'Tecnologías',
     'experience.details': 'Ver detalle',
 
@@ -245,7 +244,6 @@ export const ui = {
     'experience.title': 'Experience',
     'experience.subtitle': 'Professional background in cybersecurity and systems',
     'experience.current': 'Current',
-    'experience.promotion': 'Promotion',
     'experience.tech': 'Technologies',
     'experience.details': 'Show details',
 
@@ -421,7 +419,6 @@ export const ui = {
     'experience.title': 'Experiència',
     'experience.subtitle': 'Trajectòria professional en ciberseguretat i sistemes',
     'experience.current': 'Actual',
-    'experience.promotion': 'Ascens',
     'experience.tech': 'Tecnologies',
     'experience.details': 'Veure detall',
 

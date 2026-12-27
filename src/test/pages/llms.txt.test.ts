@@ -68,13 +68,11 @@ describe('GET /llms.txt', () => {
     expect(body).toMatch(/## Preguntas frecuentes\n+### .+/);
   });
 
-  it('presenta los dos puestos de Dagram como un ascenso dentro de una sola empresa', async () => {
+  it('presenta los dos puestos de Dagram dentro de una sola empresa', async () => {
     const body = await GET({} as APIContext).text();
     const section = body.split('## Experiencia profesional')[1].split('\n## ')[0];
 
-    expect(section.match(/^### .*Dagram.*$/gm)).toEqual([
-      '### Dagram — ascenso de Técnico de Ciberseguridad (N1/N2) a Analista de Ciberseguridad (L1/L2)',
-    ]);
+    expect(section.match(/^### .*Dagram.*$/gm)).toEqual(['### Dagram']);
     const dagram = section.split(/^### /m)[1];
     expect(dagram.match(/^#### .+$/gm)).toEqual([
       '#### Analista de Ciberseguridad (L1/L2)',

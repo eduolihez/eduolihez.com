@@ -1,8 +1,7 @@
 /**
  * contact.ts - Logica pura del formulario de contacto (sin APIs de workerd).
  * ---------------------------------------------------------------------------
- * Sustituye a server/api/contact.php. Mismo contrato con el cliente
- * (src/components/Contact.astro):
+ * Contrato con el cliente (src/components/Contact.astro):
  *   POST /api/contact  { name, email, subject, message, lang, turnstileToken, website }
  *   200 {ok:true} | 403 antibot | 422 validacion | 429 limite | 500 fallo de envio
  * Un 500 hace que el cliente use el respaldo de Formspree: el mensaje no se
@@ -141,12 +140,17 @@ export function buildMime(
   return { subject, raw: `${headers.join('\r\n')}\r\n\r\n${base64Body(body)}\r\n` };
 }
 
+/** Codigos que no dicen nada del visitante: el servicio o nuestra clave fallan. */
+const TURNSTILE_DOWN = ['verify-unreachable', 'internal-error', 'missing-input-secret', 'invalid-input-secret'];
+/** Sin plazo, un siteverify colgado dejaria al visitante esperando. */
+const TURNSTILE_TIMEOUT_MS = 6000;
+
 async function verifyTurnstile(secret: string, token: string, ip: string, fetchFn: typeof fetch) {
   if (!token) return { ok: false, codes: ['missing-input-response'] };
   const form = new URLSearchParams({ secret, response: token });
   if (ip) form.set('remoteip', ip);
   try {
-    const res = await fetchFn(TURNSTILE_URL, { method: 'POST', body: form });
+    const res = await fetchFn(TURNSTILE_URL, { method: 'POST', body: form, signal: AbortSignal.timeout(TURNSTILE_TIMEOUT_MS) });
     const out = (await res.json()) as { success?: boolean; 'error-codes'?: string[] };
     return { ok: out.success === true, codes: out['error-codes'] ?? [] };
   } catch {
@@ -208,6 +212,9 @@ export async function handleContact(request: Request, env: ContactEnv, deps: Con
   if (!ts.ok) {
     // Los codigos de error de Turnstile no son datos personales: van al log, no al cliente.
     console.warn('contact: Turnstile rechazado', ts.codes.join(','));
+    // Si el que falla es Turnstile (o su secreto), no es culpa de quien escribe:
+    // 500 para que el cliente use Formspree y el mensaje no se pierda.
+    if (ts.codes.some((c) => TURNSTILE_DOWN.includes(c))) return json({ error: 'No se pudo verificar el envio.' }, 500);
     return json({ error: 'Verificacion anti-bot fallida. Recarga e intentalo de nuevo.' }, 403);
   }
 

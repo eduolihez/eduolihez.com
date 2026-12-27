@@ -4,7 +4,7 @@
  * titulo, texto, email gigante (.contact__mail) y enlaces; a la derecha el
  * formulario (con Turnstile/JS), siempre visible.
  * - Script PROCESADO (externo, CSP-safe); config via data-* en el formulario.
- * - Envio: /api/contact.php (MySQL + email) con respaldo Formspree.
+ * - Envio: /api/contact (worker/contact.ts) con respaldo Formspree.
  * - Honeypot accesible-oculto (B6) + Cloudflare Turnstile OPCIONAL (F9).
  * - vCard descargable (F10).
  */
@@ -302,12 +302,12 @@ const messages = {
           const body = await res.json().catch(() => null);
           return setFeedback((body && body.error) || messages.error, false);
         }
-        if (!res.ok) throw new Error('php');
+        if (!res.ok) throw new Error('api');
 
         setFeedback(messages.success, true);
         form.reset();
       } catch (err) {
-        // Solo llegamos aqui si el backend PHP esta caido o no responde:
+        // Solo llegamos aqui si el Worker falla o no responde:
         // entonces si tiene sentido el respaldo de Formspree.
         try {
           await sendFormspree(payload);

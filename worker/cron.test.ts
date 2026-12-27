@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dailyPurge } from './cron';
+import { alertFailedPurge, dailyPurge } from './cron';
 import { purgeOldMessages } from './messages';
 import { makeTestDb } from './test-db';
 
@@ -24,7 +24,7 @@ describe('dailyPurge', () => {
     db.raw.exec('DROP TABLE admin_audit');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     db.raw.prepare("INSERT INTO app_events (app_id, event_id, type, created_at) VALUES (1, 'old-event-1', 'x', ?)").run(OLD);
-    await expect(dailyPurge(db, () => NOW)).resolves.toBeUndefined();
+    await expect(dailyPurge(db, () => NOW)).resolves.toEqual(['auditoria']);
     expect(n(db, 'app_events')).toBe(0);
     expect(warn).toHaveBeenCalledTimes(1);
   });
@@ -45,7 +45,7 @@ describe('dailyPurge', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     db.raw.prepare("INSERT INTO app_events (app_id, event_id, type, created_at) VALUES (1, 'old-event-1', 'x', ?)").run(OLD);
     db.raw.prepare("INSERT INTO admin_audit (at, actor, action) VALUES (?, 'a', 'app.create')").run(OLD);
-    await expect(dailyPurge(db, () => NOW)).resolves.toBeUndefined();
+    await expect(dailyPurge(db, () => NOW)).resolves.toEqual(['mensajes']);
     expect(n(db, 'app_events')).toBe(0);
     expect(n(db, 'admin_audit')).toBe(0);
     expect(warn).toHaveBeenCalledTimes(1);
@@ -70,7 +70,7 @@ describe('dailyPurge', () => {
       },
     };
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await expect(dailyPurge(flaky, () => NOW)).resolves.toBeUndefined();
+    await expect(dailyPurge(flaky, () => NOW)).resolves.toEqual(['eventos']);
     expect(sqls[0]).toContain('contact_messages');
     expect((db.raw.prepare('SELECT name FROM contact_messages').all() as { name: string }[]).map((r) => r.name)).toEqual(['nuevo']);
     expect(n(db, 'admin_audit')).toBe(0);
@@ -78,6 +78,36 @@ describe('dailyPurge', () => {
     expect(JSON.stringify(warn.mock.calls)).not.toContain('secreto');
   });
   it('sin D1 no hace nada', async () => {
-    await expect(dailyPurge(undefined)).resolves.toBeUndefined();
+    await expect(dailyPurge(undefined)).resolves.toEqual([]);
+  });
+});
+
+describe('alertFailedPurge', () => {
+  const env = (send = vi.fn(async (_m: unknown) => undefined)) => ({ send, env: { EMAIL: { send }, CONTACT_TO: 'a@b.co', CONTACT_FROM: 'web@b.co' } });
+  const make = (from: string, to: string, raw: string) => ({ from, to, raw });
+  it('dailyPurge dice que ha fallado, y el aviso lo cuenta', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const db = makeTestDb();
+    db.raw.exec('DROP TABLE contact_messages');
+    const failed = await dailyPurge(db, () => NOW);
+    expect(failed).toEqual(['mensajes']);
+    const t = env();
+    await alertFailedPurge(failed, t.env, make, NOW);
+    const msg = t.send.mock.calls[0][0] as { raw: string; to: string };
+    expect(msg.to).toBe('a@b.co');
+    expect(msg.raw).toContain('Subject: [eduolihez.com] Limpieza diaria fallida: mensajes');
+  });
+  it('sin fallos o sin correo configurado no envia nada', async () => {
+    const t = env();
+    await alertFailedPurge([], t.env, make);
+    await alertFailedPurge(['eventos'], { ...t.env, CONTACT_TO: undefined }, make);
+    expect(t.send).not.toHaveBeenCalled();
+    expect(await dailyPurge(undefined)).toEqual([]);
+  });
+  it('si el correo falla no lanza', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const t = env(vi.fn(async () => Promise.reject(new Error('x'))));
+    await expect(alertFailedPurge(['eventos'], t.env, make)).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalled();
   });
 });

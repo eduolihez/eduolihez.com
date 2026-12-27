@@ -183,7 +183,7 @@ const translatedGroups: { paths: Record<'es' | 'en' | 'ca', string>; lastmod: st
  * uninstall.html y las plantillas de demostracion de Zeora, marcadas noindex.
  *
  * BadaVeu y Mes Badalona se retiraron del sitio: sus URLs responden 410 Gone
- * desde el .htaccess.
+ * desde el Worker (GONE_RE en worker/index.ts).
  */
 const singleLangPages: { path: string; lastmod: string }[] = [
   {

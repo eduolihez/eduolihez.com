@@ -388,9 +388,6 @@
     gap: 44px;
     max-width: 46em;
   }
-  .sec .list--tight {
-    gap: 22px;
-  }
   .sec .row__meta {
     font-size: var(--f-small);
     color: var(--text-muted);
@@ -444,27 +441,6 @@
     font-weight: 700;
     line-height: 1.3;
   }
-  .skills__list {
-    margin-top: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .skills__list > div {
-    display: grid;
-    grid-template-columns: 15em minmax(0, 1fr);
-    gap: 4px 24px;
-  }
-  .skills__list dt {
-    font-weight: 600;
-    font-size: 17px;
-    line-height: 1.55;
-  }
-  .skills__list dd {
-    font-size: 17px;
-    line-height: 1.55;
-    color: var(--text-muted);
-  }
 
   /* Fig. 1 */
   .fig1 {
@@ -482,10 +458,6 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-muted);
-  }
-  .fig1__ctx {
-    color: var(--text-muted);
-    font-size: 17px;
   }
   .fig1__q {
     font-size: 22px;
@@ -760,9 +732,6 @@
     .sec .list {
       gap: 36px;
     }
-    .skills__list > div {
-      grid-template-columns: minmax(0, 1fr);
-    }
     .fig1__q {
       font-size: 20px;
     }
@@ -772,76 +741,7 @@
   }
 
   /* --- Ventana del CV (popover, sin JS) ----------------------------------- */
-  .cv-pop {
-    width: min(440px, calc(100vw - 32px));
-    margin: auto;
-    padding: 32px;
-    border: 1px solid var(--control-border);
-    border-radius: 0;
-    background: var(--bg);
-    color: var(--text);
-  }
-  .cv-pop::backdrop {
-    background: var(--scrim);
-  }
-  .cv-pop__title {
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 1.25;
-  }
-  .cv-pop__body {
-    margin-top: 8px;
-    color: var(--text-muted);
-    font-size: 17px;
-  }
-  .cv-pop a.cv-pop__main {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 8px;
-    margin-top: 24px;
-    padding: 14px 18px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: 18px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .cv-pop a.cv-pop__main:hover {
-    background: var(--accent-hover);
-    color: var(--on-accent);
-  }
-  .cv-pop__main:focus-visible {
-    outline-color: var(--text);
-  }
-  .cv-pop__hint {
-    font-weight: 400;
-    font-size: 15px;
-  }
-  .cv-pop__label {
-    margin-top: 24px;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-  .cv-pop__others {
-    margin-top: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .cv-pop__others a {
-    font-size: 18px;
-  }
-  .cv-pop__close {
-    margin-top: 28px;
-  }
   @media (max-width: 700px) {
-    .cv-pop {
-      padding: 24px 20px;
-    }
     .lang {
       margin-left: 6px;
     }
@@ -872,7 +772,6 @@
       gap: 0;
     }
   }
-
 
   /* Moviles estrechos: que quepan nombre, menu, idiomas y tema. */
   @media (max-width: 400px) {
@@ -909,6 +808,18 @@
   }
   .job > :not(.row__meta) {
     grid-column: 2;
+  }
+  .sec .job__points {
+    max-width: 46rem;
+    margin-top: 10px;
+    padding-left: 1.1em;
+    list-style: square;
+  }
+  .job__points li + li {
+    margin-top: 6px;
+  }
+  .job__points li::marker {
+    color: var(--text-muted);
   }
   .job + .job {
     border-top: 1px solid var(--bg-border);
@@ -981,11 +892,6 @@
     margin-top: auto;
     padding-top: 14px;
     font-size: 14px;
-    color: var(--text-muted);
-  }
-  .sec .card__meta {
-    margin-top: auto;
-    padding-top: 14px;
     color: var(--text-muted);
   }
   .sec .card__actions {
@@ -1395,13 +1301,6 @@
   /* --- Transicion: secciones de portada aun en el boceto A ----------------
      Mientras las tareas 02-04 no las pasen a .sec, sus titulos gigantes
      (.sec-title, 11vw) se bajan a la escala formal solo en la portada. */
-  main:has(#perfil) .sec-title {
-    font-size: var(--f-h2);
-    line-height: 1.2;
-    font-weight: 700;
-    font-stretch: 100%;
-    letter-spacing: -0.01em;
-  }
 }
 
 @layer components {

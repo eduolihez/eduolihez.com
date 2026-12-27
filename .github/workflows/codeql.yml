@@ -21,12 +21,6 @@ concurrency:
 jobs:
   # ---------------------------------------------------------------------------
   # CodeQL: cubre el frontend (Astro / TypeScript / JavaScript).
-  #
-  # OJO: aqui NO se puede poner 'php'. CodeQL no tiene analizador para PHP
-  # (los lenguajes admitidos son C/C++, C#, Go, Java/Kotlin, JavaScript/
-  # TypeScript, Python, Ruby, Rust, Swift y GitHub Actions). Tenerlo en la
-  # matriz era lo que provocaba el fallo "Did not recognize the following
-  # languages: php". El PHP lo cubre el job de abajo.
   # ---------------------------------------------------------------------------
   codeql:
     name: CodeQL (JS/TS)

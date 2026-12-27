@@ -2,11 +2,10 @@
 /**
  * <Announcement /> - Franja de aviso en la parte superior.
  *
- * El texto NO esta en el HTML compilado: se pide a /api/settings.php al cargar.
- * Asi puedes poner o quitar un aviso desde /admin -> Ajustes sin recompilar ni
- * subir nada por FTP.
+ * El texto NO esta en el HTML compilado: se pide a /data/settings.<lang>.json
+ * al cargar.
  *
- * Si el aviso esta desactivado (o el API no responde), la franja no aparece
+ * Si el aviso esta desactivado (o el fichero no responde), la franja no aparece
  * y no ocupa espacio: la web se ve exactamente igual que sin este componente.
  * Una vez cerrado, se recuerda en sessionStorage para no volver a molestar
  * durante esa sesion.

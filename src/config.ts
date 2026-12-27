@@ -1,7 +1,7 @@
 /**
  * Configuracion central del sitio.
  * ---------------------------------------------------------------------------
- * Edita aqui tus datos personales, enlaces y la URL del backend PHP.
+ * Edita aqui tus datos personales, enlaces y claves publicas.
  * Es el UNICO sitio donde deberias tocar estos valores.
  */
 import certificationsData from '../public/data/certifications.json';
@@ -199,16 +199,7 @@ export const SITE = {
   // repositorio es la prueba (ver PRODUCT.md, seccion Positioning).
   githubRepo: 'https://github.com/eduolihez/eduolihez.com',
 
-  /**
-   * Base del backend PHP en CDMON.
-   * - En LOCAL (npm run dev) no hay PHP, asi que las llamadas fallaran de forma
-   *   controlada (las secciones muestran su mensaje de error). Es normal.
-   * - En PRODUCCION las rutas /api/*.php estaran junto al sitio, por eso
-   *   dejamos la base vacia => se usan rutas relativas ("/api/projects.php").
-   *
-   * Si algun dia sirves el backend desde otro subdominio, pon aqui la URL
-   * completa, p.ej. 'https://api.eduolihez.com'.
-   */
+  /** Base del API. Vacia = rutas relativas: el Worker vive en el mismo dominio. */
   apiBase: '',
 
   // Endpoint de respaldo Formspree (red de seguridad del formulario).
@@ -227,7 +218,7 @@ export const SITE = {
   cfBeaconToken: 'CLOUDFLARE_WEB_ANALYTICS_TOKEN',
 } as const;
 
-/** Construye la URL de un endpoint del API PHP. */
+/** Construye la URL de un endpoint del API. */
 export function api(path: string): string {
   const base = SITE.apiBase.replace(/\/$/, '');
   const clean = path.startsWith('/') ? path : `/${path}`;

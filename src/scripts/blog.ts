@@ -214,8 +214,7 @@ function bindBlogView(filters: HTMLElement, grid: HTMLElement): void {
  *
  * Por categoria, no por etiqueta (2026-09-06): las etiquetas son libres y
  * salian ~5 por articulo, asi que con 13 articulos el filtro llegaba a mas
- * de 40 botones. La categoria es un valor unico de una lista corta (ver
- * POST_CATEGORIES en server/lib/post.php) pensado solo para esto.
+ * de 40 botones. La categoria es un valor unico de una lista corta pensado solo para esto.
  */
 function initTagFilters(filters: HTMLElement, grid: HTMLElement, posts: Post[], allLabel: string): void {
   const categories = [...new Set(posts.map((p) => p.category).filter((c): c is string => Boolean(c)))].sort((a, b) =>
@@ -269,8 +268,8 @@ function card(
   // unica plantilla vacia para los N articulos (ver src/lib/posts.ts); ahora
   // cada slug tiene su propia pagina real generada en build-time, asi que el
   // propio listado debe enlazar ahi directamente. El formato ?slug= sigue
-  // funcionando para enlaces externos ya existentes via el rewrite del
-  // .htaccess, pero un enlace nuevo no debe depender de esa redireccion.
+  // funcionando para enlaces externos ya existentes via la redireccion
+  // del Worker, pero un enlace nuevo no debe depender de esa redireccion.
   const href = `${opts.detailBase}${encodeURIComponent(post.slug || '')}/`;
 
   // Fila editorial, sin portada decorativa (mismo marcado que las paginas
@@ -353,8 +352,7 @@ export function initBlogPost(): void {
   }
 
   // Los articulos ya son paginas estaticas (/blog/post/<slug>/), sin API. Las URLs
-  // antiguas con ?slug= (enlaces externos, favoritos) saltan a la pagina real; el
-  // .htaccess de CDMON hacia lo mismo con un rewrite que _redirects no puede expresar.
+  // antiguas con ?slug= (enlaces externos, favoritos) saltan a la pagina real.
   const prefix = lang === 'es' ? '' : `/${lang}`;
   window.location.replace(`${prefix}/blog/post/${encodeURIComponent(slug)}/`);
 }

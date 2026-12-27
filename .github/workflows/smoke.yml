@@ -1,0 +1,48 @@
+# Abre la web publicada en un navegador tras cada despliegue. Cloudflare (Workers
+# Builds) avisa con un check en el commit; al terminar bien, se lanza la prueba.
+# Si falla, GitHub manda un correo. No bloquea nada: el despliegue ya esta hecho.
+name: "Prueba tras publicar"
+
+on:
+  check_run:
+    types: [completed]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Navegador contra eduolihez.com
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.check_run.name == 'Workers Builds: eduolihez-web' &&
+       github.event.check_run.conclusion == 'success' &&
+       github.event.check_run.check_suite.head_branch == 'master')
+    # Aqui y no arriba: otros checks (CodeQL) tambien disparan el workflow y, sin
+    # pasar el `if`, cancelarian la prueba en curso.
+    concurrency:
+      group: smoke
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v7
+
+      - name: Configurar Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Fuera de package.json: solo hace falta aqui y pesa mucho.
+      - name: Instalar Playwright
+        run: |
+          npm init -y --prefix /tmp/pw >/dev/null
+          npm install --prefix /tmp/pw --no-audit --no-fund playwright@1.63.0
+          /tmp/pw/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Probar la web
+        run: |
+          cp scripts/smoke.mjs /tmp/pw/
+          node /tmp/pw/smoke.mjs https://eduolihez.com

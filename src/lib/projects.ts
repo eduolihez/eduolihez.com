@@ -1,20 +1,8 @@
 /**
- * projects.ts - Trae los proyectos desde /api/projects.php EN BUILD TIME.
+ * projects.ts - Lee los proyectos en build de public/data/projects.<lang>.json.
  * ---------------------------------------------------------------------------
- * POR QUE EXISTE: <Projects /> pintaba antes la cuadricula en el navegador
- * tras un fetch -- igual que el blog antes de la migracion de
- * src/lib/posts.ts. Un fetch crudo a "/" con curl (o
- * GPTBot/ClaudeBot/PerplexityBot, que no ejecutan JS) veia el hueco vacio de
- * #projects-grid: ni titulo, ni stack, ni enlace a un repo, justo lo que un
- * reclutador o un par tecnico necesita para juzgar el perfil en menos de un
- * minuto.
- *
- * Esta funcion trae lo necesario para pintar los proyectos en el HTML
- * servido; Projects.astro la usa para la cuadricula.
- *
- * Fallo en build = array vacio, nunca build roto: a diferencia del blog
- * (src/lib/posts.ts), esto es una mejora de la primera pintura, no la fuente
- * de verdad de una pagina que no existiria sin ella.
+ * Van en el HTML servido para que los vea quien no ejecuta JavaScript (curl,
+ * GPTBot, ClaudeBot, PerplexityBot). Fallo = array vacio, nunca build roto.
  */
 import type { Lang } from '../i18n/ui';
 

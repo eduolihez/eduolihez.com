@@ -18,7 +18,8 @@
 import type { APIRoute } from 'astro';
 import { SITE, CASES_PATHS } from '../config';
 import { socAlternates } from '../data/soc-profile';
-import { experiences } from '../data/experience';
+import { experiences, type Experience } from '../data/experience';
+import { groupByCompany } from '../lib/experienceGroups';
 import { skillGroups } from '../data/skills';
 import { faqItems } from '../data/faq';
 import { softwareEntries } from '../data/software';
@@ -31,15 +32,22 @@ export const GET: APIRoute = () => {
   const loc = SITE.location;
   const L = (s: string) => s; // ayuda a leer el texto de abajo
 
-  const experienceBlock = experiences
-    .map((exp) => {
-      const tech = exp.tech.join(', ');
+  const roleBlock = (exp: Experience, heading: string) =>
+    [
+      heading,
+      `Periodo: ${exp.period.es}${exp.current ? ' (puesto actual)' : ''}`,
+      `Descripción: ${exp.description.es}`,
+      `Tecnologías: ${exp.tech.join(', ')}`,
+    ].join('\n');
+
+  const experienceBlock = groupByCompany(experiences)
+    .map(({ company, roles }) => {
+      if (roles.length === 1) return roleBlock(roles[0], `### ${roles[0].role.es} — ${company}`);
+      const from = roles[roles.length - 1].role.es;
       return [
-        `### ${exp.role.es} — ${exp.company}`,
-        `Periodo: ${exp.period.es}${exp.current ? ' (puesto actual)' : ''}`,
-        `Descripción: ${exp.description.es}`,
-        `Tecnologías: ${tech}`,
-      ].join('\n');
+        `### ${company} — ascenso de ${from} a ${roles[0].role.es}`,
+        ...roles.map((exp) => roleBlock(exp, `#### ${exp.role.es}`)),
+      ].join('\n\n');
     })
     .join('\n\n');
 

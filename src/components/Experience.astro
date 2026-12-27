@@ -8,7 +8,8 @@
  */
 import { useTranslations, pick } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
-import { experiences } from '../data/experience';
+import { experiences, type Experience } from '../data/experience';
+import { groupByCompany, groupPeriod } from '../lib/experienceGroups';
 import Skills from './Skills.astro';
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const groups = groupByCompany(experiences);
 ---
 
 <section class="sec" id="experiencia" aria-labelledby="experiencia-title">
@@ -25,16 +27,10 @@ const t = useTranslations(lang);
   </header>
 
   <ol class="list list--wide">
-    {
-      experiences.map((role) => (
-        <li class="job" data-reveal>
-          <p class="row__meta">
-            <span class="data">{pick(role.period, lang)}</span>
-            {role.current && <span> · {t('experience.current')}</span>}
-          </p>
-          <h3 class="row__title">
-            {pick(role.role, lang)} <span class="row__org">· {role.company}</span>
-          </h3>
+    {(() => {
+      // Logros, tecnologias y enlace: iguales en un puesto suelto y dentro de un ascenso.
+      const details = (role: Experience) => (
+        <Fragment>
           <ul class="job__points">
             {role.highlights[lang].map((h) => <li>{h}</li>)}
           </ul>
@@ -50,9 +46,46 @@ const t = useTranslations(lang);
               </a>
             </p>
           )}
+        </Fragment>
+      );
+      return groups.map(({ company, roles }) => (
+        <li class="job" data-reveal>
+          <p class="row__meta">
+            <span class="data">{roles.length > 1 ? groupPeriod(roles, lang) : pick(roles[0].period, lang)}</span>
+            {roles[0].current && <span> · {t('experience.current')}</span>}
+          </p>
+          {roles.length > 1 ? (
+            <Fragment>
+              <h3 class="row__title">{company}</h3>
+              <ol class="job__steps">
+                {roles.map((role, i) => (
+                  <li class="job__step">
+                    <h4 class="row__title">{pick(role.role, lang)}</h4>
+                    <p class="row__meta">
+                      <span class="data">{pick(role.period, lang)}</span>
+                      {i === 0 && (
+                        <Fragment>
+                          {' · '}
+                          <strong class="job__promo">{t('experience.promotion')}</strong>
+                        </Fragment>
+                      )}
+                    </p>
+                    {details(role)}
+                  </li>
+                ))}
+              </ol>
+            </Fragment>
+          ) : (
+            <Fragment>
+              <h3 class="row__title">
+                {pick(roles[0].role, lang)} <span class="row__org">· {company}</span>
+              </h3>
+              {details(roles[0])}
+            </Fragment>
+          )}
         </li>
-      ))
-    }
+      ));
+    })()}
   </ol>
 
   <Skills lang={lang} />

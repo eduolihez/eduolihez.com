@@ -68,6 +68,24 @@ describe('GET /llms.txt', () => {
     expect(body).toMatch(/## Preguntas frecuentes\n+### .+/);
   });
 
+  it('presenta los dos puestos de Dagram como un ascenso dentro de una sola empresa', async () => {
+    const body = await GET({} as APIContext).text();
+    const section = body.split('## Experiencia profesional')[1].split('\n## ')[0];
+
+    expect(section.match(/^### .*Dagram.*$/gm)).toEqual([
+      '### Dagram — ascenso de Técnico de Ciberseguridad (N1/N2) a Analista de Ciberseguridad (L1/L2)',
+    ]);
+    const dagram = section.split(/^### /m)[1];
+    expect(dagram.match(/^#### .+$/gm)).toEqual([
+      '#### Analista de Ciberseguridad (L1/L2)',
+      '#### Técnico de Ciberseguridad (N1/N2)',
+    ]);
+    expect(dagram.match(/^Periodo: /gm)).toHaveLength(2);
+    expect(dagram.match(/^Descripción: /gm)).toHaveLength(2);
+    expect(dagram.match(/^Tecnologías: /gm)).toHaveLength(2);
+    expect(section).toContain('### Técnico IT — Institució Cultural Laietània');
+  });
+
   it('enlaza las fuentes de blog para rastreadores sin JavaScript', async () => {
     // Regresion: la seccion "Paginas del sitio" antes solo apuntaba a
     // sitemap.xml. Ahora tambien debe listar /llms-blog.txt (texto integro

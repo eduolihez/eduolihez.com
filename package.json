@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
-    "astro": "^7.5.2"
+    "astro": "^7.5.3"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
@@ -29,7 +29,7 @@
     "jsdom": "^31.3.0",
     "tailwindcss": "^4.3.3",
     "vitest": "^5.1.2",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   },
   "overrides": {
     "svgo": {

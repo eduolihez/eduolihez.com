@@ -5,7 +5,7 @@
  * codigo; Ver demo si el proyecto tiene demo_url). phishing-triage
  * va primero como tarjeta destacada (li.card.card--feat) con la Fig. 1 a la
  * derecha. Solo proyectos con repositorio https real. Datos del JSON estatico
- * leido en build (src/lib/projects.ts); sin JS. Sin ids por tarjeta: los
+ * leido en build (src/lib/projects.ts). Sin ids por tarjeta: los
  * casos ya usan los mismos slugs como ancla.
  */
 import type { Lang } from '../i18n/ui';
@@ -104,4 +104,16 @@ const demoAttrs = (u: string) => (/^https?:\/\//i.test(u) ? ext : {});
       ))
     }
   </ul>
+  {/* Solo en movil (formal.css); lo muestra projectsMore.ts. */}
+  {rest.length > 3 && (
+    <p class="projects-more">
+      <button type="button" class="chip" data-projects-more hidden>
+        {t('projects.more').replace('{n}', String(rest.length - 3))}
+      </button>
+    </p>
+  )}
 </section>
+
+<script>
+  import '../scripts/projectsMore';
+</script>

@@ -2436,3 +2436,19 @@ h2.section-title,
     font-size: 15vw;
   }
 }
+
+/* --- Movil: metadatos y aire de las paginas interiores --- */
+@media (max-width: 700px) {
+  /* Sin filete ni sangria: al partir linea quedaban descolgados. */
+  .post-head-meta {
+    gap: 0.25rem 0.875rem;
+  }
+  .post-head-meta > * + * {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .back-link {
+    margin-bottom: 1.25rem;
+  }
+}

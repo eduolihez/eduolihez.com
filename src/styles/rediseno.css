@@ -30,7 +30,7 @@
     --fs-sec: 22vw;
     --fs-mail: 12.8vw;
     --fs-num: 40vw;
-    --fs-row: 13vw;
+    --fs-row: clamp(28px, 8.4vw, 40px);
     --fs-lead: 40px;
   }
 }

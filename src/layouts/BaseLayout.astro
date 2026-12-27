@@ -103,6 +103,8 @@ const t = useTranslations(lang);
     {/* crossorigin es obligatorio en la precarga de fuentes, incluso siendo
         del mismo origen: sin el, el navegador descarga el archivo dos veces. */}
     <link rel="preload" href={archivoWoff2} as="font" type="font/woff2" crossorigin />
+    {/* El retrato es el LCP de la portada: que no espere a analizar el CSS en linea. */}
+    {['/', '/en/', '/ca/'].includes(path) && <link rel="preload" href={SITE.avatar} as="image" type="image/webp" fetchpriority="high" />}
     {/* ?v=2: los iconos van con caché de 30 días (_headers); súbelo al cambiar el logo. */}
     <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />

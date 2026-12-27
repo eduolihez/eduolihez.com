@@ -25,4 +25,14 @@ describe('groupPeriod', () => {
     const roles = [exp('A', 'Abr 2026 - Presente'), exp('A', 'Ene 2026 - Abr 2026')];
     expect(groupPeriod(roles, 'es')).toBe('Ene 2026 - Presente');
   });
+
+  it('si el puesto mas reciente ya termino, usa su fecha de fin', () => {
+    const roles = [exp('A', 'May 2025 - Ago 2025'), exp('A', 'Ene 2025 - Abr 2025')];
+    expect(groupPeriod(roles, 'es')).toBe('Ene 2025 - Ago 2025');
+  });
+
+  it('un periodo de una sola fecha no deja "undefined"', () => {
+    const roles = [exp('A', 'May 2025'), exp('A', 'Ene 2025 - Abr 2025')];
+    expect(groupPeriod(roles, 'es')).toBe('Ene 2025 - May 2025');
+  });
 });

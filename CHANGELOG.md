@@ -7,6 +7,10 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ## [Unreleased]
 
+### Changed (experiencia)
+
+- Los dos puestos de Dagram se muestran como un ascenso, en una sola entrada, en la portada y en `/llms.txt`.
+
 ### Added (blog)
 
 - Reglamento de IA para pymes y resumen de ciberseguridad de 2026, en los tres idiomas.

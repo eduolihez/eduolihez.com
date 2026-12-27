@@ -23,6 +23,6 @@ export function groupByCompany(list: Experience[]): CompanyGroup[] {
 /** Periodo total: inicio del puesto mas antiguo - fin del mas reciente. */
 export function groupPeriod(roles: Experience[], lang: Lang): string {
   const [start] = roles[roles.length - 1].period[lang].split(' - ');
-  const [, end] = roles[0].period[lang].split(' - ');
+  const [latestStart, end = latestStart] = roles[0].period[lang].split(' - ');
   return `${start} - ${end}`;
 }

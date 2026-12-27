@@ -1360,3 +1360,126 @@
     font-size: var(--f-small);
   }
 }
+
+/* --- Movil: menos scroll y mejor al tacto ---------------------------------
+   Va al final para ganar a los bloques de arriba. */
+@layer components {
+  .projects-more {
+    display: none;
+  }
+  @media screen and (max-width: 700px) {
+    .sec {
+      padding-top: 64px;
+    }
+    .sec__head {
+      margin-bottom: 20px;
+    }
+    .skills {
+      margin-top: 48px;
+    }
+    .sec .list {
+      gap: 28px;
+    }
+    .job + .job {
+      padding-top: 28px;
+    }
+    .sec .cols {
+      gap: 28px;
+    }
+    .sec .cols--blog + .sec__kicker {
+      margin-top: 32px;
+    }
+
+    /* Filtros en una linea que se desliza, a sangre. */
+    .certs__tools {
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .certs__chips {
+      flex-wrap: nowrap;
+      width: calc(100% + 2 * var(--f-pad));
+      margin-inline: calc(-1 * var(--f-pad));
+      padding: 4px var(--f-pad);
+      overflow-x: auto;
+      scroll-padding-inline: var(--f-pad);
+      scrollbar-width: none;
+    }
+    .certs__chips .chip {
+      flex: none;
+      padding: 0 14px;
+    }
+    .certs__search {
+      flex-basis: 100%;
+    }
+    /* Certificaciones en filas con filete, sin caja. */
+    .certs__grid {
+      gap: 0;
+    }
+    .cert {
+      gap: 14px;
+      padding: 12px 0;
+      border-width: 0 0 1px;
+    }
+    .cert__logo,
+    .cert__logo img,
+    .cert__mono {
+      width: 44px;
+      height: 44px;
+    }
+
+    /* Proyectos: el destacado y tres mas; el resto tras el boton. */
+    .sec .grid.is-folded > li:nth-child(n + 5) {
+      display: none;
+    }
+    .projects-more {
+      display: block;
+      margin-top: 20px;
+    }
+    .projects-more .chip {
+      width: 100%;
+      justify-content: center;
+    }
+    .sec :is(ul, ol).grid {
+      gap: 20px;
+    }
+    .sec .card {
+      padding-top: 18px;
+    }
+    .sec .card--feat {
+      gap: 24px;
+      padding: 20px 0 8px;
+    }
+    .sec .card__tags {
+      padding-top: 10px;
+    }
+
+    /* Zonas tactiles: crecen con relleno, sin mover el texto. */
+    .sec__more a,
+    .sec .row__link a {
+      display: inline-block;
+      padding-block: 10px;
+      margin-block: -10px;
+    }
+    .sec :is(.row__title, .card__title) a,
+    .cert__name a {
+      display: inline-block;
+      padding-block: 11px;
+      margin-block: -11px;
+    }
+    .faq summary {
+      padding-block: 9px;
+      margin-block: -9px;
+    }
+    .brand {
+      padding-block: 14px;
+    }
+    .site-foot__links {
+      gap: 0 18px;
+    }
+    .site-foot__links a,
+    .site-foot :is(.site-foot__btn, .motion-toggle) {
+      display: inline-block;
+      padding-block: 10px;
+    }
+  }
+}

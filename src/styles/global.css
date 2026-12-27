@@ -1426,11 +1426,6 @@
   display: none;
 }
 @media (max-width: 767px) {
-  #proyectos,
-  #experiencia,
-  #habilidades {
-    padding-block: 2.5rem;
-  }
   #experiencia .section-subtitle,
 #habilidades .section-subtitle {
     margin-top: 0.25rem;
@@ -2434,5 +2429,21 @@ h2.section-title,
 @media (max-width: 760px) {
   .error-page__title {
     font-size: 15vw;
+  }
+}
+
+/* --- Movil: metadatos y aire de las paginas interiores --- */
+@media (max-width: 700px) {
+  /* Sin filete ni sangria: al partir linea quedaban descolgados. */
+  .post-head-meta {
+    gap: 0.25rem 0.875rem;
+  }
+  .post-head-meta > * + * {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .back-link {
+    margin-bottom: 1.25rem;
   }
 }

@@ -23,6 +23,9 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Changed
 
+- **Móvil:** bastante menos scroll en la portada y en los casos (certificaciones en filas,
+  filtros en una línea que se desliza, proyectos plegados tras «Ver más»), enlaces más fáciles
+  de tocar y precarga del retrato. El escritorio no cambia.
 - **Portada más limpia.** Proyectos sin caja y con enlaces en lugar de botones, 8
   certificaciones a la vista en vez de 12 y formulario sin marco. «Pausar animaciones» pasa de
   la cabecera al pie (en móvil sigue también en el menú).

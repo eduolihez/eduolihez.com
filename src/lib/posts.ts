@@ -13,6 +13,7 @@
  * los llamadores (paginas, RSS, portadas generadas).
  */
 import type { Lang } from '../i18n/ui';
+import { tidySummary } from './postLead';
 
 export interface PostSummary {
   id: number;
@@ -50,7 +51,7 @@ const updatedAt = (
 ) ?? {};
 
 function listFor(lang: Lang): PostSummary[] {
-  return lists[`../data/snapshot/posts.${lang}.json`] ?? [];
+  return (lists[`../data/snapshot/posts.${lang}.json`] ?? []).map((p) => ({ ...p, summary: tidySummary(p.summary) }));
 }
 
 /**
@@ -75,16 +76,7 @@ export async function fetchAllPostDetails(lang: Lang): Promise<PostDetail[]> {
 
 /**
  * Los N articulos mas recientes de un idioma, SOLO con los campos del
- * resumen (sin contenido). Para vistas previas (la seccion "Ultimas
- * entradas" de la portada) donde traer el HTML completo de cada post via
- * fetchAllPostDetails() seria una peticion por articulo desperdiciada: aqui
- * basta una sola llamada a /api/posts.php.
- *
- * A diferencia de fetchAllPostDetails(), un fallo aqui NO tumba el build: es
- * una seccion de "tambien te puede interesar", no la pagina del propio
- * articulo. Un error de red no debe impedir publicar el resto del sitio; el
- * llamador decide que hacer con un array vacio (normalmente, no pintar la
- * seccion).
+ * resumen (sin contenido), para vistas previas.
  */
 export async function fetchLatestPostSummaries(lang: Lang, limit: number): Promise<PostSummary[]> {
   const all = await fetchAllPostSummaries(lang);
@@ -92,11 +84,7 @@ export async function fetchLatestPostSummaries(lang: Lang, limit: number): Promi
 }
 
 /**
- * Todos los resumenes de un idioma, mas recientes primero. Igual que
- * fetchLatestPostSummaries(), un fallo de red devuelve un array vacio en vez
- * de tumbar el build: lo usan las portadas generadas (ver
- * src/pages/blog/covers/[slug].png.ts), donde faltar una imagen es mucho
- * menos grave que impedir publicar el resto del sitio.
+ * Todos los resumenes de un idioma, mas recientes primero.
  */
 export async function fetchAllPostSummaries(lang: Lang): Promise<PostSummary[]> {
   return [...listFor(lang)].sort((a, b) => (a.published_at < b.published_at ? 1 : -1));

@@ -23,6 +23,7 @@ import { authorByline, socAlternates } from '../data/soc-profile';
 import type { Lang } from '../i18n/ui';
 import { useTranslations, localeBase } from '../i18n/utils';
 import { SITE } from '../config';
+import { leadRepeatsBody } from '../lib/postLead';
 import { buildToc } from '../lib/postToc';
 
 interface Props {
@@ -58,7 +59,8 @@ const showToc = toc.length >= 3;
 
     <header class="post-head">
       <h1 class="post-title">{post.title}</h1>
-      <p class="post-lead">{post.summary}</p>
+      {/* Sin entradilla cuando es el mismo arranque del texto. */}
+      {!leadRepeatsBody(post.summary, post.content || '') && <p class="post-lead">{post.summary}</p>}
       <div class="post-head-meta">
         <time datetime={post.published_at.replace(' ', 'T').slice(0, 10)}>
           {formatDate(post.published_at, lang, true)}

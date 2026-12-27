@@ -3,13 +3,13 @@
 <ul>
   <li><strong>Office 2021</strong> reached <a href="https://support.microsoft.com/en-us/office/system-requirements/end-of-support-for-office-2021">end of support on October 13</a>, with no extended updates.</li>
   <li><strong>Windows 10</strong> is out of standard support. The consumer <a href="https://www.microsoft.com/en-us/windows/extended-security-updates">extended updates</a> do not cover domain-joined or Entra-joined devices: a company needs the commercial ones.</li>
-  <li><strong>Scanners and printers that send email</strong> with a username and password (Basic SMTP AUTH): Microsoft <a href="https://techcommunity.microsoft.com/blog/exchange/reminder-smtp-auth-basic-authentication-will-be-disabled-by-default-soon/4583078">will start disabling it by default</a> gradually at the end of January 2027.</li>
+  <li><strong>Scanners and printers that send email</strong> with a username and password (Basic SMTP AUTH): Microsoft <a href="https://techcommunity.microsoft.com/blog/exchange/reminder-smtp-auth-basic-authentication-will-be-disabled-by-default-soon/4583078">will start disabling it by default</a> gradually at the end of January 2027. Up to 50 mailboxes can be exempted until March 31, 2027.</li>
   <li><strong>Synced passkeys</strong> in Entra ID are <a href="https://learn.microsoft.com/en-us/entra/fundamentals/whats-new">now generally available</a>.</li>
 </ul>
 <h2>Attacks</h2>
 <ul>
   <li><strong>On-premises SharePoint:</strong> CISA warned about <a href="https://www.cisa.gov/news-events/alerts/2026/07/14/cisa-urges-sharepoint-hardening-after-new-exploitations">several exploited vulnerabilities</a>.</li>
-  <li><strong>Fortinet:</strong> active exploitation too, for example <a href="https://www.cisa.gov/news-events/alerts/2026/01/27/cisa-adds-one-known-exploited-vulnerability-catalog">CVE-2026-24858</a>, an authentication bypass.</li>
+  <li><strong>Fortinet:</strong> active exploitation too, for example <a href="https://www.cisa.gov/news-events/alerts/2026/01/27/cisa-adds-one-known-exploited-vulnerability-catalog">CVE-2026-24858</a> in FortiOS, FortiManager and FortiAnalyzer: with FortiCloud SSO enabled, someone with a FortiCloud account could log in to devices registered to other accounts.</li>
   <li><strong>Phishing against small businesses:</strong> INCIBE warned about <a href="https://www.incibe.es/empresas/avisos/suplantacion-de-tipo-phishing-sumup">emails impersonating SumUp</a> to steal credentials.</li>
 </ul>
 <h2>Regulation</h2>
@@ -23,3 +23,4 @@
   <li>That the firewall, the VPN and any internet-facing server are patched.</li>
   <li>Turn on passkeys, at least for admin accounts.</li>
 </ol>
+<p>For the basics, the <a href="/en/blog/post/cybersecurity-for-small-businesses-in-barcelona-ten-measures/">ten measures for small businesses</a> still apply.</p>

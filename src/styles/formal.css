@@ -128,188 +128,6 @@
   .brand:hover {
     color: var(--text);
   }
-  /* Arbolito de Navidad junto a la marca: con html[data-season=navidad|nochevieja|reyes] (lo pone decor.ts). */
-  .brand__tree {
-    display: none;
-    width: 20px;
-    height: 24px;
-    margin-right: 8px;
-    vertical-align: -5px;
-  }
-  html[data-season='navidad'] .brand__tree,
-  html[data-season='nochevieja'] .brand__tree,
-  html[data-season='reyes'] .brand__tree {
-    display: inline-block;
-  }
-  /* Icono de temporada junto a la marca (scripts/decor.ts). Con explicacion es un
-     boton con un "?" y un panel; sin ella, solo adorno. */
-  .brand-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .season-slot {
-    display: contents;
-  }
-  .season-badge {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 36px;
-    min-height: 36px;
-    padding: 0;
-    font-size: 22px;
-    line-height: 1;
-    color: var(--text);
-    background: none;
-    border: 0;
-    font-family: var(--font-sans);
-  }
-  .season-badge--static {
-    min-width: 28px;
-    cursor: default;
-  }
-  .season-badge__icon {
-    display: inline-flex;
-    align-items: center;
-  }
-  button.season-badge {
-    cursor: pointer;
-  }
-  button.season-badge::after {
-    content: '?';
-    position: absolute;
-    top: 0;
-    right: -2px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: var(--on-accent);
-    font: 700 10px/14px var(--font-sans);
-    text-align: center;
-  }
-  button.season-badge:focus-visible,
-  .season-pop__wiki:focus-visible,
-  .season-pop__close:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-  .motion-toggle {
-    min-width: 28px;
-    min-height: 28px;
-    margin-left: 2px;
-    padding: 0;
-    font-size: 11px;
-    line-height: 1;
-    color: var(--text-muted);
-    background: none;
-    border: 1px solid transparent;
-    cursor: pointer;
-  }
-  .motion-toggle:hover {
-    color: var(--text);
-    border-color: var(--control-border);
-  }
-  .motion-toggle:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-  .season-pop {
-    position: absolute;
-    top: calc(100% + 12px);
-    left: 0;
-    z-index: 60;
-    width: min(340px, calc(100vw - 2 * var(--f-pad)));
-    padding: 16px 18px;
-    color: var(--text);
-    background: var(--bg);
-    border: 1px solid var(--text);
-    white-space: normal;
-  }
-  .season-pop[hidden] {
-    display: none;
-  }
-  .season-pop__title {
-    font-size: 17px;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-  .season-pop__body {
-    margin-top: 8px;
-    font-size: 15px;
-    font-weight: 400;
-    line-height: 1.5;
-  }
-  .season-pop__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .season-pop__wiki,
-  .season-pop__close {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0 14px;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text);
-    background: none;
-    border: 1px solid var(--control-border);
-    cursor: pointer;
-  }
-  .season-pop__wiki {
-    text-decoration: none;
-  }
-  .season-pop__wiki:hover,
-  .season-pop__close:hover {
-    border-color: var(--text);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    button.season-badge::after {
-      /* 3 pulsos y se queda quieto: no es movimiento permanente (WCAG 2.2.2). */
-      animation: season-pulse 2.4s ease-in-out 3;
-    }
-  }
-  @keyframes season-pulse {
-    0%,
-    100% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.25);
-    }
-  }
-  .brand__light {
-    fill: #ffd84a;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .brand__light {
-      animation: brand-twinkle 1.6s ease-in-out infinite;
-    }
-    .brand__light:nth-of-type(2) {
-      animation-delay: 0.5s;
-      fill: #ff6b6b;
-    }
-    .brand__light:nth-of-type(3) {
-      animation-delay: 1s;
-      fill: #6bc6ff;
-    }
-  }
-  @keyframes brand-twinkle {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.25;
-    }
-  }
   .nav {
     display: flex;
     gap: 24px;
@@ -813,17 +631,21 @@
     list-style: none;
   }
   .site-foot a,
-  .site-foot__btn {
+  .site-foot :is(.site-foot__btn, .motion-toggle) {
     color: var(--text-muted);
   }
   .site-foot a:hover,
-  .site-foot__btn:hover {
+  .site-foot :is(.site-foot__btn, .motion-toggle):hover {
     color: var(--accent);
   }
   .site-foot a[target='_blank']::after {
     content: ' \2197' / '';
   }
-  .site-foot__btn {
+  .site-foot__links li:empty {
+    display: none;
+  }
+  .site-foot__btn,
+  .site-foot .motion-toggle {
     padding: 0;
     border: 0;
     background: none;
@@ -978,30 +800,6 @@
     .site-head__in {
       gap: 12px;
     }
-    /* Temporada en movil: la cabecera ya va justa, asi que el icono se encoge, el
-       nombre baja un punto y el boton de pausa pasa al menu. */
-    html[data-season] .brand {
-      font-size: 15px;
-    }
-    html[data-season] .brand__tree {
-      width: 16px;
-      height: 19px;
-      margin-right: 4px;
-    }
-    .brand-wrap {
-      gap: 2px;
-    }
-    .season-badge {
-      min-width: 28px;
-      min-height: 28px;
-      font-size: 18px;
-    }
-    .season-badge--static {
-      min-width: 22px;
-    }
-    .motion-slot--bar {
-      display: none;
-    }
     .nav--mob .motion-toggle {
       display: flex;
       align-items: center;
@@ -1010,23 +808,37 @@
       min-height: 44px;
       margin: 0;
       padding: 0 20px;
+      font: inherit;
       font-size: 16px;
       color: var(--text);
       text-align: left;
+      background: none;
       border: 0;
+      cursor: pointer;
     }
     .site-head__tools {
       gap: 0;
     }
   }
 
+
+  /* Moviles estrechos: que quepan nombre, menu, idiomas y tema. */
   @media (max-width: 400px) {
-    html[data-season] .lang a {
+    .brand {
+      font-size: 15px;
+    }
+    .lang a {
       min-width: 26px;
       padding: 0 2px;
     }
-    html[data-season] .menu summary {
+    .menu summary {
       padding: 0;
+    }
+  }
+  @media (max-width: 350px) {
+    .site-head__in {
+      gap: 6px;
+      padding: 0 12px;
     }
   }
 
@@ -1073,17 +885,15 @@
     margin-top: 48px;
   }
 
-  /* Tarjetas (sustituye a la .card redondeada de global.css) */
+  /* Proyectos: filete arriba y sin caja (sustituye a la .card de global.css) */
   .sec .card {
-    border: 1px solid var(--bg-border);
+    border: 0;
+    border-top: 1px solid var(--bg-border);
     border-radius: 0;
-    padding: 24px;
+    padding: 24px 0 0;
     display: flex;
     flex-direction: column;
-    background: var(--bg);
-  }
-  .sec .card:hover {
-    border-color: var(--accent);
+    background: none;
   }
   .sec .card__kicker {
     font-size: 13px;
@@ -1127,15 +937,16 @@
     color: var(--text-muted);
   }
   .sec .card__actions {
-    margin-top: 18px;
+    margin-top: 6px;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 0 20px;
   }
-  .sec .card__actions .btn {
+  .sec .card__actions a {
+    display: inline-flex;
+    align-items: center;
     min-height: 44px;
-    padding: 0 18px;
-    font-size: 15px;
+    font-size: 16px;
   }
 
   /* Certificaciones: bloques con logo, filtros por emisor y buscador */
@@ -1255,23 +1066,6 @@
     flex-direction: column;
     gap: 6px;
   }
-  .cert--pinned {
-    border-color: var(--accent);
-    box-shadow: inset 0 0 0 1px var(--accent);
-  }
-  .cert__pin[hidden] {
-    display: none;
-  }
-  .cert__pin {
-    align-self: flex-start;
-    padding: 2px 8px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--on-accent);
-    background: var(--accent);
-  }
   .cert__name {
     font-size: 17px;
     font-weight: 700;
@@ -1308,23 +1102,14 @@
     margin-top: 24px;
   }
 
-  /* Habilidades: banner que pasa solo */
-  .skillband__bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 12px;
-  }
-  .skillband__hint {
-    font-size: var(--f-small);
-    color: var(--text-muted);
-  }
   /* El banner sale de la columna y va de borde a borde de la ventana. 100vw
      incluye la barra de scroll vertical: el sobrante lo recorta main (clip, que
      no rompe position: sticky), asi que nunca aparece scroll horizontal. */
   main:has(.skillband) {
     overflow-x: clip;
+  }
+  .skillband {
+    margin-top: 24px;
   }
   .skillband__view {
     display: flex;
@@ -1405,18 +1190,9 @@
     color: var(--on-accent);
     border-color: var(--accent);
   }
-  .skillband__hint--touch {
-    display: none;
-  }
   /* Tactil: sin cursor, la pista cambia y el banner se puede deslizar a mano
      (el desplazamiento se suma a la animacion; al tocar se para). */
   @media (hover: none) {
-    .skillband__hint--hover {
-      display: none;
-    }
-    .skillband__hint--touch {
-      display: inline;
-    }
     .skillband__view {
       overflow-x: auto;
       scrollbar-width: none;
@@ -1494,25 +1270,21 @@
     .skillchip {
       width: 240px;
     }
-    .skillband__bar {
-      flex-direction: column;
-      align-items: flex-start;
-    }
   }
 
   /* Proyectos: rejilla. Solo listas dentro de .sec (ver cabecera). */
   .sec :is(ul, ol).grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    gap: 28px 40px;
   }
   .sec .card--feat {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 48px;
-    padding: 36px;
-    border-color: var(--text);
+    padding: 28px 0 24px;
+    border-top: 2px solid var(--text);
   }
   .sec .card--feat .card__title {
     font-size: 34px;
@@ -1559,9 +1331,6 @@
     .sec .cols--3,
     .sec :is(ul, ol).grid {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .sec .card--feat {
-      padding: 22px;
     }
     .sec .card--feat .card__title {
       font-size: 26px;

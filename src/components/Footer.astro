@@ -48,6 +48,8 @@ const projects = [
       <li><a href={privacyPaths[lang]}>{privacyMeta.footerLabel[lang]}</a></li>
       {/* Reabre el aviso de cookies (consent.ts); sin JS lleva a la politica de privacidad. */}
       <li><a href={`${privacyPaths[lang]}#cookies`}>{t('footer.cookies')}</a></li>
+      {/* Pausar animaciones (motionToggle.ts); sin banda de habilidades queda vacio y no se ve. */}
+      <li class="motion-slot"></li>
     </ul>
   </div>
 

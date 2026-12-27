@@ -61,12 +61,12 @@ const demoAttrs = (u: string) => (/^https?:\/\//i.test(u) ? ext : {});
             {feat.body && <p class="card__body">{feat.body}</p>}
             {feat.tags && <p class="card__tags">{feat.tags}</p>}
             <p class="card__actions">
-              <a class="btn btn--primary" href={feat.repo} {...ext}>
+              <a href={feat.repo} {...ext}>
                 {t('projects.code')}
                 <span class="sr-only"> · {feat.title} {t('cases.newTab')}</span>
               </a>
               {feat.demo && (
-                <a class="btn btn--secondary" href={feat.demo} {...demoAttrs(feat.demo)}>
+                <a href={feat.demo} {...demoAttrs(feat.demo)}>
                   {t('projects.demo')}
                   <span class="sr-only"> · {feat.title}{demoAttrs(feat.demo).target ? ` ${t('cases.newTab')}` : ''}</span>
                 </a>
@@ -89,12 +89,12 @@ const demoAttrs = (u: string) => (/^https?:\/\//i.test(u) ? ext : {});
           {p.body && <p class="card__body">{p.body}</p>}
           {p.tags && <p class="card__tags">{p.tags}</p>}
           <p class="card__actions">
-            <a class="btn btn--secondary" href={p.repo} {...ext}>
+            <a href={p.repo} {...ext}>
               {t('projects.code')}
               <span class="sr-only"> · {p.title} {t('cases.newTab')}</span>
             </a>
             {p.demo && (
-              <a class="btn btn--secondary" href={p.demo} {...demoAttrs(p.demo)}>
+              <a href={p.demo} {...demoAttrs(p.demo)}>
                 {t('projects.demo')}
                 <span class="sr-only"> · {p.title}{demoAttrs(p.demo).target ? ` ${t('cases.newTab')}` : ''}</span>
               </a>

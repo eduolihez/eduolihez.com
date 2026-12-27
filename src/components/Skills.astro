@@ -2,7 +2,7 @@
 /**
  * <Skills /> - Habilidades como banner (.skillband, id #habilidades) dentro de
  * Experiencia: los grupos pasan solos en un carrusel continuo (CSS). Se para
- * con el cursor, con el foco o con el boton de pausa; con prefers-reduced-motion
+ * con el cursor, con el foco o con «Pausar animaciones» (menu o pie); con prefers-reduced-motion
  * no se mueve y se desplaza a mano. Al pulsar un grupo se abre su detalle
  * debajo (habilidades completas y respaldo). src/scripts/skillsBand.ts hace
  * el resto.
@@ -37,12 +37,6 @@ const rounds = Array.from({ length: ROUNDS }, (_, r) => r);
   <p class="sec__sub">{t('skills.subtitle')}</p>
 
   <div class="skillband" data-skillband>
-    <div class="skillband__bar">
-      <p class="skillband__hint">
-        <span class="skillband__hint--hover">{t('skills.hint')}</span>
-        <span class="skillband__hint--touch">{t('skills.hintTouch')}</span>
-      </p>
-    </div>
     <div class="skillband__view" tabindex="-1">
       {
         /* Cada pista lleva la lista ROUNDS veces para ser mas ancha que cualquier

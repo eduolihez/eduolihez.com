@@ -138,25 +138,25 @@
   :is(.nav--mob a, .faq summary, .faq-more > summary):active {
     background-color: var(--bg-soft);
   }
-  :is(.cert, .card):active {
+  .cert:active {
     border-color: var(--accent);
   }
 }
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
-  :is(.chip, .theme-btn, .skillchip, .menu summary, .cert, .card) {
+  :is(.chip, .theme-btn, .skillchip, .menu summary, .cert) {
     transition-property: color, background-color, border-color, transform;
     transition-duration: var(--motion-press);
   }
   :is(.chip, .theme-btn, .skillchip, .menu summary):active {
     transform: scale(0.95);
   }
-  :is(.cert, .card):active {
+  .cert:active {
     transform: scale(0.98);
   }
 }
 
-/* «Pausar animaciones» (decor.ts) para tambien la banda y el arbolito. */
-[data-motion-off] :is(.skillband__track, .brand__light) {
+/* «Pausar animaciones» (motionToggle.ts) para la banda de habilidades. */
+[data-motion-off] .skillband__track {
   animation-play-state: paused !important;
 }
 

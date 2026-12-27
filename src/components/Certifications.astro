@@ -23,7 +23,7 @@ const t = useTranslations(lang);
 const certs = (await fetchCertificationSummaries(lang)).filter((c) => c.name);
 // Misma cifra que el bloque de trayectoria: una sola fuente.
 const total = caseCounts().certifications;
-const PREVIEW = 12;
+const PREVIEW = 8;
 const newTab = t('cases.newTab');
 
 // Emisores con mas de 3 credenciales tienen filtro propio; el resto va en «Otros».
@@ -94,7 +94,6 @@ const items = pinFirst(certs.map((c, order) => ({ ...c, order }))).map((c) => ({
                 )}
               </span>
               <span class="cert__body">
-                <span class="cert__pin" hidden={!c.pinned}>{t('certs.pinned')}</span>
                 <span class="cert__name">
                   {c.link ? (
                     <a href={c.link} target="_blank" rel="noopener noreferrer">

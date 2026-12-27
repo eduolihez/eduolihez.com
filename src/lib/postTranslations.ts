@@ -12,6 +12,8 @@
 import type { Lang } from '../i18n/ui';
 
 export const POST_TRANSLATIONS_CA: Readonly<Record<string, string>> = {
+  'reglamento-de-ia-de-la-ue-que-obliga-a-una-pyme': 'reglament-dia-de-la-ue-que-obliga-a-una-pime',
+  'ciberseguridad-2026-lo-que-cambio-para-una-pyme': 'ciberseguretat-2026-que-va-canviar-per-a-una-pime',
   'nis2-en-espana-estado-octubre-2026': 'nis2-a-espanya-estat-octubre-2026',
   'joiner-mover-leaver-cuentas-huerfanas': 'joiner-mover-leaver-comptes-orfes',
   'acceso-condicional-microsoft-365-politicas-base': 'acces-condicional-microsoft-365-politiques-base',
@@ -104,6 +106,8 @@ export const POST_TRANSLATIONS_CA: Readonly<Record<string, string>> = {
  * declara hreflang a ella.
  */
 export const POST_TRANSLATIONS_EN: Readonly<Record<string, string>> = {
+  'reglamento-de-ia-de-la-ue-que-obliga-a-una-pyme': 'eu-ai-act-what-a-small-business-using-ai-must-do',
+  'ciberseguridad-2026-lo-que-cambio-para-una-pyme': 'cybersecurity-2026-what-changed-for-a-small-business',
   'ia-en-el-soc-que-automatiza-hoy-y-que-sigue-siendo-humano': 'ai-in-the-soc-what-it-automates-today-and-what-stays-human',
   'eventos-de-windows-para-triaje-soc-4624-4625-4688': 'windows-events-for-soc-triage-4624-4625-4688',
   'kql-para-analistas-soc-consultas-base-defender': 'kql-for-soc-analysts-base-queries-in-defender',

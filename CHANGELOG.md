@@ -7,6 +7,11 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ## [Unreleased]
 
+### Added (blog)
+
+- Reglamento de IA para pymes y resumen de ciberseguridad de 2026, en los tres idiomas.
+- NIS2 en España actualizado a 27 de diciembre de 2026.
+
 ### Fixed
 
 - **Blog:** las fechas de publicación vuelven a ser las reales. 48 artículos por idioma llevaban

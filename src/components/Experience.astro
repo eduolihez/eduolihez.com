@@ -35,7 +35,9 @@ const t = useTranslations(lang);
           <h3 class="row__title">
             {pick(role.role, lang)} <span class="row__org">· {role.company}</span>
           </h3>
-          <p class="row__body">{pick(role.description, lang)}</p>
+          <ul class="job__points">
+            {role.highlights[lang].map((h) => <li>{h}</li>)}
+          </ul>
           <p class="row__tags">
             <span class="sr-only">{t('experience.tech')}: </span>
             {role.tech.join(' · ')}

@@ -13,17 +13,6 @@
 **Priority:** P3
 **Depends on:** Decisión de Edu.
 
-### Fuentes TTF estáticas para las imágenes OG
-
-**What:** Las portadas OG (`src/pages/og/[lang].png.ts`) se pasan a PNG con resvg y
-`loadSystemFonts: true`: usan las fuentes que haya en la máquina de build, no Source
-Serif 4 ni JetBrains Mono. Hay que añadir ficheros TTF estáticos y cargarlos en resvg.
-**Why:** Para que la OG se vea igual en cualquier build y coincida con la identidad del sitio.
-
-**Effort:** S
-**Priority:** P3
-**Depends on:** Ninguno.
-
 ### Capturas del panel
 
 **What:** Hacer las capturas del panel `/admin` (`docs/rebranding/capturas/` solo tiene las OG y la portada del blog)
@@ -59,6 +48,11 @@ dejó fuera de esa sesión.
 **Depends on:** Ninguno — puede correr en paralelo a Approach A/B.
 
 ## Completed
+
+### Fuentes TTF para las imágenes OG y las portadas
+Archivo e IBM Plex Mono en `src/assets/fonts/og/`, cargadas desde `src/lib/ogFonts.ts`
+sin fuentes del sistema.
+**Completed:** 2026-12-27
 
 ### fetchWithRetry() reintenta más de lo previsto en fallo total
 Arreglado como parte de la extracción a `src/scripts/shared.ts`: un solo

@@ -10,6 +10,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { fetchAllPostSummaries } from '../../../../lib/posts';
 import { formatDate } from '../../../../scripts/blog';
 import { buildCoverSvg } from '../../../../lib/cover';
+import { OG_FONT } from '../../../../lib/ogFonts';
 
 export const prerender = true;
 
@@ -35,7 +36,7 @@ export const GET: APIRoute = ({ props }) => {
   });
 
   const resvg = new Resvg(svg, {
-    font: { loadSystemFonts: true },
+    font: OG_FONT,
     fitTo: { mode: 'width', value: 1200 },
   });
   const png = resvg.render().asPng();

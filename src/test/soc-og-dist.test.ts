@@ -15,7 +15,7 @@ const SOC = [
 describeDist('og:image de las paginas SOC', () => {
   it.each(SOC)('$lang usa su tarjeta propia en og:image', ({ lang, file }) => {
     const html = readFileSync(distPath(file), 'utf-8');
-    const url = `https://eduolihez.com/og/soc/${lang}.png?v=1`;
+    const url = `https://eduolihez.com/og/soc/${lang}.png?v=2`;
     expect(html).toContain(`<meta property="og:image" content="${url}"`);
     expect(html).toContain(`<meta property="og:image:secure_url" content="${url}"`);
   });
@@ -29,6 +29,6 @@ describeDist('og:image de las paginas SOC', () => {
 
   it('la portada conserva su tarjeta de siempre', () => {
     const html = readFileSync(distPath('index.html'), 'utf-8');
-    expect(html).toContain('<meta property="og:image" content="https://eduolihez.com/og/es.png?v=3"');
+    expect(html).toContain('<meta property="og:image" content="https://eduolihez.com/og/es.png?v=4"');
   });
 });

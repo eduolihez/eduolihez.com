@@ -287,6 +287,5 @@ Disallow: /
 
 # --- Mapa del sitio ---------------------------------------------------------
 Sitemap: https://eduolihez.com/sitemap.xml
-# Los articulos del blog van aparte: se publican desde el panel sin recompilar,
-# asi que este segundo sitemap lo genera PHP leyendo la base de datos.
+# Los articulos del blog van aparte, en su propio sitemap.
 Sitemap: https://eduolihez.com/sitemap-posts.xml

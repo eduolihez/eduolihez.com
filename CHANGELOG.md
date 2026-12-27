@@ -7,8 +7,22 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ## [Unreleased]
 
+### Changed (experiencia)
+
+- Los dos puestos de Dagram se muestran como un ascenso, en una sola entrada, en la portada y en `/llms.txt`.
+
+### Added (blog)
+
+- Reglamento de IA para pymes y resumen de ciberseguridad de 2026, en los tres idiomas.
+- NIS2 en España actualizado a 27 de diciembre de 2026.
+
 ### Fixed
 
+- **Blog:** la fecha de publicación de cada artículo es la del día en que entró en el
+  repositorio; las traducciones de los anteriores a diciembre comparten la del original.
+- **Imágenes OG y portadas:** usan Archivo e IBM Plex Mono incluidas en el repo, no las fuentes
+  de la máquina que compila.
+- **Dependabot:** ya no intenta actualizar `/e2e`, que no existe.
 - **Contacto:** si falla Turnstile (o su clave), el Worker responde 500 en vez de 403 y el
   formulario usa Formspree; antes el mensaje se perdía. La verificación tiene un plazo de 6 s.
 - **`/api/events`:** el límite por IP va antes de cualquier consulta a D1, también en el preflight.

@@ -49,7 +49,7 @@ describe('buildCoverSvg()', () => {
 
   it('pinta como maximo 3 chips de etiqueta aunque el post tenga mas', () => {
     const svg = buildCoverSvg({ ...base, tags: ['a', 'b', 'c', 'd', 'e'] });
-    const chipCount = (svg.match(/font-family="'JetBrains Mono','Courier New',monospace" font-size="15"/g) || [])
+    const chipCount = (svg.match(/font-family="'IBM Plex Mono',monospace" font-size="15"/g) || [])
       .length;
     expect(chipCount).toBe(3);
   });

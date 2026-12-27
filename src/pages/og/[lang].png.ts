@@ -5,13 +5,14 @@
  * Seo.astro). El diseno vive en src/lib/cover.ts (buildProfileCoverSvg); aqui
  * solo se le dan los textos de cada idioma y se pasa a PNG con resvg, porque
  * LinkedIn, WhatsApp y X no renderizan SVG en og:image. Mismo motor y mismas
- * fuentes del sistema que las portadas del blog (blog/covers/[slug].png.ts).
+ * fuentes (lib/ogFonts.ts) que las portadas del blog (blog/covers/[slug].png.ts).
  */
 import type { APIRoute } from 'astro';
 import { Resvg } from '@resvg/resvg-js';
 import { SITE } from '../../config';
 import { ui, type Lang } from '../../i18n/ui';
 import { buildProfileCoverSvg } from '../../lib/cover';
+import { OG_FONT } from '../../lib/ogFonts';
 
 export const prerender = true;
 
@@ -47,7 +48,7 @@ export const GET: APIRoute = ({ params }) => {
   });
 
   const png = new Resvg(svg, {
-    font: { loadSystemFonts: true },
+    font: OG_FONT,
     fitTo: { mode: 'width', value: 1200 },
   })
     .render()

@@ -826,6 +826,43 @@
     padding-top: 36px;
   }
 
+  /* Ascenso: puestos de una misma empresa unidos por una linea. */
+  .job__steps {
+    margin-top: 16px;
+  }
+  .job__step {
+    position: relative;
+    padding-left: 26px;
+  }
+  .job__step + .job__step {
+    margin-top: 28px;
+  }
+  .job__step::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    background: var(--text);
+  }
+  .job__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 17px;
+    bottom: -36px;
+    left: 4px;
+    width: 1px;
+    background: var(--control-border);
+  }
+  .sec .job__step .row__title {
+    font-size: 20px;
+  }
+  .job__promo {
+    font-weight: 600;
+    color: var(--text);
+  }
+
   .sec .cols {
     display: grid;
     gap: 40px 48px;

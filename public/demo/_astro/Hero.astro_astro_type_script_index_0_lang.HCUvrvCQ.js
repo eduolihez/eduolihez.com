@@ -1,1 +1,0 @@
-import{n as e}from"./shared.DrNmvTVX.js";function t(){let t=document.getElementById(`perfil`),n=document.getElementById(`hero-status`),r=t?.getAttribute(`data-settings`);n&&r&&e(r).then(e=>{let t=e&&String(e.open_to_work)===`1`;n.classList.toggle(`hidden`,!t)}).catch(()=>n.classList.add(`hidden`))}t(),document.addEventListener(`astro:page-load`,t);

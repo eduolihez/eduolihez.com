@@ -1,7 +1,6 @@
 /**
  * ingest.ts - POST /api/events: los proyectos reportan telemetria al panel.
  * ---------------------------------------------------------------------------
- * Mismo contrato que tenia server/api/events.php:
  *   POST /api/events   cabecera X-API-Key: <clave de la app>
  *   { "event_id": "<id unico del cliente>", "type": "install", "payload": {...} }
  *   200 {ok:true} | 400 JSON/campos | 401 clave | 403 origen | 413 tamano | 429 limite
@@ -64,6 +63,13 @@ export async function handleIngest(request: Request, env: IngestEnv, deps: Inges
   if (!db) return json({ ok: false, error: 'not_configured' }, 503);
   const origin = request.headers.get('Origin') ?? '';
 
+  // Antes que nada: tambien el preflight consulta D1.
+  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+  if (env.EVENTS_LIMITER) {
+    const r = await env.EVENTS_LIMITER.limit({ key: `ip:${ip}` });
+    if (!r.success) return json({ ok: false, error: 'rate_limited' }, 429, { 'Retry-After': '60' });
+  }
+
   // Preflight: no lleva clave, asi que se responde si ALGUNA app declara ese origen.
   if (request.method === 'OPTIONS') {
     let allowed = false;
@@ -74,12 +80,6 @@ export async function handleIngest(request: Request, env: IngestEnv, deps: Inges
     return new Response(null, { status: 204, headers: corsHeaders(origin, allowed) });
   }
   if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405, { Allow: 'POST, OPTIONS' });
-
-  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  if (env.EVENTS_LIMITER) {
-    const r = await env.EVENTS_LIMITER.limit({ key: `ip:${ip}` });
-    if (!r.success) return json({ ok: false, error: 'rate_limited' }, 429, { 'Retry-After': '60' });
-  }
 
   const key = request.headers.get('X-API-Key') ?? '';
   if (!/^[a-f0-9]{64}$/.test(key)) return json({ ok: false, error: 'unauthorized' }, 401);

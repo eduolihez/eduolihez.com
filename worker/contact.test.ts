@@ -102,6 +102,21 @@ describe('handleContact', () => {
     const broken = setup({ CONTACT_LIMITER: { limit: async () => { throw new Error('x'); } } });
     expect((await handleContact(req(GOOD), broken.env, broken.deps)).status).toBe(200);
   });
+  it('500 (y no 403) si quien falla es Turnstile: asi el cliente usa Formspree y el mensaje no se pierde', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const reply = (codes: string[]) => vi.fn(async () => new Response(JSON.stringify({ success: false, 'error-codes': codes })));
+    const down = vi.fn(async () => {
+      throw new Error('red');
+    });
+    const html = vi.fn(async () => new Response('<h1>502</h1>'));
+    for (const fetchFn of [down, html, reply(['internal-error']), reply(['invalid-input-secret'])]) {
+      const { env, deps, send } = setup();
+      expect((await handleContact(req(GOOD), env, { ...deps, fetchFn: fetchFn as never })).status).toBe(500);
+      expect(send).not.toHaveBeenCalled();
+    }
+    const { env, deps } = setup();
+    expect((await handleContact(req(GOOD), env, { ...deps, fetchFn: reply(['timeout-or-duplicate']) as never })).status).toBe(403);
+  });
   it('B2: el limitador va antes de Turnstile (429 no llama a siteverify)', async () => {
     const limit = vi.fn().mockResolvedValue({ success: false });
     const { env, deps, fetchFn } = setup({ CONTACT_LIMITER: { limit } });

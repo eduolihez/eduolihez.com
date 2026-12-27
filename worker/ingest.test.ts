@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateApiKey, sha256Hex } from './db';
 import { handleIngest, MAX_PAYLOAD, purgeOldEvents, recordWebEvent } from './ingest';
 import { makeTestDb } from './test-db';
@@ -90,6 +90,13 @@ describe('handleIngest', () => {
     const pre = (o: string) => call(new Request('https://eduolihez.com/api/events', { method: 'OPTIONS', headers: { Origin: o } }));
     expect((await pre('https://demo.app')).headers.get('Access-Control-Allow-Origin')).toBe('https://demo.app');
     expect((await pre('https://evil.com')).headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+  it('el limite por IP tambien frena los preflight, sin tocar D1', async () => {
+    const prepare = vi.fn();
+    const env = { DB: { prepare } as never, EVENTS_LIMITER: { limit: async () => ({ success: false }) } };
+    const res = await handleIngest(new Request('https://eduolihez.com/api/events', { method: 'OPTIONS', headers: { Origin: 'https://a.b' } }), env);
+    expect(res.status).toBe(429);
+    expect(prepare).not.toHaveBeenCalled();
   });
 });
 

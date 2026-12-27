@@ -14,7 +14,7 @@ import { EmailMessage } from 'cloudflare:email';
 import { handleContact, type ContactEnv } from './contact';
 import { legacyPostRedirect, postSlashRedirect } from './legacy';
 import { handleAdmin, type AdminEnv } from './admin';
-import { dailyPurge } from './cron';
+import { alertFailedPurge, dailyPurge } from './cron';
 import { handleCertPins } from './cert-pins';
 import { handleIngest, recordWebEvent, type IngestEnv } from './ingest';
 
@@ -58,6 +58,6 @@ export default {
 
   /** Cron diario: purga eventos y auditoria (400 dias) y mensajes del buzon (90 dias); ver ./cron.ts. */
   async scheduled(_event: unknown, env: Env): Promise<void> {
-    await dailyPurge(env.DB);
+    await alertFailedPurge(await dailyPurge(env.DB), env, (from, to, raw) => new EmailMessage(from, to, raw));
   },
 };

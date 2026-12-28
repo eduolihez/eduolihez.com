@@ -287,14 +287,16 @@ describe('layout, CSS y CSP', () => {
   it('barra lateral con la seccion activa y el resumen con trafico', async () => {
     const res = await handleAdmin(new Request(ORIGIN + '/admin', { headers: { 'Cf-Access-Jwt-Assertion': token } }), { ...env(), CF_API_TOKEN: 't', CF_ZONE_ID: 'z' }, { fetchFn: fetchStats, now: () => NOW });
     const html = await res.text();
-    expect(html).toContain('<a href="/admin" aria-current="page">Resumen</a>');
-    expect(html).toContain('edu@example.com');
+    expect(html).toContain('href="/admin" aria-current="page"');
     expect(html).toContain('Páginas vistas');
+    // La sesión de Access ya no va en el menú: se muestra en Ajustes.
+    const ajustes = await handleAdmin(new Request(ORIGIN + '/admin/ajustes', { headers: { 'Cf-Access-Jwt-Assertion': token } }), env(), { fetchFn: fetchStats, now: () => NOW });
+    expect(await ajustes.text()).toContain('edu@example.com');
     expect(html).toContain('<figure class="chart">');
     expect(html).not.toContain('Tráfico no disponible');
     const det = await (await get('/admin/app/eduolihez-web')).text();
     // Tarea 9: Proyectos ya es una pantalla propia (/admin/apps), no un ancla del resumen.
-    expect(det).toContain('<a href="/admin/apps" aria-current="page">Proyectos</a>');
+    expect(det).toContain('href="/admin/apps" aria-current="true"');
     expect(det).not.toContain('/delete');
   });
 });
@@ -327,7 +329,7 @@ describe('lista de proyectos (GET /admin/apps)', () => {
     const { res, html } = await textOf('/admin/apps');
     expect(res.status).toBe(200);
     expect(slugsIn(html)).toEqual(['eduolihez-web', 'nueva', 'vieja', 'muda']);
-    expect(html).toContain('<a href="/admin/apps" aria-current="page">Proyectos</a>');
+    expect(html).toContain('href="/admin/apps" aria-current="page"');
     expect(html).toContain('<caption class="sr-only">Todos los proyectos</caption>');
     expect(html).toContain('<th scope="row" data-l="Proyecto" role="rowheader"><a href="/admin/app/vieja">');
     expect(html).toContain('<span class="tag tag-warn">sin generar</span>');
@@ -384,8 +386,14 @@ describe('lista de proyectos (GET /admin/apps)', () => {
     expect(html).toContain('<a href="/admin/apps">Ver todos los proyectos (1)</a>');
     expect(html).toContain('<a class="button" href="/admin/apps#nuevo">Nuevo proyecto</a>');
   });
-  it('los errores del alta vuelven a la lista', async () => {
-    expect(await (await post('/admin/apps', { slug: 'A B', display_name: 'x' })).text()).toContain('href="/admin/apps"');
+  it('Ajustes responde por el router, con tema y menu de apps', async () => {
+    const { res, html } = await textOf('/admin/ajustes');
+    expect(res.status).toBe(200);
+    expect(html).toContain('<h1>Ajustes</h1>');
+    expect(html).not.toContain('<!--apps-->');
+  });
+  it('los errores del alta vuelven al formulario', async () => {
+    expect(await (await post('/admin/apps', { slug: 'A B', display_name: 'x' })).text()).toContain('<a href="/admin/apps#nuevo">Volver al formulario</a>');
   });
 });
 
@@ -459,13 +467,16 @@ describe('resumen (GET /admin)', () => {
     const noDb = { ...env(), DB: undefined };
     const h = (method = 'GET') => ({ method, headers: { 'Cf-Access-Jwt-Assertion': token, Cookie: '__Host-flash=abc' } });
     const clear = '__Host-flash=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0';
-    for (const p of ['/admin', '/admin/apps']) {
+    for (const p of ['/admin', '/admin/apps', '/admin/ajustes']) {
       const res = await handleAdmin(new Request(ORIGIN + p, h()), noDb, { fetchFn, now: () => NOW });
       expect(res.status, p).toBe(503);
       expect(res.headers.get('Set-Cookie'), p).toBe(clear);
     }
-    const head = await handleAdmin(new Request(ORIGIN + '/admin/apps', h('HEAD')), noDb, { fetchFn, now: () => NOW });
-    expect(head.headers.get('Set-Cookie')).toBeNull();
+    for (const p of ['/admin/apps', '/admin/ajustes']) {
+      const head = await handleAdmin(new Request(ORIGIN + p, h('HEAD')), noDb, { fetchFn, now: () => NOW });
+      expect(head.status, p).toBe(503);
+      expect(head.headers.get('Set-Cookie'), p).toBeNull();
+    }
   });
 });
 
@@ -602,7 +613,7 @@ describe('errores y paginas 401/403 con estilo', () => {
     for (const p of ['/admin/app/no-existe', '/admin/app/MAYUS', '/admin/app/a', '/admin/app/x/y', '/admin/apps/extra', '/admin/app/no-existe?pagina=3']) {
       expect((await get(p)).status).toBe(404);
     }
-    expect(await (await get('/admin/app/no-existe')).text()).toContain('href="/admin/apps"');
+    expect(await (await get('/admin/app/no-existe')).text()).toContain('<a href="/admin/apps">Volver a proyectos</a>');
   });
 });
 
@@ -664,12 +675,12 @@ describe('helpers', () => {
 
 describe('tema persistente (cookie leida por el servidor)', () => {
   it('sin cookie: sin data-theme y «Sistema» activo', async () => {
-    const html = await (await get('/admin/apps')).text();
+    const html = await (await get('/admin/ajustes')).text();
     expect(html).toContain('<html lang="es">');
     expect(html).toContain('value="system" aria-pressed="true"');
   });
   it('con cookie dark: <html data-theme="dark"> en paginas y errores, boton activo', async () => {
-    const html = await (await get('/admin/apps', true, '__Host-theme=dark')).text();
+    const html = await (await get('/admin/ajustes', true, '__Host-theme=dark')).text();
     expect(html).toContain('<html lang="es" data-theme="dark">');
     expect(html).toContain('value="dark" aria-pressed="true"');
     const r404 = await get('/admin/no-existe', true, '__Host-theme=light');
@@ -677,7 +688,7 @@ describe('tema persistente (cookie leida por el servidor)', () => {
     expect(await r404.text()).toContain('data-theme="light"');
   });
   it('cookie manipulada: se ignora (sistema)', async () => {
-    expect(await (await get('/admin/apps', true, '__Host-theme=dark"><script>')).text()).not.toContain('data-theme=');
+    expect(await (await get('/admin/ajustes', true, '__Host-theme=dark"><script>')).text()).not.toContain('data-theme=');
   });
   it('POST /admin/tema: 303 con cookie; sin Origin valido 403; sin Access 401; sin D1 funciona', async () => {
     const ok = await post('/admin/tema', { tema: 'dark' });

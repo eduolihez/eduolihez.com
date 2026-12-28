@@ -32,38 +32,28 @@ describe('layout del panel', () => {
     expect(header('Hola')).toBe('<header class="pagehead"><div><h1>Hola</h1></div></header>');
     expect(header('<i>', '', '', '<a class="button" href="/x">Ir</a>')).toBe('<header class="pagehead"><div><h1>&lt;i&gt;</h1></div><div class="actions"><a class="button" href="/x">Ir</a></div></header>');
   });
-  it('barra lateral: marca, secciones con la activa marcada, contador y sesion; sin JS los botones salen ocultos', async () => {
+  it('barra lateral y barra movil: marca, secciones con la activa marcada y contador; sin formularios ni sesion', async () => {
     const html = await render();
-    expect(html).toContain('<aside class="side"><a class="brand" href="/admin"><strong>eduolihez.com</strong>');
-    expect(html).toContain('<nav class="nav-wrap" aria-label="Panel">');
-    for (const href of ['/admin', '/admin/apps', '/admin/mensajes', '/admin/certificaciones', '/admin/auditoria']) expect(html).toContain(`<a href="${href}"`);
-    expect(html).toContain('<a href="/admin/mensajes" aria-current="page">Mensajes <span class="count">3<span class="sr-only"> nuevos</span></span></a>');
-    expect(html.match(/aria-current="page"/g)).toHaveLength(2); // barra lateral y menu movil
-    expect(html).toContain('<p class="who"><strong>Sesión de Access</strong>e@x.y</p>');
-    expect(html).toMatch(/data-open="cmd" hidden/);
-    expect(html).toMatch(/data-open="keys" hidden/);
-    expect(html).toContain('href="/admin/mensajes.csv" download');
+    expect(html).toContain('<aside class="side"><a class="brand" href="/admin">eduolihez.com</a><nav class="menu" aria-label="Principal">');
+    expect(html).toContain('<nav class="bot" aria-label="Principal">');
+    expect(html).toContain('<span>Mensajes</span> <span class="count">3<span class="sr-only"> nuevos</span></span></a>');
+    expect(html.match(/aria-current="page"/g)).toHaveLength(2); // lateral y barra movil
+    const chrome = html.slice(html.indexOf('<aside'), html.indexOf('<main'));
+    expect(chrome).not.toMatch(/class="theme"|mtop|class="who"|mensajes\.csv/);
   });
-  it('menu movil: <details> con las mismas secciones y su propio formulario de tema (ids distintos)', async () => {
-    const html = await render();
-    expect(html).toContain('<details class="mtop"><summary><strong>eduolihez · admin</strong>');
-    expect(html.match(/<form method="post" action="\/admin\/tema" class="theme">/g)).toHaveLength(2);
-    expect(html).toContain('id="tema-l"');
-    expect(html).toContain('id="tema-l-m"');
-    expect(html.match(/ id="[^"]+"/g)!.filter((v, i, all) => all.indexOf(v) !== i)).toEqual([]);
+  it('auditoria se abre desde Ajustes: Ajustes queda marcado como padre', async () => {
+    const html = await page('X', '', { active: 'auditoria' }).text();
+    expect(html.match(/href="\/admin\/ajustes" aria-current="true"/g)).toHaveLength(2);
   });
   it('contador: 0, null o ausente no se pinta; mas de 999 sale como 999+; uno es «nuevo»', async () => {
     for (const inbox of [0, null, undefined]) {
       const html = await page('X', '', { active: 'mensajes', inbox }).text();
       expect(html).not.toContain('class="count"');
-      expect(html).toContain('<a href="/admin/mensajes" aria-current="page">Mensajes</a>');
+      expect(html.match(/href="\/admin\/mensajes" aria-current="page"/g)).toHaveLength(2);
+      expect(html).toContain('<span>Mensajes</span></a>');
     }
     expect(await page('X', '', { inbox: 1000 }).text()).toContain('999+<span class="sr-only"> nuevos</span>');
     expect(await page('X', '', { inbox: 1 }).text()).toContain('1<span class="sr-only"> nuevo</span>');
-  });
-  it('sin email la sesion dice Cloudflare Access; el email se escapa', async () => {
-    expect(await page('X', '').text()).toContain('<strong>Sesión de Access</strong>Cloudflare Access');
-    expect(await page('X', '', { email: '<b>@x' }).text()).toContain('&lt;b&gt;@x');
   });
   it('secciones extra al final con h2 y ancla; el pie solo si hay trozos', async () => {
     const html = await page('X', '<p>cuerpo</p>', { windows: [{ id: 'nuevo', title: 'Nuevo <x>', body: '<p>f</p>' }], statusBar: ['uno', 'dos'] }).text();
@@ -86,7 +76,7 @@ describe('layout del panel', () => {
   it('bare: sin barra lateral, sin script y con la hoja minima', async () => {
     const html = await render(true);
     expect(html).not.toContain('class="side"');
-    expect(html).not.toContain('mtop');
+    expect(html).not.toContain('class="bot"');
     expect(html).not.toContain('<script');
     expect(html).toContain('/admin/_/min.css?v=');
     expect(html).toContain('<main id="main" class="bare-main"><div class="bare-box"><div class="bare-top">eduolihez.com · admin</div>');

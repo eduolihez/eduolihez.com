@@ -146,7 +146,7 @@ describe('GET /admin/certificaciones', () => {
     expect(html).toContain('action="/admin/certificaciones/soltar"');
     expect(html).toContain('Resto (6)');
     expect(html).not.toContain('Duplicada');
-    expect(html).toContain('aria-current="page">Certificaciones');
+    expect(html).toContain('href="/admin/certificaciones" aria-current="page"');
   });
   it('escapa nombres y emisores', async () => {
     const { html } = await get('/admin/certificaciones');

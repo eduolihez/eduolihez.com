@@ -67,11 +67,11 @@ const OPTIONS: { v: 'light' | 'dark' | 'system'; label: string }[] = [
   { v: 'system', label: 'Sistema' },
 ];
 
-/** Control de la barra lateral: tres botones de un formulario POST; el activo con aria-pressed. */
+/** Control de tema (pantalla Ajustes): tres botones de un formulario POST; el activo con aria-pressed. */
 export function themeControl(theme: Theme, id = 'tema-l'): string {
   const cur = theme ?? 'system';
   const btns = OPTIONS.map((o) => `<button name="tema" value="${o.v}" aria-pressed="${o.v === cur}">${o.label}</button>`).join('');
-  return `<form method="post" action="/admin/tema" class="theme"><p class="theme-label" id="${id}">Tema</p><div role="group" aria-labelledby="${id}">${btns}</div></form>`;
+  return `<form method="post" action="/admin/tema" class="theme"><p class="sr-only" id="${id}">Tema</p><div role="group" aria-labelledby="${id}">${btns}</div></form>`;
 }
 
 /**

@@ -19,11 +19,11 @@ const notFound = () => errorPage(404, 'No encontrado', 'Proyecto no encontrado. 
 export async function createApp(db: D1Like, url: URL, form: FormData, deps: AdminDeps, actor = ''): Promise<Response> {
   const slug = String(form.get('slug') ?? '').trim();
   const name = String(form.get('display_name') ?? '').trim().slice(0, 100);
-  if (!SLUG_RE.test(slug) || slug === WEB_SLUG || !name) return errorPage(422, 'Datos no válidos', 'Slug o nombre no válidos. <a href="/admin/apps">Volver a proyectos</a>');
+  if (!SLUG_RE.test(slug) || slug === WEB_SLUG || !name) return errorPage(422, 'Datos no válidos', 'Slug o nombre no válidos. <a href="/admin/apps#nuevo">Volver al formulario</a>');
   const key = generateApiKey();
   const origins = parseOrigins(String(form.get('origins') ?? ''));
   const changes = await insertApp(db, slug, name, await sha256Hex(key), origins, nowSec(deps.now));
-  if (changes === 0) return errorPage(409, 'Ya existe', 'Ya hay un proyecto con ese slug. <a href="/admin/apps">Volver a proyectos</a>');
+  if (changes === 0) return errorPage(409, 'Ya existe', 'Ya hay un proyecto con ese slug. <a href="/admin/apps#nuevo">Volver al formulario</a>');
   await recordAudit(db, { actor, action: 'app.create', app_slug: slug, detail: { origins: origins.length } }, deps.now);
   return redirect(url, appPath(slug), { kind: 'ok', msg: 'Proyecto creado.', key });
 }

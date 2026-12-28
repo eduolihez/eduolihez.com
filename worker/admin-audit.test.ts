@@ -124,7 +124,7 @@ describe('pantalla de auditoria (GET /admin/auditoria)', () => {
     const res = await get('/admin/auditoria');
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html).toContain('<a href="/admin/auditoria" aria-current="page">Auditoría</a>');
+    expect(html).toContain('<a href="/admin/ajustes" aria-current="true">');
     expect(html).toContain('Proyecto creado');
     expect(html).toContain('Orígenes cambiados');
     expect(html).toContain('<span class="tag tag-warn">Proyecto borrado</span>');
@@ -198,7 +198,7 @@ describe('pantalla de auditoria (GET /admin/auditoria)', () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('La auditoría aún no está activada: falta aplicar la migración 0002.');
-    expect(html).toContain('aria-current="page">Auditoría');
+    expect(html).toContain('<a href="/admin/ajustes" aria-current="true">');
     expect((await get('/admin')).status).toBe(200);
     expect((await get('/admin/apps')).status).toBe(200);
     expect((await get('/admin/app/eduolihez-web')).status).toBe(200);

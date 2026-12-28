@@ -1,0 +1,51 @@
+<p>El kerberoasting continua funcionant el 2026, tot i que Microsoft ja ha retirat RC4 com a xifratge per defecte a Kerberos. Ara costa més. Els comptes de servei sense configuració explícita reben tiquets AES, molt més cars de trencar, però els que conserven RC4 per compatibilitat estan tan exposats com abans. Per detectar-lo, l'esdeveniment 4769 amb xifratge 0x17 dona ara més senyal que abans: en un domini sa aquest valor gairebé no hauria d'aparèixer.</p>
+
+<h2>Com funciona l'atac</h2>
+<p>Qualsevol usuari autenticat del domini pot demanar al controlador un tiquet de servei (TGS) per a qualsevol compte que tingui un SPN registrat. MITRE ho recull com a <a href="https://attack.mitre.org/techniques/T1558/003/" target="_blank" rel="noopener">T1558.003, Kerberoasting</a>, dins la tàctica d'accés a credencials.</p>
+<p>Una part d'aquest tiquet va xifrada amb una clau derivada de la contrasenya del compte de servei. L'atacant no necessita privilegis ni tocar el servidor de destinació. S'emporta el tiquet i prova contrasenyes fora de línia, sense fer més soroll al domini.</p>
+<p>Normalment es van a buscar els comptes d'usuari amb SPN: el de l'SQL, el de les còpies de seguretat o el d'una aplicació antiga. Els comptes d'equip tenen contrasenyes llargues i aleatòries que canvien soles, així que no val la pena anar-hi. El premi és un compte de servei amb permisos d'administrador i una contrasenya que algú va posar a mà fa anys.</p>
+
+<h2>Què va canviar amb RC4 el 2026</h2>
+<p>Microsoft va publicar l'article <a href="https://support.microsoft.com/en-us/kb/5073381" target="_blank" rel="noopener">KB5073381</a>, lligat a la CVE-2026-20833, amb un calendari per fases:</p>
+<ul>
+<li><strong>13 de gener de 2026:</strong> arriben els esdeveniments d'auditoria KDCSVC (ID del 201 al 209, al registre System dels controladors) per avisar de què es trencaria.</li>
+<li><strong>14 d'abril de 2026:</strong> el valor per defecte de <code>DefaultDomainSupportedEncTypes</code> passa a <code>0x18</code>, només AES-SHA1, per als comptes que no tenen definit <code>msDS-SupportedEncryptionTypes</code>. Encara es podia tornar enrere amb la clau de registre <code>RC4DefaultDisablementPhase</code>.</li>
+<li><strong>Juliol de 2026:</strong> les actualitzacions deixen d'admetre aquesta clau i el mode d'auditoria desapareix.</li>
+</ul>
+<p>Convé llegir el KB fins al final. Segons el mateix article, si un servei necessita RC4 després d'abril, s'ha d'habilitar de manera explícita a l'atribut <code>msDS-SupportedEncryptionTypes</code> d'aquell compte. Cada excepció així deixa un compte que continua rebent tiquets RC4 i que es trenca igual que el 2015. Dades del KB comprovades el 28 de desembre de 2026 (última revisió de l'article: 14 d'abril de 2026).</p>
+
+<h2>Per què AES no ho resol del tot</h2>
+<p>Amb RC4, la clau del tiquet és directament el hash NT de la contrasenya, i provar candidates surt molt barat. Amb AES, la clau es deriva amb PBKDF2 i la sal del compte, amb 4096 iteracions per defecte segons la RFC 3962. Cada intent costa milers de vegades més.</p>
+<p>Això frena l'atac, però una contrasenya feble continua sent feble. Si el compte de servei fa servir «Verano2019!», l'atacant demana un tiquet AES i la treu igualment, només que hi triga més. El canvi de Microsoft dona marge, però el compte el continuen protegint la contrasenya i el tipus de compte.</p>
+<p>Per això MITRE combina tres mitigacions: xifratge AES en lloc de RC4 (M1041), contrasenyes de servei de 25 caràcters o més o comptes gMSA (M1027) i limitar els privilegis dels comptes de servei (M1026). Un compte gMSA té una contrasenya aleatòria de 240 bytes que Windows canvia cada 30 dies per defecte. A la pràctica, trencar-la fora de línia no és viable.</p>
+
+<h2>Detecció: què cal mirar al 4769</h2>
+<p>L'esdeveniment 4769 («A Kerberos service ticket was requested») el registren els controladors de domini si està activada la subcategoria d'auditoria d'operacions de tiquets de servei Kerberos. L'estratègia de detecció de MITRE (DET0157) es basa en tres senyals d'aquest esdeveniment:</p>
+<ul>
+<li>Tiquets amb <code>Ticket Encryption Type</code> igual a <code>0x17</code> (RC4-HMAC). Amb el nou valor per defecte, cadascun hauria de tenir una explicació.</li>
+<li>Un mateix compte que demana molts tiquets de servei diferents en poc temps. Les eines de kerberoasting solen demanar tiquets per a tots els SPN de cop.</li>
+<li>Comptes de servei sol·licitats per usuaris o equips que no els fan servir mai.</li>
+</ul>
+<p>Per començar a Microsoft Sentinel, si els esdeveniments de seguretat dels controladors arriben a la taula <code>SecurityEvent</code>:</p>
+<pre><code>SecurityEvent
+| where EventID == 4769
+| where TicketEncryptionType == "0x17"
+| where ServiceName !endswith "$" and ServiceName != "krbtgt"
+| summarize Tickets = count(), Servicios = dcount(ServiceName),
+            Lista = make_set(ServiceName, 20)
+    by TargetUserName, IpAddress, bin(TimeGenerated, 1h)
+| order by Servicios desc</code></pre>
+<p>Treure els comptes que acaben en <code>$</code> deixa fora els d'equip, que aquí no interessen. On més es veu és a la columna <code>Servicios</code>: un usuari normal demana tiquets per a uns quants serveis per hora, i en un rastreig en surten desenes.</p>
+<p>Executa també la mateixa consulta sense el filtre de <code>0x17</code>. Un atacant una mica curós demanarà AES directament per no destacar, i llavors només et queden el volum i el patró de serveis.</p>
+
+<h2>Un compte parany amb SPN</h2>
+<p>Una detecció que no depèn de llindars és crear un compte d'usuari amb un SPN creïble que cap servei no faci servir de debò. Ningú amb un motiu legítim no demanarà un tiquet per a aquest compte, de manera que qualsevol 4769 amb aquest compte a <code>ServiceName</code> mereix una alerta d'alta prioritat, sense ajustar llindars ni mantenir excepcions.</p>
+<p>Jo li posaria un nom que sembli útil (per exemple, <code>svc-sqlbackup</code>), una contrasenya llarga i aleatòria i cap privilegi. Si algú arriba a trencar-la, no aconsegueix res, i l'alerta ja haurà saltat quan va demanar el tiquet.</p>
+
+<h2>Què cal comprovar aquesta setmana</h2>
+<ul>
+<li>Llistar els comptes d'usuari amb SPN i revisar quins tenen RC4 habilitat de manera explícita a <code>msDS-SupportedEncryptionTypes</code>. Cadascun necessita un motiu per escrit i un responsable.</li>
+<li>Buscar esdeveniments 4769 amb <code>0x17</code> dels últims 30 dies. Si n'apareixen, o hi ha una excepció que no coneixies o algú està fent proves.</li>
+<li>Mirar quan es va canviar per última vegada la contrasenya de cada compte de servei. Els que fa anys que no canvien i tenen privilegis són els primers que passaria a gMSA.</li>
+<li>Confirmar que els controladors registren el 4769 i que l'esdeveniment arriba al SIEM. Si no hi arriba, cap de les deteccions anteriors no serveix.</li>
+</ul>

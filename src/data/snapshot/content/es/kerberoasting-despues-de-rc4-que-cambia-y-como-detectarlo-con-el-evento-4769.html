@@ -1,0 +1,51 @@
+<p>El kerberoasting sigue funcionando en 2026, aunque Microsoft ya ha retirado RC4 como cifrado por defecto en Kerberos. Lo que ha cambiado es el coste. Las cuentas de servicio sin configuración explícita reciben tickets AES, que cuestan mucho más de romper. Las que conservan RC4 por compatibilidad están tan expuestas como antes. Para detectarlo, el evento 4769 con cifrado 0x17 da ahora más señal que antes, porque en un dominio sano ese valor debería ser casi inexistente.</p>
+
+<h2>Cómo funciona el ataque</h2>
+<p>Cualquier usuario autenticado del dominio puede pedir al controlador un ticket de servicio (TGS) para cualquier cuenta que tenga un SPN registrado. MITRE lo recoge como <a href="https://attack.mitre.org/techniques/T1558/003/" target="_blank" rel="noopener">T1558.003, Kerberoasting</a>, dentro de la táctica de acceso a credenciales.</p>
+<p>Parte de ese ticket va cifrada con una clave derivada de la contraseña de la cuenta de servicio. El atacante no necesita privilegios ni tocar el servidor de destino. Se lleva el ticket y prueba contraseñas offline, sin hacer más ruido en el dominio.</p>
+<p>El objetivo habitual son cuentas de usuario con SPN: la del SQL, la del backup o la de una aplicación antigua. Las cuentas de equipo tienen contraseñas largas y aleatorias que rotan solas, así que no compensa ir a por ellas. Lo que se busca es una cuenta de servicio con permisos de administrador y una contraseña que alguien puso a mano hace años.</p>
+
+<h2>Qué cambió con RC4 en 2026</h2>
+<p>Microsoft publicó el artículo <a href="https://support.microsoft.com/en-us/kb/5073381" target="_blank" rel="noopener">KB5073381</a>, ligado a la CVE-2026-20833, con un calendario por fases:</p>
+<ul>
+<li><strong>13 de enero de 2026:</strong> llegan eventos de auditoría KDCSVC (ID 201 a 209, en el registro System de los controladores) para avisar de qué se rompería.</li>
+<li><strong>14 de abril de 2026:</strong> el valor por defecto de <code>DefaultDomainSupportedEncTypes</code> pasa a <code>0x18</code>, solo AES-SHA1, para las cuentas que no tienen definido <code>msDS-SupportedEncryptionTypes</code>. Todavía se podía volver atrás con la clave de registro <code>RC4DefaultDisablementPhase</code>.</li>
+<li><strong>Julio de 2026:</strong> las actualizaciones dejan de admitir esa clave y el modo de auditoría desaparece.</li>
+</ul>
+<p>Hay que leer el KB entero. Según el propio artículo, si un servicio necesita RC4 después de abril, la recomendación es habilitarlo de forma explícita en el atributo <code>msDS-SupportedEncryptionTypes</code> de esa cuenta. Cada excepción así deja una cuenta que sigue recibiendo tickets RC4 y que se rompe igual que en 2015. Datos del KB comprobados el 28 de diciembre de 2026 (última revisión del artículo: 14 de abril de 2026).</p>
+
+<h2>Por qué AES no lo resuelve del todo</h2>
+<p>Con RC4, la clave del ticket es directamente el hash NT de la contraseña, así que probar candidatas sale muy barato. Con AES, la clave se deriva con PBKDF2 y la sal de la cuenta, con 4096 iteraciones por defecto según la RFC 3962. Cada intento cuesta miles de veces más.</p>
+<p>Eso frena el ataque, pero una contraseña débil sigue siendo débil. Si la cuenta de servicio usa «Verano2019!», el atacante pide un ticket AES y la saca igual, solo que tarda más. El cambio de Microsoft da margen. Lo que protege la cuenta sigue siendo su contraseña y el tipo de cuenta.</p>
+<p>Por eso MITRE combina tres mitigaciones: cifrado AES en lugar de RC4 (M1041), contraseñas de servicio de 25 caracteres o más o cuentas gMSA (M1027) y limitar los privilegios de las cuentas de servicio (M1026). Una gMSA tiene una contraseña aleatoria de 240 bytes que Windows rota cada 30 días por defecto. Romperla offline no es viable en la práctica.</p>
+
+<h2>Detección: qué mirar en el 4769</h2>
+<p>El evento 4769 («A Kerberos service ticket was requested») lo registran los controladores de dominio si está activa la subcategoría de auditoría de operaciones de tickets de servicio Kerberos. La estrategia de detección de MITRE (DET0157) se apoya en tres señales de ese evento:</p>
+<ul>
+<li>Tickets con <code>Ticket Encryption Type</code> igual a <code>0x17</code> (RC4-HMAC). Con el nuevo valor por defecto, cada uno debería tener una explicación.</li>
+<li>Una misma cuenta pidiendo muchos tickets de servicio distintos en poco tiempo. Las herramientas de kerberoasting suelen pedir tickets para todos los SPN de golpe.</li>
+<li>Cuentas de servicio solicitadas por usuarios o equipos que nunca las usan.</li>
+</ul>
+<p>Para empezar en Microsoft Sentinel, si los eventos de seguridad de los controladores llegan a la tabla <code>SecurityEvent</code>:</p>
+<pre><code>SecurityEvent
+| where EventID == 4769
+| where TicketEncryptionType == "0x17"
+| where ServiceName !endswith "$" and ServiceName != "krbtgt"
+| summarize Tickets = count(), Servicios = dcount(ServiceName),
+            Lista = make_set(ServiceName, 20)
+    by TargetUserName, IpAddress, bin(TimeGenerated, 1h)
+| order by Servicios desc</code></pre>
+<p>Quitar las cuentas que terminan en <code>$</code> deja fuera las de equipo, que aquí no interesan. La columna que más dice es <code>Servicios</code>: un usuario normal pide tickets para unos pocos servicios por hora, y un barrido sale con decenas.</p>
+<p>Lanza también la misma consulta sin el filtro de <code>0x17</code>. Un atacante con algo de cuidado pedirá AES directamente para no destacar, y entonces solo te queda el volumen y el patrón de servicios.</p>
+
+<h2>Una cuenta trampa con SPN</h2>
+<p>Hay una detección que no depende de umbrales: crear una cuenta de usuario con un SPN creíble que ningún servicio use de verdad. Nadie legítimo va a pedir un ticket para ella, así que cualquier 4769 cuyo <code>ServiceName</code> sea esa cuenta merece una alerta de alta prioridad. No hay que ajustar umbrales ni mantener excepciones.</p>
+<p>Yo le pondría un nombre que parezca útil (algo tipo <code>svc-sqlbackup</code>), una contraseña larga y aleatoria y ningún privilegio. Si alguien llega a romperla, no consigue nada, y la alerta habrá saltado en cuanto pidió el ticket.</p>
+
+<h2>Qué comprobar esta semana</h2>
+<ul>
+<li>Listar las cuentas de usuario con SPN y revisar cuáles tienen RC4 habilitado de forma explícita en <code>msDS-SupportedEncryptionTypes</code>. Cada una necesita un motivo escrito y un responsable.</li>
+<li>Buscar eventos 4769 con <code>0x17</code> de los últimos 30 días. Si aparecen, o hay una excepción que no conocías o alguien está probando.</li>
+<li>Mirar cuándo se cambió por última vez la contraseña de cada cuenta de servicio. Las que llevan años igual y tienen privilegios son las primeras que pasaría a gMSA.</li>
+<li>Confirmar que los controladores registran el 4769 y que el evento llega al SIEM. Si no llega, ninguna de las detecciones anteriores sirve.</li>
+</ul>

@@ -1,0 +1,51 @@
+<p>Kerberoasting still works in 2026, even though Microsoft has retired RC4 as the default Kerberos encryption type. The attack just costs more now. Service accounts with no explicit configuration get AES tickets, which are much more expensive to crack. Accounts that keep RC4 for compatibility are as exposed as they always were. For detection, event 4769 with encryption type 0x17 now carries more signal than before, because in a healthy domain that value should barely show up.</p>
+
+<h2>How the attack works</h2>
+<p>Any authenticated domain user can ask the domain controller for a service ticket (TGS) for any account with a registered SPN. MITRE tracks it as <a href="https://attack.mitre.org/techniques/T1558/003/" target="_blank" rel="noopener">T1558.003, Kerberoasting</a>, under the Credential Access tactic.</p>
+<p>Part of that ticket is encrypted with a key derived from the service account's password. The attacker needs no privileges and never touches the target server. They take the ticket and try passwords offline, without making any more noise in the domain.</p>
+<p>The usual targets are user accounts with an SPN: the SQL account, the backup account, the account for some legacy application. Computer accounts have long random passwords that rotate on their own, so they aren't worth the effort. Attackers are after a service account with admin rights and a password someone set by hand years ago.</p>
+
+<h2>What changed with RC4 in 2026</h2>
+<p>Microsoft published <a href="https://support.microsoft.com/en-us/kb/5073381" target="_blank" rel="noopener">KB5073381</a>, tied to CVE-2026-20833, with a phased schedule:</p>
+<ul>
+<li><strong>January 13, 2026:</strong> KDCSVC audit events arrive (IDs 201 to 209, in the System log on domain controllers) to flag what would break.</li>
+<li><strong>April 14, 2026:</strong> the default value of <code>DefaultDomainSupportedEncTypes</code> changes to <code>0x18</code>, AES-SHA1 only, for accounts that don't have <code>msDS-SupportedEncryptionTypes</code> set. You could still roll back with the <code>RC4DefaultDisablementPhase</code> registry key.</li>
+<li><strong>July 2026:</strong> updates stop honoring that key and audit mode goes away.</li>
+</ul>
+<p>Read the whole KB. If a service still needs RC4 after April, the article recommends enabling it explicitly in that account's <code>msDS-SupportedEncryptionTypes</code> attribute. Every exception like that leaves an account that still gets RC4 tickets and cracks just as easily as in 2015. KB details checked on December 28, 2026 (article last revised April 14, 2026).</p>
+
+<h2>Why AES doesn't fully solve it</h2>
+<p>With RC4, the ticket key is the NT hash of the password, so testing candidates is very cheap. With AES, the key is derived with PBKDF2 and the account's salt, using 4096 iterations by default per RFC 3962. Each attempt costs thousands of times more.</p>
+<p>That slows the attack down, but it doesn't fix a weak password. If the service account uses "Summer2019!", the attacker requests an AES ticket and cracks it anyway, only more slowly. Microsoft's change buys you time; the account is still only as safe as its password and the type of account it is.</p>
+<p>That's why MITRE combines three mitigations: AES encryption instead of RC4 (M1041), service account passwords of 25 characters or more or gMSAs (M1027), and limiting service account privileges (M1026). A gMSA has a random 240-byte password that Windows rotates every 30 days by default, so cracking it offline isn't viable in practice.</p>
+
+<h2>Detection: what to look for in 4769</h2>
+<p>Domain controllers log event 4769 ("A Kerberos service ticket was requested") when the Kerberos Service Ticket Operations audit subcategory is enabled. MITRE's detection strategy (DET0157) relies on three signals from that event:</p>
+<ul>
+<li>Tickets with <code>Ticket Encryption Type</code> equal to <code>0x17</code> (RC4-HMAC). With the new default, each one should have an explanation.</li>
+<li>A single account requesting many different service tickets in a short time. Kerberoasting tools usually request tickets for every SPN at once.</li>
+<li>Service accounts requested by users or hosts that never use them.</li>
+</ul>
+<p>To get started in Microsoft Sentinel, if your domain controllers' security events land in the <code>SecurityEvent</code> table:</p>
+<pre><code>SecurityEvent
+| where EventID == 4769
+| where TicketEncryptionType == "0x17"
+| where ServiceName !endswith "$" and ServiceName != "krbtgt"
+| summarize Tickets = count(), Servicios = dcount(ServiceName),
+            Lista = make_set(ServiceName, 20)
+    by TargetUserName, IpAddress, bin(TimeGenerated, 1h)
+| order by Servicios desc</code></pre>
+<p>Dropping accounts that end in <code>$</code> filters out computer accounts, which aren't relevant here. Watch the <code>Servicios</code> column first: a normal user requests tickets for a handful of services per hour, and a sweep shows up with dozens.</p>
+<p>Also run the same query without the <code>0x17</code> filter. A careful attacker will request AES directly to blend in, and then all you have left is the volume and the pattern of services.</p>
+
+<h2>A honeypot account with an SPN</h2>
+<p>One detection works without thresholds: create a user account with a believable SPN that no service actually uses. No legitimate client will ever request a ticket for it, so any 4769 whose <code>ServiceName</code> is that account deserves a high-priority alert, and you have no exceptions to maintain.</p>
+<p>I'd give it a name that looks useful (something like <code>svc-sqlbackup</code>), a long random password and no privileges. If someone does crack it, they get nothing, and the alert will have fired the moment they requested the ticket.</p>
+
+<h2>What to check this week</h2>
+<ul>
+<li>List user accounts with an SPN and check which ones have RC4 explicitly enabled in <code>msDS-SupportedEncryptionTypes</code>. Each one needs a written reason and an owner.</li>
+<li>Search for 4769 events with <code>0x17</code> over the last 30 days. If any show up, either there's an exception you didn't know about or someone is testing.</li>
+<li>Check when each service account's password was last changed. The privileged ones that haven't changed in years are the first I'd move to gMSA.</li>
+<li>Confirm that your domain controllers log 4769 and that the event reaches the SIEM. If it doesn't, none of the detections above will work.</li>
+</ul>

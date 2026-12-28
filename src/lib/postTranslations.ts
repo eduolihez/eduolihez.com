@@ -97,6 +97,7 @@ export const POST_TRANSLATIONS_CA: Readonly<Record<string, string>> = {
   'reglas-asr-de-defender-como-pasar-de-auditoria-a-bloqueo-sin-romper-nada': 'regles-asr-de-defender-com-passar-d-auditoria-a-bloqueig-sense-trencar-res',
   'sigue-windows-10-recibiendo-actualizaciones-de-seguridad-si-hasta-octubre-de-2027': 'segueix-windows-10-rebent-actualitzacions-de-seguretat-si-fins-a-l-octubre-de-2027',
   'colonial-pipeline-como-una-vpn-antigua-sin-mfa-paro-un-oleoducto': 'colonial-pipeline-com-una-vpn-antiga-sense-mfa-va-aturar-un-oleoducte',
+  'kerberoasting-despues-de-rc4-que-cambia-y-como-detectarlo-con-el-evento-4769': 'kerberoasting-despres-de-rc4-que-canvia-i-com-detectar-lo-amb-l-esdeveniment-4769',
 };
 
 /**
@@ -191,6 +192,7 @@ export const POST_TRANSLATIONS_EN: Readonly<Record<string, string>> = {
   'reglas-asr-de-defender-como-pasar-de-auditoria-a-bloqueo-sin-romper-nada': 'defender-asr-rules-how-to-go-from-audit-to-block-without-breaking-anything',
   'sigue-windows-10-recibiendo-actualizaciones-de-seguridad-si-hasta-octubre-de-2027': 'is-windows-10-still-getting-security-updates-yes-until-october-2027',
   'colonial-pipeline-como-una-vpn-antigua-sin-mfa-paro-un-oleoducto': 'colonial-pipeline-how-an-old-vpn-without-mfa-shut-down-a-pipeline',
+  'kerberoasting-despues-de-rc4-que-cambia-y-como-detectarlo-con-el-evento-4769': 'kerberoasting-after-rc4-what-changes-and-how-to-detect-it-with-event-4769',
 };
 
 const ES_BY_CA: Readonly<Record<string, string>> = Object.fromEntries(

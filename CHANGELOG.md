@@ -7,6 +7,11 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ## [Unreleased]
 
+### Added (nombre)
+
+- Al pasar el ratón por el nombre (título, cabecera y pie), la letra que queda debajo se parte en
+  dos. No se activa en pantallas táctiles ni con el movimiento reducido del sistema.
+
 ### Changed (experiencia)
 
 - Los dos puestos de Dagram se muestran en una sola entrada, uno sobre otro, en la portada y en

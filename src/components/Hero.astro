@@ -33,7 +33,7 @@ const job = experiences.find((e) => e.current) ?? experiences[0];
 
 <section id="perfil" class="hero" data-settings={settingsUrl} aria-labelledby="hero-name">
   <div class="hero__text">
-    <h1 id="hero-name" class="hero__name">
+    <h1 id="hero-name" class="hero__name" data-letters>
       <span class="hero__l">{edu && <span class="hero__edu">{edu}</span>}{rest}</span>{' '}
       <span class="hero__l">{last}</span>
     </h1>

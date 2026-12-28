@@ -324,10 +324,10 @@ html.theme-vt::view-transition-new(root) {
   .site-foot__mark.is-visible {
     animation-duration: 1ms; /* solo se mueven las palabras */
   }
-  .site-foot__mark.is-visible span {
+  .site-foot__mark.is-visible > span {
     animation: foot-rise 800ms var(--motion-ease-out) backwards;
   }
-  .site-foot__mark.is-visible span + span {
+  .site-foot__mark.is-visible > span + span {
     animation-delay: 90ms;
   }
   @keyframes foot-rise {
@@ -362,5 +362,74 @@ html.theme-vt::view-transition-new(root) {
   .is-visible {
     opacity: 1 !important;
     animation: none !important;
+  }
+}
+
+/* --- Letras del nombre cortadas bajo el raton (nameLetters.ts) ------------ */
+/* Sin kerning siempre: asi el nombre no se mueve al partirlo en letras. */
+[data-letters] {
+  font-kerning: none;
+  --cut: var(--accent);
+}
+.site-foot__mark[data-letters] {
+  --cut: var(--accent-on-ink);
+}
+/* En «EDU», que ya va en azul, la mitad cortada vuelve al color del texto. */
+.hero__edu[class] .letter {
+  --cut: var(--text);
+}
+.site-foot__mark b .letter {
+  --cut: var(--on-ink);
+}
+/* Que solo responda encima del nombre, no en el hueco de la columna. */
+.hero__name {
+  width: fit-content;
+}
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .letter {
+    display: inline-block;
+    position: relative;
+  }
+  /* Dos copias, mitad de arriba y mitad de abajo, ocultas en reposo. Al salir
+     esperan a volver a su sitio antes de devolver el turno a la letra entera. */
+  .letter::before,
+  .letter::after {
+    content: attr(data-char);
+    content: attr(data-char) / '';
+    position: absolute;
+    inset: 0;
+    -webkit-text-fill-color: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 420ms var(--motion-ease-out),
+      color 420ms var(--motion-ease-out),
+      opacity 0s 420ms;
+  }
+  .letter::before {
+    clip-path: inset(-30% -20% 50% -20%);
+  }
+  .letter::after {
+    clip-path: inset(50% -20% -30% -20%);
+  }
+  .letter {
+    transition: -webkit-text-fill-color 0s 420ms;
+  }
+  .letter:hover {
+    -webkit-text-fill-color: transparent;
+    transition-delay: 0s;
+  }
+  .letter:hover::before,
+  .letter:hover::after {
+    opacity: 1;
+    transition-delay: 0s;
+    transition-duration: 180ms, 180ms, 0s;
+  }
+  .letter:hover::before {
+    transform: translate(0.045em, -0.035em);
+  }
+  .letter:hover::after {
+    color: var(--cut);
+    transform: translate(-0.045em, 0.035em);
   }
 }

@@ -76,7 +76,7 @@ ${webSection(web, contact, stored)}`,
   );
 }
 
-const NEW_FORM = `<form method="post" action="/admin/apps" class="panel"><div class="fields">
+export const NEW_FORM = `<form method="post" action="/admin/apps" class="panel"><div class="fields">
 <label><span>Slug</span><input name="slug" required placeholder="mi-proyecto" autocomplete="off"></label>
 <label><span>Nombre</span><input name="display_name" required maxlength="100" placeholder="Mi proyecto"></label>
 <label><span>Orígenes permitidos <span class="hint">(opcional)</span></span><input name="origins" placeholder="https://miproyecto.com"></label>

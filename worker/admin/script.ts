@@ -6,7 +6,7 @@
  *   Ctrl/Cmd+K  abre o cierra la paleta de comandos (siempre activo)
  *   ?           lista de atajos (con el ajuste «Atajos activados»)
  *   g r|p|m|c|a Resumen, Proyectos, Mensajes, Certificaciones, Auditoria (segunda tecla en 1 s)
- *   Esc         cierra la paleta, la ayuda o el menu movil y devuelve el foco
+ *   Esc         cierra la paleta o la ayuda y devuelve el foco
  * Los atajos de una tecla se ignoran mientras se escribe y se pueden apagar
  * (WCAG 2.1.4); el ajuste vive en localStorage («admin-atajos»). La clave
  * «admin-ventanas:*» de la version con escritorio se borra una vez.
@@ -26,7 +26,6 @@ var q = d.getElementById('cmd-q');
 var empty = d.getElementById('cmd-empty');
 var toggle = d.getElementById('keys-on');
 var items = Array.prototype.slice.call(d.querySelectorAll('#cmd-list li'));
-var mtop = d.querySelector('details.mtop');
 
 function each(sel, fn) { Array.prototype.forEach.call(d.querySelectorAll(sel), fn); }
 function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -52,7 +51,6 @@ function show(id) {
   if (!o) return;
   var from = d.activeElement;
   if (open) hide(false);
-  closeMenu(false);
   opener = from;
   o.hidden = false;
   open = o;
@@ -67,23 +65,13 @@ function hide(restore) {
   open = null;
   body.classList.remove('modal-open');
   // Si el opener no admite foco (body), el foco no se queda en un control oculto.
-  // Si el dialogo se abrio desde el menu movil (ya cerrado), el foco vuelve al boton del menu.
-  var back = opener && mtop && mtop.contains(opener) && !mtop.open ? mtop.querySelector('summary') : opener;
-  if (restore !== false && back && back.focus) back.focus();
+  if (restore !== false && opener && opener.focus) opener.focus();
   if (inside && d.activeElement === inside && inside.blur) inside.blur();
   opener = null;
 }
 function go(path) {
-  var a = d.querySelector('.side nav a[href="' + path + '"]');
+  var a = d.querySelector('#cmd-list a[href="' + path + '"]');
   if (a) a.click();
-}
-
-/* ---------- Menu movil (<details>: sin JS tambien se abre) ---------- */
-function closeMenu(focusBack) {
-  if (!mtop || !mtop.open) return;
-  mtop.open = false;
-  var s = mtop.querySelector('summary');
-  if (focusBack && s) s.focus();
 }
 
 /* ---------- Teclado ---------- */
@@ -119,7 +107,6 @@ d.addEventListener('keydown', function (e) {
     }
     return;
   }
-  if (mtop && mtop.open && k === 'Escape') { e.preventDefault(); closeMenu(true); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || typing(t) || !enabled()) { gAt = 0; return; }
   if (k === '?') { e.preventDefault(); gAt = 0; show('keys'); return; }
   if (gAt && Date.now() - gAt < SEQ_MS && Object.prototype.hasOwnProperty.call(GO, k)) { e.preventDefault(); gAt = 0; go(GO[k]); return; }

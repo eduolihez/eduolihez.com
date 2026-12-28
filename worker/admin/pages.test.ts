@@ -5,6 +5,7 @@ import { auditPage } from './audit-page';
 import { detail } from './detail';
 import { messageDetail, messagesPage } from './inbox-page';
 import { appsList, errorPage, overview } from './pages';
+import { settings } from './settings-page';
 
 // Criterios del marco «Informe» en TODAS las pantallas del panel:
 // sin estilos/manejadores/scripts en linea (CSP), una sola h1, tablas con caption
@@ -73,6 +74,7 @@ export async function renderAll(): Promise<[string, Response][]> {
     ['mensajes', await messagesPage(db, U('/admin/mensajes'), E, null, 2)],
     ['mensaje', await messageDetail(db, 1, E, null, 2)],
     ['auditoria', await auditPage(db, U('/admin/auditoria'), E, null, 2)],
+    ['ajustes', await settings(db, deps as never, E, null, 2)],
     ['error404', errorPage(404, 'No encontrado', 'Proyecto no encontrado. <a href="/admin/apps">Volver a proyectos</a>')],
     ['error403', errorPage(403, 'Prohibido', 'Origen no válido.')],
     ['error403-access', errorPage(403, 'Acceso denegado', 'Falta la sesión de Cloudflare Access o no es válida.', true)],
@@ -95,10 +97,13 @@ describe('todas las pantallas del panel', async () => {
   it.each(pages)('%s: ninguna pieza del escritorio antiguo (ventanas, barra de tareas, iconos, bandeja)', (_n, _s, html) => {
     expect(html).not.toMatch(/win__|class="win"|taskbar|icons-nav|tb-tray|tb-tasks|class="start/);
   });
-  it.each(pages.filter(([n]) => n !== 'error403-access'))('%s: barra lateral y menu movil con las 5 secciones', (_n, _s, html) => {
-    expect(html).toContain('<nav class="nav-wrap" aria-label="Panel">');
-    expect(html).toContain('<nav aria-label="Panel (móvil)">');
-    for (const l of ['Resumen', 'Proyectos', 'Mensajes', 'Certificaciones', 'Auditoría']) expect(html).toMatch(new RegExp(`<a href="/admin[^"]*"[^>]*>${l}`));
+  it.each(pages.filter(([n]) => n !== 'error403-access'))('%s: lateral y barra movil con las mismas secciones', (_n, _s, html) => {
+    expect(html.match(/<nav( class="[a-z]+")? aria-label="Principal">/g)).toHaveLength(2);
+    for (const l of ['Resumen', 'Mensajes', 'Certificaciones', 'Apps', 'Ajustes']) expect(html).toContain(`<span>${l}</span>`);
+    for (const nav of ['side', 'bot']) {
+      const menu = html.slice(html.indexOf(`class="${nav}"`)).split('</nav>')[0];
+      for (const p of ['', '/mensajes', '/certificaciones', '/apps', '/ajustes']) expect(menu, nav).toContain(`href="/admin${p}"`);
+    }
     expect(html).toMatch(/<main id="main" class="main">(<header class="pagehead">|<div class="panel"><div class="dlg">)/);
   });
   it('403 de Access: sin barra lateral y sin JS, con el codigo en grande', () => {
@@ -119,7 +124,7 @@ describe('todas las pantallas del panel', async () => {
     expect(html).toContain('<section id="proyectos" aria-labelledby="proyectos-t"><h2 id="proyectos-t">Más activos · 7 días</h2>');
     expect(html).toContain('<section id="acerca" aria-labelledby="acerca-t"><h2 id="acerca-t">Acerca del panel</h2>');
     expect(html).toContain('<span>Generado 2026-12-05 21:50 UTC</span>');
-    expect(html).toContain('<a href="/admin/mensajes">Mensajes <span class="count">2<span class="sr-only"> nuevos</span></span></a>');
+    expect(html).toContain('<span>Mensajes</span> <span class="count">2<span class="sr-only"> nuevos</span></span></a>');
   });
   it('detalle: datos, gestion y zona peligrosa antes; eventos como seccion al final', () => {
     const html = pages.find(([n]) => n === 'proyecto')![2];
@@ -137,6 +142,6 @@ describe('todas las pantallas del panel', async () => {
   it('sin mensajes nuevos la barra no pinta contador', async () => {
     const html = await overview(seed(), ENV, deps as never, 'e', null, 0).then((r) => r.text());
     expect(html).not.toContain('class="count"');
-    expect(html).toContain('<a href="/admin/mensajes">Mensajes</a>');
+    expect(html).toContain('<span>Mensajes</span></a>');
   });
 });

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CSP, header, page } from './layout';
 import { ADMIN_JS, jsHref, jsResponse } from './script';
+import { settings } from './settings-page';
 
 // Ejecuta el script real sobre el HTML real del panel (jsdom). Solo en el test
 // se usa new Function: el panel lo carga con <script src> y CSP script-src 'self'.
@@ -19,7 +20,8 @@ function cleanup() {
 }
 async function mount() {
   cleanup();
-  const html = await page('Resumen', '<h1>Hola</h1><input id="campo">', { active: 'resumen', email: 'e@x.y' }).text();
+  // Ajustes es la pantalla que lleva los botones reales de la paleta y los atajos.
+  const html = (await (await settings(null, {}, 'e@x.y')).text()).replace('<main id="main" class="main">', (m) => `${m}<input id="campo">`);
   document.documentElement.innerHTML = new DOMParser().parseFromString(html, 'text/html').documentElement.innerHTML;
   const orig = document.addEventListener;
   document.addEventListener = function (this: Document, t: string, l: EventListenerOrEventListenerObject, o?: boolean | AddEventListenerOptions) {
@@ -77,8 +79,8 @@ describe('CSP del panel', () => {
 });
 
 describe('paleta y atajos (jsdom)', () => {
-  it('los botones de la barra aparecen solo con JS', () => {
-    expect(document.querySelector<HTMLButtonElement>('[data-open="cmd"]')!.hidden).toBe(false);
+  it('los botones de Ajustes aparecen solo con JS', () => {
+    for (const id of ['cmd', 'keys']) expect(document.querySelector<HTMLButtonElement>(`main [data-open="${id}"]`)!.hidden, id).toBe(false);
   });
   it('Ctrl+K abre la paleta con el foco en la busqueda; Esc cierra y devuelve el foco', () => {
     const brand = document.querySelector<HTMLAnchorElement>('.brand')!;
@@ -170,35 +172,17 @@ describe('paleta y atajos (jsdom)', () => {
     document.querySelector<HTMLButtonElement>('#keys [data-close]')!.click();
     expect($('keys').hidden).toBe(true);
   });
-  it('Esc cierra el menu movil y devuelve el foco al resumen', () => {
-    const menu = document.querySelector<HTMLDetailsElement>('details.mtop')!;
-    menu.open = true;
-    const summary = menu.querySelector('summary')!;
-    key('Escape', {}, summary);
-    expect(menu.open).toBe(false);
-    expect(document.activeElement).toBe(summary);
-    // Con el menu cerrado, Esc no hace nada.
-    key('Escape', {}, summary);
-    expect(menu.open).toBe(false);
-  });
-  it('abrir «Comandos» desde el menu movil: al cerrar el foco vuelve al boton del menu, no al body', () => {
-    const menu = document.querySelector<HTMLDetailsElement>('details.mtop')!;
-    menu.open = true;
-    const btn = menu.querySelector<HTMLButtonElement>('[data-open="cmd"]')!;
-    btn.focus();
-    btn.click();
-    expect(menu.open).toBe(false);
-    expect($('cmd').hidden).toBe(false);
-    key('Escape');
-    expect($('cmd').hidden).toBe(true);
-    expect(document.activeElement).toBe(menu.querySelector('summary'));
-  });
-  it('abrir la paleta cierra el menu movil', () => {
-    const menu = document.querySelector<HTMLDetailsElement>('details.mtop')!;
-    menu.open = true;
-    key('k', { ctrlKey: true });
-    expect(menu.open).toBe(false);
-    expect($('cmd').hidden).toBe(false);
+  it.each([
+    ['r', '/admin'],
+    ['p', '/admin/apps'],
+    ['m', '/admin/mensajes'],
+    ['c', '/admin/certificaciones'],
+    ['a', '/admin/auditoria'],
+  ])('g %s lleva a %s aunque el menu cambie', (letra, destino) => {
+    document.querySelector('.side')!.remove();
+    key('g');
+    key(letra);
+    expect(navigated).toEqual([destino]);
   });
 });
 

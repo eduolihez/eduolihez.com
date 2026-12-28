@@ -165,3 +165,23 @@ export async function insertApp(db: D1Like, slug: string, name: string, hash: st
     .run();
   return res.meta?.changes ?? 0;
 }
+
+export interface NavApp {
+  slug: string;
+  name: string;
+  /** ok: eventos en los ultimos 7 dias; quiet: mas antiguos; new: ninguno. */
+  state: 'ok' | 'quiet' | 'new';
+}
+
+/** Apps del menu (sin la web), por nombre. `t` en segundos. */
+export async function navApps(db: D1Like, t: number): Promise<NavApp[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT a.slug, a.display_name AS name,
+          (SELECT MAX(created_at) FROM app_events e WHERE e.app_id = a.id) AS last_at
+         FROM apps a WHERE a.slug <> ? ORDER BY lower(a.display_name), a.slug`,
+    )
+    .bind(WEB_SLUG)
+    .all<{ slug: string; name: string; last_at: number | null }>();
+  return results.map(({ slug, name, last_at }) => ({ slug, name, state: last_at === null ? 'new' : last_at >= t - 7 * 86400 ? 'ok' : 'quiet' }));
+}

@@ -92,7 +92,8 @@ describe('GET /admin/mensajes', () => {
     addMsg({ status: 'archived', name: 'Carla' });
     const { res, html } = await get('/admin/mensajes');
     expect(res.status).toBe(200);
-    expect(html).toContain('<a href="/admin/mensajes" aria-current="page">Mensajes <span class="count">1<span class="sr-only"> nuevo</span></span></a>');
+    expect(html).toContain('href="/admin/mensajes" aria-current="page"');
+    expect(html).toContain('<span>Mensajes</span> <span class="count">1<span class="sr-only"> nuevo</span></span></a>');
     expect(html).toContain('>Ana</a>');
     expect(html).toContain('>Bea</a>');
     expect(html).not.toContain('Carla');

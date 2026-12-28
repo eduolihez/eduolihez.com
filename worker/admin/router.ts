@@ -4,6 +4,7 @@
  *   GET  /admin                      resumen: trafico de la web + proyectos
  *   GET  /admin/apps                 lista de proyectos (?q=, ?clave=activa|sin)
  *   GET  /admin/app/:slug            detalle de un proyecto
+ *   GET  /admin/ajustes              tema, alta de apps, atajos, auditoria y sesion
  *   GET  /admin/auditoria            registro de acciones (?accion=, ?proyecto=, ?pagina=)
  *   GET  /admin/mensajes             buzon del formulario (?estado=, ?destacados=1, ?pagina=)
  *   GET  /admin/certificaciones      certificaciones fijadas en la web (ver cert-pins-page.ts)
@@ -42,6 +43,10 @@ import { JS_PATH, jsResponse } from './script';
 import { CSV_PATH, messagesCsv } from './csv';
 import { applyTheme, readTheme, themeAction } from './theme';
 import { appsList, errorPage, overview } from './pages';
+import { settings } from './settings-page';
+import { withApps } from './layout';
+import { navApps } from './queries';
+import { nowSec } from '../db';
 
 export interface AdminEnv extends AccessEnv, WebStatsEnv {
   DB?: D1Like;
@@ -54,7 +59,10 @@ export interface AdminDeps {
 }
 
 export async function handleAdmin(request: Request, env: AdminEnv, deps: AdminDeps = {}): Promise<Response> {
-  const res = await applyTheme(await route(request, env, deps), readTheme(request, new URL(request.url)));
+  const url = new URL(request.url);
+  // Las apps del menu solo se consultan si la pagina lleva menu (nunca antes de Access).
+  const withMenu = await withApps(await route(request, env, deps), () => (env.DB ? navApps(env.DB, nowSec(deps.now)) : Promise.resolve([])), url.pathname.replace(/\/+$/, ''));
+  const res = await applyTheme(withMenu, readTheme(request, url));
   if (request.method !== 'HEAD') return res;
   return new Response(null, { status: res.status, statusText: res.statusText, headers: res.headers });
 }
@@ -82,7 +90,11 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
   const db = env.DB;
   if (!db) {
     // El resumen sale igual (trafico de Cloudflare + aviso) con estado 503; el resto, pagina de error.
-    const res = path === '/admin' && (method === 'GET' || method === 'HEAD') ? await overview(null, env, deps, auth.email) : errorPage(503, 'Sin base de datos', 'Falta el binding D1 (DB).');
+    const get = method === 'GET' || method === 'HEAD';
+    const res =
+      path === '/admin' && get ? await overview(null, env, deps, auth.email)
+      : path === '/admin/ajustes' && get ? await settings(null, deps, auth.email)
+      : errorPage(503, 'Sin base de datos', 'Falta el binding D1 (DB).');
     // Un flash pendiente no se va a mostrar: el GET lo borra igual (HEAD no lo consume).
     if (method === 'GET' && readFlash(request, url).present) res.headers.append('Set-Cookie', clearFlashCookie(url));
     return res;
@@ -119,6 +131,7 @@ function sameOrigin(request: Request, url: URL): boolean {
 
 function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, url: URL, path: string, email: string, flash: Flash | null, inbox: number | null): Promise<Response> | Response {
   if (path === '/admin') return overview(db, env, deps, email, flash, inbox);
+  if (path === '/admin/ajustes') return settings(db, deps, email, flash, inbox);
   if (path === '/admin/apps') return appsList(db, deps, url.searchParams, email, flash, inbox);
   if (path === '/admin/auditoria') return auditPage(db, url, email, flash, inbox);
   if (path === '/admin/mensajes') return messagesPage(db, url, email, flash, inbox);

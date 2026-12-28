@@ -24,17 +24,12 @@ const TEXT: [string, string[]][] = [
   ['--ok', ['--bg', '--soft']],
   ['--warn', ['--bg', '--soft']],
   ['--danger', ['--bg', '--soft']],
-  ['--on-ink', ['--ink', '--ink-active']],
-  ['--on-ink-muted', ['--ink', '--ink-active']],
-  ['--ink-accent', ['--ink', '--ink-active']],
-  ['--ink', ['--ink-accent']], // contador de nuevos y boton de tema activo
+  ['--on-ink', ['--ink']],
 ];
 /** Componentes no textuales (>=3:1): bordes de control y foco sobre sus fondos. */
 const UI: [string, string[]][] = [
   ['--ctl', ['--bg', '--soft']],
   ['--accent', ['--bg', '--soft', '--accent-soft']],
-  ['--ink-ctl', ['--ink', '--ink-active']],
-  ['--ink-accent', ['--ink', '--ink-active']],
 ];
 
 describe.each([
@@ -108,18 +103,24 @@ describe('CSS del panel', () => {
   it('la hoja completa no arrastra nada del escritorio antiguo', () => {
     expect(ADMIN_CSS).not.toMatch(/\.win\b|\.win__|\.taskbar|\.tb-|\.desk|\.icons|html\.wm|\.start__menu|\.wbtn/);
   });
-  it('menu movil abierto con scroll propio y anclas que no quedan bajo la barra', () => {
-    expect(ADMIN_CSS).toContain('.mtop[open]{max-height:100vh;max-height:100dvh;overflow:auto}');
-    expect(ADMIN_CSS).toContain('html{scroll-padding-top:64px}');
+  it('los botones del tema conservan el color del texto al pasar el raton', () => {
+    expect(ADMIN_CSS).toContain('.theme button:hover{background:var(--soft);color:var(--text)}');
+  });
+  it('los atajos se ven tambien en movil y la barra fija no tapa el foco', () => {
+    expect(ADMIN_CSS).not.toMatch(/\.keys[^{}]*\{[^}]*display:none/);
+    expect(ADMIN_CSS).toContain('html{scroll-padding-bottom:72px}');
+  });
+  it('barra movil fija solo en estrecho; la tabla apilada no desborda', () => {
+    expect(ADMIN_CSS).toContain('.bot{display:none}');
+    expect(ADMIN_CSS).toContain('.side{display:none}');
     expect(ADMIN_CSS).toContain('.stack td{flex-wrap:wrap}');
   });
   it('foco visible, movimiento reducido y tabla apilada en movil', () => {
     expect(ADMIN_CSS).toContain(':focus-visible{outline:2px solid var(--accent)');
     expect(ADMIN_CSS).toContain('@media (prefers-reduced-motion:reduce)');
     expect(ADMIN_CSS).toContain('.stack td::before{content:attr(data-l)');
-    // El unico outline anulado es el del enlace de la barra lateral, que pasa el foco a su ::after estirado.
+    // Ningun enlace ni control anula el foco.
     const killed = [...ADMIN_CSS.matchAll(/([^}]*)\{[^}]*outline:\s*(?:none|0)[;}]/g)].map((m) => m[1].trim());
-    expect(killed).toEqual(['.nav a:focus-visible']);
-    expect(ADMIN_CSS).toContain('.nav a:focus-visible::after{outline:2px solid var(--ink-accent)');
+    expect(killed).toEqual([]);
   });
 });

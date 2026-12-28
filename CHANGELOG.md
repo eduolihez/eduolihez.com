@@ -7,6 +7,15 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ## [Unreleased]
 
+### Changed (panel)
+
+- La portada de `/admin` pasa a ser Hoy: mensajes sin leer, apps que llevan más de 7 días sin enviar
+  nada y estado del formulario y de cada app. Ya no espera a Cloudflare.
+- El tráfico se ve en `/admin/web`, con Certificaciones como pestaña. Si Cloudflare falla o tarda más
+  de 4 segundos, sale un aviso y el resto de la página funciona.
+- Las horas del panel, los filtros por fecha y los gráficos de cada app van en hora de Madrid. Los
+  días de Cloudflare y los CSV siguen en UTC.
+
 ### Added (nombre)
 
 - Al pasar el ratón por el nombre (título, cabecera y pie), la letra que queda debajo se parte en

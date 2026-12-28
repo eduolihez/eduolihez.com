@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CSP, header, page } from './layout';
+import { CSP, page } from './layout';
 import { ADMIN_JS, jsHref, jsResponse } from './script';
 import { settings } from './settings-page';
 
@@ -173,7 +173,8 @@ describe('paleta y atajos (jsdom)', () => {
     expect($('keys').hidden).toBe(true);
   });
   it.each([
-    ['r', '/admin'],
+    ['h', '/admin'],
+    ['w', '/admin/web'],
     ['p', '/admin/apps'],
     ['m', '/admin/mensajes'],
     ['c', '/admin/certificaciones'],

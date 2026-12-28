@@ -1,7 +1,7 @@
 /**
  * layout.ts - Pagina comun del panel: cabeceras de seguridad, CSP, barra lateral
  * (secciones, una entrada por app y Ajustes), barra inferior en movil (sin JS),
- * cabecera de pagina y pie. El CSS va en /admin/_/admin.css (ver styles.ts).
+ * cabecera de pagina. El CSS va en /admin/_/admin.css (ver styles.ts).
  */
 import { esc } from './components';
 import { cssHref, minCssHref } from './styles';
@@ -18,7 +18,7 @@ export const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 export const CSP =
   "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
-export type Section = 'resumen' | 'proyectos' | 'mensajes' | 'certificaciones' | 'auditoria' | 'ajustes';
+export type Section = 'hoy' | 'web' | 'proyectos' | 'mensajes' | 'certificaciones' | 'auditoria' | 'ajustes';
 export interface PageOpts {
   status?: number;
   /** Seccion activa de la barra lateral. */
@@ -29,8 +29,6 @@ export interface PageOpts {
   bare?: boolean;
   /** Mensajes nuevos del buzon (null o ausente: tabla sin crear o sin dato; no se pinta). */
   inbox?: number | null;
-  /** Pie de pagina: trozos de HTML ya escapado. */
-  statusBar?: string[];
   /** Secciones extra al final de la pagina, con titulo h2 y ancla `id`. */
   windows?: SubWin[];
 }
@@ -47,12 +45,12 @@ export interface SubWin {
 function svg(body: string, size = 18): string {
   return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true" focusable="false">${body}</svg>`;
 }
-export type IconName = Section | 'error' | 'salir';
+export type IconName = Exclude<Section, 'certificaciones'> | 'error' | 'salir';
 const ICON_PATHS: Record<IconName, string> = {
-  resumen: '<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/>',
+  hoy: '<path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4"/>',
+  web: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
   proyectos: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
   mensajes: '<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>',
-  certificaciones: '<path d="M12 3l2.4 5 5.6.7-4.1 3.8 1.1 5.5L12 15.3 7 18l1.1-5.5L4 8.7 9.6 8z"/>',
   auditoria: '<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/>',
   ajustes: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/>',
   error: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.01"/>',
@@ -71,17 +69,17 @@ function badge(n: number | null | undefined): string {
 const APPS_SLOT = '<!--apps-->';
 
 /**
- * Barra lateral (escritorio) e inferior (movil). La auditoria cuelga de Ajustes:
- * alli se marca como seccion padre.
+ * Barra lateral (escritorio) e inferior (movil). La auditoria cuelga de
+ * Ajustes y las certificaciones de Web: alli se marca la seccion padre.
  */
 function sidebar(active?: Section, inbox?: number | null): string {
-  const cur = (id: Section) => (active === id ? ' aria-current="page"' : id === 'ajustes' && active === 'auditoria' ? ' aria-current="true"' : '');
+  const cur = (id: Section) => (active === id ? ' aria-current="page"' : (id === 'ajustes' && active === 'auditoria') || (id === 'web' && active === 'certificaciones') ? ' aria-current="true"' : '');
   const link = (id: Section, href: string, label: string, extra = '', attrs = '') =>
     `<a href="${href}"${cur(id)}${attrs}>${icon(id as IconName)}<span>${label}</span>${extra}</a>`;
-  const main = [link('resumen', '/admin', 'Resumen'), link('mensajes', '/admin/mensajes', 'Mensajes', badge(inbox))];
+  const main = [link('hoy', '/admin', 'Hoy'), link('mensajes', '/admin/mensajes', 'Mensajes', badge(inbox))];
   const settings = link('ajustes', '/admin/ajustes', 'Ajustes');
-  const side = `<aside class="side"><a class="brand" href="/admin">eduolihez.com</a><nav class="menu" aria-label="Principal">${main.join('')}${link('certificaciones', '/admin/certificaciones', 'Certificaciones')}<a class="g" href="/admin/apps"${cur('proyectos')}><span>Apps</span></a>${APPS_SLOT}<div class="end">${settings}</div></nav></aside>`;
-  const bottom = `<nav class="bot" aria-label="Principal">${main.join('')}${link('certificaciones', '/admin/certificaciones', 'Certif.', '', ' aria-label="Certificaciones"')}${link('proyectos', '/admin/apps', 'Apps')}${settings}</nav>`;
+  const side = `<aside class="side"><a class="brand" href="/admin">eduolihez.com</a><nav class="menu" aria-label="Principal">${main.join('')}${link('web', '/admin/web', 'Web')}<a class="g" href="/admin/apps"${cur('proyectos')}><span>Apps</span></a>${APPS_SLOT}<div class="end">${settings}</div></nav></aside>`;
+  const bottom = `<nav class="bot" aria-label="Principal">${main.join('')}${link('web', '/admin/web', 'Web')}${link('proyectos', '/admin/apps', 'Apps')}${settings}</nav>`;
   return side + bottom;
 }
 
@@ -126,12 +124,12 @@ export async function withApps(res: Response, load: () => Promise<NavApp[]>, pat
 const DIALOGS = `<div class="overlay" id="cmd" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="cmd-t">
 <p class="dlg-title" id="cmd-t">Ir a</p>
 <label class="sr-only" for="cmd-q">Buscar destino</label><input id="cmd-q" type="search" autocomplete="off" placeholder="Buscar destino" aria-controls="cmd-list">
-<ul class="cmd-list" id="cmd-list"><li><a href="/admin">Resumen <kbd>g r</kbd></a></li><li><a href="/admin/apps">Proyectos <kbd>g p</kbd></a></li><li><a href="/admin/mensajes">Mensajes <kbd>g m</kbd></a></li><li><a href="/admin/certificaciones">Certificaciones <kbd>g c</kbd></a></li><li><a href="/admin/auditoria">Auditoría <kbd>g a</kbd></a></li><li><a href="/admin/ajustes">Ajustes</a></li><li><a href="/admin/mensajes.csv" download>Exportar buzón (CSV)</a></li></ul>
+<ul class="cmd-list" id="cmd-list"><li><a href="/admin">Hoy <kbd>g h</kbd></a></li><li><a href="/admin/web">Web <kbd>g w</kbd></a></li><li><a href="/admin/apps">Proyectos <kbd>g p</kbd></a></li><li><a href="/admin/mensajes">Mensajes <kbd>g m</kbd></a></li><li><a href="/admin/certificaciones">Certificaciones <kbd>g c</kbd></a></li><li><a href="/admin/auditoria">Auditoría <kbd>g a</kbd></a></li><li><a href="/admin/ajustes">Ajustes</a></li><li><a href="/admin/mensajes.csv" download>Exportar buzón (CSV)</a></li></ul>
 <p class="muted" id="cmd-empty" role="status"></p>
 <button type="button" class="button-ghost" data-close>Cerrar</button></div></div>
 <div class="overlay" id="keys" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="keys-t">
 <p class="dlg-title" id="keys-t">Atajos de teclado</p>
-<dl class="meta-list"><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Paleta de comandos (en Mac, <kbd>Cmd</kbd> <kbd>K</kbd>)</dd><dt><kbd>?</kbd></dt><dd>Esta lista</dd><dt><kbd>g</kbd> <kbd>r</kbd></dt><dd>Resumen</dd><dt><kbd>g</kbd> <kbd>p</kbd></dt><dd>Proyectos</dd><dt><kbd>g</kbd> <kbd>m</kbd></dt><dd>Mensajes</dd><dt><kbd>g</kbd> <kbd>c</kbd></dt><dd>Certificaciones</dd><dt><kbd>g</kbd> <kbd>a</kbd></dt><dd>Auditoría</dd><dt><kbd>Esc</kbd></dt><dd>Cerrar el diálogo</dd></dl>
+<dl class="meta-list"><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Paleta de comandos (en Mac, <kbd>Cmd</kbd> <kbd>K</kbd>)</dd><dt><kbd>?</kbd></dt><dd>Esta lista</dd><dt><kbd>g</kbd> <kbd>h</kbd></dt><dd>Hoy</dd><dt><kbd>g</kbd> <kbd>w</kbd></dt><dd>Web</dd><dt><kbd>g</kbd> <kbd>p</kbd></dt><dd>Proyectos</dd><dt><kbd>g</kbd> <kbd>m</kbd></dt><dd>Mensajes</dd><dt><kbd>g</kbd> <kbd>c</kbd></dt><dd>Certificaciones</dd><dt><kbd>g</kbd> <kbd>a</kbd></dt><dd>Auditoría</dd><dt><kbd>Esc</kbd></dt><dd>Cerrar el diálogo</dd></dl>
 <label class="check"><input type="checkbox" id="keys-on" checked><span>Atajos activados</span></label>
 <p class="muted">Apagados, <kbd>Ctrl</kbd> <kbd>K</kbd> sigue funcionando.</p>
 <button type="button" class="button-ghost" data-close>Cerrar</button></div></div>`;
@@ -152,15 +150,13 @@ function extra(w: SubWin): string {
   return `<section id="${esc(w.id)}" aria-labelledby="${esc(t)}"><h2 id="${esc(t)}">${esc(w.title)}</h2>${w.body}</section>`;
 }
 
-/** Pie: trozos informativos (HTML ya escapado); sin trozos, nada. */
-const foot = (parts?: string[]) => (parts?.length ? `<p class="foot">${parts.map((p) => `<span>${p}</span>`).join('')}</p>` : '');
 
 export function page(title: string, body: string, opts: PageOpts = {}): Response {
   // bare: pagina de Access denegado, sin barra lateral ni JS y con la hoja minima publica.
   const css = opts.bare ? minCssHref() : cssHref();
   const inner = opts.bare
     ? `<main id="main" class="bare-main"><div class="bare-box"><div class="bare-top">eduolihez.com · admin</div>${body}</div></main>`
-    : `${sidebar(opts.active, opts.inbox)}<main id="main" class="main">${body}${(opts.windows ?? []).map(extra).join('')}${foot(opts.statusBar)}</main>${DIALOGS}`;
+    : `${sidebar(opts.active, opts.inbox)}<main id="main" class="main">${body}${(opts.windows ?? []).map(extra).join('')}</main>${DIALOGS}`;
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} · admin</title><link rel="icon" type="image/svg+xml" href="${FAVICON}"><link rel="stylesheet" href="${css}">${opts.bare ? '' : `<script src="${jsHref()}" defer></script>`}</head><body><a class="skip" href="#main">Saltar al contenido</a>${inner}</body></html>`;
   return new Response(html, {
     status: opts.status ?? 200,

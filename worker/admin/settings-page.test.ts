@@ -66,7 +66,7 @@ describe('ajustes', () => {
   });
   it('lista cada atajo con su pantalla, tambien sin JS', async () => {
     const text = (await render()).querySelector('main .keys dl')!.textContent!;
-    for (const t of ['gr', 'gp', 'gm', 'gc', 'ga']) expect(text.replace(/\s/g, '')).toContain(t);
+    for (const t of ['gh', 'gw', 'gp', 'gm', 'gc', 'ga']) expect(text.replace(/\s/g, '')).toContain(t);
   });
   it('una accion sin detalle no deja un guion colgando', async () => {
     db.raw.prepare("INSERT INTO admin_audit (at, actor, action) VALUES (?, 'e@x.y', 'app.create')").run(NOW);

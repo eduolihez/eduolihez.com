@@ -4,8 +4,11 @@ import { makeTestDb } from '../test-db';
 import { auditPage } from './audit-page';
 import { detail } from './detail';
 import { messageDetail, messagesPage } from './inbox-page';
-import { appsList, errorPage, overview } from './pages';
+import { certsPage } from './cert-pins-page';
+import { appsList, errorPage } from './pages';
 import { settings } from './settings-page';
+import { today } from './today-page';
+import { web } from './web-page';
 
 // Criterios del marco «Informe» en TODAS las pantallas del panel:
 // sin estilos/manejadores/scripts en linea (CSP), una sola h1, tablas con caption
@@ -54,7 +57,7 @@ export function seed() {
 const days = Array.from({ length: 30 }, (_, i) => new Date((T - (29 - i) * DAY) * 1000).toISOString().slice(0, 10));
 const GROUPS = days.map((date, i) => ({
   dimensions: { date },
-  sum: { requests: 1800 + ((i * 37) % 400), pageViews: 150 + ((i * 53) % 100), bytes: 5e7, countryMap: [{ clientCountryName: 'ES', requests: 1000 }, { clientCountryName: 'US', requests: 300 }], responseStatusMap: [{ edgeResponseStatus: 200, requests: 1600 }, { edgeResponseStatus: 404, requests: 50 }] },
+  sum: { requests: 1800 + ((i * 37) % 400), pageViews: 150 + ((i * 53) % 100), countryMap: [{ clientCountryName: 'ES', requests: 1000 }, { clientCountryName: 'US', requests: 300 }], responseStatusMap: [{ edgeResponseStatus: 200, requests: 1600 }, { edgeResponseStatus: 404, requests: 50 }] },
   uniq: { uniques: 60 + (i % 9) },
 }));
 const fetchFn = (async () => new Response(JSON.stringify({ data: { viewer: { zones: [{ httpRequests1dGroups: GROUPS }] } } }))) as unknown as typeof fetch;
@@ -67,8 +70,11 @@ export async function renderAll(): Promise<[string, Response][]> {
   const db = seed();
   const E = 'admin@example.com';
   return [
-    ['resumen', await overview(db, ENV, deps as never, E, null, 2)],
-    ['resumen-sin-d1', await overview(null, ENV, deps as never, E)],
+    ['hoy', await today(db, deps, E, null, 2)],
+    ['hoy-sin-d1', await today(null, deps, E)],
+    ['web', await web(ENV, deps, E, null, 2)],
+    ['web-sin-datos', await web({}, deps, E, null, 2)],
+    ['certificaciones', await certsPage(db, ENV, U('/admin/certificaciones'), E, null, 2)],
     ['proyectos', await appsList(db, deps as never, new URLSearchParams(), E, null, 2)],
     ['proyecto', await detail(db, 'app-ejemplo', deps as never, U('/admin/app/app-ejemplo'), null, E, 2)],
     ['mensajes', await messagesPage(db, U('/admin/mensajes'), E, null, 2)],
@@ -99,10 +105,10 @@ describe('todas las pantallas del panel', async () => {
   });
   it.each(pages.filter(([n]) => n !== 'error403-access'))('%s: lateral y barra movil con las mismas secciones', (_n, _s, html) => {
     expect(html.match(/<nav( class="[a-z]+")? aria-label="Principal">/g)).toHaveLength(2);
-    for (const l of ['Resumen', 'Mensajes', 'Certificaciones', 'Apps', 'Ajustes']) expect(html).toContain(`<span>${l}</span>`);
+    for (const l of ['Hoy', 'Mensajes', 'Web', 'Apps', 'Ajustes']) expect(html).toContain(`<span>${l}</span>`);
     for (const nav of ['side', 'bot']) {
       const menu = html.slice(html.indexOf(`class="${nav}"`)).split('</nav>')[0];
-      for (const p of ['', '/mensajes', '/certificaciones', '/apps', '/ajustes']) expect(menu, nav).toContain(`href="/admin${p}"`);
+      for (const p of ['', '/mensajes', '/web', '/apps', '/ajustes']) expect(menu, nav).toContain(`href="/admin${p}"`);
     }
     expect(html).toMatch(/<main id="main" class="main">(<header class="pagehead">|<div class="panel"><div class="dlg">)/);
   });
@@ -119,12 +125,21 @@ describe('todas las pantallas del panel', async () => {
     expect(html).toContain('<div class="panel"><div class="dlg">');
     expect(html).not.toContain('Volver a entrar');
   });
-  it('resumen: secciones extra con h2 y ancla; contador de nuevos en la barra', () => {
-    const html = pages.find(([n]) => n === 'resumen')![2];
-    expect(html).toContain('<section id="proyectos" aria-labelledby="proyectos-t"><h2 id="proyectos-t">Más activos · 7 días</h2>');
-    expect(html).toContain('<section id="acerca" aria-labelledby="acerca-t"><h2 id="acerca-t">Acerca del panel</h2>');
-    expect(html).toContain('<span>Generado 2026-12-05 21:50 UTC</span>');
+  it('contador de nuevos en la barra', () => {
+    const html = pages.find(([n]) => n === 'hoy')![2];
     expect(html).toContain('<span>Mensajes</span> <span class="count">2<span class="sr-only"> nuevos</span></span></a>');
+  });
+  it('Web: trafico y certificaciones comparten titulo y pestañas, con la suya marcada', () => {
+    for (const [n, href] of [['web', '/admin/web'], ['web-sin-datos', '/admin/web'], ['certificaciones', '/admin/certificaciones']]) {
+      const html = pages.find(([x]) => x === n)![2];
+      expect(html, n).toContain('<h1>Web</h1>');
+      const tabs = html.slice(html.indexOf('<nav class="tabs"')).split('</nav>')[0];
+      expect(tabs.match(/aria-current="page"/g), n).toHaveLength(1);
+      expect(tabs, n).toContain(`href="${href}" aria-current="page"`);
+    }
+  });
+  it('ninguna pantalla lleva pie de estado', () => {
+    for (const [n, , html] of pages) expect(html, n).not.toContain('class="foot"');
   });
   it('detalle: datos, gestion y zona peligrosa antes; eventos como seccion al final', () => {
     const html = pages.find(([n]) => n === 'proyecto')![2];
@@ -140,7 +155,7 @@ describe('todas las pantallas del panel', async () => {
     expect(html).toContain('<section id="nuevo" aria-labelledby="nuevo-t"><h2 id="nuevo-t">Nuevo proyecto</h2>');
   });
   it('sin mensajes nuevos la barra no pinta contador', async () => {
-    const html = await overview(seed(), ENV, deps as never, 'e', null, 0).then((r) => r.text());
+    const html = await today(seed(), deps, 'e', null, 0).then((r) => r.text());
     expect(html).not.toContain('class="count"');
     expect(html).toContain('<span>Mensajes</span></a>');
   });

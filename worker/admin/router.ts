@@ -1,7 +1,8 @@
 /**
  * router.ts - Entrada del panel /admin (HTML renderizado en el Worker; JS solo como mejora).
  * ---------------------------------------------------------------------------
- *   GET  /admin                      resumen: trafico de la web + proyectos
+ *   GET  /admin                      Hoy: pendiente y estado (solo D1)
+ *   GET  /admin/web                  trafico de la web (Cloudflare); no necesita D1
  *   GET  /admin/apps                 lista de proyectos (?q=, ?clave=activa|sin)
  *   GET  /admin/app/:slug            detalle de un proyecto
  *   GET  /admin/ajustes              tema, alta de apps, atajos, auditoria y sesion
@@ -42,7 +43,9 @@ import { detail } from './detail';
 import { JS_PATH, jsResponse } from './script';
 import { CSV_PATH, messagesCsv } from './csv';
 import { applyTheme, readTheme, themeAction } from './theme';
-import { appsList, errorPage, overview } from './pages';
+import { appsList, errorPage } from './pages';
+import { today } from './today-page';
+import { web } from './web-page';
 import { settings } from './settings-page';
 import { withApps } from './layout';
 import { navApps } from './queries';
@@ -87,12 +90,19 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
     if (!sameOrigin(request, url)) return errorPage(403, 'Prohibido', 'Origen no válido.');
     return themeAction(request, url, await request.formData());
   }
+  // El trafico sale de Cloudflare: con D1 caido o sin binding, la pantalla sigue funcionando.
+  if (path === '/admin/web' && method !== 'POST') {
+    const fl = method === 'GET' ? readFlash(request, url) : { present: false, flash: null };
+    const res = await web(env, deps, auth.email, fl.flash, env.DB ? await countNewSafe(env.DB) : null);
+    if (fl.present) res.headers.append('Set-Cookie', clearFlashCookie(url));
+    return res;
+  }
   const db = env.DB;
   if (!db) {
-    // El resumen sale igual (trafico de Cloudflare + aviso) con estado 503; el resto, pagina de error.
+    // Hoy y Ajustes salen con aviso y 503; el resto, pagina de error.
     const get = method === 'GET' || method === 'HEAD';
     const res =
-      path === '/admin' && get ? await overview(null, env, deps, auth.email)
+      path === '/admin' && get ? await today(null, deps, auth.email)
       : path === '/admin/ajustes' && get ? await settings(null, deps, auth.email)
       : errorPage(503, 'Sin base de datos', 'Falta el binding D1 (DB).');
     // Un flash pendiente no se va a mostrar: el GET lo borra igual (HEAD no lo consume).
@@ -130,7 +140,7 @@ function sameOrigin(request: Request, url: URL): boolean {
 }
 
 function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, url: URL, path: string, email: string, flash: Flash | null, inbox: number | null): Promise<Response> | Response {
-  if (path === '/admin') return overview(db, env, deps, email, flash, inbox);
+  if (path === '/admin') return today(db, deps, email, flash, inbox);
   if (path === '/admin/ajustes') return settings(db, deps, email, flash, inbox);
   if (path === '/admin/apps') return appsList(db, deps, url.searchParams, email, flash, inbox);
   if (path === '/admin/auditoria') return auditPage(db, url, email, flash, inbox);

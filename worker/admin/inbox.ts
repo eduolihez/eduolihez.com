@@ -99,9 +99,9 @@ export async function countNewSafe(db: D1Like): Promise<number | null> {
 }
 
 /**
- * Mensajes recibidos desde `since`. null si la tabla no existe (el resumen cae
+ * Mensajes recibidos desde `since`. null si la tabla no existe (Hoy cae
  * a los eventos) o si D1 falla (aviso fijo, sin el texto del error): un fallo
- * aqui no tumba el Resumen con un 500.
+ * aqui no tumba Hoy con un 500.
  */
 export async function contactMessagesSince(db: D1Like, since: number): Promise<number | null> {
   try {

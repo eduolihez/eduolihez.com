@@ -16,7 +16,7 @@ const addApp = (slug: string, name: string, lastAt?: number) => {
   db.raw.prepare("INSERT INTO app_events (app_id, event_id, type, created_at) SELECT id, ?, 'x', ? FROM apps WHERE slug = ?").run(slug, lastAt, slug);
 };
 const doc = (html: string) => new JSDOM(html).window.document;
-const render = async (apps: () => Promise<NavApp[]>, path = '/admin', active: 'resumen' | 'proyectos' = 'resumen') =>
+const render = async (apps: () => Promise<NavApp[]>, path = '/admin', active: 'hoy' | 'proyectos' = 'hoy') =>
   (await withApps(page('T', '<h1>T</h1>', { active, email: 'e@x.y' }), apps, path)).text();
 
 beforeEach(() => {
@@ -43,9 +43,9 @@ describe('menu', () => {
   it('lateral y barra movil con sus destinos, sin JS', async () => {
     const d = doc(await render(async () => []));
     const hrefs = (sel: string) => [...d.querySelectorAll(sel)].map((a) => a.getAttribute('href'));
-    expect(hrefs('.side nav a')).toEqual(['/admin', '/admin/mensajes', '/admin/certificaciones', '/admin/apps', '/admin/ajustes']);
-    expect(hrefs('nav.bot a')).toEqual(['/admin', '/admin/mensajes', '/admin/certificaciones', '/admin/apps', '/admin/ajustes']);
-    expect(d.querySelector('nav.bot a[href="/admin/certificaciones"]')!.getAttribute('aria-label')).toBe('Certificaciones');
+    expect(hrefs('.side nav a')).toEqual(['/admin', '/admin/mensajes', '/admin/web', '/admin/apps', '/admin/ajustes']);
+    expect(hrefs('nav.bot a')).toEqual(['/admin', '/admin/mensajes', '/admin/web', '/admin/apps', '/admin/ajustes']);
+    expect(d.querySelector('nav.bot a[href="/admin/web"]')!.textContent).toBe('Web');
     expect(d.querySelector('.mtop')).toBeNull();
   });
   it('una entrada por app, con su estado en texto y el nombre escapado', async () => {

@@ -3,14 +3,14 @@
  * Sin style= ni colores en atributos: el aspecto vive en styles.ts.
  */
 import type { Flash } from './flash';
+import { madridTime } from './time';
 
 export function esc(v: unknown): string {
   return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 }
 export const fmt = (n: number) => new Intl.NumberFormat('es-ES').format(n);
-export const fmtDate = (sec: number | null | undefined) =>
-  sec ? new Date(sec * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : '—';
-export const fmtBytes = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} kB`);
+/** Fecha y hora de Madrid, la de todo el panel. */
+export const fmtDate = (sec: number | null | undefined) => (sec ? madridTime(sec) : '—');
 
 /** Aviso de la cookie flash; con clave, el bloque para copiarla (se ve una sola vez). */
 export function flashBlock(flash: Flash | null): string {
@@ -23,11 +23,6 @@ export function flashBlock(flash: Flash | null): string {
 /** Aviso fijo (HTML ya escapado por quien llama). */
 export function notice(kind: 'ok' | 'warn' | 'error', html: string): string {
   return `<div class="${kind}" role="${kind === 'ok' ? 'status' : 'alert'}">${html}</div>`;
-}
-
-/** Cifra con su etiqueta, para la rejilla .stats. */
-export function stat(value: string, label: string): string {
-  return `<div class="stat"><b>${esc(value)}</b><span>${esc(label)}</span></div>`;
 }
 
 export interface Col {
@@ -80,7 +75,7 @@ export function section(title: string, body: string, id = ''): string {
  * Barras SVG: values[i] con etiqueta labels[i]; el SVG es una imagen para el lector, asi que los valores de cada barra van tambien en una tabla oculta a la vista (`caption`). La primera y la ultima etiqueta
  * van en un pie HTML (legible a cualquier ancho); el color sale del CSS (--chart).
  */
-export function bars(values: number[], labels: string[], height = 80, caption = 'Valores del gráfico'): string {
+export function bars(values: number[], labels: string[], height = 80, caption = 'Valores del gráfico', foot = ''): string {
   if (!values.length) return '<p class="muted">Sin datos.</p>';
   const max = Math.max(1, ...values);
   const w = 600;
@@ -91,7 +86,7 @@ export function bars(values: number[], labels: string[], height = 80, caption = 
       return `<rect x="${(i * bw + 1).toFixed(1)}" y="${height - h}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${h}"><title>${esc(labels[i])}: ${fmt(v)}</title></rect>`;
     })
     .join('');
-  return `<figure class="chart"><svg viewBox="0 0 ${w} ${height}" preserveAspectRatio="none" role="img" aria-label="Gráfico de barras, máximo ${fmt(max)}">${rects}</svg><figcaption><span>${esc(labels[0])}</span><span>${esc(labels[labels.length - 1])} · máx. ${fmt(max)}</span></figcaption><div class="sr-only">${table([{ label: 'Día' }, { label: 'Valor', num: true }], labels.map((l, i) => [esc(l), fmt(values[i])]), 'Sin datos.', caption, true)}</div></figure>`;
+  return `<figure class="chart"><svg viewBox="0 0 ${w} ${height}" preserveAspectRatio="none" role="img" aria-label="Gráfico de barras, máximo ${fmt(max)}">${rects}</svg><figcaption><span>${esc(labels[0])}</span><span>${esc(foot || `${labels[labels.length - 1]} · máx. ${fmt(max)}`)}</span></figcaption><div class="sr-only">${table([{ label: 'Día' }, { label: 'Valor', num: true }], labels.map((l, i) => [esc(l), fmt(values[i])]), 'Sin datos.', caption, true)}</div></figure>`;
 }
 
 /** Navegacion anterior/siguiente; los extremos sin enlace. `href(n)` ya conserva los filtros. */

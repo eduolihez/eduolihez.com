@@ -84,7 +84,7 @@ export async function messagesPage(db: D1Like, url: URL, email: string, flash: F
       )
     : `<p class="empty">${filtered ? `Ningún mensaje coincide con los filtros. <a href="${BASE}">Limpiar filtros</a>` : 'No hay mensajes en la bandeja de entrada.'}</p>`;
   const shown = total > MAX_PAGES * MESSAGE_PAGE_SIZE ? `<p class="muted">Solo se pueden recorrer los ${fmt(MAX_PAGES * MESSAGE_PAGE_SIZE)} más recientes.</p>` : '';
-  const exportLink = total ? ` · <a href="${esc(`/admin/mensajes.csv${messagesQuery(f)}`)}" download>Exportar CSV</a>` : '';
+  const exportLink = total ? ` · <a href="${esc(`/admin/mensajes.csv${messagesQuery(f)}`)}" download>Exportar CSV</a> (horas en UTC)` : '';
   const summary = `<p class="muted gap">${fmt(total)} ${total === 1 ? 'mensaje' : 'mensajes'}${filtered ? ' con los filtros actuales' : ''}${pages > 1 ? ` · página ${fmt(current)} de ${fmt(pages)}` : ''} · se borran a los ${MESSAGE_RETENTION_DAYS} días${exportLink}</p>`;
   return page(
     'Mensajes',
@@ -94,7 +94,6 @@ ${form}${summary}${shown}<div class="gap">${list}</div>${pager(current, pages, (
       active: 'mensajes',
       email,
       inbox,
-      statusBar: [esc(`${fmt(rows.length)} de ${fmt(total)} en pantalla`), esc(`Se borran a los ${MESSAGE_RETENTION_DAYS} días`)],
     },
   );
 }
@@ -130,11 +129,11 @@ export async function messageDetail(db: D1Like, id: number, email: string, flash
   return page(
     m.subject || 'Mensaje',
     `${header(m.subject || '(sin asunto)', `Mensaje n.º ${m.id}`, `<a href="${BASE}">Mensajes</a>`)}${flashBlock(flash)}
-${actions}
+${actions}${m.status === 'new' ? '\n<p class="muted gap">Abrirlo no lo marca como leído.</p>' : ''}
 ${section('Datos', dl)}
 ${section('Mensaje', `<div class="msg-body">${esc(m.message)}</div>`)}
 ${section('Zona peligrosa', danger)}`,
-    { active: 'mensajes', email, inbox, statusBar: [esc(`Mensaje n.º ${m.id}`), 'Abrirlo no lo marca como leído'] },
+    { active: 'mensajes', email, inbox },
   );
 }
 

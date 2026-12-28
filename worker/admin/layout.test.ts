@@ -55,10 +55,9 @@ describe('layout del panel', () => {
     expect(await page('X', '', { inbox: 1000 }).text()).toContain('999+<span class="sr-only"> nuevos</span>');
     expect(await page('X', '', { inbox: 1 }).text()).toContain('1<span class="sr-only"> nuevo</span>');
   });
-  it('secciones extra al final con h2 y ancla; el pie solo si hay trozos', async () => {
-    const html = await page('X', '<p>cuerpo</p>', { windows: [{ id: 'nuevo', title: 'Nuevo <x>', body: '<p>f</p>' }], statusBar: ['uno', 'dos'] }).text();
-    expect(html).toContain('<section id="nuevo" aria-labelledby="nuevo-t"><h2 id="nuevo-t">Nuevo &lt;x&gt;</h2><p>f</p></section><p class="foot"><span>uno</span><span>dos</span></p></main>');
-    expect(await page('X', '<p>cuerpo</p>').text()).not.toContain('class="foot"');
+  it('secciones extra al final con h2 y ancla', async () => {
+    const html = await page('X', '<p>cuerpo</p>', { windows: [{ id: 'nuevo', title: 'Nuevo <x>', body: '<p>f</p>' }] }).text();
+    expect(html).toContain('<section id="nuevo" aria-labelledby="nuevo-t"><h2 id="nuevo-t">Nuevo &lt;x&gt;</h2><p>f</p></section></main>');
   });
   it('paleta y ayuda de atajos: dialogos ocultos con role=dialog; la ayuda ya no habla de ventanas', async () => {
     const html = await render();

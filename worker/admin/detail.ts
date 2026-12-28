@@ -11,6 +11,7 @@ import { header, page } from './layout';
 import { errorPage } from './pages';
 import { eventRange, eventsQuery, MAX_PAGES, PAGE_SIZE, pageCount, parseEventFilters, TYPE_FILTER_RE } from './params';
 import { appStats, countEvents, getApp, listEvents } from './queries';
+import { dayStart, lastDays } from './time';
 import type { AdminDeps } from './router';
 
 export const PAYLOAD_PREVIEW = 600;
@@ -33,17 +34,11 @@ export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL
   if (f.pagina !== null && f.pagina > pages) return redirect(url, `${base}${eventsQuery(f, pages)}#eventos`);
   const current = f.pagina ?? 1;
 
-  const t = nowSec(deps.now);
-  const [{ types, daily }, events] = await Promise.all([appStats(db, app.id, t - 30 * 86400), listEvents(db, app.id, q, PAGE_SIZE, (current - 1) * PAGE_SIZE)]);
+  const labels = lastDays(nowSec(deps.now), 30);
+  const [{ types, daily }, events] = await Promise.all([appStats(db, app.id, dayStart(labels[0])), listEvents(db, app.id, q, PAGE_SIZE, (current - 1) * PAGE_SIZE)]);
   // Rellena los dias sin eventos para que el grafico no engane.
   const map = new Map(daily.map((r) => [r.d, r.n]));
-  const labels: string[] = [];
-  const values: number[] = [];
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date((t - i * 86400) * 1000).toISOString().slice(0, 10);
-    labels.push(d);
-    values.push(map.get(d) ?? 0);
-  }
+  const values = labels.map((d) => map.get(d) ?? 0);
   let origins: string[] = [];
   try {
     origins = JSON.parse(app.allowed_origins || '[]');
@@ -98,7 +93,6 @@ ${section(
   `<form method="post" action="/admin/app/${s}/delete" class="panel danger-zone"><label><span>Escribe <code>${s}</code> para borrar el proyecto y TODOS sus eventos</span><input name="confirm" autocomplete="off"></label><div class="actions"><button class="danger">Borrar proyecto</button></div></form>`,
 )}`;
   // Pagina con datos, clave y zona peligrosa, y al final la seccion de eventos (ancla #eventos).
-  const sum30 = values.reduce((a, b) => a + b, 0);
   return page(
     app.display_name,
     `${header(app.display_name, app.slug, '<a href="/admin/apps">Proyectos</a>')}<p class="meta">Clave ${keyTag(app.slug, app.has_key, WEB_SLUG)}${isWeb ? '' : ` · ${fmt(origins.length)} ${origins.length === 1 ? 'origen' : 'orígenes'}`}</p>${flashBlock(flash)}
@@ -109,7 +103,6 @@ ${manage}`,
       active: 'proyectos',
       email,
       inbox,
-      statusBar: [esc(`${fmt(sum30)} ${sum30 === 1 ? 'evento' : 'eventos'} en 30 días`), esc(`${fmt(types.length)} ${types.length === 1 ? 'tipo' : 'tipos'}`)],
       windows: [
         {
           id: 'eventos',

@@ -4,6 +4,8 @@
  * Funciones puras: sin D1 ni HTML.
  */
 
+import { addDays, dayStart } from './time';
+
 export const PAGE_SIZE = 25;
 export const MAX_PAGES = 200;
 /** Tipos de evento que se pueden filtrar (mismo alfabeto que la ingesta). */
@@ -17,15 +19,16 @@ export function escapeLike(s: string): string {
   return s.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
-/** YYYY-MM-DD valido (2026-02-30 no lo es) a epoch en segundos a las 00:00 UTC; si no, null. */
+/** YYYY-MM-DD valido (2026-02-30 no lo es) a epoch en segundos a las 00:00 de Madrid; si no, null. */
 export function parseDay(v: string | null): number | null {
   const m = DAY_RE.exec(v ?? '');
   if (!m) return null;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (y === 9999) return null; // el dia siguiente al ultimo ya no cabe en AAAA-MM-DD
   const ms = Date.UTC(y, mo - 1, d);
   const back = new Date(ms);
   if (back.getUTCFullYear() !== y || back.getUTCMonth() !== mo - 1 || back.getUTCDate() !== d) return null;
-  return ms / 1000;
+  return dayStart(m[0]);
 }
 
 /** Numero de pagina entero >= 1; cualquier otra cosa se ignora (null). */
@@ -68,8 +71,9 @@ export function parseEventFilters(sp: URLSearchParams): EventFilters {
 /** Rango de fechas en epoch: `hasta` incluye el dia entero (limite exclusivo al dia siguiente). */
 export function eventRange(f: Pick<EventFilters, 'desde' | 'hasta'>): { since: number | null; until: number | null } {
   const since = parseDay(f.desde);
-  const until = parseDay(f.hasta);
-  return { since, until: until === null ? null : until + 86400 };
+  // El dia siguiente, no +24 h: con el cambio de hora hay dias de 23 y de 25.
+  const until = parseDay(f.hasta) === null ? null : dayStart(addDays(f.hasta as string, 1));
+  return { since, until };
 }
 
 /** Query string (con `?` o vacia) que conserva los filtros; la pagina 1 no se escribe. */

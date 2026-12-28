@@ -3,6 +3,7 @@
  */
 import { type D1Like, WEB_SLUG } from '../db';
 import { escapeLike, type ListFilters } from './params';
+import { madridDay } from './time';
 
 export interface AppSummary {
   id: number;
@@ -69,15 +70,15 @@ export function originCount(json: string | null | undefined): number {
   }
 }
 
-/** Recuento de eventos contact* de la web en los ultimos 30 dias. */
-export async function contactCounts(db: D1Like, t: number): Promise<TypeCount[]> {
+/** Recuento y ultima vez de los eventos contact* de la web en los ultimos 30 dias. */
+export async function contactCounts(db: D1Like, t: number): Promise<(TypeCount & { last: number })[]> {
   const { results } = await db
     .prepare(
-      `SELECT e.type, COUNT(*) AS n FROM app_events e JOIN apps a ON a.id = e.app_id
+      `SELECT e.type, COUNT(*) AS n, MAX(e.created_at) AS last FROM app_events e JOIN apps a ON a.id = e.app_id
        WHERE a.slug = ? AND e.created_at >= ? AND e.type LIKE 'contact%' GROUP BY e.type`,
     )
     .bind(WEB_SLUG, t - 30 * 86400)
-    .all<TypeCount>();
+    .all<TypeCount & { last: number }>();
   return results;
 }
 
@@ -88,12 +89,21 @@ export function getApp(db: D1Like, slug: string): Promise<AppRow | null> {
     .first<AppRow>();
 }
 
+/**
+ * Recuento por tipo y por dia de Madrid. SQLite no sabe de zonas horarias: agrupa
+ * por hora (el desfase de Madrid es de horas enteras) y los dias se suman aqui.
+ */
 export async function appStats(db: D1Like, appId: number, since: number) {
   const [types, daily] = await Promise.all([
     db.prepare('SELECT type, COUNT(*) AS n, MAX(created_at) AS last_at FROM app_events WHERE app_id = ? AND created_at >= ? GROUP BY type ORDER BY n DESC LIMIT 30').bind(appId, since).all<{ type: string; n: number; last_at: number }>(),
-    db.prepare("SELECT date(created_at, 'unixepoch') AS d, COUNT(*) AS n FROM app_events WHERE app_id = ? AND created_at >= ? GROUP BY d").bind(appId, since).all<{ d: string; n: number }>(),
+    db.prepare('SELECT created_at / 3600 AS h, COUNT(*) AS n FROM app_events WHERE app_id = ? AND created_at >= ? GROUP BY h').bind(appId, since).all<{ h: number; n: number }>(),
   ]);
-  return { types: types.results, daily: daily.results };
+  const days = new Map<string, number>();
+  for (const { h, n } of daily.results) {
+    const d = madridDay(h * 3600);
+    days.set(d, (days.get(d) ?? 0) + n);
+  }
+  return { types: types.results, daily: [...days].map(([d, n]) => ({ d, n })) };
 }
 
 export interface EventQuery {
@@ -173,6 +183,12 @@ export interface NavApp {
   state: 'ok' | 'quiet' | 'new';
 }
 
+/** Una app sin eventos en este tiempo esta callada. */
+export const QUIET_DAYS = 7;
+
+const appStateOf = (last: number | null, t: number): NavApp['state'] =>
+  last === null ? 'new' : last >= t - QUIET_DAYS * 86400 ? 'ok' : 'quiet';
+
 /** Apps del menu (sin la web), por nombre. `t` en segundos. */
 export async function navApps(db: D1Like, t: number): Promise<NavApp[]> {
   const { results } = await db
@@ -183,5 +199,44 @@ export async function navApps(db: D1Like, t: number): Promise<NavApp[]> {
     )
     .bind(WEB_SLUG)
     .all<{ slug: string; name: string; last_at: number | null }>();
-  return results.map(({ slug, name, last_at }) => ({ slug, name, state: last_at === null ? 'new' : last_at >= t - 7 * 86400 ? 'ok' : 'quiet' }));
+  return results.map(({ slug, name, last_at }) => ({ slug, name, state: appStateOf(last_at, t) }));
+}
+
+export interface AppHealth extends NavApp {
+  created_at: number;
+  last_at: number | null;
+  /** Eventos en las ultimas 24 horas. */
+  c24: number;
+  /** Media diaria en los 30 dias anteriores al ultimo evento. Solo se calcula en las calladas (0 en el resto). */
+  perDay: number;
+}
+
+/** Media diaria en los 30 dias anteriores al ultimo evento de una app. */
+async function pacePerDay(db: D1Like, appId: number, last: number): Promise<number> {
+  const r = await db
+    .prepare('SELECT COUNT(*) AS n, MIN(created_at) AS first FROM app_events WHERE app_id = ? AND created_at > ?')
+    .bind(appId, last - 30 * 86400)
+    .first<{ n: number; first: number | null }>();
+  // Entre los dias que lleva enviando dentro de la ventana: una app joven no sale con la media hundida
+  return !r || r.first === null ? 0 : r.n / (Math.floor((last - r.first) / 86400) + 1);
+}
+
+/** Estado de cada app (sin la web), por nombre. `t` en segundos. */
+export async function appHealth(db: D1Like, t: number): Promise<AppHealth[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT a.id, a.slug, a.display_name AS name, a.created_at,
+          (SELECT MAX(created_at) FROM app_events e WHERE e.app_id = a.id) AS last_at,
+          (SELECT COUNT(*) FROM app_events e WHERE e.app_id = a.id AND e.created_at >= ?) AS c24
+         FROM apps a WHERE a.slug <> ? ORDER BY lower(a.display_name), a.slug`,
+    )
+    .bind(t - 86400, WEB_SLUG)
+    .all<Omit<AppHealth, 'state' | 'perDay'> & { id: number }>();
+  // La media va en consulta aparte: con el ultimo evento como subconsulta, SQLite lo recalcula en cada fila
+  return Promise.all(
+    results.map(async ({ id, ...a }) => {
+      const state = appStateOf(a.last_at, t);
+      return { ...a, state, perDay: state === 'quiet' && a.last_at !== null ? await pacePerDay(db, id, a.last_at) : 0 };
+    }),
+  );
 }

@@ -258,20 +258,13 @@ describe('acciones POST', () => {
   });
 });
 
-describe('resumen: tarjeta de mensajes', () => {
-  it('con tabla: cuenta los mensajes de 30 d del buzon y enlaza al buzon', async () => {
-    addMsg({ created_at: T - 5 * 86400 });
-    addMsg({ created_at: T - 29 * 86400 });
-    addMsg({ created_at: T - 31 * 86400 });
-    const { html } = await get('/admin');
-    expect(html).toContain('<b><a href="/admin/mensajes?estado=todos">2</a></b><span>Mensajes de contacto (30 d)</span>');
-  });
-  it('sin tabla: sigue leyendo los eventos contact_sent', async () => {
+describe('Hoy: fila del formulario', () => {
+  it('sin tabla de mensajes: avisa de que no se pueden leer y la pagina sigue', async () => {
     db.raw.exec('DROP TABLE contact_messages');
-    db.raw.prepare("INSERT INTO app_events (app_id, event_id, type, created_at) SELECT id, 'evt-contact-1', 'contact_sent', ? FROM apps WHERE slug = 'eduolihez-web'").run(T - 60);
-    const { html } = await get('/admin');
-    expect(html).toContain('<b>1</b><span>Mensajes de contacto (30 d)</span>');
-    expect(html).not.toContain('href="/admin/mensajes?estado=todos"');
+    const { res, html } = await get('/admin');
+    expect(res.status).toBe(200);
+    expect(html).toContain('No se han podido leer los mensajes');
+    expect(html).toContain('>Estado</h2>');
   });
 });
 

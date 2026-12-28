@@ -9,6 +9,7 @@
  * al cargar (GET /api/cert-pins, cache de 60 s), sin recompilar. Los nombres se
  * escapan siempre; la auditoria guarda solo la clave (un nombre publico).
  */
+import { webTabs } from './web-page';
 import { addPin, certKey, listPins, MAX_PINS, movePin, removePin } from '../cert-pins';
 import { type D1Like, isMissingTable } from '../db';
 import { recordAudit } from './audit';
@@ -62,7 +63,7 @@ export async function certsPage(db: D1Like, env: Pick<AdminEnv, 'ASSETS'>, url: 
     pins = await listPins(db);
   } catch (e) {
     if (!isMissingTable(e)) throw e;
-    return page('Certificaciones', `${header('Certificaciones', 'Fijadas en la web')}${flashBlock(flash)}${notice('warn', missingBody)}`, { active: 'certificaciones', email, inbox });
+    return page('Certificaciones', `${header('Web')}${flashBlock(flash)}${webTabs('certificaciones')}${notice('warn', missingBody)}`, { active: 'certificaciones', email, inbox });
   }
   const certs = await loadCerts(env, url);
   const byKey = new Map((certs ?? []).map((c) => [c.key, c]));
@@ -90,11 +91,11 @@ export async function certsPage(db: D1Like, env: Pick<AdminEnv, 'ASSETS'>, url: 
       )
     : notice('warn', '<p>No se pudo leer la lista de certificaciones (<code>/data/certifications.json</code>). Aun así puedes soltar o reordenar las fijadas.</p>');
 
-  const body = `${header('Certificaciones', 'Fijadas en la web')}${flashBlock(flash)}
+  const body = `${header('Web')}${flashBlock(flash)}${webTabs('certificaciones')}
 <p class="muted gap">Las fijadas salen primero en «Todas» y en su emisor. Máximo ${MAX_PINS}. El cambio se ve en la web en menos de un minuto, sin recompilar.${full ? ' <b>Has llegado al máximo: suelta una para fijar otra.</b>' : ''}</p>
 ${section(`Fijadas (${pins.length} de ${MAX_PINS})`, pinned, 'fijadas')}
 ${section(`Resto (${certs ? rest.length : '?'})`, restTable, 'resto')}`;
-  return page('Certificaciones', body, { active: 'certificaciones', email, inbox, statusBar: [esc(`${pins.length} de ${MAX_PINS} fijadas`)] });
+  return page('Certificaciones', body, { active: 'certificaciones', email, inbox });
 }
 
 const ACTION_MSG: Record<string, string> = { fijar: 'Certificación fijada.', soltar: 'Certificación soltada.', subir: 'Subida una posición.', bajar: 'Bajada una posición.' };

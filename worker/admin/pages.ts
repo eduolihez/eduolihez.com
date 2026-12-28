@@ -1,16 +1,13 @@
 /**
- * pages.ts - Pantallas del panel: resumen, lista de proyectos y errores (el detalle, en detail.ts).
+ * pages.ts - Pantallas del panel: lista de proyectos y errores (el detalle, en detail.ts).
  */
 import { type D1Like, nowSec, WEB_SLUG } from '../db';
-import { fetchWebStats, type WebStatsResult } from '../webstats';
-import { bars, esc, filterLink, flashBlock, fmt, fmtBytes, fmtDate, keyTag, notice, section, stat, table } from './components';
+import { esc, filterLink, flashBlock, fmt, fmtDate, keyTag, table } from './components';
 import type { Flash } from './flash';
-import { countryCell } from './flags';
 import { header, icon, page } from './layout';
 import { listQuery, parseListFilters } from './params';
-import { contactMessagesSince } from './inbox';
-import { contactCounts, listApps, originCount, type TypeCount } from './queries';
-import type { AdminDeps, AdminEnv } from './router';
+import { listApps, originCount } from './queries';
+import type { AdminDeps } from './router';
 
 /** Pagina de error con su codigo HTTP. `msg` es HTML ya escapado por quien llama. */
 export function errorPage(status: number, title: string, msg = '', bare = false): Response {
@@ -19,62 +16,9 @@ export function errorPage(status: number, title: string, msg = '', bare = false)
   return page(title, bare ? dlg : `<div class="panel">${dlg}</div>`, { status, bare });
 }
 
-/** Seccion «Acerca del panel» del resumen: texto fijo, sin datos. */
-const ABOUT = `<p>Panel privado de <span class="mono">eduolihez.com</span>: tráfico de la web, proyectos que envían eventos, buzón del formulario de contacto y registro de acciones.</p>
-<p class="hint">Todo se pinta en el servidor, detrás de Cloudflare Access, y la CSP no deja que el navegador pida nada. Con JS, <kbd>Ctrl</kbd> <kbd>K</kbd> abre la paleta de comandos y <kbd>?</kbd> enseña los atajos.</p>`;
-
 /** Celda de proyecto: nombre enlazado al detalle y slug debajo. */
 const projectCell = (a: { slug: string; display_name: string }) =>
   `<a href="/admin/app/${esc(a.slug)}">${esc(a.display_name)}</a><span class="slug">${esc(a.slug)}</span>`;
-
-const TOP = 5;
-
-/**
- * GET /admin. Con `db` null (falta el binding D1) sale igualmente con el trafico
- * de Cloudflare y un aviso, pero con estado 503.
- */
-export async function overview(db: D1Like | null, env: AdminEnv, deps: AdminDeps, email: string, flash: Flash | null = null, inbox: number | null = null): Promise<Response> {
-  const t = nowSec(deps.now);
-  const [apps, web, contact, stored] = await Promise.all([
-    db ? listApps(db, t) : Promise.resolve(null),
-    fetchWebStats(env, deps.fetchFn, deps.now),
-    db ? contactCounts(db, t) : Promise.resolve(null),
-    db ? contactMessagesSince(db, t - 30 * 86400) : Promise.resolve(null),
-  ]);
-  const links = `<p class="links"><a href="/admin/apps">Ver todos los proyectos${apps ? ` (${fmt(apps.length)})` : ''}</a><a class="button" href="/admin/apps#nuevo">Nuevo proyecto</a></p>`;
-  let projects: string;
-  if (!apps) {
-    projects = notice('error', '<p>Sin base de datos: falta el binding D1 (DB) en el Worker. Los proyectos y los mensajes no están disponibles.</p>');
-  } else {
-    const top = apps.filter((a) => a.c7 > 0).sort((a, b) => b.c7 - a.c7 || (b.last_at ?? 0) - (a.last_at ?? 0)).slice(0, TOP);
-    projects = top.length
-      ? table(
-          [{ label: 'Proyecto' }, { label: '7 d', num: true }, { label: '30 d', num: true }, { label: 'Último evento' }],
-          top.map((a) => [projectCell(a), fmt(a.c7), fmt(a.c30), `<span class="date">${fmtDate(a.last_at)}</span>`]),
-          '',
-          `Los ${TOP} proyectos con más eventos en 7 días`,
-          true,
-        )
-      : '<p class="empty">Ningún proyecto ha enviado eventos en los últimos 7 días.</p>';
-  }
-
-  return page(
-    'Resumen',
-    `${header('Resumen', 'eduolihez.com · últimos 30 días')}${flashBlock(flash)}
-${webSection(web, contact, stored)}`,
-    {
-      active: 'resumen',
-      email,
-      status: db ? 200 : 503,
-      inbox,
-      statusBar: [esc(`Cloudflare Analytics${web.ok ? '' : ' (no disponible)'} · D1${db ? '' : ' (sin binding)'}`), esc(`Generado ${fmtDate(t)}`)],
-      windows: [
-        { id: 'proyectos', title: 'Más activos · 7 días', body: projects + links },
-        { id: 'acerca', title: 'Acerca del panel', body: ABOUT },
-      ],
-    },
-  );
-}
 
 export const NEW_FORM = `<form method="post" action="/admin/apps" class="panel"><div class="fields">
 <label><span>Slug</span><input name="slug" required placeholder="mi-proyecto" autocomplete="off"></label>
@@ -117,8 +61,6 @@ export async function appsList(db: D1Like, deps: AdminDeps, sp: URLSearchParams,
     ? table(cols, rows, '', filtered ? 'Proyectos que coinciden con el filtro' : 'Todos los proyectos', true)
     : `<p class="empty">${filtered ? 'Ningún proyecto coincide con el filtro. <a href="/admin/apps">Limpiar filtros</a>' : 'Todavía no hay proyectos. Crea el primero abajo.'}</p>`;
   const count = `${fmt(apps.length)} ${apps.length === 1 ? 'proyecto' : 'proyectos'}${filtered ? ' con el filtro actual' : ''}`;
-  const ext = apps.filter((a) => a.slug !== WEB_SLUG);
-  const withKey = ext.filter((a) => a.has_key).length;
   return page(
     'Proyectos',
     `${header('Proyectos', count)}${flashBlock(flash)}
@@ -128,39 +70,7 @@ ${form}
       active: 'proyectos',
       email,
       inbox,
-      statusBar: [esc(count), esc(`${fmt(withKey)} con clave activa · ${fmt(ext.length - withKey)} sin generar`), 'La clave filtra la lista'],
       windows: [{ id: 'nuevo', title: 'Nuevo proyecto', body: NEW_FORM }],
     },
-  );
-}
-
-/**
- * Seccion Web: trafico de Cloudflare (o el motivo por el que no hay) y contacto (null sin D1).
- * «Mensajes de contacto» sale del buzon si la tabla 0003 existe (`stored`); si no, de los eventos contact_sent.
- */
-function webSection(web: WebStatsResult, contact: TypeCount[] | null, stored: number | null = null): string {
-  const c = (type: string) => contact?.find((x) => x.type === type)?.n ?? 0;
-  const sent = stored ?? c('contact_sent');
-  const sentLabel = stored !== null ? `<a href="/admin/mensajes?estado=todos">${fmt(sent)}</a>` : fmt(sent);
-  const contactStats = contact
-    ? `<div class="stats gap"><div class="stat"><b>${sentLabel}</b><span>Mensajes de contacto (30 d)</span></div>${stat(fmt(c('contact_failed')), 'Contactos fallidos (30 d)')}</div>`
-    : '';
-  if (!web.ok) {
-    return section(
-      'Web',
-      `${notice('warn', `<p>Tráfico no disponible: ${esc(web.reason)}</p><p class="muted">Define el secreto CF_API_TOKEN (permiso Analytics: Read) y la variable CF_ZONE_ID en el Worker.</p>`)}${contactStats}`,
-    );
-  }
-  const s = web.stats;
-  if (!s.days.length || s.totals.requests === 0) {
-    return section('Web', `<p class="empty">Cloudflare no tiene tráfico registrado en los últimos 30 días.</p>${contactStats}`);
-  }
-  const list = (title: string, rows: { name: string; requests: number }[], cell: (name: string) => string = esc) =>
-    `<div><h3>${esc(title)}</h3>${table([{ label: 'Valor' }, { label: 'Peticiones', num: true }], rows.map((r) => [cell(r.name), fmt(r.requests)]), 'Sin datos.', `${title}: peticiones en 30 días`, true)}</div>`;
-  return section(
-    'Web',
-    `<div class="stats">${stat(fmt(s.totals.pageViews), 'Páginas vistas')}${stat(fmt(s.totals.uniques), 'Visitantes (suma de únicos diarios)')}${stat(fmt(s.totals.requests), 'Peticiones')}${stat(fmtBytes(s.totals.bytes), 'Transferido')}</div>
-<div class="gap"><h3>Páginas vistas por día</h3>${bars(s.days.map((d) => d.pageViews), s.days.map((d) => d.date), 80, 'Páginas vistas por día')}</div>
-<div class="cols">${list('Países', s.countries, countryCell)}${list('Respuestas', s.statuses)}</div>${contactStats}`,
   );
 }

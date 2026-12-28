@@ -10,9 +10,9 @@ describe('params', () => {
     expect(escapeLike("o'k")).toBe("o'k");
   });
   it('parseDay acepta fechas reales y rechaza el resto', () => {
-    expect(parseDay('2026-12-02')).toBe(Date.UTC(2026, 11, 2) / 1000);
+    expect(parseDay('2026-12-02')).toBe(Date.UTC(2026, 11, 1, 23) / 1000);
     expect(parseDay('2024-02-29')).not.toBeNull();
-    for (const bad of ['2026-02-30', '2026-13-01', '2026-1-01', '02-12-2026', '', null, '2026-12-02x']) expect(parseDay(bad)).toBeNull();
+    for (const bad of ['2026-02-30', '2026-13-01', '2026-1-01', '02-12-2026', '', null, '2026-12-02x', '9999-12-31']) expect(parseDay(bad)).toBeNull();
   });
   it('parsePage: enteros >= 1; lo demas se ignora', () => {
     expect(parsePage('3')).toBe(3);
@@ -39,7 +39,10 @@ describe('params', () => {
     expect(parseEventFilters(sp('')).warnings).toEqual([]);
   });
   it('eventRange: hasta incluye el dia entero', () => {
-    expect(eventRange({ desde: '2026-11-01', hasta: '2026-11-01' })).toEqual({ since: Date.UTC(2026, 10, 1) / 1000, until: Date.UTC(2026, 10, 2) / 1000 });
+    expect(eventRange({ desde: '2026-11-01', hasta: '2026-11-01' })).toEqual({ since: Date.UTC(2026, 9, 31, 23) / 1000, until: Date.UTC(2026, 10, 1, 23) / 1000 });
+    // Cambio de hora: el 29-mar dura 23 h y el 25-oct, 25 h.
+    expect(eventRange({ desde: '2026-03-29', hasta: '2026-03-29' })).toEqual({ since: Date.UTC(2026, 2, 28, 23) / 1000, until: Date.UTC(2026, 2, 29, 22) / 1000 });
+    expect(eventRange({ desde: '2026-10-25', hasta: '2026-10-25' })).toEqual({ since: Date.UTC(2026, 9, 24, 22) / 1000, until: Date.UTC(2026, 9, 25, 23) / 1000 });
     expect(eventRange({ desde: null, hasta: null })).toEqual({ since: null, until: null });
   });
   it('eventsQuery conserva filtros y omite la pagina 1', () => {

@@ -118,7 +118,9 @@ migrations/  esquema de la base D1 (eduolihez-admin) ◄┘
 `/admin` es el panel de un único operador, con paleta de comandos (`Ctrl+K`), atajos de
 teclado y tema claro u oscuro persistente. Muestra:
 
-* Resumen con el tráfico de la web (agregados de la API de analíticas de Cloudflare).
+* Hoy: lo que está pendiente y el estado del formulario y de cada app.
+* Web: tráfico de los últimos 30 días (agregados de la API de analíticas de Cloudflare) y
+  certificaciones destacadas.
 * Buzón de los mensajes del formulario, con filtros por clic y exportación a CSV. Se
   guardan 90 días como máximo.
 * Apps que envían telemetría: claves y eventos.

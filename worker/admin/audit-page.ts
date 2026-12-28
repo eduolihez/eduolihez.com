@@ -127,7 +127,6 @@ ${form}${summary}${shown}<div class="gap">${list}</div>${pager(current, pages, (
       active: 'auditoria',
       email,
       inbox,
-      statusBar: [esc(`${fmt(rows.length)} de ${fmt(total)} en pantalla`), esc(`Tabla admin_audit · se conserva ${fmt(AUDIT_RETENTION_DAYS)} días`)],
     },
   );
 }

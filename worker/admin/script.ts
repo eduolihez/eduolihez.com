@@ -5,7 +5,7 @@
  * marcado de la paleta y de la ayuda lo pinta el servidor (layout.ts).
  *   Ctrl/Cmd+K  abre o cierra la paleta de comandos (siempre activo)
  *   ?           lista de atajos (con el ajuste «Atajos activados»)
- *   g r|p|m|c|a Resumen, Proyectos, Mensajes, Certificaciones, Auditoria (segunda tecla en 1 s)
+ *   g h|w|p|m|c|a Hoy, Web, Proyectos, Mensajes, Certificaciones, Auditoria (segunda tecla en 1 s)
  *   Esc         cierra la paleta o la ayuda y devuelve el foco
  * Los atajos de una tecla se ignoran mientras se escribe y se pueden apagar
  * (WCAG 2.1.4); el ajuste vive en localStorage («admin-atajos»). La clave
@@ -19,7 +19,7 @@ export const ADMIN_JS = `(function () {
 'use strict';
 var d = document, body = d.body;
 var KEY = 'admin-atajos';
-var GO = { r: '/admin', p: '/admin/apps', m: '/admin/mensajes', c: '/admin/certificaciones', a: '/admin/auditoria' };
+var GO = { h: '/admin', w: '/admin/web', p: '/admin/apps', m: '/admin/mensajes', c: '/admin/certificaciones', a: '/admin/auditoria' };
 var SEQ_MS = 1000;
 var open = null, opener = null, gAt = 0;
 var q = d.getElementById('cmd-q');

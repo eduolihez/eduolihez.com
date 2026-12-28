@@ -215,7 +215,7 @@ describe('pantalla de auditoria (GET /admin/auditoria)', () => {
 });
 
 describe('huecos del router', () => {
-  const PATHS = ['/admin', '/admin/apps', '/admin/app/eduolihez-web', '/admin/auditoria', '/admin/app/x1/key', '/admin/otra'];
+  const PATHS = ['/admin', '/admin/web', '/admin/apps', '/admin/app/eduolihez-web', '/admin/auditoria', '/admin/app/x1/key', '/admin/otra'];
   it.each(['PUT', 'DELETE', 'PATCH'])('405 para %s en /admin y subrutas', async (method) => {
     for (const p of PATHS) expect((await handleAdmin(req(p, method, { Origin: ORIGIN }), env(), deps)).status, `${method} ${p}`).toBe(405);
   });

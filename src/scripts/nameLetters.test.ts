@@ -28,7 +28,7 @@ describe('initNameLetters', () => {
     enter(name());
     expect(letters()).toHaveLength(15);
     expect(letters().map((l) => l.dataset.char).join('')).toBe('EduardoOlivares');
-    expect(name().textContent).toBe('Eduardo Olivares');
+    expect(letters().map((l) => l.textContent).join('')).toBe('EduardoOlivares');
     expect(name().querySelector('b')!.textContent).toBe('Edu');
   });
 
@@ -38,6 +38,23 @@ describe('initNameLetters', () => {
     enter(name());
     expect(letters()).toHaveLength(15);
     expect(name().querySelectorAll('.letter .letter')).toHaveLength(0);
+  });
+
+  it('un lector de pantalla sigue leyendo el nombre entero, no letra a letra', () => {
+    enter(name());
+    const read = name().cloneNode(true) as HTMLElement;
+    read.querySelectorAll('[aria-hidden="true"]').forEach((el) => el.remove());
+    expect(read.textContent!.trim()).toBe('Eduardo Olivares');
+    expect(read.querySelector('.sr-only')).not.toBeNull();
+  });
+
+  it.each(['aria-label="Edu Olivares, perfil"', 'aria-hidden="true"'])('no añade texto oculto si ya tiene %s', (attr) => {
+    document.body.innerHTML = `<a data-letters ${attr}>Edu Olivares</a>`;
+    initNameLetters();
+    enter(name());
+    expect(letters()).toHaveLength(11);
+    expect(name().querySelector('.sr-only')).toBeNull();
+    expect(name().textContent).toBe('Edu Olivares');
   });
 
   it('ignora el toque', () => {

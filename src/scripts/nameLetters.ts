@@ -1,10 +1,11 @@
 /**
  * nameLetters.ts - Parte el nombre ([data-letters]) en letras al primer paso
  * del raton; cada letra se corta en dos bajo el cursor (CSS en motion.css).
- * Hasta entonces el HTML que leen buscadores y lectores de pantalla queda
- * intacto, y con toque no se toca.
+ * Hasta entonces el HTML queda intacto, y con toque no se toca. Al partirlo,
+ * los lectores de pantalla siguen leyendo el nombre entero (keepReadable).
  */
 function split(root: HTMLElement) {
+  const fullName = root.textContent!.replace(/\s+/g, ' ').trim();
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const texts: Text[] = [];
   while (walker.nextNode()) texts.push(walker.currentNode as Text);
@@ -21,6 +22,17 @@ function split(root: HTMLElement) {
       }),
     );
   }
+  keepReadable(root, fullName);
+}
+
+/** Letras sueltas en inline-block se leen «E d u…»: se ocultan y queda el nombre. */
+function keepReadable(root: HTMLElement, fullName: string) {
+  if (root.hasAttribute('aria-label') || root.closest('[aria-hidden="true"]')) return;
+  for (const child of root.children) child.setAttribute('aria-hidden', 'true');
+  const whole = document.createElement('span');
+  whole.className = 'sr-only';
+  whole.textContent = fullName;
+  root.append(whole);
 }
 
 export function initNameLetters() {

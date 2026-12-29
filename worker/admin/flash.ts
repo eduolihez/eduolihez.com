@@ -2,7 +2,7 @@
  * flash.ts - Mensaje de un solo uso entre un POST (303) y el GET siguiente.
  * ---------------------------------------------------------------------------
  * Cookie `__Host-flash` (en http local, `flash` sin Secure): HttpOnly,
- * SameSite=Strict, Path=/, Max-Age=30. Valor: JSON {kind, msg, key?} en
+ * SameSite=Strict, Path=/, Max-Age=30. Valor: JSON {kind, msg, key?, undo?} en
  * base64url (UTF-8). El GET que la lee la borra con Max-Age=0, asi que
  * recargar la pagina ya no repite la accion ni vuelve a ensenar la clave.
  */
@@ -13,9 +13,21 @@ export interface Flash {
   msg: string;
   /** Clave de API nueva: solo al crear o rotar. */
   key?: string;
+  /** «Deshacer» tras archivar: solo el id y el estado previo, nunca texto del mensaje. */
+  undo?: FlashUndo;
+}
+export interface FlashUndo {
+  id: number;
+  estado: 'new' | 'read';
 }
 
 const KEY_RE = /^[a-f0-9]{64}$/;
+
+function parseUndo(v: unknown): FlashUndo | null {
+  const { id, estado } = (v ?? {}) as Record<string, unknown>;
+  if (!Number.isInteger(id) || (id as number) < 1 || (id as number) >= 1e12) return null;
+  return estado === 'new' || estado === 'read' ? { id: id as number, estado } : null;
+}
 
 export function flashName(url: URL): string {
   return url.protocol === 'https:' ? '__Host-flash' : 'flash';
@@ -41,6 +53,8 @@ export function decodeFlash(value: string): Flash | null {
     if ((data.kind !== 'ok' && data.kind !== 'error') || typeof data.msg !== 'string') return null;
     const out: Flash = { kind: data.kind, msg: data.msg.slice(0, 300) };
     if (typeof data.key === 'string' && KEY_RE.test(data.key)) out.key = data.key;
+    const undo = parseUndo(data.undo);
+    if (undo) out.undo = undo;
     return out;
   } catch {
     return null;

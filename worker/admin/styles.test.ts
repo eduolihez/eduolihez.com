@@ -123,4 +123,10 @@ describe('CSS del panel', () => {
     const killed = [...ADMIN_CSS.matchAll(/([^}]*)\{[^}]*outline:\s*(?:none|0)[;}]/g)].map((m) => m[1].trim());
     expect(killed).toEqual([]);
   });
+  it('Mensajes: lista o lectura en movil, y la fila abierta no se confunde con una sin leer', () => {
+    expect(ADMIN_CSS).toContain('.split.det .msg-list,.split:not(.det) .read,.split .skip{display:none}');
+    expect(ADMIN_CSS).toContain('.msg b{font-weight:600}');
+    expect(ADMIN_CSS).toContain('.msg[aria-current]{background:var(--accent-soft);font-weight:400}');
+    expect(ADMIN_CSS).toContain('.msg.new p{font-weight:600;color:var(--text)}');
+  });
 });

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { eventData, payloadCell, PAYLOAD_PREVIEW } from './event-data';
 
-const text = (html: string) => html.replace(/<[^>]+>/g, '');
+const text = (html: string) => html.split(/<[^>]+>/).join('');
 
 describe('eventData', () => {
   it('objeto plano: clave y valor en una linea', () => {
@@ -13,9 +13,7 @@ describe('eventData', () => {
   });
   it('escapa claves y valores', () => {
     const html = eventData('{"<b>k":"<script>alert(1)</script>"}');
-    expect(html).not.toMatch(/<script|<b>/);
-    expect(html).toContain('&lt;b&gt;k');
-    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(html).toBe('<p class="data"><span class="k">&lt;b&gt;k</span>: &lt;script&gt;alert(1)&lt;/script&gt;</p>');
   });
   it.each(['[1,2]', '{"a":{"b":1}}', '{"a":[1]}', '"hola"', '7', 'null', '{roto', '{}'])('%s sale tal cual', (raw) => {
     expect(eventData(raw)).toBe(payloadCell(raw));

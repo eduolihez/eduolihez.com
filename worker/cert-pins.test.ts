@@ -4,8 +4,9 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { resetAccessCache } from './access';
 import { handleAdmin } from './admin';
 import { auditDetail } from './admin/audit-page';
-import { addPin, certKey, handleCertPins, listPins, MAX_PINS, movePin, removePin } from './cert-pins';
+import { addPin, certKey, handleCertPins, listPins, MAX_PINS, removePin, reorder, saveOrder } from './cert-pins';
 import { makeTestDb } from './test-db';
+import { decodeFlash } from './admin/flash';
 
 const HOST = 'edu.cloudflareaccess.com';
 const AUD = 'aud-1';
@@ -35,15 +36,19 @@ let assetsBody: () => Response;
 const ASSETS = { fetch: async (r: Request) => (new URL(r.url).pathname === '/data/certifications.json' ? assetsBody() : new Response('nope', { status: 404 })) };
 const env = (o: Record<string, unknown> = {}) => ({ DB: db, ASSETS, ACCESS_TEAM_DOMAIN: HOST, ACCESS_AUD: AUD, CF_API_TOKEN: undefined, ...o });
 const deps = { fetchFn, now: () => NOW };
-const req = (path: string, method = 'GET', headers: Record<string, string> = {}, body?: Record<string, string>) =>
+type Fields = Record<string, string> | [string, string][];
+const req = (path: string, method = 'GET', headers: Record<string, string> = {}, body?: Fields) =>
   new Request(ORIGIN + path, { method, headers: { 'Cf-Access-Jwt-Assertion': token, ...headers }, body: body ? new URLSearchParams(body) : undefined });
 const get = async (path: string, e = env()) => {
   const res = await handleAdmin(req(path), e as never, deps);
   return { res, html: await res.text() };
 };
-const post = (path: string, fields: Record<string, string> = {}, headers: Record<string, string> = { Origin: ORIGIN }, e = env()) => handleAdmin(req(path, 'POST', headers, fields), e as never, deps);
+const post = (path: string, fields: Fields = {}, headers: Record<string, string> = { Origin: ORIGIN }, e = env()) => handleAdmin(req(path, 'POST', headers, fields), e as never, deps);
 const pins = () => db.raw.prepare('SELECT cert_key, position FROM cert_pins ORDER BY position').all() as { cert_key: string; position: number }[];
 const audit = () => db.raw.prepare('SELECT actor, action, detail FROM admin_audit ORDER BY id').all() as { actor: string; action: string; detail: string | null }[];
+/** Lo que manda el formulario: una clave y un numero por fila, en el orden en que se abrio. */
+const aviso = (res: Response) => decodeFlash(/=([^;]*)/.exec(res.headers.get('set-cookie') ?? '')?.[1] ?? '');
+const orden = (...rows: [string, string][]): Fields => rows.flatMap(([k, n]) => [['clave', k], ['pos', n]] as [string, string][]);
 const AI = certKey('Microsoft Certified: Azure AI Fundamentals');
 const PY = certKey('IT Specialist - Python');
 
@@ -91,12 +96,60 @@ describe('consultas', () => {
     expect(await removePin(db, AI)).toBe(0);
     expect(pins()).toEqual([{ cert_key: PY, position: 0 }, { cert_key: 'otra', position: 1 }]);
   });
-  it('movePin intercambia y respeta los extremos', async () => {
-    expect(await movePin(db, AI, -1)).toBe(false);
-    expect(await movePin(db, PY, 1)).toBe(false);
-    expect(await movePin(db, 'no-esta', 1)).toBe(false);
-    expect(await movePin(db, PY, -1)).toBe(true);
-    expect(await listPins(db)).toEqual([PY, AI]);
+  it('saveOrder guarda el orden nuevo de una vez', async () => {
+    await addPin(db, 'otra');
+    expect(await saveOrder(db, [AI, PY, 'otra'], ['otra', AI, PY])).toBe(true);
+    expect(pins()).toEqual([{ cert_key: 'otra', position: 0 }, { cert_key: AI, position: 1 }, { cert_key: PY, position: 2 }]);
+  });
+  it('saveOrder usa una sola sentencia', async () => {
+    let n = 0;
+    const spy = { prepare: (q: string) => (n++, db.prepare(q)) };
+    await saveOrder(spy as never, [AI, PY], [PY, AI]);
+    expect(n).toBe(1);
+  });
+  it.each<[string, string[]]>([
+    ['otro orden', [PY, AI]],
+    ['falta una', [AI]],
+    ['sobra una', [AI, PY, 'otra']],
+    ['una no esta fijada', [AI, 'otra']],
+  ])('saveOrder no toca nada si lo fijado ya no es lo que se abrio: %s', async (_n, antes) => {
+    const before = pins();
+    expect(await saveOrder(db, antes, [...antes].reverse())).toBe(false);
+    expect(pins()).toEqual(before);
+  });
+  it('saveOrder respeta los empates de posicion igual que listPins', async () => {
+    db.raw.exec('UPDATE cert_pins SET position = 3');
+    const now = await listPins(db);
+    expect(await saveOrder(db, now, [...now].reverse())).toBe(true);
+    expect(await listPins(db)).toEqual([...now].reverse());
+  });
+});
+
+describe('reorder', () => {
+  it.each<[string, string, number[], string]>([
+    ['sin cambios', 'ABC', [1, 2, 3], 'ABC'],
+    ['la ultima a la primera: gana el empate la cambiada', 'ABC', [1, 2, 1], 'CAB'],
+    ['la primera a la ultima', 'ABC', [3, 2, 3], 'BCA'],
+    ['una posicion', 'ABC', [2, 2, 3], 'BAC'],
+    ['todas de una vez', 'ABCD', [4, 3, 2, 1], 'DCBA'],
+    ['dos al mismo numero: van seguidas en su orden', 'ABCD', [1, 2, 1, 1], 'CDAB'],
+    ['numeros fuera de rango: al final, por numero', 'ABCD', [9, 8, 3, 4], 'CDBA'],
+    ['cero va la primera', 'ABC', [1, 2, 0], 'CAB'],
+    ['huecos', 'ABC', [10, 20, 30], 'ABC'],
+    ['una sola', 'A', [5], 'A'],
+    ['ninguna', '', [], ''],
+  ])('%s', (_n, claves, pos, out) => {
+    expect(reorder([...claves], pos).join('')).toBe(out);
+  });
+  it('con cualquier numero sale una permutacion, y la unica cambiada queda donde se pide', () => {
+    const k = [...'ABCD'];
+    for (let n = 0; n < 6 ** 4; n++) {
+      const pos = [0, 1, 2, 3].map((i) => Math.floor(n / 6 ** i) % 6);
+      const out = reorder(k, pos);
+      expect([...out].sort()).toEqual(k);
+      const ch = pos.flatMap((v, i) => (v === i + 1 ? [] : [i]));
+      if (ch.length === 1) expect(out.indexOf(k[ch[0]])).toBe(Math.min(Math.max(pos[ch[0]], 1), 4) - 1);
+    }
   });
 });
 
@@ -140,11 +193,12 @@ describe('GET /admin/certificaciones', () => {
   it('lista fijadas con su orden y el resto, sin la duplicada por clave', async () => {
     const { res, html } = await get('/admin/certificaciones');
     expect(res.status).toBe(200);
-    expect(html).toContain('Fijadas (2 de 6)');
+    expect(html).toContain('Fijadas, 2 de 6');
     expect(html.indexOf('Azure AI Fundamentals')).toBeLessThan(html.indexOf('IT Specialist - Python'));
     expect(html).toContain('action="/admin/certificaciones/fijar"');
     expect(html).toContain('action="/admin/certificaciones/soltar"');
-    expect(html).toContain('Resto (6)');
+    expect(html).toContain('Añadir otra');
+    expect(html.match(/action="\/admin\/certificaciones\/fijar"/g)).toHaveLength(6);
     expect(html).not.toContain('Duplicada');
     expect(html).toContain('href="/admin/certificaciones" aria-current="page"');
   });
@@ -156,18 +210,45 @@ describe('GET /admin/certificaciones', () => {
     expect(html).not.toMatch(/\son\w+=/i);
     expect(html).not.toMatch(/\sstyle=/i);
   });
-  it('subir en la primera y bajar en la ultima salen desactivados', async () => {
+  it('un solo formulario guarda el orden: clave y numero por fila, en orden', async () => {
     const { html } = await get('/admin/certificaciones');
-    const rows = html.split(/<tr[ >]/).filter((r) => r.includes('/subir'));
-    expect(rows[0]).toMatch(/action="\/admin\/certificaciones\/subir">[^]*?<button class="button-ghost" disabled>/);
-    expect(rows[1]).toMatch(/action="\/admin\/certificaciones\/bajar">[^]*?<button class="button-ghost" disabled>/);
+    const form = html.match(/<form[^>]*action="\/admin\/certificaciones\/orden"[^]*?<\/form>/)?.[0] ?? '';
+    expect([...form.matchAll(/name="clave" value="([^"]*)"><input[^>]*name="pos" value="(\d+)"/g)].map((m) => [m[1], m[2]])).toEqual([[AI, '1'], [PY, '2']]);
+    expect(form).toContain('aria-label="Posición de IT Specialist - Python"');
+    expect(form).toContain('Guardar orden');
+    expect(html).not.toMatch(/certificaciones\/(subir|bajar)/);
+  });
+  it('Quitar va en su propio formulario: Enter en un numero nunca quita', async () => {
+    const { html } = await get('/admin/certificaciones');
+    const form = html.match(/<form[^>]*action="\/admin\/certificaciones\/orden"[^]*?<\/form>/)?.[0] ?? '';
+    const buttons = form.match(/<button[^>]*>/g) ?? [];
+    expect(buttons.filter((b) => !b.includes('form="quitar"'))).toHaveLength(1);
+    expect(buttons.filter((b) => b.includes('form="quitar"'))).toHaveLength(2);
+    expect(form).toContain(`name="clave" value="${PY}" aria-label="Quitar IT Specialist - Python"`);
+    expect(html).toContain('<form id="quitar" method="post" action="/admin/certificaciones/soltar"></form>');
+    expect(form.slice(1)).not.toContain('<form');
+  });
+  it('el resto va por emisor, de mas a menos, con su recuento y sin las fijadas', async () => {
+    const { html } = await get('/admin/certificaciones');
+    const groups = [...html.matchAll(/<summary>([^]*?)<\/summary>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+    expect(groups).toEqual(['A 4', 'Evil &amp; Co 1', 'Fortinet 1']);
+  });
+  it('sin emisor: grupo propio; todas fijadas o ninguna: se dice', async () => {
+    assetsBody = () => new Response(JSON.stringify([{ name: 'Suelta' }]));
+    expect((await get('/admin/certificaciones')).html).toContain('Sin emisor');
+    await addPin(db, 'suelta');
+    expect((await get('/admin/certificaciones')).html).toContain('Todas están fijadas.');
+    db.raw.exec('DELETE FROM cert_pins');
+    const { html } = await get('/admin/certificaciones');
+    expect(html).toContain('Ninguna fijada');
+    expect(html).not.toContain('Guardar orden');
   });
   it('con el maximo, Fijar sale desactivado y se avisa', async () => {
     for (const n of ['cert uno', 'cert dos', 'cert tres', 'cert cuatro']) await addPin(db, n);
     const { html } = await get('/admin/certificaciones');
-    expect(html).toContain(`Fijadas (${MAX_PINS} de ${MAX_PINS})`);
+    expect(html).toContain(`Fijadas, ${MAX_PINS} de ${MAX_PINS}`);
     expect(html).toContain('Has llegado al máximo');
-    expect(html).toMatch(/action="\/admin\/certificaciones\/fijar">[^]*?<button disabled>/);
+    expect(html).toMatch(/action="\/admin\/certificaciones\/fijar">[^]*?<button[^>]* disabled>/);
   });
   it('una fijada que ya no existe en la web se marca y se puede soltar', async () => {
     await addPin(db, 'borrada de la web');
@@ -181,7 +262,7 @@ describe('GET /admin/certificaciones', () => {
       const { html } = await get('/admin/certificaciones');
       expect(html).toContain('No se pudo leer la lista');
       expect(html).toContain('action="/admin/certificaciones/soltar"');
-      expect(html).toContain('Resto (?)');
+      expect(html).toContain('action="/admin/certificaciones/orden"');
     }
     const { html } = await get('/admin/certificaciones', env({ ASSETS: undefined }));
     expect(html).toContain('No se pudo leer la lista');
@@ -231,20 +312,70 @@ describe('acciones POST', () => {
     expect(pins()).toHaveLength(2);
     expect(audit()).toEqual([]);
   });
-  it('soltar y reordenar dejan auditoria', async () => {
-    expect((await post('/admin/certificaciones/bajar', { clave: AI })).status).toBe(303);
+  it('orden: guarda varios cambios de una vez y deja una sola linea de auditoria', async () => {
+    await addPin(db, 'cert uno');
+    const res = await post('/admin/certificaciones/orden', orden([AI, '3'], [PY, '2'], ['cert uno', '1']));
+    expect(res.status).toBe(303);
+    expect(res.headers.get('Location')).toBe('/admin/certificaciones');
+    expect(await listPins(db)).toEqual(['cert uno', PY, AI]);
+    expect(audit()).toEqual([{ actor: 'edu@example.com', action: 'cert.reorder', detail: JSON.stringify({ orden: `cert uno · ${PY} · ${AI}` }) }]);
+    expect(await (await handleCertPins(new Request(`${ORIGIN}/api/cert-pins`), db)).json()).toEqual({ pins: ['cert uno', PY, AI] });
+  });
+  it('orden: repetidos y huecos se recolocan solos', async () => {
+    await post('/admin/certificaciones/orden', orden([AI, '1'], [PY, ' 1 ']));
+    expect(pins()).toEqual([{ cert_key: PY, position: 0 }, { cert_key: AI, position: 1 }]);
+  });
+  it('orden igual: se avisa, sin auditar', async () => {
+    const res = await post('/admin/certificaciones/orden', orden([AI, '1'], [PY, '2']));
+    expect(res.status).toBe(303);
+    expect(aviso(res)).toEqual({ kind: 'ok', msg: 'El orden no ha cambiado.' });
+    expect(audit()).toEqual([]);
+  });
+  it('el mismo orden enviado dos veces (doble clic): los dos avisan de guardado y se audita una vez', async () => {
+    for (let i = 0; i < 2; i++) {
+      const res = await post('/admin/certificaciones/orden', orden([AI, '2'], [PY, '1']));
+      expect(res.status).toBe(303);
+      expect(aviso(res)).toEqual({ kind: 'ok', msg: 'Orden guardado.' });
+    }
     expect(await listPins(db)).toEqual([PY, AI]);
-    expect((await post('/admin/certificaciones/subir', { clave: AI })).status).toBe(303);
+    expect(audit()).toHaveLength(1);
+  });
+  it('orden con demasiadas filas: 422 sin llegar a la base', async () => {
+    const res = await post('/admin/certificaciones/orden', orden(...Array.from({ length: 51 }, (_, i): [string, string] => ['cert ' + i, '1'])));
+    expect(res.status).toBe(422);
     expect(await listPins(db)).toEqual([AI, PY]);
+    expect(audit()).toEqual([]);
+  });
+  it.each(['', 'x', '-1', '1.5', '1e1', '100', '٣'])('orden con %j como numero: 422 y nada cambia', async (bad) => {
+    const res = await post('/admin/certificaciones/orden', orden([AI, '2'], [PY, bad]));
+    expect(res.status).toBe(422);
+    expect(await listPins(db)).toEqual([AI, PY]);
+    expect(audit()).toEqual([]);
+  });
+  it('orden incompleto o con una clave repetida: 422 y nada cambia', async () => {
+    const bad: Fields[] = [{}, { clave: AI }, [['clave', AI], ['clave', PY], ['pos', '2']], orden([AI, '2'], [AI, '1']), orden([AI, '2'], [' ', '1'])];
+    for (const f of bad) expect((await post('/admin/certificaciones/orden', f)).status).toBe(422);
+    expect(await listPins(db)).toEqual([AI, PY]);
+    expect(audit()).toEqual([]);
+  });
+  it('orden con lo fijado cambiado desde que se abrio, o con una no fijada: se rechaza sin tocar nada', async () => {
+    await addPin(db, 'cert uno');
+    for (const f of [orden([AI, '2'], [PY, '1']), orden([PY, '1'], [AI, '2'], ['cert uno', '3']), orden([AI, '1'], [PY, '2'], ['fortinet nse', '1'])]) {
+      const res = await post('/admin/certificaciones/orden', f);
+      expect(res.status).toBe(303);
+      expect(aviso(res)).toMatchObject({ kind: 'error', msg: expect.stringContaining('No se ha guardado nada') });
+      expect(await listPins(db)).toEqual([AI, PY, 'cert uno']);
+    }
+    expect(audit()).toEqual([]);
+  });
+  it('soltar quita la fila y lo audita; una no fijada, solo aviso', async () => {
     expect((await post('/admin/certificaciones/soltar', { clave: PY })).status).toBe(303);
     expect(await listPins(db)).toEqual([AI]);
-    expect(audit().map((a) => a.action)).toEqual(['cert.reorder', 'cert.reorder', 'cert.unpin']);
-    expect(audit()[0].detail).toBe(`{"cert":"${AI}","dir":1}`);
-  });
-  it('mover en el extremo o soltar una no fijada: aviso sin auditar', async () => {
-    await post('/admin/certificaciones/subir', { clave: AI });
     await post('/admin/certificaciones/soltar', { clave: 'otra' });
-    expect(audit()).toEqual([]);
+    expect(audit()).toEqual([{ actor: 'edu@example.com', action: 'cert.unpin', detail: JSON.stringify({ cert: PY }) }]);
+  });
+  it('subir y bajar ya no existen: 404 y nada cambia', async () => {
+    for (const a of ['subir', 'bajar']) expect((await post(`/admin/certificaciones/${a}`, { clave: AI })).status).toBe(404);
     expect(await listPins(db)).toEqual([AI, PY]);
   });
   it('sin clave: 422; accion desconocida: 404', async () => {
@@ -254,13 +385,16 @@ describe('acciones POST', () => {
   it('exige el Origin de este sitio (anti CSRF)', async () => {
     expect((await post('/admin/certificaciones/soltar', { clave: AI }, { Origin: 'https://evil.example' })).status).toBe(403);
     expect((await post('/admin/certificaciones/soltar', { clave: AI }, {})).status).toBe(403);
-    expect(pins()).toHaveLength(2);
+    expect((await post('/admin/certificaciones/orden', orden([AI, '2'], [PY, '1']), { Origin: 'https://evil.example' })).status).toBe(403);
+    expect((await post('/admin/certificaciones/orden', orden([AI, '2'], [PY, '1']), {})).status).toBe(403);
+    expect(await listPins(db)).toEqual([AI, PY]);
   });
   it('sin la migracion 0004: 503 con aviso', async () => {
     db.raw.exec('DROP TABLE cert_pins');
     const res = await post('/admin/certificaciones/soltar', { clave: AI });
     expect(res.status).toBe(503);
     expect(await res.text()).toContain('migración 0004');
+    expect((await post('/admin/certificaciones/orden', orden([AI, '1']))).status).toBe(503);
   });
 });
 
@@ -269,10 +403,11 @@ describe('auditoria de fijadas', () => {
     expect(auditDetail('cert.pin', '{"cert":"it specialist - python"}')).toBe('it specialist - python');
     expect(auditDetail('cert.reorder', '{"cert":"x","dir":-1}')).toBe('x · subida');
     expect(auditDetail('cert.reorder', '{"cert":"x","dir":1}')).toBe('x · bajada');
+    expect(auditDetail('cert.reorder', '{"orden":"a · <b>"}')).toBe('a · &lt;b&gt;');
   });
   it('aparece en el registro con su etiqueta', async () => {
     await post('/admin/certificaciones/soltar', { clave: PY });
     const { html } = await get('/admin/auditoria');
-    expect(html).toContain('Certificación soltada');
+    expect(html).toContain('Certificación quitada');
   });
 });

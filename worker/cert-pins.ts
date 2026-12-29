@@ -40,23 +40,56 @@ export async function addPin(db: D1Like, key: string, now?: () => Date): Promise
 export async function removePin(db: D1Like, key: string): Promise<number> {
   const r = await db.prepare('DELETE FROM cert_pins WHERE cert_key = ?').bind(key).run();
   const changes = r.meta?.changes ?? 0;
-  if (changes) await writeOrder(db, await listPins(db));
+  if (changes) {
+    const left = await listPins(db);
+    await saveOrder(db, left, left);
+  }
   return changes;
 }
 
-/** Sube (-1) o baja (+1) una posicion. false = no esta fijada o ya esta en el extremo. */
-export async function movePin(db: D1Like, key: string, delta: -1 | 1): Promise<boolean> {
-  const keys = await listPins(db);
-  const i = keys.indexOf(key);
-  const j = i + delta;
-  if (i < 0 || j < 0 || j >= keys.length) return false;
-  [keys[i], keys[j]] = [keys[j], keys[i]];
-  await writeOrder(db, keys);
-  return true;
+/**
+ * Orden que resulta de escribir un numero en cada fila (pos[i] = posicion pedida, desde 1).
+ * Cada fila cambiada va al sitio que pide y las demas rellenan los huecos sin cambiar su
+ * orden: asi un empate lo gana la fila cambiada, y repetidos, huecos y numeros fuera de
+ * rango se recolocan solos.
+ */
+export function reorder(claves: string[], pos: number[]): string[] {
+  const n = claves.length;
+  const moved = claves
+    .map((key, i) => ({ key, i, want: pos[i] }))
+    .filter((r) => r.want !== r.i + 1)
+    .sort((a, b) => a.want - b.want || a.i - b.i);
+  const out: (string | undefined)[] = Array.from({ length: n });
+  let last = 0;
+  moved.forEach((r, k) => {
+    last = Math.max(r.want, last + 1);
+    // Tope por la derecha: deja sitio a las cambiadas que faltan por colocar.
+    out[Math.min(last, n - moved.length + 1 + k) - 1] = r.key;
+  });
+  const movedKeys = new Set(moved.map((r) => r.key));
+  const still = claves.filter((k) => !movedKeys.has(k));
+  return out.map((k) => k ?? (still.shift() as string));
 }
 
-async function writeOrder(db: D1Like, keys: string[]): Promise<void> {
-  for (const [i, k] of keys.entries()) await db.prepare('UPDATE cert_pins SET position = ? WHERE cert_key = ?').bind(i, k).run();
+/**
+ * Guarda el orden entero en una sola sentencia: nunca queda a medias.
+ * Solo escribe si lo fijado sigue siendo `antes`, en ese orden; si no, false y no toca nada.
+ * `despues` tiene que ser una permutacion de `antes`. El ORDER BY es el mismo de listPins.
+ */
+export async function saveOrder(db: D1Like, antes: string[], despues: string[]): Promise<boolean> {
+  const old = JSON.stringify(antes);
+  const r = await db
+    .prepare(
+      `UPDATE cert_pins SET position = (SELECT key FROM json_each(?) WHERE value = cert_key)
+       WHERE (SELECT COUNT(*) FROM cert_pins) = json_array_length(?)
+         AND NOT EXISTS (
+           SELECT 1 FROM (SELECT cert_key, ROW_NUMBER() OVER (ORDER BY position ASC, pinned_at ASC, cert_key ASC) - 1 AS i FROM cert_pins) a
+           LEFT JOIN json_each(?) o ON o.key = a.i AND o.value = a.cert_key
+           WHERE o.key IS NULL)`,
+    )
+    .bind(JSON.stringify(despues), old, old)
+    .run();
+  return (r.meta?.changes ?? 0) > 0;
 }
 
 /**

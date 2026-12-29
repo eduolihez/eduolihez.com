@@ -16,7 +16,7 @@
  *   POST /admin/app/:slug/origins    origenes permitidos
  *   POST /admin/app/:slug/delete     borrar app y sus eventos
  *   POST /admin/mensaje/:id/(estado|destacar|borrar)  acciones del buzon (inbox-page.ts)
- *   POST /admin/certificaciones/(fijar|soltar|subir|bajar)  fijadas de la web
+ *   POST /admin/certificaciones/(fijar|soltar|orden)  fijadas de la web
  *   POST /admin/tema                 tema claro|oscuro|sistema (cookie; ver theme.ts)
  *   GET  /admin/_/admin.css          hoja de estilos del panel (?v=hash)
  *   GET  /admin/_/admin.js           paleta Ctrl+K y atajos (?v=hash; ver script.ts)
@@ -156,7 +156,7 @@ function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, url: URL, path: str
 
 async function post(request: Request, db: D1Like, env: AdminEnv, url: URL, path: string, deps: AdminDeps, actor: string): Promise<Response> {
   if (path === '/admin/apps') return createApp(db, url, await request.formData(), deps, actor);
-  const cm = path.match(/^\/admin\/certificaciones\/(fijar|soltar|subir|bajar)$/);
+  const cm = path.match(/^\/admin\/certificaciones\/(fijar|soltar|orden)$/);
   if (cm) return certAction(db, env, url, cm[1], await request.formData(), deps, actor);
   const mm = path.match(/^\/admin\/mensaje\/([^/]+)\/(estado|destacar|borrar)$/);
   if (mm) {

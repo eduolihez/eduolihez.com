@@ -167,7 +167,6 @@ a.filter:has(.tag-ok){color:var(--ok)}a.filter:has(.tag-warn){color:var(--warn)}
 a.filter:hover .tag,a.filter[aria-current="true"] .tag{background:var(--accent-soft)}
 a.filter[aria-current="true"] .tag{font-weight:600;border-width:2px;padding:0 7px}
 a[aria-current="true"]{font-weight:600}
-a.unread{font-weight:700;color:var(--text);text-decoration-color:var(--accent)}
 .links{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:14px 0 0}
 .meta{margin:4px 0 12px;color:var(--muted)}
 .empty{margin:0;padding:20px;color:var(--muted);background:var(--bg);border:1px dashed var(--ctl)}
@@ -212,7 +211,30 @@ section:has(>.danger-zone)>h2{color:var(--danger)}
 .meta-list dt:first-of-type,.meta-list dd:first-of-type{border-top:0}
 .meta-list dt{color:var(--muted);font:400 12.5px/1.6 var(--mono);letter-spacing:.04em;text-transform:uppercase;padding-top:12px}
 .meta-list dd{overflow-wrap:anywhere}
-.msg-body{white-space:pre-wrap;overflow-wrap:anywhere;max-width:72ch;background:var(--bg);border:1px solid var(--line);padding:20px 24px;font-size:16px;line-height:1.7}
+.split{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:calc(100vh - 230px)}
+.tabs+.split{margin-top:-24px}
+.msg-list{position:relative;border-right:1px solid var(--line);min-width:0}
+.msg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:13px 16px 13px 12px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none}
+.msg b,.msg p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg b{font-weight:600}
+.msg>span{color:var(--muted);font-size:.8125rem}
+.msg p{grid-column:1/-1;margin:0;color:var(--muted)}
+.msg.new p{font-weight:600;color:var(--text)}
+.msg:hover{background:var(--soft)}
+.msg[aria-current]{background:var(--accent-soft);font-weight:400}
+.msg:focus-visible{outline-offset:-2px}
+.read .row-actions{gap:8px}
+.read{padding:24px 0 24px 36px;max-width:780px;min-width:0}
+.read h2{font-size:1.25rem;margin:0;overflow-wrap:anywhere}
+.read .meta{color:var(--muted);margin:4px 0 16px;overflow-wrap:anywhere}
+.back{display:none}
+.msg-body{white-space:pre-wrap;overflow-wrap:anywhere;max-width:65ch;font-size:1rem;line-height:1.6;margin:24px 0 0}
+.msg-nav{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);margin:28px 0 16px;padding-top:14px;color:var(--muted)}
+.msg-nav>*{min-width:0;overflow-wrap:anywhere}
+.del summary{display:inline-flex;align-items:center;min-height:40px;color:var(--danger);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.undo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+button.linklike{min-height:0;padding:0;border:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+button.linklike:hover{background:none;color:var(--accent-hover)}
 kbd{display:inline-block;padding:0 6px;font-size:12.5px;line-height:1.5;background:var(--bg);color:var(--text);border:1px solid var(--ctl);white-space:nowrap}
 [hidden]{display:none!important}
 .overlay{position:fixed;inset:0;z-index:40;background:var(--scrim);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
@@ -246,6 +268,17 @@ html{scroll-padding-bottom:72px}
 h1{font-size:25px}
 .pagehead{padding:20px 0 16px;margin-bottom:20px;align-items:flex-start}
 button,a.button,a.button-ghost{min-height:44px}
+.split{display:block;min-height:0}
+.msg-list{border-right:0}
+.msg{padding-left:0;padding-right:0}
+.split:not(.det) .msg[aria-current]{background:none}
+.split.det .msg-list,.split:not(.det) .read,.split .skip{display:none}
+.read{padding:16px 0}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:16px}
+.del summary,button.linklike,.msg-nav a{min-height:44px;display:inline-flex;align-items:center}
+.main:has(>.split.det)>.tabs,.main:has(>.split.det)>.pagehead .actions{display:none}
+.main:has(>.split.det)>.pagehead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.main:has(>.split.det)>.split{margin-top:0}
 input,select,textarea{min-height:44px}
 .filters label{flex:1 1 100%}
 .meta-list{grid-template-columns:minmax(0,1fr)}

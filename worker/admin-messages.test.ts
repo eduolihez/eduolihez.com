@@ -1,10 +1,10 @@
 // @vitest-environment node
 // Buzon de mensajes del panel: pantallas, acciones, auditoria sin datos personales y huecos.
+import { MAX_PAGES, MESSAGE_PAGE_SIZE } from './admin/params';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetAccessCache } from './access';
 import { handleAdmin } from './admin';
 import { auditDetail } from './admin/audit-page';
-import { statusTag } from './admin/inbox-page';
 import { messagesQuery, parseMessageFilters, parseMessageId } from './admin/params';
 import { makeTestDb } from './test-db';
 
@@ -72,9 +72,7 @@ describe('params del buzon', () => {
     expect(parseMessageId('42')).toBe(42);
     for (const bad of ['0', '-1', '01', 'abc', '1e3', '1.5', '9999999999999', '']) expect(parseMessageId(bad)).toBeNull();
   });
-  it('statusTag y auditDetail de mensajes', () => {
-    expect(statusTag('new')).toContain('tag-ok');
-    expect(statusTag('<x>')).toBe('<code>&lt;x&gt;</code>');
+  it('auditDetail de mensajes', () => {
     expect(auditDetail('message.read', '{"id":3,"status":"read"}')).toBe('Mensaje n.º 3: leído');
     expect(auditDetail('message.read', '{"id":3,"status":"new"}')).toBe('Mensaje n.º 3: no leído');
     expect(auditDetail('message.star', '{"id":3,"starred":0}')).toBe('Mensaje n.º 3: sin destacar');
@@ -85,8 +83,17 @@ describe('params del buzon', () => {
   });
 });
 
+/** Nombres de la columna de la lista, en orden. */
+const names = (html: string) => [...html.matchAll(/<a class="msg[^>]*><b>(?:<span class="sr-only">[^<]*<\/span>)?([^<]*)<\/b>/g)].map((m) => m[1]);
+/** El mensaje abierto (columna derecha), sin la lista. */
+const reading = (html: string) => html.slice(html.indexOf('<article class="read"'), html.indexOf('</article>'));
+/** Deja solo el texto: fuera las etiquetas (partir, no sustituir: CodeQL). */
+const text = (html: string) => html.split(/<[^>]*>/).join('');
+/** Texto de las pestanas, con la activa entre corchetes. */
+const tabs = (html: string) => [...(/<nav class="tabs"[^>]*>(.*?)<\/nav>/s.exec(html)?.[1] ?? '').matchAll(/<a [^>]*?(aria-current="page")?>(.*?)<\/a>/gs)].map((m) => (m[1] ? `[${text(m[2]!)}]` : text(m[2]!)));
+
 describe('GET /admin/mensajes', () => {
-  it('lista con contador en la barra, enlace activo y sin mailto', async () => {
+  it('lista con contador en la barra, enlace activo y el primer mensaje abierto al lado', async () => {
     addMsg();
     addMsg({ status: 'read', name: 'Bea' });
     addMsg({ status: 'archived', name: 'Carla' });
@@ -94,17 +101,15 @@ describe('GET /admin/mensajes', () => {
     expect(res.status).toBe(200);
     expect(html).toContain('href="/admin/mensajes" aria-current="page"');
     expect(html).toContain('<span>Mensajes</span> <span class="count">1<span class="sr-only"> nuevo</span></span></a>');
-    expect(html).toContain('>Ana</a>');
-    expect(html).toContain('>Bea</a>');
+    expect(names(html)).toEqual(['Bea', 'Ana']);
     expect(html).not.toContain('Carla');
-    expect(html).not.toContain('mailto:');
-    expect(html).toContain('se borran a los 90 días');
+    expect(html).toContain('<div class="split">');
+    expect(reading(html)).toContain('<bdi>Bea</bdi><br>ana@example.com.');
   });
   it('filtros por estado, todos y destacados', async () => {
     addMsg({ name: 'Nuevo1' });
     addMsg({ status: 'archived', name: 'Archi', starred: 1 });
     addMsg({ status: 'read', name: 'Leido' });
-    const names = (html: string) => [...html.matchAll(/class="unread">([^<]+)<|href="\/admin\/mensaje\/\d+">([^<]+)</g)].map((m) => m[1] ?? m[2]);
     expect(names((await get('/admin/mensajes?estado=archived')).html)).toEqual(['Archi']);
     expect(names((await get('/admin/mensajes?estado=new')).html)).toEqual(['Nuevo1']);
     expect(names((await get('/admin/mensajes?estado=read')).html)).toEqual(['Leido']);
@@ -121,15 +126,45 @@ describe('GET /admin/mensajes', () => {
     expect(p1.html).toContain('Página 1 de 2');
     expect(p1.html).toContain('href="/admin/mensajes?pagina=2"');
     const p2 = await get('/admin/mensajes?pagina=2');
-    expect(p2.html).toContain('>P29</a>');
-    expect(p2.html).not.toContain('>P0</a>');
+    expect(names(p2.html)).toEqual(['P25', 'P26', 'P27', 'P28', 'P29']);
     const over = await handleAdmin(req('/admin/mensajes?estado=todos&pagina=9'), env(), deps);
     expect(over.status).toBe(303);
     expect(over.headers.get('Location')).toBe('/admin/mensajes?estado=todos&pagina=2');
   });
-  it('vacio y vacio con filtros', async () => {
+  it('vacio: cada pestana lo dice con sus palabras y sin exportar', async () => {
     expect((await get('/admin/mensajes')).html).toContain('No hay mensajes en la bandeja de entrada.');
-    expect((await get('/admin/mensajes?estado=archived')).html).toContain('Ningún mensaje coincide con los filtros.');
+    expect((await get('/admin/mensajes?estado=new')).html).toContain('No hay mensajes sin leer.');
+    expect((await get('/admin/mensajes?estado=todos&destacados=1')).html).toContain('No hay mensajes destacados.');
+    expect((await get('/admin/mensajes?estado=archived')).html).toContain('No hay mensajes archivados.');
+    const other = (await get('/admin/mensajes?estado=read')).html;
+    expect(other).toContain('No hay mensajes en esta vista.');
+    expect(other).not.toContain('class="split');
+    expect(other).not.toContain('Exportar CSV');
+  });
+  it('pestanas con su total; las vistas antiguas por URL siguen y salen como una pestana mas', async () => {
+    addMsg();
+    addMsg({ status: 'read' });
+    addMsg({ status: 'archived', starred: 1 });
+    expect(tabs((await get('/admin/mensajes')).html)).toEqual(['[Entrada 2]', 'Sin leer 1', 'Destacados 1', 'Archivados 1']);
+    expect(tabs((await get('/admin/mensajes?estado=new')).html)[1]).toBe('[Sin leer 1]');
+    expect(tabs((await get('/admin/mensajes?estado=todos&destacados=1')).html)[2]).toBe('[Destacados 1]');
+    expect(tabs((await get('/admin/mensajes?estado=archived')).html)[3]).toBe('[Archivados 1]');
+    expect(tabs((await get('/admin/mensajes?estado=read')).html)).toEqual(['Entrada 2', 'Sin leer 1', 'Destacados 1', 'Archivados 1', '[Leídos 1]']);
+    expect(tabs((await get('/admin/mensajes?estado=todos')).html)[4]).toBe('[Todos 3]');
+    expect(tabs((await get('/admin/mensajes?estado=archived&destacados=1')).html)[4]).toBe('[Archivados, solo destacados 1]');
+  });
+  it('fila: hora, asunto o extracto, y los no leidos tambien se dicen con palabras', async () => {
+    addMsg({ status: 'read', name: 'Bea', subject: '', message: 'Solo   cuerpo\ncon salto', created_at: T - 86400 });
+    addMsg({ created_at: T - 3600 });
+    const { html } = await get('/admin/mensajes');
+    expect(html).toMatch(/<a class="msg new" href="\/admin\/mensaje\/\d+" aria-current="true"><b><span class="sr-only">Sin leer: <\/span>Ana<\/b><span>10:00<\/span><p>Hola<\/p><\/a>/);
+    expect(html).toMatch(/<a class="msg" href="\/admin\/mensaje\/\d+"><b>Bea<\/b><span>ayer<\/span><p>Solo cuerpo con salto<\/p><\/a>/);
+  });
+  it('los enlaces a mensajes conservan la pestana, sin datos personales en la URL', async () => {
+    const id = addMsg({ starred: 1 });
+    const { html } = await get('/admin/mensajes?estado=todos&destacados=1');
+    expect(html).toContain(`href="/admin/mensaje/${id}?estado=todos&amp;destacados=1"`);
+    expect(html).toContain(`action="/admin/mensaje/${id}/estado?estado=todos&amp;destacados=1"`);
   });
   it('escapa HTML y comillas en nombre, asunto, email y extracto', async () => {
     addMsg({ name: XSS_NAME, subject: `"><svg onload=x>`, message: XSS_MSG, email: 'a"b@x.com' });
@@ -161,11 +196,71 @@ describe('GET /admin/mensaje/:id', () => {
     expect(res.status).toBe(200);
     expect(msg(id)!.status).toBe('new');
     expect(html).toContain('<div class="msg-body">Linea 1 &lt;img src=x onerror=alert(1)&gt;\n&quot;comillas&quot; y &#39;simples&#39;\n&lt;/div&gt;&lt;b&gt;fin&lt;/b&gt;</div>');
-    expect(html).toContain('<span class="mono">ana@example.com</span>');
-    expect(html).not.toContain('mailto:');
-    expect(html).toContain('Catalán');
+    expect(html).toContain('ana@example.com. Hoy a las 10:59, en catalán.');
+    expect(html).toContain('<div class="split det">');
     expect(html).toContain('Marcar como leído');
     expect(html).not.toContain('style=');
+  });
+  it('Responder: mailto codificado; sin direccion valida, se dice', async () => {
+    const id = addMsg({ subject: 'Hola & "adios"', message: 'a\nb?bcc=otro@example.com&cc=x' });
+    const { html } = await get(`/admin/mensaje/${id}`);
+    const href = /<a class="button" href="(mailto:[^"]*)">Responder<\/a>/.exec(html)![1]!;
+    expect(href).toMatch(/^mailto:ana@example\.com\?subject=[^&?]*&amp;body=[^&?]*$/);
+    expect(href.length).toBeLessThanOrEqual(1800);
+    const bad = addMsg({ email: 'a"b@x.com' });
+    const page = (await get(`/admin/mensaje/${bad}`)).html;
+    expect(page).not.toContain('mailto:');
+    expect(page).toContain('La dirección no tiene un formato válido');
+  });
+  it('las acciones van antes del texto: no cambian de sitio al ir archivando', async () => {
+    const { html } = await get(`/admin/mensaje/${addMsg()}`);
+    expect(html.indexOf('class="row-actions"')).toBeGreaterThan(html.indexOf('class="meta"'));
+    expect(html.indexOf('class="row-actions"')).toBeLessThan(html.indexOf('class="msg-body"'));
+  });
+  it('sin asunto y sin idioma conocido', async () => {
+    const id = addMsg({ subject: '', lang: '' });
+    const { html } = await get(`/admin/mensaje/${id}`);
+    expect(html).toContain('<h2>Sin asunto</h2>');
+    expect(html).toContain('Hoy a las 10:59.</p>');
+  });
+  it('anterior y siguiente: primero, en medio, ultimo y unico', async () => {
+    const c = addMsg({ name: 'Cruz', created_at: T - 300 });
+    const only = await get(`/admin/mensaje/${c}`);
+    expect(only.html).toContain('<nav class="msg-nav" aria-label="Otros mensajes"><span>No hay anterior</span><span>No hay siguiente</span></nav>');
+    const b = addMsg({ name: 'Bea', created_at: T - 200 });
+    const a = addMsg({ name: 'Ana', created_at: T - 100 });
+    expect((await get(`/admin/mensaje/${a}`)).html).toContain(`<span>No hay anterior</span><a href="/admin/mensaje/${b}">Siguiente: Bea</a>`);
+    expect((await get(`/admin/mensaje/${b}?estado=new`)).html).toContain(`<a href="/admin/mensaje/${a}?estado=new">Anterior: Ana</a><a href="/admin/mensaje/${c}?estado=new">Siguiente: Cruz</a>`);
+    expect((await get(`/admin/mensaje/${c}`)).html).toContain(`<a href="/admin/mensaje/${b}">Anterior: Bea</a><span>No hay siguiente</span>`);
+  });
+  it('la lista del detalle es la pagina donde esta el mensaje, y «Volver» lleva a ella', async () => {
+    const ids = Array.from({ length: 30 }, (_, i) => addMsg({ created_at: T - i * 60, name: `P${i}` }));
+    const { html } = await get(`/admin/mensaje/${ids[27]}`);
+    expect(names(html)).toEqual(['P25', 'P26', 'P27', 'P28', 'P29']);
+    expect(html).toContain(`<a class="msg new" href="/admin/mensaje/${ids[27]}" aria-current="true">`);
+    expect(html.match(/aria-current="true"/g)).toHaveLength(1);
+    expect(html).toContain('<a class="back" href="/admin/mensajes?pagina=2">Volver a la lista</a>');
+  });
+  it('un archivado abierto sin pestana sale en Archivados', async () => {
+    const id = addMsg({ status: 'archived' });
+    const { html } = await get(`/admin/mensaje/${id}`);
+    expect(tabs(html)[3]).toBe('[Archivados 1]');
+    expect(html).toContain('Sacar del archivo');
+    expect(html).not.toContain('Marcar como');
+  });
+  it('un mensaje que ya no esta en la pestana sigue abierto, y la lista vacia lo dice', async () => {
+    const id = addMsg({ status: 'read' });
+    const { html } = await get(`/admin/mensaje/${id}?estado=new`);
+    expect(html).toContain('No hay mensajes sin leer.');
+    expect(html).not.toContain('aria-current="true"');
+    expect(reading(html)).toContain('Marcar como no leído');
+  });
+  it('dice la fecha tope de borrado y ofrece saltar la lista con el teclado', async () => {
+    const { html } = await get(`/admin/mensaje/${addMsg()}`);
+    expect(html).toContain('como máximo el 2 de marzo');
+    expect(html).toContain('<a class="skip" href="#mensaje">Saltar la lista</a>');
+    expect(html).toContain('<article class="read" id="mensaje" tabindex="-1">');
+    expect(html).toContain('<details class="del">');
   });
   it('404 con id inexistente o no numerico', async () => {
     expect((await get('/admin/mensaje/999')).res.status).toBe(404);
@@ -216,6 +311,60 @@ describe('acciones POST', () => {
     for (const s of ['Persona', 'secreta@', 'Asunto privado', 'Texto privado']) expect(dump).not.toContain(s);
     const auditHtml = (await get('/admin/auditoria?accion=message.delete')).html;
     expect(auditHtml).toContain(`Mensaje n.º ${id}: borrado definitivo`);
+  });
+  it('archivar pasa al siguiente de la pestana y «Deshacer» devuelve el estado que tenia', async () => {
+    const c = addMsg({ name: 'Cruz', created_at: T - 300 });
+    addMsg({ name: 'Leida', status: 'read', created_at: T - 250 });
+    const b = addMsg({ name: 'Bea Secreta', created_at: T - 200 });
+    const res = await post(`/admin/mensaje/${b}/estado?estado=new`, { estado: 'archived' });
+    expect(res.headers.get('Location')).toBe(`/admin/mensaje/${c}?estado=new`);
+    const { html } = await get(`/admin/mensaje/${c}?estado=new`, { Cookie: cookieOf(res) });
+    expect(html).toContain(`<div class="ok undo" role="status"><span>Mensaje archivado.</span><form method="post" action="/admin/mensaje/${b}/estado?estado=new"><input type="hidden" name="estado" value="new"><button class="linklike">Deshacer</button></form></div>`);
+    const undo = await post(`/admin/mensaje/${b}/estado?estado=new`, { estado: 'new' });
+    expect(undo.headers.get('Location')).toBe(`/admin/mensaje/${b}?estado=new`);
+    expect(msg(b)!.status).toBe('new');
+    expect(audit().at(-1)).toMatchObject({ actor: EMAIL, action: 'message.archive', detail: JSON.stringify({ id: b, archived: 0 }) });
+  });
+  it('archivar el ultimo vuelve a la lista de la pestana, y ahi tambien se deshace', async () => {
+    const id = addMsg({ status: 'read' });
+    const res = await post(`/admin/mensaje/${id}/estado?estado=read`, { estado: 'archived' });
+    expect(res.headers.get('Location')).toBe('/admin/mensajes?estado=read');
+    const { html } = await get('/admin/mensajes?estado=read', { Cookie: cookieOf(res) });
+    expect(html).toContain('<input type="hidden" name="estado" value="read"><button class="linklike">Deshacer</button>');
+  });
+  it('archivar lo ya archivado no ofrece deshacer', async () => {
+    const id = addMsg({ status: 'archived' });
+    const res = await post(`/admin/mensaje/${id}/estado`, { estado: 'archived' });
+    const { html } = await get('/admin/mensajes', { Cookie: cookieOf(res) });
+    expect(html).toContain('Mensaje archivado.');
+    expect(html).not.toContain('Deshacer');
+  });
+  it('doble clic en Archivar: el segundo envío sigue ofreciendo deshacer y no audita dos veces', async () => {
+    const id = addMsg({ status: 'read' });
+    const form = /<input type="hidden" name="estado" value="archived">(?:<input type="hidden" name="([a-z]+)" value="([a-z]+)">)?/.exec((await get(`/admin/mensaje/${id}`)).html)!;
+    const fields = { estado: 'archived', [form[1]!]: form[2]! };
+    await post(`/admin/mensaje/${id}/estado`, fields);
+    const second = await post(`/admin/mensaje/${id}/estado`, fields);
+    const { html } = await get('/admin/mensajes', { Cookie: cookieOf(second) });
+    expect(html).toContain('<input type="hidden" name="estado" value="read"><button class="linklike">Deshacer</button>');
+    expect(audit()).toHaveLength(1);
+  });
+  it('el nombre no puede pasar por la dirección: va aislado y en su línea', async () => {
+    const id = addMsg({ name: 'Soporte, soporte@banco.example\u202E', email: 'otro@example.com' });
+    expect(reading((await get(`/admin/mensaje/${id}`)).html)).toContain('<bdi>Soporte, soporte@banco.example\u202E</bdi><br>otro@example.com.');
+  });
+  it('deshacer cuando el mensaje ya se ha borrado: 404', async () => {
+    const id = addMsg();
+    await post(`/admin/mensaje/${id}/estado`, { estado: 'archived' });
+    db.raw.exec('DELETE FROM contact_messages');
+    expect((await post(`/admin/mensaje/${id}/estado`, { estado: 'new' })).status).toBe(404);
+  });
+  it('borrar desde una pestana vuelve a ella; sin confirmar, el mensaje se abre con el formulario a la vista', async () => {
+    const id = addMsg();
+    const no = await post(`/admin/mensaje/${id}/borrar?estado=new`, { confirm: 'no' });
+    expect(no.headers.get('Location')).toBe(`/admin/mensaje/${id}?estado=new`);
+    expect((await get(`/admin/mensaje/${id}?estado=new`, { Cookie: cookieOf(no) })).html).toContain('<details class="del" open>');
+    expect((await post(`/admin/mensaje/${id}/borrar?estado=new`, { confirm: ' Borrar ' })).headers.get('Location')).toBe('/admin/mensajes?estado=new');
   });
   it('borrar sin escribir «borrar» no borra ni audita', async () => {
     const id = addMsg();
@@ -269,15 +418,6 @@ describe('Hoy: fila del formulario', () => {
 });
 
 describe('filtros por clic', () => {
-  it('mensajes: el estado y el destacado filtran; «Limpiar filtros» con filtro activo', async () => {
-    addMsg({ status: 'read', starred: 1 });
-    const { html } = await get('/admin/mensajes');
-    expect(html).toContain('<a class="filter" href="/admin/mensajes?estado=read"><span class="tag">leído</span></a>');
-    expect(html).toContain('<a class="filter" href="/admin/mensajes?destacados=1"><span class="tag tag-warn">destacado</span></a>');
-    const f = await get('/admin/mensajes?estado=read');
-    expect(f.html).toContain('href="/admin/mensajes?estado=read" aria-current="true"');
-    expect(f.html).toContain('>Limpiar filtros</a>');
-  });
   it('auditoria: la accion y el proyecto filtran, conservando el otro filtro', async () => {
     db.raw.prepare("INSERT INTO admin_audit (at, actor, action, app_slug, detail) VALUES (?, 'x@y.z', 'app.create', 'demo', NULL)").run(T);
     const { html } = await get('/admin/auditoria');
@@ -353,5 +493,76 @@ describe('GET /admin/mensajes.csv', () => {
     const withFlash = await handleAdmin(req('/admin/mensajes.csv', 'GET', { Cookie: '__Host-flash=abc' }), env(), deps);
     expect(withFlash.headers.get('Set-Cookie')).toBeNull();
     expect((await get('/admin/mensajes?destacados=1&estado=todos')).html).toContain('href="/admin/mensajes.csv?estado=todos&amp;destacados=1" download>Exportar CSV</a>');
+  });
+});
+
+describe('D1 en error (no es la tabla ausente)', () => {
+  /** Hace fallar las consultas que casen; el resto va a la base de verdad. */
+  function breakDb(match: RegExp) {
+    const real = db.prepare.bind(db);
+    vi.spyOn(db, 'prepare').mockImplementation((sql: string) => {
+      if (match.test(sql)) throw new Error('D1_ERROR: secreta@example.com');
+      return real(sql);
+    });
+    return vi.spyOn(console, 'warn').mockImplementation(() => {});
+  }
+  for (const [name, match] of [['la primera consulta', /contact_messages/], ['una consulta posterior', /ORDER BY/]] as const) {
+    it(`lista y mensaje avisan con el menú del panel si falla ${name}`, async () => {
+      const id = addMsg();
+      const warn = breakDb(match);
+      for (const path of ['/admin/mensajes', `/admin/mensaje/${id}`]) {
+        const { res, html } = await get(path);
+        expect(res.status).toBe(503);
+        expect(html).toContain('href="/admin/mensajes" aria-current="page"');
+        expect(html).toContain('No se han podido leer los mensajes');
+        expect(html).not.toContain('secreta@');
+      }
+      expect(warn).toHaveBeenCalledWith('[admin] mensajes no disponibles: error de D1');
+    });
+  }
+  it('una acción que falla lo dice y enlaza al mensaje, sin confirmar nada', async () => {
+    const id = addMsg();
+    breakDb(/UPDATE contact_messages|DELETE FROM contact_messages/);
+    for (const [action, fields] of [['estado', { estado: 'archived' }], ['destacar', { valor: '1' }], ['borrar', { confirm: 'borrar' }]] as const) {
+      const res = await post(`/admin/mensaje/${id}/${action}?estado=new`, fields);
+      expect(res.status).toBe(503);
+      expect(res.headers.get('Set-Cookie')).toBeNull();
+      const html = await res.text();
+      expect(html).toContain('No se ha podido guardar');
+      expect(html).toContain(`href="/admin/mensaje/${id}?estado=new"`);
+      expect(html).not.toContain('secreta@');
+    }
+  });
+});
+
+describe('lo que no debe perderse por el camino', () => {
+  it('destacar conserva la pestaña en el 303', async () => {
+    const id = addMsg();
+    const res = await post(`/admin/mensaje/${id}/destacar?estado=todos&destacados=1`, { valor: '1' });
+    expect(res.status).toBe(303);
+    expect(res.headers.get('Location')).toBe(`/admin/mensaje/${id}?estado=todos&destacados=1`);
+  });
+  it('los 422 de estado y destacar vuelven a la pestaña', async () => {
+    const id = addMsg();
+    for (const [action, fields] of [['estado', { estado: 'x' }], ['destacar', { valor: 'x' }]] as const) {
+      const res = await post(`/admin/mensaje/${id}/${action}?estado=new`, fields);
+      expect(res.status).toBe(422);
+      expect(await res.text()).toContain(`href="/admin/mensaje/${id}?estado=new"`);
+    }
+  });
+  it('archivar con dos mensajes de la misma hora pasa al otro, sin saltárselo ni repetirse', async () => {
+    const first = addMsg({ created_at: T - 100 });
+    const second = addMsg({ created_at: T - 100 });
+    addMsg({ created_at: T - 500 });
+    const res = await post(`/admin/mensaje/${second}/estado?estado=new`, { estado: 'archived' });
+    expect(res.headers.get('Location')).toBe(`/admin/mensaje/${first}?estado=new`);
+  });
+  it('un mensaje más allá del tope de páginas se abre con la última página a la que se puede llegar', async () => {
+    const old = addMsg({ name: 'Vieja', created_at: T - 90000 });
+    for (let i = 0; i < MAX_PAGES * MESSAGE_PAGE_SIZE; i++) addMsg({ created_at: T - 60 });
+    const { res, html } = await get(`/admin/mensaje/${old}`);
+    expect(res.status).toBe(200);
+    expect(reading(html)).toContain('Vieja');
+    expect(html).toContain(`Página ${MAX_PAGES} de ${MAX_PAGES}`);
   });
 });

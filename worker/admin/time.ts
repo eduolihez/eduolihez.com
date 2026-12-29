@@ -66,3 +66,20 @@ export function dayShort(day: string): string {
   const [, m, d] = day.split('-').map(Number);
   return `${d} ${MONTHS[m - 1].slice(0, 3)}`;
 }
+
+/** Fecha corta para una lista: la hora si es de hoy, «ayer» o el dia («25 dic»). */
+export function whenShort(sec: number, now: number): string {
+  const day = madridDay(sec);
+  const today = madridDay(now);
+  if (day === today) return madridTime(sec).slice(11);
+  return day === addDays(today, -1) ? 'ayer' : dayShort(day);
+}
+
+/** La misma fecha en una frase: «Hoy a las 19:35», «El 25 de diciembre a las 19:35». */
+export function whenLong(sec: number, now: number): string {
+  const day = madridDay(sec);
+  const today = madridDay(now);
+  const hour = madridTime(sec).slice(11);
+  const when = day === today ? 'Hoy' : day === addDays(today, -1) ? 'Ayer' : `El ${dayMedium(sec)}`;
+  return `${when} a ${hour.startsWith('01') ? 'la' : 'las'} ${hour}`;
+}

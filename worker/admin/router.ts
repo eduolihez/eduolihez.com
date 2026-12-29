@@ -144,11 +144,11 @@ function getPage(db: D1Like, env: AdminEnv, deps: AdminDeps, url: URL, path: str
   if (path === '/admin/ajustes') return settings(db, deps, email, flash, inbox);
   if (path === '/admin/apps') return appsList(db, deps, url.searchParams, email, flash, inbox);
   if (path === '/admin/auditoria') return auditPage(db, url, email, flash, inbox);
-  if (path === '/admin/mensajes') return messagesPage(db, url, email, flash, inbox);
+  if (path === '/admin/mensajes') return messagesPage(db, url, nowSec(deps.now), email, flash, inbox);
   if (path === '/admin/certificaciones') return certsPage(db, env, url, email, flash, inbox);
   const mm = path.match(/^\/admin\/mensaje\/([^/]+)$/);
   const mid = mm ? parseMessageId(mm[1]) : null;
-  if (mid !== null) return messageDetail(db, mid, email, flash, inbox);
+  if (mid !== null) return messageDetail(db, url, mid, nowSec(deps.now), email, flash, inbox);
   const m = path.match(/^\/admin\/app\/([a-z0-9-]+)$/);
   if (m && SLUG_RE.test(m[1])) return detail(db, m[1], deps, url, flash, email, inbox);
   return errorPage(404, 'No encontrado', '<a href="/admin">Volver</a>');

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { addDays, dayLong, dayMedium, dayShort, dayStart, lastDays, madridDay, madridTime } from './time';
+import { addDays, dayLong, dayMedium, dayShort, dayStart, lastDays, madridDay, madridTime, whenLong, whenShort } from './time';
 
 const at = (iso: string) => Date.parse(iso) / 1000;
 
@@ -39,5 +39,23 @@ describe('horas de Madrid', () => {
     expect(dayMedium(at('2026-12-19T23:30:00Z'))).toBe('20 de diciembre');
     expect(dayShort('2026-11-29')).toBe('29 nov');
     expect(dayShort('2026-09-01')).toBe('1 sep');
+  });
+
+  const at = (iso: string) => Date.parse(iso) / 1000;
+  const NOW = at('2026-12-02T10:00:00Z');
+
+  it('whenShort: la hora si es de hoy, «ayer» y despues el dia', () => {
+    expect(whenShort(at('2026-12-02T08:35:00Z'), NOW)).toBe('09:35');
+    expect(whenShort(at('2026-12-01T22:59:00Z'), NOW)).toBe('ayer');
+    // 23:30 UTC del dia 1 ya es dia 2 en Madrid
+    expect(whenShort(at('2026-12-01T23:30:00Z'), NOW)).toBe('00:30');
+    expect(whenShort(at('2026-11-30T12:00:00Z'), NOW)).toBe('30 nov');
+  });
+
+  it('whenLong: la fecha en una frase, con «a la» solo para la una', () => {
+    expect(whenLong(at('2026-12-02T08:35:00Z'), NOW)).toBe('Hoy a las 09:35');
+    expect(whenLong(at('2026-12-01T18:35:00Z'), NOW)).toBe('Ayer a las 19:35');
+    expect(whenLong(at('2026-11-25T18:35:00Z'), NOW)).toBe('El 25 de noviembre a las 19:35');
+    expect(whenLong(at('2026-12-02T00:05:00Z'), NOW)).toBe('Hoy a la 01:05');
   });
 });

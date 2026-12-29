@@ -27,6 +27,14 @@ export interface MessageQuery {
   destacados: boolean;
 }
 
+export type TabCounts = Record<'entrada' | 'new' | 'destacados' | 'archived', number>;
+export type Neighbour = Pick<MessageRow, 'id' | 'name'>;
+export interface Neighbours {
+  prev: Neighbour | null;
+  next: Neighbour | null;
+  newer: number;
+}
+
 function where(q: MessageQuery): { sql: string; params: unknown[] } {
   const parts: string[] = [];
   const params: unknown[] = [];
@@ -56,6 +64,40 @@ export async function listMessages(db: D1Like, q: MessageQuery, limit: number, o
     .bind(...w.params, limit, offset)
     .all<MessageListRow>();
   return results;
+}
+
+/** Contadores de las pestanas, en una sola consulta. Destacados incluye los archivados. */
+export async function countTabs(db: D1Like): Promise<TabCounts> {
+  const row = await db
+    .prepare(
+      `SELECT SUM(status <> 'archived') AS entrada, SUM(status = 'new') AS new, SUM(starred = 1) AS destacados, SUM(status = 'archived') AS archived
+         FROM contact_messages`,
+    )
+    .first<Record<keyof TabCounts, number | null>>();
+  return { entrada: row?.entrada ?? 0, new: row?.new ?? 0, destacados: row?.destacados ?? 0, archived: row?.archived ?? 0 };
+}
+
+/**
+ * Vecinos de un mensaje en la lista filtrada: `prev` es el inmediatamente mas
+ * nuevo y `next` el inmediatamente mas antiguo. Van por posicion (created_at, id),
+ * asi que sirven aunque el mensaje ya no este en esa pestana. `newer`: cuantos
+ * hay por delante, para saber en que pagina de la lista cae.
+ */
+export async function neighbours(db: D1Like, q: MessageQuery, at: Pick<MessageRow, 'id' | 'created_at'>): Promise<Neighbours> {
+  const w = where(q);
+  const and = w.sql ? `${w.sql} AND` : ' WHERE';
+  const pos = [at.created_at, at.created_at, at.id];
+  const one = (op: '<' | '>', order: 'ASC' | 'DESC') =>
+    db
+      .prepare(`SELECT id, name FROM contact_messages${and} (created_at ${op} ? OR (created_at = ? AND id ${op} ?)) ORDER BY created_at ${order}, id ${order} LIMIT 1`)
+      .bind(...w.params, ...pos)
+      .first<Neighbour>();
+  const count = db
+    .prepare(`SELECT COUNT(*) AS n FROM contact_messages${and} (created_at > ? OR (created_at = ? AND id > ?))`)
+    .bind(...w.params, ...pos)
+    .first<{ n: number }>();
+  const [prev, next, newer] = await Promise.all([one('>', 'ASC'), one('<', 'DESC'), count]);
+  return { prev, next, newer: newer?.n ?? 0 };
 }
 
 /** Exportacion: mensajes completos con los mismos filtros, del mas reciente, como mucho `limit`. */

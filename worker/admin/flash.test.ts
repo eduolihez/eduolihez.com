@@ -21,6 +21,13 @@ describe('flash', () => {
     expect(decodeFlash(encodeFlash({ kind: 'error', msg: 'x', key: '<script>' }))).toEqual({ kind: 'error', msg: 'x' });
     expect(decodeFlash(encodeFlash({ kind: 'ok', msg: 'x'.repeat(500) }))!.msg).toHaveLength(300);
   });
+  it('deshacer: solo pasan un id entero y un estado conocido, y nada más', () => {
+    const f = (undo: unknown) => decodeFlash(encodeFlash({ kind: 'ok', msg: 'x', undo } as never));
+    expect(f({ id: 7, estado: 'new' })).toEqual({ kind: 'ok', msg: 'x', undo: { id: 7, estado: 'new' } });
+    expect(f({ id: 7, estado: 'read', texto: 'hola' })).toEqual({ kind: 'ok', msg: 'x', undo: { id: 7, estado: 'read' } });
+    for (const bad of [null, 'x', { id: '7', estado: 'new' }, { id: 0, estado: 'new' }, { id: 1.5, estado: 'new' }, { id: 1e12, estado: 'new' }, { id: 7, estado: 'archived' }, { id: 7 }])
+      expect(f(bad)).toEqual({ kind: 'ok', msg: 'x' });
+  });
   it('nombre y atributos segun el protocolo', () => {
     expect(flashName(HTTPS)).toBe('__Host-flash');
     expect(flashName(HTTP)).toBe('flash');

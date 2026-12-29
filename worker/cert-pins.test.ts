@@ -230,7 +230,7 @@ describe('GET /admin/certificaciones', () => {
   });
   it('el resto va por emisor, de mas a menos, con su recuento y sin las fijadas', async () => {
     const { html } = await get('/admin/certificaciones');
-    const groups = [...html.matchAll(/<summary>([^]*?)<\/summary>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+    const groups = [...html.matchAll(/<summary>([^]*?)<\/summary>/g)].map((m) => m[1].split(/<[^>]+>/).join('').replace(/\s+/g, ' ').trim());
     expect(groups).toEqual(['A 4', 'Evil &amp; Co 1', 'Fortinet 1']);
   });
   it('sin emisor: grupo propio; todas fijadas o ninguna: se dice', async () => {

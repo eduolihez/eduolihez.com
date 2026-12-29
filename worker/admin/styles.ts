@@ -60,7 +60,7 @@ a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}a:
 .skip{position:absolute;left:-999px;top:8px;z-index:60;background:var(--accent);color:var(--on-accent);padding:8px 14px}.skip:focus{left:8px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .ico{flex:none}
-h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
 h1{font-size:30px;line-height:1.12;letter-spacing:-.015em}
 p{margin:0 0 12px;overflow-wrap:anywhere}
 code,pre,kbd,.mono,.date,.slug{font-family:var(--mono)}
@@ -96,7 +96,7 @@ export const ADMIN_CSS = `${themeCss(Object.keys(PANEL_TOKENS.light) as TokenNam
 .dot.o{background:none;border:1px solid var(--ctl)}
 .bot{display:none}
 .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .row b{font-weight:600}
 .todo p,.st p{margin:0;min-width:0;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 a.row{color:var(--text);text-decoration:none}
@@ -137,6 +137,7 @@ a.row:hover{background:var(--soft);color:var(--text)}
 .crumb a{color:var(--muted)}.crumb a:hover{color:var(--accent)}
 .sub{margin:6px 0 0;color:var(--muted)}
 .pagehead .actions{margin:0}
+.pagehead+.rows{border-top:0;margin-top:-28px}
 h2{font-size:19px;line-height:1.25;letter-spacing:-.005em;margin:0 0 12px}
 h3{font-size:15px;margin:0 0 8px}
 .muted,.hint{color:var(--muted)}
@@ -279,6 +280,7 @@ html{scroll-padding-bottom:72px}
 .chart svg{height:110px}
 h1{font-size:25px}
 .pagehead{padding:20px 0 16px;margin-bottom:20px;align-items:flex-start}
+.pagehead+.rows{margin-top:-20px}
 button,a.button,a.button-ghost{min-height:44px}
 .split{display:block;min-height:0}
 .msg-list{border-right:0}

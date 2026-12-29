@@ -108,6 +108,22 @@ describe('paleta y atajos (jsdom)', () => {
     key('Enter');
     expect(navigated).toEqual(['/admin/app/zorro']);
   });
+  it('la busqueda ignora tildes en lo escrito y en el nombre', async () => {
+    await mount([
+      { slug: 'demo', name: 'Extensión demo', state: 'ok' },
+      { slug: 'lince', name: 'Lince', state: 'new' },
+    ]);
+    key('k', { ctrlKey: true });
+    const q = $('cmd-q') as HTMLInputElement;
+    const shown = (v: string) => {
+      q.value = v;
+      q.dispatchEvent(new Event('input'));
+      return [...document.querySelectorAll<HTMLLIElement>('#cmd-list li')].filter((li) => !li.hidden).map((li) => li.textContent);
+    };
+    expect(shown('extension')).toEqual(['Extensión demo']);
+    expect(shown('EXTENSIÓN')).toEqual(['Extensión demo']);
+    expect(shown('líncé')).toEqual(['Lince']);
+  });
   it('Cmd+K tambien; filtrar y Enter navega al primero que coincide', () => {
     key('k', { metaKey: true });
     const q = $('cmd-q') as HTMLInputElement;

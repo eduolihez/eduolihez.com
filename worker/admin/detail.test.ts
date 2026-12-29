@@ -171,6 +171,8 @@ describe('ficha de app: Clave y ajustes', () => {
     expect(con).toContain('Regenerar clave La clave actual deja de funcionar al momento.');
     expect(sin).toContain('Generar clave');
     expect(sin).not.toContain('La clave actual');
+    expect(await html('bot', '?ver=ajustes')).toContain('<button class="button-ghost">Regenerar clave</button>');
+    expect(await html('muda', '?ver=ajustes')).toContain('<button>Generar clave</button>');
   });
   it('unos origenes guardados que no se entienden no rompen la pestaña', async () => {
     addApp('rota', { origins: '{mal' });

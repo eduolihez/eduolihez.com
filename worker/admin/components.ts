@@ -70,12 +70,12 @@ export function section(title: string, body: string, id = ''): string {
  */
 export function bars(values: number[], labels: string[], height = 80, caption = 'Valores del gráfico', foot = ''): string {
   if (!values.length) return '<p class="muted">Sin datos.</p>';
-  const max = Math.max(1, ...values);
+  const max = Math.max(0, ...values);
   const w = 600;
   const bw = w / values.length;
   const rects = values
     .map((v, i) => {
-      const h = Math.max(v > 0 ? 2 : 0, Math.round((v / max) * (height - 4)));
+      const h = Math.max(v > 0 ? 2 : 0, Math.round((v / (max || 1)) * (height - 4)));
       return `<rect x="${(i * bw + 1).toFixed(1)}" y="${height - h}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${h}"><title>${esc(labels[i])}: ${fmt(v)}</title></rect>`;
     })
     .join('');

@@ -39,10 +39,12 @@ function focusables(root) {
 }
 function links() { return Array.prototype.filter.call(d.querySelectorAll('#cmd-list a'), visible); }
 
+// Sin tildes ni mayusculas: «extension» encuentra «Extensión».
+function plain(s) { return s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase(); }
 function filter(v) {
-  v = v.trim().toLowerCase();
+  v = plain(v.trim());
   var any = false;
-  items.forEach(function (li) { var m = !v || li.textContent.toLowerCase().indexOf(v) >= 0; li.hidden = !m; if (m) any = true; });
+  items.forEach(function (li) { var m = !v || plain(li.textContent).indexOf(v) >= 0; li.hidden = !m; if (m) any = true; });
   // Region role=status siempre en el DOM: el lector anuncia el texto cuando aparece.
   if (empty) empty.textContent = any ? '' : 'Ningún destino coincide.';
 }

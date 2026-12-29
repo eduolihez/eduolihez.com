@@ -718,6 +718,11 @@ describe('helpers', () => {
     expect(bars([0, 0], ['a', 'b'])).toContain('<svg');
     expect(bars([], [])).toContain('Sin datos');
   });
+  it('bars con todo a cero no se inventa un maximo de 1', () => {
+    const html = bars([0, 0], ['a', 'b']);
+    expect(html).toContain('b · máx. 0');
+    expect(html).toContain('aria-label="Gráfico de barras, máximo 0"');
+  });
   it('bars no lleva colores, radios ni style= en atributos', () => {
     const svg = bars([1, 5, 0], ['a', 'b', '<c>']);
     expect(svg).not.toMatch(/\s(fill|stroke|rx|style|font-size)=/);

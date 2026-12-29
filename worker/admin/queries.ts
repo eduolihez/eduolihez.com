@@ -2,7 +2,8 @@
  * queries.ts - SQL del panel. Solo acceso a D1; nada de HTML aqui.
  */
 import { type D1Like, WEB_SLUG } from '../db';
-import { escapeLike, type ListFilters } from './params';
+import { fmt } from './components';
+import { escapeLike, type ListFilters, TYPE_FILTER_RE } from './params';
 import { madridDay } from './time';
 
 export interface AppSummary {
@@ -15,6 +16,7 @@ export interface AppSummary {
   c30: number;
   last_at: number | null;
   allowed_origins: string;
+  created_at: number;
 }
 export interface AppRow {
   id: number;
@@ -23,6 +25,7 @@ export interface AppRow {
   has_key: number;
   allowed_origins: string;
   key_rotated_at: number | null;
+  created_at: number;
 }
 export type TypeCount = { type: string; n: number };
 
@@ -47,7 +50,7 @@ export async function listApps(db: D1Like, t: number, f: ListFilters = { q: null
   params.push(WEB_SLUG);
   const { results } = await db
     .prepare(
-      `SELECT a.id, a.slug, a.display_name, (a.key_hash IS NOT NULL) AS has_key, a.allowed_origins,
+      `SELECT a.id, a.slug, a.display_name, (a.key_hash IS NOT NULL) AS has_key, a.allowed_origins, a.created_at,
           (SELECT COUNT(*) FROM app_events e WHERE e.app_id = a.id AND e.created_at >= ?) AS c24,
           (SELECT COUNT(*) FROM app_events e WHERE e.app_id = a.id AND e.created_at >= ?) AS c7,
           (SELECT COUNT(*) FROM app_events e WHERE e.app_id = a.id AND e.created_at >= ?) AS c30,
@@ -84,7 +87,7 @@ export async function contactCounts(db: D1Like, t: number): Promise<(TypeCount &
 
 export function getApp(db: D1Like, slug: string): Promise<AppRow | null> {
   return db
-    .prepare('SELECT id, slug, display_name, key_hash IS NOT NULL AS has_key, allowed_origins, key_rotated_at FROM apps WHERE slug = ?')
+    .prepare('SELECT id, slug, display_name, key_hash IS NOT NULL AS has_key, allowed_origins, key_rotated_at, created_at FROM apps WHERE slug = ?')
     .bind(slug)
     .first<AppRow>();
 }
@@ -104,6 +107,57 @@ export async function appStats(db: D1Like, appId: number, since: number) {
     days.set(d, (days.get(d) ?? 0) + n);
   }
   return { types: types.results, daily: [...days].map(([d, n]) => ({ d, n })) };
+}
+
+export interface AppTotals {
+  c24: number;
+  c7: number;
+  /** Los 7 dias anteriores a esos 7. */
+  p7: number;
+  c30: number;
+  /** Los 30 dias anteriores a esos 30. */
+  p30: number;
+}
+
+/** Eventos de una app en 24 h, 7 y 30 dias, con el periodo anterior. Una sola pasada por 60 dias. */
+export async function appTotals(db: D1Like, appId: number, t: number): Promise<AppTotals> {
+  const ago = (days: number) => t - days * 86400;
+  const row = await db
+    .prepare(
+      `SELECT COALESCE(SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END), 0) AS c24,
+          COALESCE(SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END), 0) AS c7,
+          COALESCE(SUM(CASE WHEN created_at >= ? AND created_at < ? THEN 1 ELSE 0 END), 0) AS p7,
+          COALESCE(SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END), 0) AS c30,
+          COALESCE(SUM(CASE WHEN created_at < ? THEN 1 ELSE 0 END), 0) AS p30
+         FROM app_events WHERE app_id = ? AND created_at >= ?`,
+    )
+    .bind(ago(1), ago(7), ago(14), ago(7), ago(30), ago(30), appId, ago(60))
+    .first<AppTotals>();
+  return { c24: row?.c24 ?? 0, c7: row?.c7 ?? 0, p7: row?.p7 ?? 0, c30: row?.c30 ?? 0, p30: row?.p30 ?? 0 };
+}
+
+/** «8 % más» / «15 % menos» frente al periodo anterior; sin porcentaje si no hay con que comparar. */
+export function compareText(now: number, prev: number, days: 7 | 30, createdAt: number, t: number): string {
+  if (createdAt > t - 2 * days * 86400) return 'aún no hay con qué comparar';
+  if (prev === 0) return 'sin datos antes';
+  const pct = Math.round(((now - prev) / prev) * 100);
+  if (pct === 0) return 'igual que antes';
+  return `${fmt(Math.abs(pct))} % ${pct > 0 ? 'más' : 'menos'}`;
+}
+
+/** Ultimo evento de una app, en segundos; null si no ha enviado ninguno. */
+export async function lastEvent(db: D1Like, appId: number): Promise<number | null> {
+  const row = await db.prepare('SELECT MAX(created_at) AS last_at FROM app_events WHERE app_id = ?').bind(appId).first<{ last_at: number | null }>();
+  return row?.last_at ?? null;
+}
+
+/** Tipos de evento de una app con su recuento, para el desplegable del filtro. Solo los que el filtro admite. */
+export async function eventTypes(db: D1Like, appId: number): Promise<TypeCount[]> {
+  const { results } = await db
+    .prepare("SELECT type, COUNT(*) AS n FROM app_events WHERE app_id = ? AND type NOT GLOB '*[^a-z0-9_.:-]*' GROUP BY type ORDER BY n DESC, type LIMIT 100")
+    .bind(appId)
+    .all<TypeCount>();
+  return results.filter((r) => TYPE_FILTER_RE.test(r.type));
 }
 
 export interface EventQuery {
@@ -186,7 +240,7 @@ export interface NavApp {
 /** Una app sin eventos en este tiempo esta callada. */
 export const QUIET_DAYS = 7;
 
-const appStateOf = (last: number | null, t: number): NavApp['state'] =>
+export const appStateOf = (last: number | null, t: number): NavApp['state'] =>
   last === null ? 'new' : last >= t - QUIET_DAYS * 86400 ? 'ok' : 'quiet';
 
 /** Apps del menu (sin la web), por nombre. `t` en segundos. */

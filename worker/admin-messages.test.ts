@@ -557,6 +557,77 @@ describe('lo que no debe perderse por el camino', () => {
     const res = await post(`/admin/mensaje/${second}/estado?estado=new`, { estado: 'archived' });
     expect(res.headers.get('Location')).toBe(`/admin/mensaje/${first}?estado=new`);
   });
+  // Del más reciente (índice 0) al más antiguo; 25 por página.
+  const fill = (n: number) => Array.from({ length: n }, (_, i) => addMsg({ created_at: T - i * 60, name: `P${i}` }));
+  it('borrar vuelve a la página de la lista donde estaba el mensaje, con su pestaña', async () => {
+    const ids = fill(60);
+    const last = await post(`/admin/mensaje/${ids[55]}/borrar?estado=new`, { confirm: 'borrar' });
+    expect(last.headers.get('Location')).toBe('/admin/mensajes?estado=new&pagina=3');
+    // El primero de la página 2: su hueco lo ocupa el siguiente, en la misma página.
+    const middle = await post(`/admin/mensaje/${ids[25]}/borrar`, { confirm: 'borrar' });
+    expect(middle.headers.get('Location')).toBe('/admin/mensajes?pagina=2');
+    const first = await post(`/admin/mensaje/${ids[0]}/borrar`, { confirm: 'borrar' });
+    expect(first.headers.get('Location')).toBe('/admin/mensajes');
+  });
+  it('borrar el único de la última página lleva a la anterior, y el aviso se ve', async () => {
+    const ids = fill(51);
+    const res = await post(`/admin/mensaje/${ids[50]}/borrar`, { confirm: 'borrar' });
+    const to = res.headers.get('Location')!;
+    expect(to).toBe('/admin/mensajes?pagina=2');
+    const { res: list, html } = await get(to, { Cookie: cookieOf(res) });
+    // 200 y no otra redirección: el router borra el aviso en cuanto lo lee.
+    expect(list.status).toBe(200);
+    expect(html).toContain(`Mensaje n.º ${ids[50]} borrado definitivamente.`);
+  });
+  it('archivar el último de la pestaña vuelve a la última página que queda, y ahí se deshace', async () => {
+    const ids = fill(52);
+    const same = await post(`/admin/mensaje/${ids[51]}/estado?estado=new`, { estado: 'archived' });
+    expect(same.headers.get('Location')).toBe('/admin/mensajes?estado=new&pagina=3');
+    const res = await post(`/admin/mensaje/${ids[50]}/estado?estado=new`, { estado: 'archived' });
+    const to = res.headers.get('Location')!;
+    expect(to).toBe('/admin/mensajes?estado=new&pagina=2');
+    const { res: list, html } = await get(to, { Cookie: cookieOf(res) });
+    expect(list.status).toBe(200);
+    expect(html).toContain('<button class="linklike">Deshacer</button>');
+  });
+  it('archivar donde el archivado sigue en la lista vuelve a su misma página', async () => {
+    const ids = fill(26);
+    db.raw.exec('UPDATE contact_messages SET starred = 1');
+    const last = ids[25];
+    const go = async (qs: string) => (await post(`/admin/mensaje/${last}/estado?${qs}`, { estado: 'archived' })).headers.get('Location');
+    expect(await go('estado=todos&destacados=1')).toBe('/admin/mensajes?estado=todos&destacados=1&pagina=2');
+    expect(await go('estado=todos')).toBe('/admin/mensajes?estado=todos&pagina=2');
+    // Segundo envío desde Archivados: ya estaba archivado y ahí se queda.
+    db.raw.exec("UPDATE contact_messages SET status = 'archived'");
+    expect(await go('estado=archived')).toBe('/admin/mensajes?estado=archived&pagina=2');
+    // Si no está destacado no sale en Destacados: su página se queda sin nada.
+    db.raw.exec(`UPDATE contact_messages SET starred = 0 WHERE id = ${last}`);
+    expect(await go('estado=todos&destacados=1')).toBe('/admin/mensajes?estado=todos&destacados=1');
+  });
+  it('borrar en Destacados el único de la última página lleva a la anterior', async () => {
+    const ids = fill(26);
+    db.raw.exec('UPDATE contact_messages SET starred = 1');
+    const res = await post(`/admin/mensaje/${ids[25]}/borrar?estado=todos&destacados=1`, { confirm: 'borrar' });
+    expect(res.headers.get('Location')).toBe('/admin/mensajes?estado=todos&destacados=1');
+  });
+  it('doble clic en Borrar: si el otro envío ya lo ha borrado, 404 y sin auditar', async () => {
+    const id = addMsg();
+    const prepare = db.prepare.bind(db);
+    // El primer envío gana justo entre la lectura y el borrado del segundo.
+    vi.spyOn(db, 'prepare').mockImplementation((sql) => {
+      if (sql.startsWith('DELETE FROM contact_messages')) db.raw.exec('DELETE FROM contact_messages');
+      return prepare(sql);
+    });
+    expect((await post(`/admin/mensaje/${id}/borrar`, { confirm: 'borrar' })).status).toBe(404);
+    expect(audit()).toEqual([]);
+  });
+  it('borrar más allá del tope de páginas vuelve a la última a la que se puede llegar', async () => {
+    const old = addMsg({ created_at: T - 90000 });
+    addMsg({ created_at: T - 90060 });
+    for (let i = 0; i < MAX_PAGES * MESSAGE_PAGE_SIZE; i++) addMsg({ created_at: T - 60 });
+    const res = await post(`/admin/mensaje/${old}/borrar`, { confirm: 'borrar' });
+    expect(res.headers.get('Location')).toBe(`/admin/mensajes?pagina=${MAX_PAGES}`);
+  });
   it('un mensaje más allá del tope de páginas se abre con la última página a la que se puede llegar', async () => {
     const old = addMsg({ name: 'Vieja', created_at: T - 90000 });
     for (let i = 0; i < MAX_PAGES * MESSAGE_PAGE_SIZE; i++) addMsg({ created_at: T - 60 });

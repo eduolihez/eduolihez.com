@@ -129,4 +129,9 @@ describe('CSS del panel', () => {
     expect(ADMIN_CSS).toContain('.msg[aria-current]{background:var(--accent-soft);font-weight:400}');
     expect(ADMIN_CSS).toContain('.msg.new p{font-weight:600;color:var(--text)}');
   });
+  it('Mensajes: en ventanas medianas cede la lista, no el texto del mensaje', () => {
+    expect(ADMIN_CSS).toContain('.split{display:grid;grid-template-columns:clamp(240px,36%,340px) minmax(0,1fr)');
+    const mid = ADMIN_CSS.slice(ADMIN_CSS.indexOf('@media (max-width:960px)'), ADMIN_CSS.indexOf('@media (max-width:860px)'));
+    expect(mid).toContain('.read{padding-left:24px}');
+  });
 });

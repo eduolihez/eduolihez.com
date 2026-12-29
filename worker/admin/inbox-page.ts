@@ -27,6 +27,7 @@ import {
   listMessages,
   type MessageRow,
   type Neighbour,
+  type Neighbours,
   neighbours,
   setMessageStarred,
   setMessageStatus,
@@ -199,6 +200,14 @@ export async function messageAction(db: D1Like, url: URL, id: number, action: st
   }
 }
 
+/**
+ * Pagina de la lista a la que volver tras borrar o archivar: la del mensaje o, si al salir de
+ * la lista la deja vacia, la anterior. `stays`: el mensaje sigue en ella y tambien cuenta.
+ * Tiene que existir siempre: si no, messagesPage redirige otra vez y el aviso (y su
+ * «Deshacer») se pierde, porque la cookie se borra en cuanto se lee.
+ */
+const pageAfter = (near: Neighbours, stays = false) => pageCount(near.newer + (near.next || stays ? 1 : 0), MESSAGE_PAGE_SIZE);
+
 async function runAction(db: D1Like, url: URL, id: number, action: string, form: FormData, deps: AdminDeps, actor: string): Promise<Response> {
   const f = parseMessageFilters(url.searchParams);
   const q = messagesQuery(f);
@@ -208,8 +217,8 @@ async function runAction(db: D1Like, url: URL, id: number, action: string, form:
     if (s !== 'new' && s !== 'read' && s !== 'archived') return errorPage(422, 'Datos no válidos', `Estado no válido. <a href="${esc(p)}">Volver al mensaje</a>`);
     const before = await getMessage(db, id);
     if (!before) return notFound();
-    // El siguiente se busca ANTES de archivar: despues ya no estaria en la pestana.
-    const next = s === 'archived' ? (await neighbours(db, f, before)).next : null;
+    // Los vecinos se buscan ANTES de archivar: despues ya no estaria en la pestana.
+    const near = s === 'archived' ? await neighbours(db, f, before) : null;
     // Doble clic en Archivar: el navegador solo se queda con la segunda respuesta, asi que
     // tiene que traer el mismo «Deshacer» (el estado de antes viaja en el formulario).
     const again = s === 'archived' && before.status === 'archived';
@@ -227,9 +236,11 @@ async function runAction(db: D1Like, url: URL, id: number, action: string, form:
       );
     }
     const msg = s === 'archived' ? 'Mensaje archivado.' : archiveChange ? 'Mensaje sacado del archivo.' : s === 'read' ? 'Mensaje marcado como leído.' : 'Mensaje marcado como no leído.';
-    if (s !== 'archived') return redirect(url, p, { kind: 'ok', msg });
+    if (!near) return redirect(url, p, { kind: 'ok', msg });
     const undo = prev === 'new' || prev === 'read' ? { undo: { id, estado: prev } } : {};
-    return redirect(url, next ? msgPath(next.id) + q : BASE + q, { kind: 'ok', msg, ...undo });
+    // «Todos» (con Destacados) y «Archivados» siguen enseñando lo archivado.
+    const stays = (f.estado === 'todos' || f.estado === 'archived') && (!f.destacados || before.starred === 1);
+    return redirect(url, near.next ? msgPath(near.next.id) + q : BASE + messagesQuery(f, pageAfter(near, stays)), { kind: 'ok', msg, ...undo });
   }
   if (action === 'destacar') {
     const v = String(form.get('valor') ?? '');
@@ -239,11 +250,13 @@ async function runAction(db: D1Like, url: URL, id: number, action: string, form:
     return redirect(url, p, { kind: 'ok', msg: v === '1' ? 'Mensaje destacado.' : 'Destacado quitado.' });
   }
   // borrar
+  const m = await getMessage(db, id);
+  if (!m) return notFound();
   if (String(form.get('confirm') ?? '').trim().toLowerCase() !== 'borrar') {
-    if (!(await getMessage(db, id))) return notFound();
     return redirect(url, p, { kind: 'error', msg: 'No se ha borrado: escribe «borrar» para confirmar.' });
   }
+  const near = await neighbours(db, f, m);
   if ((await deleteMessage(db, id)) === 0) return notFound();
   await recordAudit(db, { actor, action: 'message.delete', app_slug: null, detail: { id } }, deps.now);
-  return redirect(url, BASE + q, { kind: 'ok', msg: `Mensaje n.º ${id} borrado definitivamente.` });
+  return redirect(url, BASE + messagesQuery(f, pageAfter(near)), { kind: 'ok', msg: `Mensaje n.º ${id} borrado definitivamente.` });
 }

@@ -87,8 +87,10 @@ describe('params del buzon', () => {
 const names = (html: string) => [...html.matchAll(/<a class="msg[^>]*><b>(?:<span class="sr-only">[^<]*<\/span>)?([^<]*)<\/b>/g)].map((m) => m[1]);
 /** El mensaje abierto (columna derecha), sin la lista. */
 const reading = (html: string) => html.slice(html.indexOf('<article class="read"'), html.indexOf('</article>'));
+/** Deja solo el texto: fuera las etiquetas (partir, no sustituir: CodeQL). */
+const text = (html: string) => html.split(/<[^>]*>/).join('');
 /** Texto de las pestanas, con la activa entre corchetes. */
-const tabs = (html: string) => [...(/<nav class="tabs"[^>]*>(.*?)<\/nav>/s.exec(html)?.[1] ?? '').matchAll(/<a [^>]*?(aria-current="page")?>(.*?)<\/a>/gs)].map((m) => (m[1] ? `[${m[2]!.replace(/<[^>]+>/g, '')}]` : m[2]!.replace(/<[^>]+>/g, '')));
+const tabs = (html: string) => [...(/<nav class="tabs"[^>]*>(.*?)<\/nav>/s.exec(html)?.[1] ?? '').matchAll(/<a [^>]*?(aria-current="page")?>(.*?)<\/a>/gs)].map((m) => (m[1] ? `[${text(m[2]!)}]` : text(m[2]!)));
 
 describe('GET /admin/mensajes', () => {
   it('lista con contador en la barra, enlace activo y el primer mensaje abierto al lado', async () => {

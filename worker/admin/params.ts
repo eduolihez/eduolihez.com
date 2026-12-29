@@ -76,15 +76,28 @@ export function eventRange(f: Pick<EventFilters, 'desde' | 'hasta'>): { since: n
   return { since, until };
 }
 
-/** Query string (con `?` o vacia) que conserva los filtros; la pagina 1 no se escribe. */
+export type AppTab = 'actividad' | 'eventos' | 'ajustes';
+
+/**
+ * Pestaña de la ficha de una app. Sin `ver` valido, un filtro abre Eventos: los
+ * enlaces de antes de las pestañas solo llevaban `tipo`, `desde`, `hasta` o `pagina`.
+ * La web no tiene ajustes.
+ */
+export function parseAppTab(sp: URLSearchParams, isWeb: boolean): AppTab {
+  const ver = sp.get('ver');
+  if (ver === 'ajustes') return isWeb ? 'actividad' : 'ajustes';
+  if (ver === 'actividad' || ver === 'eventos') return ver;
+  return ['tipo', 'desde', 'hasta', 'pagina'].some((k) => (sp.get(k) ?? '').trim()) ? 'eventos' : 'actividad';
+}
+
+/** Query string de la pestaña Eventos con sus filtros; la pagina 1 no se escribe. */
 export function eventsQuery(f: Pick<EventFilters, 'tipo' | 'desde' | 'hasta'>, pagina = 1): string {
-  const sp = new URLSearchParams();
+  const sp = new URLSearchParams({ ver: 'eventos' });
   if (f.tipo) sp.set('tipo', f.tipo);
   if (f.desde) sp.set('desde', f.desde);
   if (f.hasta) sp.set('hasta', f.hasta);
   if (pagina > 1) sp.set('pagina', String(pagina));
-  const s = sp.toString();
-  return s ? `?${s}` : '';
+  return `?${sp}`;
 }
 
 export type KeyFilter = 'activa' | 'sin';

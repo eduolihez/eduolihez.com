@@ -129,6 +129,11 @@ a.row:hover{background:var(--soft);color:var(--text)}
 .add{margin-top:16px}
 .add summary{min-height:40px;display:flex;align-items:center;color:var(--accent);font-weight:600;cursor:pointer}
 .rows .date{white-space:nowrap}
+.pin{grid-template-columns:auto minmax(0,1fr) auto}
+.pin .pos{width:52px;padding-inline:0;text-align:center;font-variant-numeric:tabular-nums}
+.group{margin:0;border-bottom:1px solid var(--line)}
+.group summary{padding:12px 0;font-size:16px;color:var(--text)}
+.group .rows .row:last-child{border-bottom:0}
 .main{margin-left:232px;min-height:100vh;padding:0 48px 64px;max-width:1412px}
 .main>section{margin-top:36px;scroll-margin-top:16px}
 .main>.pagehead+section,.main>.tabs+section,.main>.pagehead+.ok,.main>.pagehead+.warn,.main>.pagehead+.error,.main>.pagehead+.key,.main>.tabs+.ok,.main>.tabs+.warn,.main>.tabs+.error,.main>.tabs+.key{margin-top:0}

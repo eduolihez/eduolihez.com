@@ -7,6 +7,11 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ## [Unreleased]
 
+### Fixed (telemetría)
+
+- `POST /api/events` responde `400 unsafe_integer` si el `payload` lleva un entero mayor que
+  9007199254740991. Antes lo guardaba redondeado sin avisar. Los ID largos se envían como texto.
+
 ### Changed (panel)
 
 - La portada de `/admin` pasa a ser Hoy: mensajes sin leer, apps que llevan más de 7 días sin enviar

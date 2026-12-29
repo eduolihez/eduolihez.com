@@ -2,19 +2,16 @@
  * queries.ts - SQL del panel. Solo acceso a D1; nada de HTML aqui.
  */
 import { type D1Like, WEB_SLUG } from '../db';
-import { escapeLike, type ListFilters } from './params';
+import { fmt } from './components';
+import { escapeLike, type ListFilters, TYPE_FILTER_RE } from './params';
 import { madridDay } from './time';
 
-export interface AppSummary {
-  id: number;
-  slug: string;
-  display_name: string;
+/** Una app en la lista: la del menu con su clave y sus eventos de 24 horas. */
+export interface AppSummary extends NavApp {
   has_key: number;
   c24: number;
-  c7: number;
-  c30: number;
   last_at: number | null;
-  allowed_origins: string;
+  created_at: number;
 }
 export interface AppRow {
   id: number;
@@ -23,41 +20,35 @@ export interface AppRow {
   has_key: number;
   allowed_origins: string;
   key_rotated_at: number | null;
+  created_at: number;
 }
 export type TypeCount = { type: string; n: number };
 
 /**
- * Todas las apps con sus recuentos. Orden: la web primero y luego por ultimo
- * evento descendente (las que nunca han enviado nada, al final por slug).
- * `q` busca en slug y nombre con LIKE escapado; `clave` separa activas de sin
- * generar (la web no tiene clave pero es interna: no entra en ninguna de las dos).
+ * Las apps propias (la web no entra: tiene su pantalla), por ultimo evento
+ * descendente; las que nunca han enviado nada, al final por slug. `q` busca en
+ * slug y nombre con LIKE escapado; `clave` separa activas de sin generar.
  */
 export async function listApps(db: D1Like, t: number, f: ListFilters = { q: null, clave: null }): Promise<AppSummary[]> {
-  const where: string[] = [];
-  const params: unknown[] = [t - 86400, t - 7 * 86400, t - 30 * 86400];
+  const where = ['a.slug <> ?'];
+  const params: unknown[] = [t - 86400, WEB_SLUG];
   if (f.q) {
     const like = `%${escapeLike(f.q)}%`;
     where.push("(a.slug LIKE ? ESCAPE '\\' OR a.display_name LIKE ? ESCAPE '\\')");
     params.push(like, like);
   }
-  if (f.clave) {
-    where.push(f.clave === 'activa' ? 'a.key_hash IS NOT NULL' : 'a.key_hash IS NULL AND a.slug <> ?');
-    if (f.clave === 'sin') params.push(WEB_SLUG);
-  }
-  params.push(WEB_SLUG);
+  if (f.clave) where.push(`a.key_hash IS ${f.clave === 'activa' ? 'NOT ' : ''}NULL`);
   const { results } = await db
     .prepare(
-      `SELECT a.id, a.slug, a.display_name, (a.key_hash IS NOT NULL) AS has_key, a.allowed_origins,
+      `SELECT a.slug, a.display_name AS name, (a.key_hash IS NOT NULL) AS has_key, a.created_at,
           (SELECT COUNT(*) FROM app_events e WHERE e.app_id = a.id AND e.created_at >= ?) AS c24,
-          (SELECT COUNT(*) FROM app_events e WHERE e.app_id = a.id AND e.created_at >= ?) AS c7,
-          (SELECT COUNT(*) FROM app_events e WHERE e.app_id = a.id AND e.created_at >= ?) AS c30,
           (SELECT MAX(created_at) FROM app_events e WHERE e.app_id = a.id) AS last_at
-         FROM apps a${where.length ? ` WHERE ${where.join(' AND ')}` : ''}
-         ORDER BY (a.slug = ?) DESC, last_at DESC, a.slug`,
+         FROM apps a WHERE ${where.join(' AND ')}
+         ORDER BY last_at DESC, a.slug`,
     )
     .bind(...params)
-    .all<AppSummary>();
-  return results;
+    .all<Omit<AppSummary, 'state'>>();
+  return results.map((a) => ({ ...a, state: appStateOf(a.last_at, t) }));
 }
 
 /** Numero de origenes guardados (JSON corrupto cuenta como 0, nunca revienta). */
@@ -84,26 +75,77 @@ export async function contactCounts(db: D1Like, t: number): Promise<(TypeCount &
 
 export function getApp(db: D1Like, slug: string): Promise<AppRow | null> {
   return db
-    .prepare('SELECT id, slug, display_name, key_hash IS NOT NULL AS has_key, allowed_origins, key_rotated_at FROM apps WHERE slug = ?')
+    .prepare('SELECT id, slug, display_name, key_hash IS NOT NULL AS has_key, allowed_origins, key_rotated_at, created_at FROM apps WHERE slug = ?')
     .bind(slug)
     .first<AppRow>();
 }
 
 /**
- * Recuento por tipo y por dia de Madrid. SQLite no sabe de zonas horarias: agrupa
+ * Recuento por dia de Madrid. SQLite no sabe de zonas horarias: agrupa
  * por hora (el desfase de Madrid es de horas enteras) y los dias se suman aqui.
  */
 export async function appStats(db: D1Like, appId: number, since: number) {
-  const [types, daily] = await Promise.all([
-    db.prepare('SELECT type, COUNT(*) AS n, MAX(created_at) AS last_at FROM app_events WHERE app_id = ? AND created_at >= ? GROUP BY type ORDER BY n DESC LIMIT 30').bind(appId, since).all<{ type: string; n: number; last_at: number }>(),
-    db.prepare('SELECT created_at / 3600 AS h, COUNT(*) AS n FROM app_events WHERE app_id = ? AND created_at >= ? GROUP BY h').bind(appId, since).all<{ h: number; n: number }>(),
-  ]);
+  const { results } = await db
+    .prepare('SELECT created_at / 3600 AS h, COUNT(*) AS n FROM app_events WHERE app_id = ? AND created_at >= ? GROUP BY h')
+    .bind(appId, since)
+    .all<{ h: number; n: number }>();
   const days = new Map<string, number>();
-  for (const { h, n } of daily.results) {
+  for (const { h, n } of results) {
     const d = madridDay(h * 3600);
     days.set(d, (days.get(d) ?? 0) + n);
   }
-  return { types: types.results, daily: [...days].map(([d, n]) => ({ d, n })) };
+  return { daily: [...days].map(([d, n]) => ({ d, n })) };
+}
+
+export interface AppTotals {
+  c24: number;
+  c7: number;
+  /** Los 7 dias anteriores a esos 7. */
+  p7: number;
+  c30: number;
+  /** Los 30 dias anteriores a esos 30. */
+  p30: number;
+}
+
+/** Eventos de una app en 24 h, 7 y 30 dias, con el periodo anterior. Una sola pasada por 60 dias. */
+export async function appTotals(db: D1Like, appId: number, t: number): Promise<AppTotals> {
+  const ago = (days: number) => t - days * 86400;
+  const row = await db
+    .prepare(
+      `SELECT COALESCE(SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END), 0) AS c24,
+          COALESCE(SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END), 0) AS c7,
+          COALESCE(SUM(CASE WHEN created_at >= ? AND created_at < ? THEN 1 ELSE 0 END), 0) AS p7,
+          COALESCE(SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END), 0) AS c30,
+          COALESCE(SUM(CASE WHEN created_at < ? THEN 1 ELSE 0 END), 0) AS p30
+         FROM app_events WHERE app_id = ? AND created_at >= ?`,
+    )
+    .bind(ago(1), ago(7), ago(14), ago(7), ago(30), ago(30), appId, ago(60))
+    .first<AppTotals>();
+  return { c24: row?.c24 ?? 0, c7: row?.c7 ?? 0, p7: row?.p7 ?? 0, c30: row?.c30 ?? 0, p30: row?.p30 ?? 0 };
+}
+
+/** «8 % más» / «15 % menos» frente al periodo anterior; sin porcentaje si no hay con que comparar. */
+export function compareText(now: number, prev: number, days: 7 | 30, createdAt: number, t: number): string {
+  if (createdAt > t - 2 * days * 86400) return 'aún no hay con qué comparar';
+  if (prev === 0) return 'sin datos antes';
+  const pct = Math.round(((now - prev) / prev) * 100);
+  if (pct === 0) return 'igual que antes';
+  return `${fmt(Math.abs(pct))} % ${pct > 0 ? 'más' : 'menos'}`;
+}
+
+/** Ultimo evento de una app, en segundos; null si no ha enviado ninguno. */
+export async function lastEvent(db: D1Like, appId: number): Promise<number | null> {
+  const row = await db.prepare('SELECT MAX(created_at) AS last_at FROM app_events WHERE app_id = ?').bind(appId).first<{ last_at: number | null }>();
+  return row?.last_at ?? null;
+}
+
+/** Tipos de evento de una app con su recuento, para el desplegable del filtro. Solo los que el filtro admite. */
+export async function eventTypes(db: D1Like, appId: number): Promise<TypeCount[]> {
+  const { results } = await db
+    .prepare("SELECT type, COUNT(*) AS n FROM app_events WHERE app_id = ? AND type NOT GLOB '*[^a-z0-9_.:-]*' GROUP BY type ORDER BY n DESC, type LIMIT 100")
+    .bind(appId)
+    .all<TypeCount>();
+  return results.filter((r) => TYPE_FILTER_RE.test(r.type));
 }
 
 export interface EventQuery {
@@ -186,7 +228,7 @@ export interface NavApp {
 /** Una app sin eventos en este tiempo esta callada. */
 export const QUIET_DAYS = 7;
 
-const appStateOf = (last: number | null, t: number): NavApp['state'] =>
+export const appStateOf = (last: number | null, t: number): NavApp['state'] =>
   last === null ? 'new' : last >= t - QUIET_DAYS * 86400 ? 'ok' : 'quiet';
 
 /** Apps del menu (sin la web), por nombre. `t` en segundos. */

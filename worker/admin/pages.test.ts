@@ -77,11 +77,13 @@ export async function renderAll(): Promise<[string, Response][]> {
     ['certificaciones', await certsPage(db, ENV, U('/admin/certificaciones'), E, null, 2)],
     ['proyectos', await appsList(db, deps as never, new URLSearchParams(), E, null, 2)],
     ['proyecto', await detail(db, 'app-ejemplo', deps as never, U('/admin/app/app-ejemplo'), null, E, 2)],
+    ['proyecto-eventos', await detail(db, 'app-ejemplo', deps as never, U('/admin/app/app-ejemplo?ver=eventos'), null, E, 2)],
+    ['proyecto-ajustes', await detail(db, 'app-ejemplo', deps as never, U('/admin/app/app-ejemplo?ver=ajustes'), null, E, 2)],
     ['mensajes', await messagesPage(db, U('/admin/mensajes'), 0, E, null, 2)],
     ['mensaje', await messageDetail(db, U('/admin/mensaje/1'), 1, 0, E, null, 2)],
     ['auditoria', await auditPage(db, U('/admin/auditoria'), E, null, 2)],
     ['ajustes', await settings(db, deps as never, E, null, 2)],
-    ['error404', errorPage(404, 'No encontrado', 'Proyecto no encontrado. <a href="/admin/apps">Volver a proyectos</a>')],
+    ['error404', errorPage(404, 'No encontrado', 'App no encontrada. <a href="/admin/apps">Volver a Apps</a>')],
     ['error403', errorPage(403, 'Prohibido', 'Origen no válido.')],
     ['error403-access', errorPage(403, 'Acceso denegado', 'Falta la sesión de Cloudflare Access o no es válida.', true)],
   ];
@@ -141,18 +143,19 @@ describe('todas las pantallas del panel', async () => {
   it('ninguna pantalla lleva pie de estado', () => {
     for (const [n, , html] of pages) expect(html, n).not.toContain('class="foot"');
   });
-  it('detalle: datos, gestion y zona peligrosa antes; eventos como seccion al final', () => {
-    const html = pages.find(([n]) => n === 'proyecto')![2];
-    const [first, events] = html.split('<section id="eventos"');
-    expect(events).toBeTruthy();
-    expect(first).toContain('Zona peligrosa');
-    expect(first).toContain('Por tipo');
-    expect(events).toContain('<h2 id="eventos-t">Eventos · app-ejemplo</h2>');
-    expect(events).toContain('class="filters"');
+  it('ficha: cada pestaña con lo suyo', () => {
+    const of = (n: string) => pages.find(([x]) => x === n)![2];
+    expect(of('proyecto')).toContain('id="eventos"');
+    expect(of('proyecto')).not.toContain('class="filters"');
+    expect(of('proyecto')).not.toContain('danger-zone');
+    expect(of('proyecto-eventos')).toContain('class="filters"');
+    expect(of('proyecto-eventos')).not.toContain('danger-zone');
+    expect(of('proyecto-ajustes')).toContain('danger-zone');
+    expect(of('proyecto-ajustes')).not.toContain('class="filters"');
   });
-  it('proyectos: el formulario de alta es una seccion con ancla #nuevo', () => {
+  it('apps: el formulario de alta es una seccion con ancla #nuevo', () => {
     const html = pages.find(([n]) => n === 'proyectos')![2];
-    expect(html).toContain('<section id="nuevo" aria-labelledby="nuevo-t"><h2 id="nuevo-t">Nuevo proyecto</h2>');
+    expect(html).toContain('<section id="nuevo" aria-labelledby="nuevo-t"><h2 id="nuevo-t">Nueva app</h2>');
   });
   it('sin mensajes nuevos la barra no pinta contador', async () => {
     const html = await today(seed(), deps, 'e', null, 0).then((r) => r.text());

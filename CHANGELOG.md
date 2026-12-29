@@ -14,6 +14,9 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Changed (panel)
 
+- Apps (antes Proyectos): cada app tiene su ficha en pestañas (Actividad, Mensajes, Eventos y Ajustes),
+  con una línea de estado, la actividad por tipo y los datos de cada evento en una línea.
+- La clave de una app nueva o regenerada se enseña una sola vez, con un ejemplo `curl` para probarla.
 - La portada de `/admin` pasa a ser Hoy: mensajes sin leer, apps que llevan más de 7 días sin enviar
   nada y estado del formulario y de cada app. Ya no espera a Cloudflare.
 - El tráfico se ve en `/admin/web`, con Certificaciones como pestaña. Si Cloudflare falla o tarda más

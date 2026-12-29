@@ -106,6 +106,13 @@ describe('CSS del panel', () => {
   it('los botones del tema conservan el color del texto al pasar el raton', () => {
     expect(ADMIN_CSS).toContain('.theme button:hover{background:var(--soft);color:var(--text)}');
   });
+  it('un nombre largo sin espacios se parte en el titulo y en las filas en vez de ensanchar la pagina', () => {
+    expect(ADMIN_CSS).toMatch(/(^|\n)h1,h2,h3\{[^}]*overflow-wrap:anywhere/);
+    expect(ADMIN_CSS).toMatch(/(^|\n)\.row\{[^}]*overflow-wrap:anywhere/);
+  });
+  it('una lista pegada a la cabecera no repite la linea de arriba', () => {
+    expect(ADMIN_CSS).toContain('.pagehead+.rows{border-top:0;margin-top:-28px}');
+  });
   it('los atajos se ven tambien en movil y la barra fija no tapa el foco', () => {
     expect(ADMIN_CSS).not.toMatch(/\.keys[^{}]*\{[^}]*display:none/);
     expect(ADMIN_CSS).toContain('html{scroll-padding-bottom:72px}');

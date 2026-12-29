@@ -3,18 +3,18 @@
  * ---------------------------------------------------------------------------
  *   GET  /admin                      Hoy: pendiente y estado (solo D1)
  *   GET  /admin/web                  trafico de la web (Cloudflare); no necesita D1
- *   GET  /admin/apps                 lista de proyectos (?q=, ?clave=activa|sin)
- *   GET  /admin/app/:slug            detalle de un proyecto
+ *   GET  /admin/apps                 lista de apps (?q=, ?clave=activa|sin)
+ *   GET  /admin/app/:slug            detalle de una app
  *   GET  /admin/ajustes              tema, alta de apps, atajos, auditoria y sesion
  *   GET  /admin/auditoria            registro de acciones (?accion=, ?proyecto=, ?pagina=)
  *   GET  /admin/mensajes             buzon del formulario (?estado=, ?destacados=1, ?pagina=)
  *   GET  /admin/certificaciones      certificaciones fijadas en la web (ver cert-pins-page.ts)
  *   GET  /admin/mensajes.csv         exporta el buzon con los filtros (ver csv.ts)
  *   GET  /admin/mensaje/:id          detalle de un mensaje (no lo marca leido)
- *   POST /admin/apps                 crear proyecto (303 al detalle; clave UNA vez)
+ *   POST /admin/apps                 crear app (303 al detalle; clave UNA vez)
  *   POST /admin/app/:slug/key        rotar clave (303 al detalle; clave UNA vez)
  *   POST /admin/app/:slug/origins    origenes permitidos
- *   POST /admin/app/:slug/delete     borrar proyecto y sus eventos
+ *   POST /admin/app/:slug/delete     borrar app y sus eventos
  *   POST /admin/mensaje/:id/(estado|destacar|borrar)  acciones del buzon (inbox-page.ts)
  *   POST /admin/certificaciones/(fijar|soltar|subir|bajar)  fijadas de la web
  *   POST /admin/tema                 tema claro|oscuro|sistema (cookie; ver theme.ts)

@@ -1,4 +1,6 @@
 // @vitest-environment node
+// @ts-expect-error jsdom no trae tipos y no se añade @types/jsdom solo para esto
+import { JSDOM } from 'jsdom';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { resetAccessCache } from './access';
 import { bars, esc, handleAdmin } from './admin';
@@ -76,7 +78,7 @@ describe('handleAdmin', () => {
   });
   it('crea un proyecto, enseña la clave una vez y solo guarda su hash', async () => {
     const res = await post('/admin/apps', { slug: 'bloomgram', display_name: 'BloomGram', origins: 'https://bloomgram.app' });
-    expect(res.headers.get('Location')).toBe('/admin/app/bloomgram');
+    expect(res.headers.get('Location')).toBe('/admin/app/bloomgram?ver=ajustes');
     expect(await res.text()).toBe('');
     const key = KEY_RE.exec((await follow(res)).html)?.[1];
     expect(key).toBeTruthy();
@@ -109,6 +111,37 @@ describe('handleAdmin', () => {
     const h = (db.raw.prepare("SELECT key_hash FROM apps WHERE slug='rot'").get() as { key_hash: string }).key_hash;
     expect(h).toBe(await sha256Hex(b));
   });
+  it('regenerar vuelve a Clave y ajustes y enseña la clave solo en el primer GET', async () => {
+    const created = (await follow(await post('/admin/apps', { slug: 'una', display_name: 'Una' }))).html;
+    expect(created).toContain('>Clave nueva</h2>');
+    expect(created).toContain('Cópiala ahora: al salir de esta página no se vuelve a enseñar.');
+    expect(created).not.toContain('La anterior ya no funciona.');
+    const res = await post('/admin/app/una/key', {});
+    expect(res.status).toBe(303);
+    expect(res.headers.get('Location')).toBe('/admin/app/una?ver=ajustes');
+    const first = (await follow(res)).html;
+    const key = KEY_RE.exec(first)![1];
+    for (const t of ['>Clave nueva</h2>', 'Cópiala ahora: al salir de esta página no se vuelve a enseñar. La anterior ya no funciona.', 'POST /api/events', 'X-API-Key']) expect(first).toContain(t);
+    const second = await (await get('/admin/app/una?ver=ajustes')).text();
+    expect(second).not.toContain(key!);
+    expect(second).not.toContain('>Clave nueva</h2>');
+    const audit = db.raw.prepare("SELECT action, detail FROM admin_audit WHERE app_slug='una' ORDER BY id").all() as { action: string }[];
+    expect(audit.map((a) => a.action)).toEqual(['app.create', 'app.key_rotate']);
+    expect(JSON.stringify(audit)).not.toContain(key!);
+  });
+  it('generar la primera clave no habla de una anterior', async () => {
+    await post('/admin/apps', { slug: 'sin', display_name: 'Sin' });
+    db.raw.prepare("UPDATE apps SET key_hash = NULL WHERE slug='sin'").run();
+    const { html } = await follow(await post('/admin/app/sin/key', {}));
+    expect(html).toMatch(KEY_RE);
+    expect(html).toContain('La app ya puede enviar eventos.');
+    expect(html).not.toContain('La anterior ya no funciona.');
+  });
+  it('los origenes se pintan uno por linea y se guardan con saltos, espacios o comas', async () => {
+    await post('/admin/apps', { slug: 'lin', display_name: 'Lin' });
+    const res = await post('/admin/app/lin/origins', { origins: 'https://a.com\r\nhttps://b.com, https://c.com https://d.com' });
+    expect((await follow(res)).html).toMatch(/<textarea[^>]*>https:\/\/a\.com\nhttps:\/\/b\.com\nhttps:\/\/c\.com\nhttps:\/\/d\.com<\/textarea>/);
+  });
   it('guarda origenes filtrando valores invalidos', async () => {
     await post('/admin/apps', { slug: 'org', display_name: 'Org' });
     await post('/admin/app/org/origins', { origins: 'https://a.com javascript:alert(1) https://b.com/ruta chrome-extension://abcd' });
@@ -119,12 +152,12 @@ describe('handleAdmin', () => {
     await post('/admin/apps', { slug: 'del', display_name: 'Del' });
     db.raw.prepare("INSERT INTO app_events (app_id, event_id, type) SELECT id, 'evt-del-0001', 'x' FROM apps WHERE slug='del'").run();
     const bad = await post('/admin/app/del/delete', { confirm: 'nope' });
-    expect(bad.headers.get('Location')).toBe('/admin/app/del');
+    expect(bad.headers.get('Location')).toBe('/admin/app/del?ver=ajustes');
     expect((await follow(bad)).html).toContain('no coincide');
     expect(db.raw.prepare("SELECT 1 FROM apps WHERE slug='del'").get()).toBeTruthy();
     const res = await post('/admin/app/del/delete', { confirm: 'del' });
     expect(res.headers.get('Location')).toBe('/admin');
-    expect((await follow(res)).html).toContain('Proyecto del borrado');
+    expect((await follow(res)).html).toContain('App del borrada');
     expect(db.raw.prepare("SELECT 1 FROM apps WHERE slug='del'").get()).toBeUndefined();
     expect((db.raw.prepare('SELECT COUNT(*) n FROM app_events').get() as { n: number }).n).toBe(0);
     expect((await post('/admin/app/eduolihez-web/delete', { confirm: 'eduolihez-web' })).status).toBe(403);
@@ -148,20 +181,20 @@ describe('flash (POST 303 a GET)', () => {
     expect(res.headers.get('Set-Cookie')).toMatch(/^__Host-flash=[A-Za-z0-9_-]+; HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=30$/);
     const { page, html } = await follow(res);
     const key = KEY_RE.exec(html)![1];
-    expect(html).toContain('Proyecto creado.');
+    expect(html).toContain('App creada.');
     expect(page.headers.get('Set-Cookie')).toBe('__Host-flash=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0');
     const again = await get('/admin/app/once');
     expect(again.headers.get('Set-Cookie')).toBeNull();
     const html2 = await again.text();
     expect(html2).not.toContain(key);
-    expect(html2).not.toContain('Proyecto creado.');
+    expect(html2).not.toContain('App creada.');
   });
   it('recargar el detalle tras rotar no vuelve a rotar la clave', async () => {
     await post('/admin/apps', { slug: 'rel', display_name: 'Rel' });
     const rot = await post('/admin/app/rel/key', {});
     const hash = () => (db.raw.prepare("SELECT key_hash FROM apps WHERE slug='rel'").get() as { key_hash: string }).key_hash;
     const h1 = hash();
-    expect((await follow(rot)).html).toContain('La anterior ya no vale');
+    expect((await follow(rot)).html).toContain('La anterior ya no funciona');
     await get('/admin/app/rel');
     await get('/admin/app/rel');
     expect(hash()).toBe(h1);
@@ -188,7 +221,7 @@ describe('flash (POST 303 a GET)', () => {
   it('guardar origenes redirige con aviso; acciones sobre un slug inexistente dan 404', async () => {
     await post('/admin/apps', { slug: 'ori', display_name: 'Ori' });
     const res = await post('/admin/app/ori/origins', { origins: 'https://a.com' });
-    expect(res.headers.get('Location')).toBe('/admin/app/ori');
+    expect(res.headers.get('Location')).toBe('/admin/app/ori?ver=ajustes');
     expect((await follow(res)).html).toContain('Orígenes guardados.');
     expect((await post('/admin/app/nadie/key', {})).status).toBe(404);
     expect((await post('/admin/app/nadie/origins', { origins: '' })).status).toBe(404);
@@ -317,30 +350,57 @@ const textOf = async (path: string) => {
   const res = await get(path);
   return { res, html: await res.text() };
 };
-/** Slugs de proyecto en el orden en que salen en la tabla. */
-const slugsIn = (html: string) => [...html.matchAll(/<span class="slug">([^<]+)<\/span>/g)].map((m) => m[1]);
+/** Slugs de las apps en el orden en que salen en la lista. */
+const slugsIn = (html: string) => [...html.matchAll(/<a class="row st" href="\/admin\/app\/([^"]+)"/g)].map((m) => m[1]);
 
-describe('lista de proyectos (GET /admin/apps)', () => {
-  it('ordena la web primero y luego por ultimo evento; cuenta origenes; aria-current en Proyectos', async () => {
-    addApp('vieja', 'Vieja', true, '["https://a.com","https://b.com"]');
-    addApp('nueva', 'Nueva', false);
-    addApp('muda', 'Muda', true, 'no-es-json');
-    addEvents('vieja', 2, 'x', T0 - 5 * 86400);
-    addEvents('nueva', 3, 'x', T0 - 60);
+describe('lista de apps (GET /admin/apps)', () => {
+  it('una fila por app, la ultima con eventos primero; la web no sale', async () => {
+    addApp('vieja', 'Vieja');
+    addApp('nueva', 'Nueva');
+    addApp('muda', 'Muda');
+    addApp('sinclave', 'Sin llave', false);
+    addEvents('vieja', 2, 'x', T0 - 9 * 86400);
+    addEvents('nueva', 3, 'x', T0 - 600);
     const { res, html } = await textOf('/admin/apps');
     expect(res.status).toBe(200);
-    expect(slugsIn(html)).toEqual(['eduolihez-web', 'nueva', 'vieja', 'muda']);
+    expect(slugsIn(html)).toEqual(['nueva', 'vieja', 'muda', 'sinclave']);
+    const d = new JSDOM(html).window.document;
+    const row = (slug: string) => {
+      const a = d.querySelector(`main a[href="/admin/app/${slug}"]`)!;
+      return [a.querySelector('b')!.textContent, a.querySelector('p')!.textContent, a.lastElementChild!.textContent];
+    };
+    expect(row('nueva')).toEqual(['Nueva', '3 eventos en 24 horas', 'Activa']);
+    expect(row('vieja')[1]).toMatch(/^Último evento el /);
+    expect(row('vieja')[2]).toBe('Callada');
+    expect(row('muda')[1]).toMatch(/^Creada el .*, ningún evento todavía$/);
+    expect(row('muda')[2]).toBe('Sin estrenar');
+    expect(row('sinclave')[1]).toBe('Sin clave: todavía no puede enviar eventos');
+    expect(d.querySelector('h1')!.textContent).toBe('Apps');
+    expect(d.querySelector('main a[href="#nuevo"]')!.textContent).toBe('Añadir app');
+    expect(d.querySelector('main table')).toBeNull();
     expect(html).toContain('href="/admin/apps" aria-current="page"');
-    expect(html).toContain('<caption class="sr-only">Todos los proyectos</caption>');
-    expect(html).toContain('<th scope="row" data-l="Proyecto" role="rowheader"><a href="/admin/app/vieja">');
-    expect(html).toContain('<span class="tag tag-warn">sin generar</span>');
-    expect(html).toContain('<span class="tag tag-ok">activa</span>');
-    expect(html).toMatch(/app\/vieja">Vieja.*?<td class="num" data-l="Orígenes" role="cell">2<\/td><\/tr>/);
-    expect(html).toMatch(/app\/muda">Muda.*?<td class="num" data-l="Orígenes" role="cell">0<\/td><\/tr>/);
-    expect(html).toContain('4 proyectos');
     expect(html).toContain('id="nuevo"');
     expect(html).toContain('action="/admin/apps"');
     noInlineStyle(html);
+  });
+  it('los filtros solo salen con un filtro activo o con mas de 8 apps', async () => {
+    const filters = async (p: string) => (await textOf(p)).html.includes('aria-label="Filtrar apps"');
+    for (let n = 1; n <= 8; n++) addApp(`app-${n}`, `App ${n}`);
+    expect(await filters('/admin/apps')).toBe(false);
+    expect(await filters('/admin/apps?q=app-1')).toBe(true);
+    addApp('app-9', 'App 9');
+    expect(await filters('/admin/apps')).toBe(true);
+  });
+  it('sin ninguna app: lo dice y deja crear la primera', async () => {
+    const { html } = await textOf('/admin/apps');
+    expect(html).toContain('Todavía no hay apps. Crea la primera abajo.');
+    expect(html).not.toContain('Limpiar filtros');
+  });
+  it('el nombre de la app sale escapado en la lista', async () => {
+    addApp('rara', '<b>x</b> $& $1');
+    const { html } = await textOf('/admin/apps');
+    expect(html).not.toContain('<b>x</b>');
+    expect(html).toContain('&lt;b&gt;x&lt;/b&gt; $&amp; $1');
   });
   it('filtra por texto en slug o nombre y por estado de la clave', async () => {
     addApp('bloom', 'BloomGram');
@@ -354,7 +414,7 @@ describe('lista de proyectos (GET /admin/apps)', () => {
     expect(both.html).toContain('<option value="sin" selected>');
     expect(both.html).toContain('Limpiar filtros');
     // Valor de clave desconocido: se ignora y salen todas.
-    expect(slugsIn((await textOf('/admin/apps?clave=%27%20OR%201%3D1')).html)).toHaveLength(3);
+    expect(slugsIn((await textOf('/admin/apps?clave=%27%20OR%201%3D1')).html)).toHaveLength(2);
   });
   it('el filtro escapa %, _, comillas y barras (LIKE literal, sin inyeccion)', async () => {
     addApp('ab-c', 'Cien por cien');
@@ -371,8 +431,8 @@ describe('lista de proyectos (GET /admin/apps)', () => {
   it('estado vacio con filtro: aviso y enlace para quitarlo', async () => {
     const { res, html } = await textOf('/admin/apps?q=nadie');
     expect(res.status).toBe(200);
-    expect(html).toContain('Ningún proyecto coincide con el filtro.');
-    expect(html).toContain('0 proyectos con el filtro actual');
+    expect(html).toContain('Ninguna app coincide con el filtro.');
+    expect(html).toContain('0 apps con el filtro actual');
     expect(html).not.toContain('<table>');
   });
   it('HEAD de la lista: cabeceras sin cuerpo', async () => {
@@ -512,27 +572,26 @@ describe('Web (GET /admin/web)', () => {
   });
 });
 
-/** Numero de filas de evento en la pagina (celdas de fecha de la tabla de eventos). */
-const eventRows = (html: string) => (html.split('id="eventos"')[1] ?? '').match(/<tr role="row"><th scope="row" data-l="[^"]*" role="rowheader"><span class="date">/g)?.length ?? 0;
+/** Numero de filas de evento en la pagina. */
+const eventRows = (html: string) => (html.match(/<li class="ev">/g) ?? []).length;
 
 describe('detalle de app: eventos paginados y filtros', () => {
   beforeEach(() => addApp('pag', 'Pag'));
   it('primera pagina: 25 eventos, enlace siguiente y "Página 1 de M"', async () => {
     addEvents('pag', 60);
-    const { res, html } = await textOf('/admin/app/pag');
+    const { res, html } = await textOf('/admin/app/pag?ver=eventos');
     expect(res.status).toBe(200);
     expect(eventRows(html)).toBe(25);
     expect(html).toContain('Página 1 de 3');
-    expect(html).toContain('<a rel="next" href="/admin/app/pag?pagina=2#eventos">Siguiente</a>');
+    expect(html).toContain('<a rel="next" href="/admin/app/pag?ver=eventos&amp;pagina=2">Siguiente</a>');
     expect(html).toContain('<span class="off" aria-disabled="true">Anterior</span>');
-    expect(html).toContain('<caption class="sr-only">Eventos, página 1 de 3</caption>');
     noInlineStyle(html);
   });
   it('ultima pagina: el resto de eventos y sin siguiente', async () => {
     addEvents('pag', 60);
     const html = (await textOf('/admin/app/pag?pagina=3')).html;
     expect(eventRows(html)).toBe(10);
-    expect(html).toContain('<a rel="prev" href="/admin/app/pag?pagina=2#eventos">Anterior</a>');
+    expect(html).toContain('<a rel="prev" href="/admin/app/pag?ver=eventos&amp;pagina=2">Anterior</a>');
     expect(html).toContain('<span class="off" aria-disabled="true">Siguiente</span>');
   });
   it('fuera de rango: 303 a la ultima pagina valida, con filtros; sin eventos va a la 1', async () => {
@@ -540,9 +599,9 @@ describe('detalle de app: eventos paginados y filtros', () => {
     addEvents('pag', 5, 'b');
     const res = await get('/admin/app/pag?tipo=a&pagina=99');
     expect(res.status).toBe(303);
-    expect(res.headers.get('Location')).toBe('/admin/app/pag?tipo=a&pagina=2#eventos');
+    expect(res.headers.get('Location')).toBe('/admin/app/pag?ver=eventos&tipo=a&pagina=2');
     const none = await get('/admin/app/pag?tipo=zz&pagina=5');
-    expect(none.headers.get('Location')).toBe('/admin/app/pag?tipo=zz#eventos');
+    expect(none.headers.get('Location')).toBe('/admin/app/pag?ver=eventos&tipo=zz');
     expect((await get('/admin/app/pag?pagina=99', true, undefined, ORIGIN, 'HEAD')).status).toBe(303);
   });
   it('pagina mal formada se ignora (pagina 1, nunca 500)', async () => {
@@ -558,14 +617,14 @@ describe('detalle de app: eventos paginados y filtros', () => {
     addEvents('pag', 10, 'install', T0 - 5 * 86400);
     const tipo = await textOf('/admin/app/pag?tipo=app.error');
     expect(tipo.html).toContain('40 eventos con los filtros actuales');
-    expect(tipo.html).toContain('href="/admin/app/pag?tipo=app.error&amp;pagina=2#eventos"');
+    expect(tipo.html).toContain('href="/admin/app/pag?ver=eventos&amp;tipo=app.error&amp;pagina=2"');
     expect(tipo.html).toContain('value="app.error"');
     const day = new Date((T0 - 5 * 86400) * 1000).toISOString().slice(0, 10);
     const fechas = await textOf(`/admin/app/pag?desde=${day}&hasta=${day}`);
     expect(fechas.html).toContain('10 eventos con los filtros actuales');
     const p2 = await textOf(`/admin/app/pag?tipo=app.error&desde=2026-11-01&pagina=2`);
     expect(eventRows(p2.html)).toBe(15);
-    expect(p2.html).toContain('href="/admin/app/pag?tipo=app.error&amp;desde=2026-11-01#eventos">Anterior');
+    expect(p2.html).toContain('href="/admin/app/pag?ver=eventos&amp;tipo=app.error&amp;desde=2026-11-01">Anterior');
   });
   it('filtros invalidos: tipo ignorado sin aviso, fechas ignoradas con aviso, inyeccion inofensiva', async () => {
     addEvents('pag', 3);
@@ -574,42 +633,42 @@ describe('detalle de app: eventos paginados y filtros', () => {
     expect(html).toContain('3 eventos');
     expect(html).toContain('La fecha «desde» no es válida (2026-02-30)');
     expect(html).toContain('La fecha «hasta» no es válida (&lt;b&gt;)');
-    expect(html).not.toContain('<b>');
+    expect(html).not.toContain('(<b>)');
     const like = await textOf('/admin/app/pag?tipo=%25');
     expect(like.html).toContain('3 eventos');
   });
-  it('por tipo enlaza al filtro; vacio sin eventos y vacio con filtros', async () => {
+  it('el desplegable de tipos lleva el recuento; vacio sin eventos y vacio con filtros', async () => {
     addEvents('pag', 2, 'install');
-    const html = (await textOf('/admin/app/pag')).html;
-    expect(html).toContain('<a href="/admin/app/pag?tipo=install#eventos"><code>install</code></a>');
+    const html = (await textOf('/admin/app/pag?ver=eventos')).html;
+    expect(html).toContain('<option value="install">install (2)</option>');
     expect((await textOf('/admin/app/pag?tipo=otro')).html).toContain('Ningún evento coincide con los filtros.');
     addApp('vacia', 'Vacia');
-    const v = (await textOf('/admin/app/vacia')).html;
-    expect(v).toContain('Este proyecto todavía no ha enviado eventos.');
+    const v = (await textOf('/admin/app/vacia?ver=eventos')).html;
+    expect(v).toContain('Esta app todavía no ha enviado eventos.');
     expect(v).not.toContain('class="pager"');
   });
   it('payload largo recortado a 600 con <details>; corto sin details; escapado', async () => {
     const long = JSON.stringify({ m: '<i>' + 'x'.repeat(700) });
     addEvents('pag', 1, 'big', T0, 60, long);
     addEvents('pag', 1, 'small', T0 - 10, 60, '{"a":1}');
-    const html = (await textOf('/admin/app/pag')).html;
+    const html = (await textOf('/admin/app/pag?ver=eventos')).html;
     expect(html).toContain('<details><summary>Ver completo');
     expect(html.match(/<details>/g)).toHaveLength(1);
     expect(html).not.toContain('<i>');
-    expect(html).toContain('{&quot;a&quot;:1}');
+    expect(html).toContain('<span class="k">a</span>: 1');
   });
   it('mas de 200 paginas: tope y aviso', async () => {
     addEvents('pag', 5001, 'x', T0, 1);
     const { html } = await textOf('/admin/app/pag?pagina=200');
     expect(html).toContain('Página 200 de 200');
     expect(html).toContain('Solo se pueden recorrer los 5000 más recientes');
-    expect((await get('/admin/app/pag?pagina=201')).headers.get('Location')).toBe('/admin/app/pag?pagina=200#eventos');
+    expect((await get('/admin/app/pag?pagina=201')).headers.get('Location')).toBe('/admin/app/pag?ver=eventos&pagina=200');
   });
   it('ninguna pantalla con datos muestra la clave ni su hash', async () => {
     const res = await post('/admin/apps', { slug: 'sec', display_name: 'Sec' });
     const key = KEY_RE.exec((await follow(res)).html)![1];
     const hash = await sha256Hex(key);
-    for (const p of ['/admin', '/admin/apps', '/admin/app/sec', '/admin/app/sec?pagina=1']) {
+    for (const p of ['/admin', '/admin/apps', '/admin/app/sec', '/admin/app/sec?pagina=1', '/admin/app/sec?ver=eventos', '/admin/app/sec?ver=ajustes']) {
       const html = (await textOf(p)).html;
       expect(html).not.toContain(key);
       expect(html).not.toContain(hash);
@@ -645,7 +704,7 @@ describe('errores y paginas 401/403 con estilo', () => {
     for (const p of ['/admin/app/no-existe', '/admin/app/MAYUS', '/admin/app/a', '/admin/app/x/y', '/admin/apps/extra', '/admin/app/no-existe?pagina=3']) {
       expect((await get(p)).status).toBe(404);
     }
-    expect(await (await get('/admin/app/no-existe')).text()).toContain('<a href="/admin/apps">Volver a proyectos</a>');
+    expect(await (await get('/admin/app/no-existe')).text()).toContain('<a href="/admin/apps">Volver a Apps</a>');
   });
 });
 
@@ -666,6 +725,11 @@ describe('helpers', () => {
     expect(esc('<a href="x">&\'')).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&#39;');
     expect(bars([0, 0], ['a', 'b'])).toContain('<svg');
     expect(bars([], [])).toContain('Sin datos');
+  });
+  it('bars con todo a cero no se inventa un maximo de 1', () => {
+    const html = bars([0, 0], ['a', 'b']);
+    expect(html).toContain('b · máx. 0');
+    expect(html).toContain('aria-label="Gráfico de barras, máximo 0"');
   });
   it('bars no lleva colores, radios ni style= en atributos', () => {
     const svg = bars([1, 5, 0], ['a', 'b', '<c>']);

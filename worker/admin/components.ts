@@ -15,9 +15,8 @@ export const fmtDate = (sec: number | null | undefined) => (sec ? madridTime(sec
 /** Aviso de la cookie flash; con clave, el bloque para copiarla (se ve una sola vez). */
 export function flashBlock(flash: Flash | null): string {
   if (!flash) return '';
-  const msg = `<div class="${flash.kind}" role="${flash.kind === 'ok' ? 'status' : 'alert'}">${esc(flash.msg)}</div>`;
-  if (!flash.key) return msg;
-  return `${msg}<div class="key"><label>Clave de API (se muestra una sola vez, cópiala ahora)<input readonly value="${esc(flash.key)}"></label><p class="muted">Envía los eventos con <code>POST /api/events</code> y la cabecera <code>X-API-Key</code>.</p></div>`;
+  if (!flash.key) return `<div class="${flash.kind}" role="${flash.kind === 'ok' ? 'status' : 'alert'}">${esc(flash.msg)}</div>`;
+  return `<div class="key" role="status"><h2>Clave nueva</h2><p>Cópiala ahora: al salir de esta página no se vuelve a enseñar. ${esc(flash.msg)}</p><label>Clave de API<input readonly value="${esc(flash.key)}"></label><p class="muted">Envía los eventos con <code>POST /api/events</code> y la cabecera <code>X-API-Key</code>.</p></div>`;
 }
 
 /** Aviso fijo (HTML ya escapado por quien llama). */
@@ -52,12 +51,6 @@ export function table(cols: Col[], rows: string[][], empty = 'Sin datos.', capti
   return `<div class="table"${region}><table class="stack" role="table">${cap}<thead><tr role="row">${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
-/** Etiqueta del estado de la clave, con color de familia (ok/warn) desde el CSS. */
-export function keyTag(slug: string, hasKey: number | boolean, webSlug: string): string {
-  if (slug === webSlug) return '<span class="tag">interna</span>';
-  return hasKey ? '<span class="tag tag-ok">activa</span>' : '<span class="tag tag-warn">sin generar</span>';
-}
-
 /**
  * Enlace que filtra la vista por el valor de la celda (`inner`, HTML ya escapado).
  * `href` ya validado por quien llama; con `current`, aria-current marca el filtro activo.
@@ -77,12 +70,12 @@ export function section(title: string, body: string, id = ''): string {
  */
 export function bars(values: number[], labels: string[], height = 80, caption = 'Valores del gráfico', foot = ''): string {
   if (!values.length) return '<p class="muted">Sin datos.</p>';
-  const max = Math.max(1, ...values);
+  const max = Math.max(0, ...values);
   const w = 600;
   const bw = w / values.length;
   const rects = values
     .map((v, i) => {
-      const h = Math.max(v > 0 ? 2 : 0, Math.round((v / max) * (height - 4)));
+      const h = Math.max(v > 0 ? 2 : 0, Math.round((v / (max || 1)) * (height - 4)));
       return `<rect x="${(i * bw + 1).toFixed(1)}" y="${height - h}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${h}"><title>${esc(labels[i])}: ${fmt(v)}</title></rect>`;
     })
     .join('');
@@ -96,3 +89,12 @@ export function pager(current: number, total: number, href: (n: number) => strin
     n >= 1 && n <= total ? `<a rel="${rel}" href="${esc(href(n))}">${label}</a>` : `<span class="off" aria-disabled="true">${label}</span>`;
   return `<nav class="pager" aria-label="${esc(label)}">${link(current - 1, 'prev', 'Anterior')}<span class="pos">Página ${fmt(current)} de ${fmt(total)}</span>${link(current + 1, 'next', 'Siguiente')}</nav>`;
 }
+
+export const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
+
+/** Seccion con su titulo. `title` se escapa; `body` es HTML ya montado. */
+export const block = (id: string, title: string, body: string) => `<section aria-labelledby="${id}"><h2 id="${id}">${esc(title)}</h2>${body}</section>`;
+
+/** Cifra de una lista `<dl class="figs">`, con una comparacion debajo si la hay. */
+export const figure = (label: string, value: number, small = '') =>
+  `<div><dt>${esc(label)}</dt><dd>${fmt(value)}${small ? `<small>${esc(small)}</small>` : ''}</dd></div>`;

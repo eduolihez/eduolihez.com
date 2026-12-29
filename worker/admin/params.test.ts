@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { AUDIT_PAGE_SIZE, auditQuery, escapeLike, eventRange, eventsQuery, MAX_PAGES, pageCount, parseDay, parseEventFilters, parseAuditFilters, listQuery, parseListFilters, parsePage, SLUG_FILTER_RE } from './params';
+import { AUDIT_PAGE_SIZE, auditQuery, escapeLike, eventRange, eventsQuery, MAX_PAGES, pageCount, parseDay, parseAppTab, parseEventFilters, parseAuditFilters, parseListFilters, parsePage, SLUG_FILTER_RE } from './params';
 
 const sp = (s: string) => new URLSearchParams(s);
 
@@ -46,14 +46,39 @@ describe('params', () => {
     expect(eventRange({ desde: null, hasta: null })).toEqual({ since: null, until: null });
   });
   it('eventsQuery conserva filtros y omite la pagina 1', () => {
-    expect(eventsQuery({ tipo: null, desde: null, hasta: null })).toBe('');
-    expect(eventsQuery({ tipo: 'a:b', desde: '2026-11-01', hasta: null }, 1)).toBe('?tipo=a%3Ab&desde=2026-11-01');
-    expect(eventsQuery({ tipo: null, desde: null, hasta: '2026-11-30' }, 3)).toBe('?hasta=2026-11-30&pagina=3');
+    expect(eventsQuery({ tipo: null, desde: null, hasta: null })).toBe('?ver=eventos');
+    expect(eventsQuery({ tipo: 'a:b', desde: '2026-11-01', hasta: null }, 1)).toBe('?ver=eventos&tipo=a%3Ab&desde=2026-11-01');
+    expect(eventsQuery({ tipo: null, desde: null, hasta: '2026-11-30' }, 3)).toBe('?ver=eventos&hasta=2026-11-30&pagina=3');
+    expect(eventsQuery({ tipo: 'open', desde: null, hasta: null }, 3)).toBe('?ver=eventos&tipo=open&pagina=3');
   });
   it('parseListFilters: q recortado y clave solo activa|sin', () => {
     expect(parseListFilters(sp('q=%20hola%20&clave=activa'))).toEqual({ q: 'hola', clave: 'activa' });
     expect(parseListFilters(sp('q=&clave=otra'))).toEqual({ q: null, clave: null });
     expect(parseListFilters(sp('q=' + 'x'.repeat(100))).q).toHaveLength(60);
+  });
+});
+
+describe('pestaña de la ficha', () => {
+  it.each([
+    ['', 'actividad'],
+    ['ver=actividad', 'actividad'],
+    ['ver=eventos', 'eventos'],
+    ['ver=ajustes', 'ajustes'],
+    ['ver=ajustes&tipo=open', 'ajustes'],
+    ['ver=loquesea', 'actividad'],
+    // Los enlaces de antes de las pestañas solo llevaban filtros.
+    ['tipo=open', 'eventos'],
+    ['desde=2026-12-01', 'eventos'],
+    ['desde=2026-02-30', 'eventos'],
+    ['hasta=2026-12-01', 'eventos'],
+    ['pagina=2', 'eventos'],
+    ['tipo=', 'actividad'],
+  ])('?%s abre %s', (query, tab) => {
+    expect(parseAppTab(sp(query), false)).toBe(tab);
+  });
+  it('la web no tiene ajustes', () => {
+    expect(parseAppTab(sp('ver=ajustes'), true)).toBe('actividad');
+    expect(parseAppTab(sp('ver=eventos'), true)).toBe('eventos');
   });
 });
 
@@ -76,14 +101,9 @@ describe('filtros de auditoria', () => {
   });
 });
 
-describe('filtros por clic: query de proyectos y slug', () => {
-  it('listQuery conserva q y clave, codificados; vacio sin filtros', () => {
-    expect(listQuery({ q: null, clave: null })).toBe('');
-    expect(listQuery({ q: null, clave: 'activa' })).toBe('?clave=activa');
-    expect(listQuery({ q: 'a b&c', clave: 'sin' })).toBe('?q=a+b%26c&clave=sin');
-  });
-  it('listQuery de lo que devuelve parseListFilters ignora lo inyectado', () => {
-    expect(listQuery(parseListFilters(new URLSearchParams('clave=x"><script>&q=%20')))).toBe('');
+describe('filtros por clic: lista de apps y slug', () => {
+  it('parseListFilters ignora lo inyectado', () => {
+    expect(parseListFilters(new URLSearchParams('clave=x"><script>&q=%20'))).toEqual({ q: null, clave: null });
   });
   it('SLUG_FILTER_RE: solo slugs validos llevan enlace de filtro', () => {
     expect(SLUG_FILTER_RE.test('mi-proyecto')).toBe(true);

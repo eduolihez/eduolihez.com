@@ -60,7 +60,7 @@ a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}a:
 .skip{position:absolute;left:-999px;top:8px;z-index:60;background:var(--accent);color:var(--on-accent);padding:8px 14px}.skip:focus{left:8px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .ico{flex:none}
-h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
 h1{font-size:30px;line-height:1.12;letter-spacing:-.015em}
 p{margin:0 0 12px;overflow-wrap:anywhere}
 code,pre,kbd,.mono,.date,.slug{font-family:var(--mono)}
@@ -96,14 +96,21 @@ export const ADMIN_CSS = `${themeCss(Object.keys(PANEL_TOKENS.light) as TokenNam
 .dot.o{background:none;border:1px solid var(--ctl)}
 .bot{display:none}
 .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .row b{font-weight:600}
 .todo p,.st p{margin:0;min-width:0;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
-.todo{color:var(--text);text-decoration:none}
-.todo:hover{background:var(--soft);color:var(--text)}
+a.row{color:var(--text);text-decoration:none}
+a.row:hover{background:var(--soft);color:var(--text)}
 .todo .act{color:var(--accent);font-weight:600}
 .todo:hover .act{text-decoration:underline}
 .st{grid-template-columns:200px minmax(0,1fr) auto}
+.evs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:150px 130px minmax(0,1fr);gap:4px 20px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ev>*{min-width:0;overflow-wrap:anywhere}
+.ev .when,.ev .data,.ev .k{color:var(--muted)}
+.ev .when{font-variant-numeric:tabular-nums}
+.ev .data{margin:0}
+.more{margin:16px 0 0}
 .tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:24px;overflow-x:auto}
 .tabs a{padding:10px 0;color:var(--muted);white-space:nowrap;text-decoration:none;border-bottom:2px solid transparent}
 .tabs a:hover{color:var(--text)}
@@ -124,12 +131,13 @@ export const ADMIN_CSS = `${themeCss(Object.keys(PANEL_TOKENS.light) as TokenNam
 .rows .date{white-space:nowrap}
 .main{margin-left:232px;min-height:100vh;padding:0 48px 64px;max-width:1412px}
 .main>section{margin-top:36px;scroll-margin-top:16px}
-.main>.pagehead+section,.main>.tabs+section,.main>.pagehead+.ok,.main>.pagehead+.warn,.main>.pagehead+.error,.main>.pagehead+.key{margin-top:0}
+.main>.pagehead+section,.main>.tabs+section,.main>.pagehead+.ok,.main>.pagehead+.warn,.main>.pagehead+.error,.main>.pagehead+.key,.main>.tabs+.ok,.main>.tabs+.warn,.main>.tabs+.error,.main>.tabs+.key{margin-top:0}
 .pagehead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;padding:28px 0 20px;margin-bottom:28px;border-bottom:1px solid var(--line)}
 .crumb{margin:0 0 10px;font:400 13px/1.2 var(--mono);color:var(--muted)}
 .crumb a{color:var(--muted)}.crumb a:hover{color:var(--accent)}
 .sub{margin:6px 0 0;color:var(--muted)}
 .pagehead .actions{margin:0}
+.pagehead+.rows{border-top:0;margin-top:-28px}
 h2{font-size:19px;line-height:1.25;letter-spacing:-.005em;margin:0 0 12px}
 h3{font-size:15px;margin:0 0 8px}
 .muted,.hint{color:var(--muted)}
@@ -161,9 +169,9 @@ td pre{min-width:16rem}
 .date{white-space:nowrap;color:var(--muted)}
 .slug{display:block;white-space:nowrap;color:var(--muted);font-size:12.5px}
 .tag{display:inline-block;padding:1px 8px;border:1px solid currentColor;background:var(--bg);font:400 12.5px/1.5 var(--mono);white-space:nowrap;color:var(--muted)}
-.tag-ok{color:var(--ok)}.tag-warn{color:var(--warn)}
+.tag-warn{color:var(--warn)}
 a.filter{text-decoration:none;color:var(--muted)}a.filter .tag{color:inherit}
-a.filter:has(.tag-ok){color:var(--ok)}a.filter:has(.tag-warn){color:var(--warn)}
+a.filter:has(.tag-warn){color:var(--warn)}
 a.filter:hover .tag,a.filter[aria-current="true"] .tag{background:var(--accent-soft)}
 a.filter[aria-current="true"] .tag{font-weight:600;border-width:2px;padding:0 7px}
 a[aria-current="true"]{font-weight:600}
@@ -204,7 +212,7 @@ section:has(>.danger-zone)>h2{color:var(--danger)}
 .ok{border-color:var(--ok)}.warn{border-color:var(--warn)}.error{border-color:var(--danger)}
 .ok p:last-child,.warn p:last-child,.error p:last-child{margin:0}
 .key{border:1px solid var(--accent);background:var(--accent-soft);padding:20px;margin:0 0 16px}
-.key label{color:var(--text)}.key input{margin:6px 0;font-size:15px}
+.key h2{margin:0 0 6px}.key label{color:var(--text)}.key input{margin:6px 0;font-size:15px}
 .key p{color:var(--text)}.key .muted{color:var(--text)}
 .meta-list{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0;margin:0;border:1px solid var(--line);background:var(--bg)}
 .meta-list dt,.meta-list dd{margin:0;padding:10px 16px;border-top:1px solid var(--line)}
@@ -263,11 +271,16 @@ html{scroll-padding-bottom:72px}
 .row{gap:4px 12px}
 .st{grid-template-columns:minmax(0,1fr) auto}
 .st p{grid-column:1/-1;grid-row:2}
+.ev{grid-template-columns:minmax(0,1fr) auto}
+.ev>.when{grid-area:1/2}
+.ev>b{grid-area:1/1}
+.ev>:nth-child(n+3){grid-column:1/-1}
 .tabs{gap:18px}
 .figs{gap:14px 32px}
 .chart svg{height:110px}
 h1{font-size:25px}
 .pagehead{padding:20px 0 16px;margin-bottom:20px;align-items:flex-start}
+.pagehead+.rows{margin-top:-20px}
 button,a.button,a.button-ghost{min-height:44px}
 .split{display:block;min-height:0}
 .msg-list{border-right:0}

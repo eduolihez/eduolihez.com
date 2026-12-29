@@ -5,22 +5,16 @@
  * D1 en uno deja un aviso fijo ahi y el resto de la pagina sigue.
  */
 import { type D1Like, nowSec } from '../db';
-import { esc, flashBlock, fmt, notice } from './components';
+import { block, esc, flashBlock, fmt, notice, plural } from './components';
 import type { Flash } from './flash';
 import { contactMessagesSince, listMessages } from './inbox';
 import { appDot, appState, header, page } from './layout';
 import { type AppHealth, appHealth, contactCounts } from './queries';
-import { dayLong, dayMedium, madridDay } from './time';
+import { dayLong, whenDay } from './time';
 
 const DAY = 86400;
 const APPS_FAIL = '<p>No se han podido leer las apps. Recarga la página para volver a intentarlo.</p>';
 
-const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
-
-/** «20 de diciembre»; con el año si queda tan lejos que confunde. */
-const when = (sec: number, t: number) => dayMedium(sec) + (t - sec > 300 * DAY ? ` de ${madridDay(sec).slice(0, 4)}` : '');
-
-const block = (id: string, title: string, body: string) => `<section aria-labelledby="${id}"><h2 id="${id}">${title}</h2>${body}</section>`;
 const rows = (items: string[]) => (items.length ? `<ul class="rows" role="list">${items.join('')}</ul>` : '');
 
 /** Fila de Pendiente: toda la fila es el enlace. */
@@ -73,7 +67,7 @@ async function formRow(db: D1Like, t: number): Promise<string> {
 
 function appRow(a: AppHealth, t: number): string {
   const detail =
-    a.last_at === null ? `Creada el ${when(a.created_at, t)}, ningún evento todavía` : a.c24 ? `${plural(a.c24, 'evento', 'eventos')} en 24 horas` : `Último evento el ${when(a.last_at, t)}`;
+    a.last_at === null ? `Creada el ${whenDay(a.created_at, t)}, ningún evento todavía` : a.c24 ? `${plural(a.c24, 'evento', 'eventos')} en 24 horas` : `Último evento el ${whenDay(a.last_at, t)}`;
   const s = appState(a.state);
   return state(`${appDot(a.state)}<a href="/admin/app/${esc(a.slug)}">${esc(a.name)}</a>`, detail, s[0].toUpperCase() + s.slice(1), a.state === 'quiet');
 }

@@ -93,20 +93,20 @@ export function getApp(db: D1Like, slug: string): Promise<AppRow | null> {
 }
 
 /**
- * Recuento por tipo y por dia de Madrid. SQLite no sabe de zonas horarias: agrupa
+ * Recuento por dia de Madrid. SQLite no sabe de zonas horarias: agrupa
  * por hora (el desfase de Madrid es de horas enteras) y los dias se suman aqui.
  */
 export async function appStats(db: D1Like, appId: number, since: number) {
-  const [types, daily] = await Promise.all([
-    db.prepare('SELECT type, COUNT(*) AS n, MAX(created_at) AS last_at FROM app_events WHERE app_id = ? AND created_at >= ? GROUP BY type ORDER BY n DESC LIMIT 30').bind(appId, since).all<{ type: string; n: number; last_at: number }>(),
-    db.prepare('SELECT created_at / 3600 AS h, COUNT(*) AS n FROM app_events WHERE app_id = ? AND created_at >= ? GROUP BY h').bind(appId, since).all<{ h: number; n: number }>(),
-  ]);
+  const { results } = await db
+    .prepare('SELECT created_at / 3600 AS h, COUNT(*) AS n FROM app_events WHERE app_id = ? AND created_at >= ? GROUP BY h')
+    .bind(appId, since)
+    .all<{ h: number; n: number }>();
   const days = new Map<string, number>();
-  for (const { h, n } of daily.results) {
+  for (const { h, n } of results) {
     const d = madridDay(h * 3600);
     days.set(d, (days.get(d) ?? 0) + n);
   }
-  return { types: types.results, daily: [...days].map(([d, n]) => ({ d, n })) };
+  return { daily: [...days].map(([d, n]) => ({ d, n })) };
 }
 
 export interface AppTotals {

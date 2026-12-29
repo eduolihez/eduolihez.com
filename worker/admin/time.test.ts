@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { addDays, dayLong, dayMedium, dayShort, dayStart, lastDays, madridDay, madridTime, whenLong, whenShort } from './time';
+import { addDays, dayLong, dayMedium, dayShort, dayStart, lastDays, madridDay, madridTime, whenDay, whenLong, whenRow, whenShort } from './time';
 
 const at = (iso: string) => Date.parse(iso) / 1000;
 
@@ -57,5 +57,17 @@ describe('horas de Madrid', () => {
     expect(whenLong(at('2026-12-01T18:35:00Z'), NOW)).toBe('Ayer a las 19:35');
     expect(whenLong(at('2026-11-25T18:35:00Z'), NOW)).toBe('El 25 de noviembre a las 19:35');
     expect(whenLong(at('2026-12-02T00:05:00Z'), NOW)).toBe('Hoy a la 01:05');
+  });
+
+  it('whenDay: el dia, con el año si queda lejos', () => {
+    expect(whenDay(at('2026-11-25T18:35:00Z'), NOW)).toBe('25 de noviembre');
+    expect(whenDay(at('2025-11-25T18:35:00Z'), NOW)).toBe('25 de noviembre de 2025');
+  });
+
+  it('whenRow: dia y hora para una fila, con el año si no es el de ahora', () => {
+    expect(whenRow(at('2026-12-02T08:35:00Z'), NOW)).toBe('hoy 09:35');
+    expect(whenRow(at('2026-12-01T18:35:00Z'), NOW)).toBe('ayer 19:35');
+    expect(whenRow(at('2026-11-25T18:35:00Z'), NOW)).toBe('25 nov 19:35');
+    expect(whenRow(at('2025-11-25T18:35:00Z'), NOW)).toBe('25 nov 2025 19:35');
   });
 });

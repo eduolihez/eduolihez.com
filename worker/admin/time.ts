@@ -83,3 +83,17 @@ export function whenLong(sec: number, now: number): string {
   const when = day === today ? 'Hoy' : day === addDays(today, -1) ? 'Ayer' : `El ${dayMedium(sec)}`;
   return `${when} a ${hour.startsWith('01') ? 'la' : 'las'} ${hour}`;
 }
+
+/** «20 de diciembre»; con el año si queda tan lejos que confunde. */
+export function whenDay(sec: number, now: number): string {
+  return dayMedium(sec) + (now - sec > 300 * 86400 ? ` de ${madridDay(sec).slice(0, 4)}` : '');
+}
+
+/** Dia y hora para una fila: «hoy 20:37», «25 nov 19:35», «25 nov 2025 19:35». */
+export function whenRow(sec: number, now: number): string {
+  const day = madridDay(sec);
+  const today = madridDay(now);
+  const year = day.slice(0, 4) === today.slice(0, 4) ? '' : ` ${day.slice(0, 4)}`;
+  const when = day === today ? 'hoy' : day === addDays(today, -1) ? 'ayer' : dayShort(day) + year;
+  return `${when} ${madridTime(sec).slice(11)}`;
+}

@@ -104,6 +104,13 @@ export const ADMIN_CSS = `${themeCss(Object.keys(PANEL_TOKENS.light) as TokenNam
 .todo .act{color:var(--accent);font-weight:600}
 .todo:hover .act{text-decoration:underline}
 .st{grid-template-columns:200px minmax(0,1fr) auto}
+.evs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:150px 130px minmax(0,1fr);gap:4px 20px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ev>*{min-width:0;overflow-wrap:anywhere}
+.ev .when,.ev .data,.ev .k{color:var(--muted)}
+.ev .when{font-variant-numeric:tabular-nums}
+.ev .data{margin:0}
+.more{margin:16px 0 0}
 .tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:24px;overflow-x:auto}
 .tabs a{padding:10px 0;color:var(--muted);white-space:nowrap;text-decoration:none;border-bottom:2px solid transparent}
 .tabs a:hover{color:var(--text)}
@@ -124,7 +131,7 @@ export const ADMIN_CSS = `${themeCss(Object.keys(PANEL_TOKENS.light) as TokenNam
 .rows .date{white-space:nowrap}
 .main{margin-left:232px;min-height:100vh;padding:0 48px 64px;max-width:1412px}
 .main>section{margin-top:36px;scroll-margin-top:16px}
-.main>.pagehead+section,.main>.tabs+section,.main>.pagehead+.ok,.main>.pagehead+.warn,.main>.pagehead+.error,.main>.pagehead+.key{margin-top:0}
+.main>.pagehead+section,.main>.tabs+section,.main>.pagehead+.ok,.main>.pagehead+.warn,.main>.pagehead+.error,.main>.pagehead+.key,.main>.tabs+.ok,.main>.tabs+.warn,.main>.tabs+.error,.main>.tabs+.key{margin-top:0}
 .pagehead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;padding:28px 0 20px;margin-bottom:28px;border-bottom:1px solid var(--line)}
 .crumb{margin:0 0 10px;font:400 13px/1.2 var(--mono);color:var(--muted)}
 .crumb a{color:var(--muted)}.crumb a:hover{color:var(--accent)}
@@ -263,6 +270,10 @@ html{scroll-padding-bottom:72px}
 .row{gap:4px 12px}
 .st{grid-template-columns:minmax(0,1fr) auto}
 .st p{grid-column:1/-1;grid-row:2}
+.ev{grid-template-columns:minmax(0,1fr) auto}
+.ev>.when{grid-area:1/2}
+.ev>b{grid-area:1/1}
+.ev>:nth-child(n+3){grid-column:1/-1}
 .tabs{gap:18px}
 .figs{gap:14px 32px}
 .chart svg{height:110px}

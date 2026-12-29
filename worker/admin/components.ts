@@ -96,3 +96,12 @@ export function pager(current: number, total: number, href: (n: number) => strin
     n >= 1 && n <= total ? `<a rel="${rel}" href="${esc(href(n))}">${label}</a>` : `<span class="off" aria-disabled="true">${label}</span>`;
   return `<nav class="pager" aria-label="${esc(label)}">${link(current - 1, 'prev', 'Anterior')}<span class="pos">Página ${fmt(current)} de ${fmt(total)}</span>${link(current + 1, 'next', 'Siguiente')}</nav>`;
 }
+
+export const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
+
+/** Seccion con su titulo. `title` se escapa; `body` es HTML ya montado. */
+export const block = (id: string, title: string, body: string) => `<section aria-labelledby="${id}"><h2 id="${id}">${esc(title)}</h2>${body}</section>`;
+
+/** Cifra de una lista `<dl class="figs">`, con una comparacion debajo si la hay. */
+export const figure = (label: string, value: number, small = '') =>
+  `<div><dt>${esc(label)}</dt><dd>${fmt(value)}${small ? `<small>${esc(small)}</small>` : ''}</dd></div>`;

@@ -9,6 +9,10 @@
  * El Origin, si llega, debe estar en apps.allowed_origins (defensa extra: un
  * programa sin navegador no manda Origin y no se rechaza por eso). Un event_id
  * repetido es un reintento y se responde 200 sin duplicar la fila.
+ *
+ * Los numeros del payload mayores que Number.MAX_SAFE_INTEGER (en valor absoluto)
+ * se rechazan con 400 unsafe_integer: JSON.parse los redondearia y se guardarian
+ * alterados. Los ids largos (Discord, por ejemplo) se envian como texto.
  */
 import { json } from './respond';
 import { type D1Like, nowSec, safeEqual, sha256Hex } from './db';
@@ -56,6 +60,18 @@ function corsHeaders(origin: string, allowed: boolean): Record<string, string> {
   // Nunca comodin: solo el valor exacto que coincidio.
   if (origin && allowed) h['Access-Control-Allow-Origin'] = origin;
   return h;
+}
+
+/** Algun numero, a cualquier nivel, pasa del rango exacto. Con pila y no recursivo: el anidado lo decide el cliente. */
+function hasUnsafeNumber(root: unknown): boolean {
+  const pending = [root];
+  while (pending.length) {
+    const v = pending.pop();
+    // Incluye Infinity (1e400), que JSON.stringify guardaria como null.
+    if (typeof v === 'number' && Math.abs(v) > Number.MAX_SAFE_INTEGER) return true;
+    if (v && typeof v === 'object') for (const child of Object.values(v)) pending.push(child);
+  }
+  return false;
 }
 
 export async function handleIngest(request: Request, env: IngestEnv, deps: IngestDeps = {}): Promise<Response> {
@@ -109,6 +125,10 @@ export async function handleIngest(request: Request, env: IngestEnv, deps: Inges
   let payloadText: string | null = null;
   if (payload !== undefined && payload !== null) {
     if (typeof payload !== 'object' || Array.isArray(payload)) return json({ ok: false, error: 'bad_payload' }, 400, cors);
+    if (hasUnsafeNumber(payload)) {
+      const hint = `send integers beyond +/-${Number.MAX_SAFE_INTEGER} as strings`;
+      return json({ ok: false, error: 'unsafe_integer', hint }, 400, cors);
+    }
     payloadText = JSON.stringify(payload);
     if (payloadText.length > MAX_PAYLOAD) return json({ ok: false, error: 'payload_too_large' }, 413, cors);
   }

@@ -44,7 +44,7 @@ Posición **compuesta y jerarquizada**. El orden importa: cuando dos decisiones 
 
 **Endpoints del Worker.**
 - `POST /api/contact`: formulario de contacto. Valida el cuerpo (JSON, máximo 16 KB), comprueba Turnstile en el servidor y envía el aviso por Email Routing. Límite: 5 por minuto y por IP (`CONTACT_LIMITER`).
-- `POST /api/events`: telemetría de las apps, autenticada con una clave de la tabla `apps` (se compara su SHA-256, nunca en claro). Límite: 120 por minuto y por IP (`EVENTS_LIMITER`).
+- `POST /api/events`: telemetría de las apps, autenticada con una clave de la tabla `apps` (se compara su SHA-256, nunca en claro). Límite: 120 por minuto y por IP (`EVENTS_LIMITER`). Los enteros del `payload` mayores que 9007199254740991 (o menores que su negativo) se rechazan con `400 unsafe_integer`: los ID largos, como los de Discord, se envían como texto.
 - `/admin` y `/admin/*`: panel tras Cloudflare Access (`worker/admin.ts`, `worker/access.ts`).
 - Redirecciones 301 de los enlaces antiguos `/blog/post/?slug=x`, y 410 para las webs retiradas (`worker/index.ts`).
 - Cron diario (03:17 UTC) que purga eventos de más de 400 días.

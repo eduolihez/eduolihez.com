@@ -15,9 +15,8 @@ export const fmtDate = (sec: number | null | undefined) => (sec ? madridTime(sec
 /** Aviso de la cookie flash; con clave, el bloque para copiarla (se ve una sola vez). */
 export function flashBlock(flash: Flash | null): string {
   if (!flash) return '';
-  const msg = `<div class="${flash.kind}" role="${flash.kind === 'ok' ? 'status' : 'alert'}">${esc(flash.msg)}</div>`;
-  if (!flash.key) return msg;
-  return `${msg}<div class="key"><label>Clave de API (se muestra una sola vez, cópiala ahora)<input readonly value="${esc(flash.key)}"></label><p class="muted">Envía los eventos con <code>POST /api/events</code> y la cabecera <code>X-API-Key</code>.</p></div>`;
+  if (!flash.key) return `<div class="${flash.kind}" role="${flash.kind === 'ok' ? 'status' : 'alert'}">${esc(flash.msg)}</div>`;
+  return `<div class="key" role="status"><h2>Clave nueva</h2><p>${esc(flash.msg)} Cópiala ahora: al salir de esta página no se vuelve a enseñar.</p><label>Clave de API<input readonly value="${esc(flash.key)}"></label><p class="muted">Envía los eventos con <code>POST /api/events</code> y la cabecera <code>X-API-Key</code>.</p></div>`;
 }
 
 /** Aviso fijo (HTML ya escapado por quien llama). */

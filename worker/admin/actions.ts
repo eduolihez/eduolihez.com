@@ -13,7 +13,8 @@ import { errorPage } from './pages';
 import { deleteApp, getApp, insertApp, originCount, setKeyHash, setOrigins } from './queries';
 import type { AdminDeps } from './router';
 
-const appPath = (slug: string) => `/admin/app/${slug}`;
+/** Los formularios de una app viven en Clave y ajustes: ahi se vuelve tras cada POST. */
+const appPath = (slug: string) => `/admin/app/${slug}?ver=ajustes`;
 const notFound = () => errorPage(404, 'No encontrado', 'Proyecto no encontrado. <a href="/admin/apps">Volver a proyectos</a>');
 
 export async function createApp(db: D1Like, url: URL, form: FormData, deps: AdminDeps, actor = ''): Promise<Response> {
@@ -33,7 +34,7 @@ export async function rotateKey(db: D1Like, url: URL, slug: string, deps: AdminD
   const changes = await setKeyHash(db, slug, await sha256Hex(key), nowSec(deps.now));
   if (changes === 0) return notFound();
   await recordAudit(db, { actor, action: 'app.key_rotate', app_slug: slug }, deps.now);
-  return redirect(url, appPath(slug), { kind: 'ok', msg: 'Clave nueva generada. La anterior ya no vale.', key });
+  return redirect(url, appPath(slug), { kind: 'ok', msg: 'La anterior ya no funciona.', key });
 }
 
 export async function saveOrigins(db: D1Like, url: URL, slug: string, form: FormData, deps: AdminDeps = {}, actor = ''): Promise<Response> {

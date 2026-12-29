@@ -76,7 +76,7 @@ describe('handleAdmin', () => {
   });
   it('crea un proyecto, enseña la clave una vez y solo guarda su hash', async () => {
     const res = await post('/admin/apps', { slug: 'bloomgram', display_name: 'BloomGram', origins: 'https://bloomgram.app' });
-    expect(res.headers.get('Location')).toBe('/admin/app/bloomgram');
+    expect(res.headers.get('Location')).toBe('/admin/app/bloomgram?ver=ajustes');
     expect(await res.text()).toBe('');
     const key = KEY_RE.exec((await follow(res)).html)?.[1];
     expect(key).toBeTruthy();
@@ -109,6 +109,29 @@ describe('handleAdmin', () => {
     const h = (db.raw.prepare("SELECT key_hash FROM apps WHERE slug='rot'").get() as { key_hash: string }).key_hash;
     expect(h).toBe(await sha256Hex(b));
   });
+  it('regenerar vuelve a Clave y ajustes y enseña la clave solo en el primer GET', async () => {
+    const created = (await follow(await post('/admin/apps', { slug: 'una', display_name: 'Una' }))).html;
+    expect(created).toContain('>Clave nueva</h2>');
+    expect(created).toContain('Cópiala ahora: al salir de esta página no se vuelve a enseñar.');
+    expect(created).not.toContain('La anterior ya no funciona.');
+    const res = await post('/admin/app/una/key', {});
+    expect(res.status).toBe(303);
+    expect(res.headers.get('Location')).toBe('/admin/app/una?ver=ajustes');
+    const first = (await follow(res)).html;
+    const key = KEY_RE.exec(first)![1];
+    for (const t of ['>Clave nueva</h2>', 'Cópiala ahora: al salir de esta página no se vuelve a enseñar.', 'La anterior ya no funciona.', 'POST /api/events', 'X-API-Key']) expect(first).toContain(t);
+    const second = await (await get('/admin/app/una?ver=ajustes')).text();
+    expect(second).not.toContain(key!);
+    expect(second).not.toContain('>Clave nueva</h2>');
+    const audit = db.raw.prepare("SELECT action, detail FROM admin_audit WHERE app_slug='una' ORDER BY id").all() as { action: string }[];
+    expect(audit.map((a) => a.action)).toEqual(['app.create', 'app.key_rotate']);
+    expect(JSON.stringify(audit)).not.toContain(key!);
+  });
+  it('los origenes se pintan uno por linea y se guardan con saltos, espacios o comas', async () => {
+    await post('/admin/apps', { slug: 'lin', display_name: 'Lin' });
+    const res = await post('/admin/app/lin/origins', { origins: 'https://a.com\r\nhttps://b.com, https://c.com https://d.com' });
+    expect((await follow(res)).html).toMatch(/<textarea[^>]*>https:\/\/a\.com\nhttps:\/\/b\.com\nhttps:\/\/c\.com\nhttps:\/\/d\.com<\/textarea>/);
+  });
   it('guarda origenes filtrando valores invalidos', async () => {
     await post('/admin/apps', { slug: 'org', display_name: 'Org' });
     await post('/admin/app/org/origins', { origins: 'https://a.com javascript:alert(1) https://b.com/ruta chrome-extension://abcd' });
@@ -119,7 +142,7 @@ describe('handleAdmin', () => {
     await post('/admin/apps', { slug: 'del', display_name: 'Del' });
     db.raw.prepare("INSERT INTO app_events (app_id, event_id, type) SELECT id, 'evt-del-0001', 'x' FROM apps WHERE slug='del'").run();
     const bad = await post('/admin/app/del/delete', { confirm: 'nope' });
-    expect(bad.headers.get('Location')).toBe('/admin/app/del');
+    expect(bad.headers.get('Location')).toBe('/admin/app/del?ver=ajustes');
     expect((await follow(bad)).html).toContain('no coincide');
     expect(db.raw.prepare("SELECT 1 FROM apps WHERE slug='del'").get()).toBeTruthy();
     const res = await post('/admin/app/del/delete', { confirm: 'del' });
@@ -161,7 +184,7 @@ describe('flash (POST 303 a GET)', () => {
     const rot = await post('/admin/app/rel/key', {});
     const hash = () => (db.raw.prepare("SELECT key_hash FROM apps WHERE slug='rel'").get() as { key_hash: string }).key_hash;
     const h1 = hash();
-    expect((await follow(rot)).html).toContain('La anterior ya no vale');
+    expect((await follow(rot)).html).toContain('La anterior ya no funciona');
     await get('/admin/app/rel');
     await get('/admin/app/rel');
     expect(hash()).toBe(h1);
@@ -188,7 +211,7 @@ describe('flash (POST 303 a GET)', () => {
   it('guardar origenes redirige con aviso; acciones sobre un slug inexistente dan 404', async () => {
     await post('/admin/apps', { slug: 'ori', display_name: 'Ori' });
     const res = await post('/admin/app/ori/origins', { origins: 'https://a.com' });
-    expect(res.headers.get('Location')).toBe('/admin/app/ori');
+    expect(res.headers.get('Location')).toBe('/admin/app/ori?ver=ajustes');
     expect((await follow(res)).html).toContain('Orígenes guardados.');
     expect((await post('/admin/app/nadie/key', {})).status).toBe(404);
     expect((await post('/admin/app/nadie/origins', { origins: '' })).status).toBe(404);
@@ -608,7 +631,7 @@ describe('detalle de app: eventos paginados y filtros', () => {
     const res = await post('/admin/apps', { slug: 'sec', display_name: 'Sec' });
     const key = KEY_RE.exec((await follow(res)).html)![1];
     const hash = await sha256Hex(key);
-    for (const p of ['/admin', '/admin/apps', '/admin/app/sec', '/admin/app/sec?pagina=1']) {
+    for (const p of ['/admin', '/admin/apps', '/admin/app/sec', '/admin/app/sec?pagina=1', '/admin/app/sec?ver=eventos', '/admin/app/sec?ver=ajustes']) {
       const html = (await textOf(p)).html;
       expect(html).not.toContain(key);
       expect(html).not.toContain(hash);

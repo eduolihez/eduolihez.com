@@ -211,7 +211,7 @@ section:has(>.danger-zone)>h2{color:var(--danger)}
 .ok{border-color:var(--ok)}.warn{border-color:var(--warn)}.error{border-color:var(--danger)}
 .ok p:last-child,.warn p:last-child,.error p:last-child{margin:0}
 .key{border:1px solid var(--accent);background:var(--accent-soft);padding:20px;margin:0 0 16px}
-.key label{color:var(--text)}.key input{margin:6px 0;font-size:15px}
+.key h2{margin:0 0 6px}.key label{color:var(--text)}.key input{margin:6px 0;font-size:15px}
 .key p{color:var(--text)}.key .muted{color:var(--text)}
 .meta-list{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0;margin:0;border:1px solid var(--line);background:var(--bg)}
 .meta-list dt,.meta-list dd{margin:0;padding:10px 16px;border-top:1px solid var(--line)}

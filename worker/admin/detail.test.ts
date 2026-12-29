@@ -101,9 +101,10 @@ describe('ficha de app: Actividad', () => {
     addEvent(id, t - 60);
     addEvent(id, t - 2 * DAY);
     addEvent(id, t - 8 * DAY);
+    for (const d of [40, 41]) addEvent(id, t - d * DAY);
     const figs = text(/<dl class="figs">[\s\S]*?<\/dl>/.exec(await html('bot'))![0]);
     expect(figs).toContain('Últimas 24 horas 1 7 días 2 100 % más');
-    expect(figs).toMatch(/30 días 3/);
+    expect(figs).toContain('30 días 3 50 % más');
   });
   it('cinco ultimos eventos, enlace al resto y destino del marcador #eventos', async () => {
     const id = addApp('bot');

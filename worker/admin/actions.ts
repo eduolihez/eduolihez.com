@@ -30,11 +30,12 @@ export async function createApp(db: D1Like, url: URL, form: FormData, deps: Admi
 }
 
 export async function rotateKey(db: D1Like, url: URL, slug: string, deps: AdminDeps, actor = ''): Promise<Response> {
+  const before = await getApp(db, slug);
   const key = generateApiKey();
   const changes = await setKeyHash(db, slug, await sha256Hex(key), nowSec(deps.now));
   if (changes === 0) return notFound();
   await recordAudit(db, { actor, action: 'app.key_rotate', app_slug: slug }, deps.now);
-  return redirect(url, appPath(slug), { kind: 'ok', msg: 'La anterior ya no funciona.', key });
+  return redirect(url, appPath(slug), { kind: 'ok', msg: before?.has_key ? 'La anterior ya no funciona.' : 'La app ya puede enviar eventos.', key });
 }
 
 export async function saveOrigins(db: D1Like, url: URL, slug: string, form: FormData, deps: AdminDeps = {}, actor = ''): Promise<Response> {

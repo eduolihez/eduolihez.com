@@ -23,6 +23,12 @@ describe('eventData', () => {
   it.each(['{"user":1234567890123456789}', '{"n":0.12345678901234567891}'])('no cambia las cifras de %s', (raw) => {
     expect(text(eventData(raw))).toBe(raw.replace(/"/g, '&quot;'));
   });
+  it.each(['{"user":1234567890123456800}', '{"n":-9007199254740992}'])('un entero que pudo llegar redondeado no se da por bueno: %s', (raw) => {
+    expect(eventData(raw)).toBe(payloadCell(raw));
+  });
+  it('el mayor entero exacto si se lee', () => {
+    expect(text(eventData('{"n":9007199254740991}'))).toBe('n: 9007199254740991');
+  });
   it('sin datos: igual que antes', () => {
     expect(eventData(null)).toBe('<pre></pre>');
   });

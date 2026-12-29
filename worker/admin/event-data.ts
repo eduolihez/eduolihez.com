@@ -24,8 +24,10 @@ function flatEntries(raw: string): [string, unknown][] | null {
   }
   if (data === null || typeof data !== 'object' || Array.isArray(data)) return null;
   const entries = Object.entries(data);
-  // JSON.parse redondea los numeros largos (ids de Discord, por ejemplo): si el texto no trae esa misma cifra, se deja el original.
-  const faithful = ([, v]: [string, unknown]) => (v !== null && typeof v === 'object' ? false : typeof v !== 'number' || raw.includes(String(v)));
+  // JSON.parse redondea los enteros largos (ids de Discord, por ejemplo) y la ingesta ya los guarda redondeados:
+  // un entero no seguro, o una cifra que no esta tal cual en el texto, deja el original en vez de darlo por bueno.
+  const exact = (n: number) => (!Number.isInteger(n) || Number.isSafeInteger(n)) && raw.includes(String(n));
+  const faithful = ([, v]: [string, unknown]) => (typeof v === 'number' ? exact(v) : v === null || typeof v !== 'object');
   return entries.length && entries.every(faithful) ? entries : null;
 }
 

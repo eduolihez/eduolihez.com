@@ -121,13 +121,21 @@ describe('handleAdmin', () => {
     expect(res.headers.get('Location')).toBe('/admin/app/una?ver=ajustes');
     const first = (await follow(res)).html;
     const key = KEY_RE.exec(first)![1];
-    for (const t of ['>Clave nueva</h2>', 'Cópiala ahora: al salir de esta página no se vuelve a enseñar.', 'La anterior ya no funciona.', 'POST /api/events', 'X-API-Key']) expect(first).toContain(t);
+    for (const t of ['>Clave nueva</h2>', 'Cópiala ahora: al salir de esta página no se vuelve a enseñar. La anterior ya no funciona.', 'POST /api/events', 'X-API-Key']) expect(first).toContain(t);
     const second = await (await get('/admin/app/una?ver=ajustes')).text();
     expect(second).not.toContain(key!);
     expect(second).not.toContain('>Clave nueva</h2>');
     const audit = db.raw.prepare("SELECT action, detail FROM admin_audit WHERE app_slug='una' ORDER BY id").all() as { action: string }[];
     expect(audit.map((a) => a.action)).toEqual(['app.create', 'app.key_rotate']);
     expect(JSON.stringify(audit)).not.toContain(key!);
+  });
+  it('generar la primera clave no habla de una anterior', async () => {
+    await post('/admin/apps', { slug: 'sin', display_name: 'Sin' });
+    db.raw.prepare("UPDATE apps SET key_hash = NULL WHERE slug='sin'").run();
+    const { html } = await follow(await post('/admin/app/sin/key', {}));
+    expect(html).toMatch(KEY_RE);
+    expect(html).toContain('La app ya puede enviar eventos.');
+    expect(html).not.toContain('La anterior ya no funciona.');
   });
   it('los origenes se pintan uno por linea y se guardan con saltos, espacios o comas', async () => {
     await post('/admin/apps', { slug: 'lin', display_name: 'Lin' });

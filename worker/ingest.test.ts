@@ -76,6 +76,31 @@ describe('handleIngest', () => {
     expect((await call(post(ev({ payload: { x: 'a'.repeat(MAX_PAYLOAD) } })))).status).toBe(413);
     expect((await call(post('x'.repeat(20_000)))).status).toBe(413);
   });
+  // El cuerpo va como texto: un literal de JS ya llegaria redondeado al test.
+  const withPayload = (payload: string) => post(`{"event_id":"evt-0001-abc","type":"install","payload":${payload}}`);
+  const stored = () => db.raw.prepare('SELECT payload FROM app_events').all().map((r) => (r as { payload: string }).payload);
+  it.each([
+    ['un ID largo', '{"user":123456789012345678}'],
+    ['el primer entero no seguro', '{"n":9007199254740992}'],
+    ['uno negativo', '{"n":-9007199254740993}'],
+    ['uno anidado', '{"a":[{"b":null},{"ids":[1,123456789012345678]}]}'],
+    ['uno que desborda a Infinity (se guardaria null)', '{"n":1e400}'],
+  ])('rechaza enteros que perderian cifras: %s', async (_name, payload) => {
+    const res = await call(withPayload(payload));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ ok: false, error: 'unsafe_integer', hint: expect.stringContaining('string') });
+    expect(stored()).toEqual([]);
+  });
+  it('acepta el mayor entero seguro, decimales y el ID largo como texto', async () => {
+    const payload = '{"max":9007199254740991,"min":-9007199254740991,"f":0.5,"user":"123456789012345678"}';
+    expect((await call(withPayload(payload))).status).toBe(200);
+    expect(stored()).toEqual([payload]);
+  });
+  it('tras el rechazo, el mismo event_id entra con el ID como texto', async () => {
+    await call(withPayload('{"user":123456789012345678}'));
+    const res = await call(withPayload('{"user":"123456789012345678"}'));
+    expect(await res.json()).toEqual({ ok: true, duplicate: false });
+  });
   it('aplica el limite por IP antes de mirar la clave', async () => {
     const limiter = { limit: async () => ({ success: false }) };
     const res = await call(post(ev(), {}, 'a'.repeat(64)), { EVENTS_LIMITER: limiter });

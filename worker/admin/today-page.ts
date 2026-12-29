@@ -8,9 +8,9 @@ import { type D1Like, nowSec } from '../db';
 import { block, esc, flashBlock, fmt, notice, plural } from './components';
 import type { Flash } from './flash';
 import { contactMessagesSince, listMessages } from './inbox';
-import { appDot, appState, header, page } from './layout';
+import { appDot, appLabel, appLine, header, page } from './layout';
 import { type AppHealth, appHealth, contactCounts } from './queries';
-import { dayLong, whenDay } from './time';
+import { dayLong } from './time';
 
 const DAY = 86400;
 const APPS_FAIL = '<p>No se han podido leer las apps. Recarga la página para volver a intentarlo.</p>';
@@ -66,10 +66,7 @@ async function formRow(db: D1Like, t: number): Promise<string> {
 }
 
 function appRow(a: AppHealth, t: number): string {
-  const detail =
-    a.last_at === null ? `Creada el ${whenDay(a.created_at, t)}, ningún evento todavía` : a.c24 ? `${plural(a.c24, 'evento', 'eventos')} en 24 horas` : `Último evento el ${whenDay(a.last_at, t)}`;
-  const s = appState(a.state);
-  return state(`${appDot(a.state)}<a href="/admin/app/${esc(a.slug)}">${esc(a.name)}</a>`, detail, s[0].toUpperCase() + s.slice(1), a.state === 'quiet');
+  return state(`${appDot(a.state)}<a href="/admin/app/${esc(a.slug)}">${esc(a.name)}</a>`, appLine(a, t), appLabel(a.state), a.state === 'quiet');
 }
 
 async function status(db: D1Like, apps: AppHealth[] | null, t: number): Promise<string> {

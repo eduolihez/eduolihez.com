@@ -50,7 +50,7 @@ async function auditBlock(db: D1Like): Promise<string> {
   return `${list}<p class="links"><a href="/admin/auditoria">Ver toda la auditoría</a></p>`;
 }
 
-const SHORTCUTS = `<div class="keys"><dl class="meta-list"><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Paleta de comandos</dd>${[['h', 'Hoy'], ['w', 'Web'], ['p', 'Proyectos'], ['m', 'Mensajes'], ['c', 'Certificaciones'], ['a', 'Auditoría']].map(([k, t]) => `<dt><kbd>g</kbd> <kbd>${k}</kbd></dt><dd>${t}</dd>`).join('')}</dl>
+const SHORTCUTS = `<div class="keys"><dl class="meta-list"><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Paleta de comandos</dd>${[['h', 'Hoy'], ['w', 'Web'], ['p', 'Apps'], ['m', 'Mensajes'], ['c', 'Certificaciones'], ['a', 'Auditoría']].map(([k, t]) => `<dt><kbd>g</kbd> <kbd>${k}</kbd></dt><dd>${t}</dd>`).join('')}</dl>
 <p class="actions"><button type="button" class="button-ghost" data-open="cmd" hidden>Comandos</button><button type="button" class="button-ghost" data-open="keys" hidden>Atajos</button></p></div>`;
 
 export async function settings(db: D1Like | null, deps: { now?: () => Date }, email: string, flash: Flash | null = null, inbox: number | null = null): Promise<Response> {

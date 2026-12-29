@@ -427,10 +427,10 @@ describe('filtros por clic', () => {
     expect(f.html).toContain('href="/admin/auditoria?accion=app.create&amp;proyecto=demo"');
     expect(f.html).toContain('>Limpiar filtros</a>');
   });
-  it('proyectos: la clave filtra la lista', async () => {
+  it('apps: la que no tiene clave lo dice y el filtro por clave sigue', async () => {
     db.raw.prepare("INSERT INTO apps (slug, display_name, created_at) VALUES ('demo', 'Demo', ?)").run(T);
     const { html } = await get('/admin/apps');
-    expect(html).toContain('<a class="filter" href="/admin/apps?clave=sin"><span class="tag tag-warn">sin generar</span></a>');
+    expect(html).toContain('Sin clave: todavía no puede enviar eventos');
     expect((await get('/admin/apps?clave=sin')).html).toContain('>Limpiar filtros</a>');
   });
 });

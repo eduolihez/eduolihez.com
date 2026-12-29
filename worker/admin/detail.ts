@@ -139,7 +139,7 @@ async function manage(db: D1Like, app: AppRow, base: string): Promise<string> {
 
 export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL, flash: Flash | null = null, email = '', inbox: number | null = null): Promise<Response> {
   const app = await getApp(db, slug);
-  if (!app) return errorPage(404, 'No encontrado', 'Proyecto no encontrado. <a href="/admin/apps">Volver a proyectos</a>');
+  if (!app) return errorPage(404, 'No encontrado', 'App no encontrada. <a href="/admin/apps">Volver a Apps</a>');
   const t = nowSec(deps.now);
   const isWeb = app.slug === WEB_SLUG;
   const base = `/admin/app/${app.slug}`;
@@ -151,5 +151,5 @@ export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL
   ]);
   if (body instanceof Response) return body;
   const sub = isWeb ? 'La web escribe sus propios eventos desde el Worker; no tiene clave ni se puede borrar.' : status(app, last, t);
-  return page(app.display_name, header(app.display_name, sub, '<a href="/admin/apps">Proyectos</a>') + tabs(base, tab, isWeb) + flashBlock(flash) + body, { active: 'proyectos', email, inbox });
+  return page(app.display_name, header(app.display_name, sub, '<a href="/admin/apps">Apps</a>') + tabs(base, tab, isWeb) + flashBlock(flash) + body, { active: 'proyectos', email, inbox });
 }

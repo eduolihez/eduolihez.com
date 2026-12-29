@@ -15,7 +15,7 @@ import type { AdminDeps } from './router';
 
 /** Los formularios de una app viven en Clave y ajustes: ahi se vuelve tras cada POST. */
 const appPath = (slug: string) => `/admin/app/${slug}?ver=ajustes`;
-const notFound = () => errorPage(404, 'No encontrado', 'Proyecto no encontrado. <a href="/admin/apps">Volver a proyectos</a>');
+const notFound = () => errorPage(404, 'No encontrado', 'App no encontrada. <a href="/admin/apps">Volver a Apps</a>');
 
 export async function createApp(db: D1Like, url: URL, form: FormData, deps: AdminDeps, actor = ''): Promise<Response> {
   const slug = String(form.get('slug') ?? '').trim();
@@ -24,9 +24,9 @@ export async function createApp(db: D1Like, url: URL, form: FormData, deps: Admi
   const key = generateApiKey();
   const origins = parseOrigins(String(form.get('origins') ?? ''));
   const changes = await insertApp(db, slug, name, await sha256Hex(key), origins, nowSec(deps.now));
-  if (changes === 0) return errorPage(409, 'Ya existe', 'Ya hay un proyecto con ese slug. <a href="/admin/apps#nuevo">Volver al formulario</a>');
+  if (changes === 0) return errorPage(409, 'Ya existe', 'Ya hay una app con ese slug. <a href="/admin/apps#nuevo">Volver al formulario</a>');
   await recordAudit(db, { actor, action: 'app.create', app_slug: slug, detail: { origins: origins.length } }, deps.now);
-  return redirect(url, appPath(slug), { kind: 'ok', msg: 'Proyecto creado.', key });
+  return redirect(url, appPath(slug), { kind: 'ok', msg: 'App creada.', key });
 }
 
 export async function rotateKey(db: D1Like, url: URL, slug: string, deps: AdminDeps, actor = ''): Promise<Response> {
@@ -55,5 +55,5 @@ export async function removeApp(db: D1Like, url: URL, slug: string, form: FormDa
   const res = await deleteApp(db, slug);
   if (res.apps === 0) return notFound();
   await recordAudit(db, { actor, action: 'app.delete', app_slug: slug, detail: { events: res.events } }, deps.now);
-  return redirect(url, '/admin', { kind: 'ok', msg: `Proyecto ${slug} borrado con todos sus eventos.` });
+  return redirect(url, '/admin', { kind: 'ok', msg: `App ${slug} borrada con todos sus eventos.` });
 }

@@ -276,7 +276,7 @@ describe('huecos del router', () => {
     expect((await post('/admin/apps', { slug: 'dup', display_name: 'Dup' })).status).toBe(303);
     const dup = await post('/admin/apps', { slug: 'dup', display_name: 'Otro' });
     expect(dup.status).toBe(409);
-    expect(await dup.text()).toContain('Ya hay un proyecto con ese slug');
+    expect(await dup.text()).toContain('Ya hay una app con ese slug');
     expect((db.raw.prepare("SELECT display_name FROM apps WHERE slug='dup'").get() as { display_name: string }).display_name).toBe('Dup');
     expect(audit().map((r) => r.action)).toEqual(['app.create']);
   });

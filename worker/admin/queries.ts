@@ -6,16 +6,11 @@ import { fmt } from './components';
 import { escapeLike, type ListFilters, TYPE_FILTER_RE } from './params';
 import { madridDay } from './time';
 
-export interface AppSummary {
-  id: number;
-  slug: string;
-  display_name: string;
+/** Una app en la lista: la del menu con su clave y sus eventos de 24 horas. */
+export interface AppSummary extends NavApp {
   has_key: number;
   c24: number;
-  c7: number;
-  c30: number;
   last_at: number | null;
-  allowed_origins: string;
   created_at: number;
 }
 export interface AppRow {
@@ -30,37 +25,30 @@ export interface AppRow {
 export type TypeCount = { type: string; n: number };
 
 /**
- * Todas las apps con sus recuentos. Orden: la web primero y luego por ultimo
- * evento descendente (las que nunca han enviado nada, al final por slug).
- * `q` busca en slug y nombre con LIKE escapado; `clave` separa activas de sin
- * generar (la web no tiene clave pero es interna: no entra en ninguna de las dos).
+ * Las apps propias (la web no entra: tiene su pantalla), por ultimo evento
+ * descendente; las que nunca han enviado nada, al final por slug. `q` busca en
+ * slug y nombre con LIKE escapado; `clave` separa activas de sin generar.
  */
 export async function listApps(db: D1Like, t: number, f: ListFilters = { q: null, clave: null }): Promise<AppSummary[]> {
-  const where: string[] = [];
-  const params: unknown[] = [t - 86400, t - 7 * 86400, t - 30 * 86400];
+  const where = ['a.slug <> ?'];
+  const params: unknown[] = [t - 86400, WEB_SLUG];
   if (f.q) {
     const like = `%${escapeLike(f.q)}%`;
     where.push("(a.slug LIKE ? ESCAPE '\\' OR a.display_name LIKE ? ESCAPE '\\')");
     params.push(like, like);
   }
-  if (f.clave) {
-    where.push(f.clave === 'activa' ? 'a.key_hash IS NOT NULL' : 'a.key_hash IS NULL AND a.slug <> ?');
-    if (f.clave === 'sin') params.push(WEB_SLUG);
-  }
-  params.push(WEB_SLUG);
+  if (f.clave) where.push(`a.key_hash IS ${f.clave === 'activa' ? 'NOT ' : ''}NULL`);
   const { results } = await db
     .prepare(
-      `SELECT a.id, a.slug, a.display_name, (a.key_hash IS NOT NULL) AS has_key, a.allowed_origins, a.created_at,
+      `SELECT a.slug, a.display_name AS name, (a.key_hash IS NOT NULL) AS has_key, a.created_at,
           (SELECT COUNT(*) FROM app_events e WHERE e.app_id = a.id AND e.created_at >= ?) AS c24,
-          (SELECT COUNT(*) FROM app_events e WHERE e.app_id = a.id AND e.created_at >= ?) AS c7,
-          (SELECT COUNT(*) FROM app_events e WHERE e.app_id = a.id AND e.created_at >= ?) AS c30,
           (SELECT MAX(created_at) FROM app_events e WHERE e.app_id = a.id) AS last_at
-         FROM apps a${where.length ? ` WHERE ${where.join(' AND ')}` : ''}
-         ORDER BY (a.slug = ?) DESC, last_at DESC, a.slug`,
+         FROM apps a WHERE ${where.join(' AND ')}
+         ORDER BY last_at DESC, a.slug`,
     )
     .bind(...params)
-    .all<AppSummary>();
-  return results;
+    .all<Omit<AppSummary, 'state'>>();
+  return results.map((a) => ({ ...a, state: appStateOf(a.last_at, t) }));
 }
 
 /** Numero de origenes guardados (JSON corrupto cuenta como 0, nunca revienta). */

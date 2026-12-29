@@ -74,6 +74,17 @@ describe('menu', () => {
     });
     expect(doc(html).querySelector('.side a[href^="/admin/app/"]')).toBeNull();
     expect(html).toContain('<h1>T</h1>');
+    expect(doc(html).querySelector('#cmd-list a[href^="/admin/app/"]')).toBeNull();
+    expect(html).not.toContain('<!--');
+  });
+  it('las apps van tambien en la paleta, con una sola consulta y el nombre literal', async () => {
+    const name = '<b>x</b> $& $1 <!--apps-->';
+    const load = vi.fn(async () => [{ slug: 'x', name, state: 'ok' as const }]);
+    const html = await render(load);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(doc(html).querySelector('#cmd-list a[href="/admin/app/x"]')!.textContent).toBe(name);
+    expect(doc(html).querySelector('.side a[href="/admin/app/x"] .dot + span')!.textContent).toBe(name);
+    expect(html).not.toContain('<b>x</b>');
   });
   it('lo que no es HTML del panel no consulta nada', async () => {
     const load = vi.fn(async () => []);

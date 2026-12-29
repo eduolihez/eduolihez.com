@@ -51,12 +51,6 @@ export function table(cols: Col[], rows: string[][], empty = 'Sin datos.', capti
   return `<div class="table"${region}><table class="stack" role="table">${cap}<thead><tr role="row">${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
-/** Etiqueta del estado de la clave, con color de familia (ok/warn) desde el CSS. */
-export function keyTag(slug: string, hasKey: number | boolean, webSlug: string): string {
-  if (slug === webSlug) return '<span class="tag">interna</span>';
-  return hasKey ? '<span class="tag tag-ok">activa</span>' : '<span class="tag tag-warn">sin generar</span>';
-}
-
 /**
  * Enlace que filtra la vista por el valor de la celda (`inner`, HTML ya escapado).
  * `href` ya validado por quien llama; con `current`, aria-current marca el filtro activo.

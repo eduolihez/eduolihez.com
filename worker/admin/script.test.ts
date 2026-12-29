@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CSP, page } from './layout';
+import { CSP, page, withApps } from './layout';
+import type { NavApp } from './queries';
 import { ADMIN_JS, jsHref, jsResponse } from './script';
 import { settings } from './settings-page';
 
@@ -18,10 +19,10 @@ const added: [string, EventListenerOrEventListenerObject][] = [];
 function cleanup() {
   for (const [t, l] of added.splice(0)) document.removeEventListener(t, l);
 }
-async function mount() {
+async function mount(apps: NavApp[] = []) {
   cleanup();
   // Ajustes es la pantalla que lleva los botones reales de la paleta y los atajos.
-  const html = (await (await settings(null, {}, 'e@x.y')).text()).replace('<main id="main" class="main">', (m) => `${m}<input id="campo">`);
+  const html = (await (await withApps(await settings(null, {}, 'e@x.y'), async () => apps, '/admin/ajustes')).text()).replace('<main id="main" class="main">', (m) => `${m}<input id="campo">`);
   document.documentElement.innerHTML = new DOMParser().parseFromString(html, 'text/html').documentElement.innerHTML;
   const orig = document.addEventListener;
   document.addEventListener = function (this: Document, t: string, l: EventListenerOrEventListenerObject, o?: boolean | AddEventListenerOptions) {
@@ -92,6 +93,20 @@ describe('paleta y atajos (jsdom)', () => {
     key('Escape');
     expect($('cmd').hidden).toBe(true);
     expect(document.activeElement).toBe(brand);
+  });
+  it('las apps salen en la paleta: al escribir su nombre queda solo esa y Enter la abre', async () => {
+    await mount([
+      { slug: 'zorro', name: 'Zorro Rojo', state: 'ok' },
+      { slug: 'lince', name: 'Lince', state: 'new' },
+    ]);
+    key('k', { ctrlKey: true });
+    const q = $('cmd-q') as HTMLInputElement;
+    q.value = 'zorro';
+    q.dispatchEvent(new Event('input'));
+    const shown = [...document.querySelectorAll<HTMLLIElement>('#cmd-list li')].filter((li) => !li.hidden);
+    expect(shown.map((li) => li.textContent)).toEqual(['Zorro Rojo']);
+    key('Enter');
+    expect(navigated).toEqual(['/admin/app/zorro']);
   });
   it('Cmd+K tambien; filtrar y Enter navega al primero que coincide', () => {
     key('k', { metaKey: true });

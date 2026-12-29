@@ -1,4 +1,6 @@
 // @vitest-environment node
+// @ts-expect-error jsdom no trae tipos y no se añade @types/jsdom solo para esto
+import { JSDOM } from 'jsdom';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { resetAccessCache } from './access';
 import { bars, esc, handleAdmin } from './admin';
@@ -147,7 +149,7 @@ describe('handleAdmin', () => {
     expect(db.raw.prepare("SELECT 1 FROM apps WHERE slug='del'").get()).toBeTruthy();
     const res = await post('/admin/app/del/delete', { confirm: 'del' });
     expect(res.headers.get('Location')).toBe('/admin');
-    expect((await follow(res)).html).toContain('Proyecto del borrado');
+    expect((await follow(res)).html).toContain('App del borrada');
     expect(db.raw.prepare("SELECT 1 FROM apps WHERE slug='del'").get()).toBeUndefined();
     expect((db.raw.prepare('SELECT COUNT(*) n FROM app_events').get() as { n: number }).n).toBe(0);
     expect((await post('/admin/app/eduolihez-web/delete', { confirm: 'eduolihez-web' })).status).toBe(403);
@@ -171,13 +173,13 @@ describe('flash (POST 303 a GET)', () => {
     expect(res.headers.get('Set-Cookie')).toMatch(/^__Host-flash=[A-Za-z0-9_-]+; HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=30$/);
     const { page, html } = await follow(res);
     const key = KEY_RE.exec(html)![1];
-    expect(html).toContain('Proyecto creado.');
+    expect(html).toContain('App creada.');
     expect(page.headers.get('Set-Cookie')).toBe('__Host-flash=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0');
     const again = await get('/admin/app/once');
     expect(again.headers.get('Set-Cookie')).toBeNull();
     const html2 = await again.text();
     expect(html2).not.toContain(key);
-    expect(html2).not.toContain('Proyecto creado.');
+    expect(html2).not.toContain('App creada.');
   });
   it('recargar el detalle tras rotar no vuelve a rotar la clave', async () => {
     await post('/admin/apps', { slug: 'rel', display_name: 'Rel' });
@@ -340,30 +342,57 @@ const textOf = async (path: string) => {
   const res = await get(path);
   return { res, html: await res.text() };
 };
-/** Slugs de proyecto en el orden en que salen en la tabla. */
-const slugsIn = (html: string) => [...html.matchAll(/<span class="slug">([^<]+)<\/span>/g)].map((m) => m[1]);
+/** Slugs de las apps en el orden en que salen en la lista. */
+const slugsIn = (html: string) => [...html.matchAll(/<a class="row st" href="\/admin\/app\/([^"]+)"/g)].map((m) => m[1]);
 
-describe('lista de proyectos (GET /admin/apps)', () => {
-  it('ordena la web primero y luego por ultimo evento; cuenta origenes; aria-current en Proyectos', async () => {
-    addApp('vieja', 'Vieja', true, '["https://a.com","https://b.com"]');
-    addApp('nueva', 'Nueva', false);
-    addApp('muda', 'Muda', true, 'no-es-json');
-    addEvents('vieja', 2, 'x', T0 - 5 * 86400);
-    addEvents('nueva', 3, 'x', T0 - 60);
+describe('lista de apps (GET /admin/apps)', () => {
+  it('una fila por app, la ultima con eventos primero; la web no sale', async () => {
+    addApp('vieja', 'Vieja');
+    addApp('nueva', 'Nueva');
+    addApp('muda', 'Muda');
+    addApp('sinclave', 'Sin llave', false);
+    addEvents('vieja', 2, 'x', T0 - 9 * 86400);
+    addEvents('nueva', 3, 'x', T0 - 600);
     const { res, html } = await textOf('/admin/apps');
     expect(res.status).toBe(200);
-    expect(slugsIn(html)).toEqual(['eduolihez-web', 'nueva', 'vieja', 'muda']);
+    expect(slugsIn(html)).toEqual(['nueva', 'vieja', 'muda', 'sinclave']);
+    const d = new JSDOM(html).window.document;
+    const row = (slug: string) => {
+      const a = d.querySelector(`main a[href="/admin/app/${slug}"]`)!;
+      return [a.querySelector('b')!.textContent, a.querySelector('p')!.textContent, a.lastElementChild!.textContent];
+    };
+    expect(row('nueva')).toEqual(['Nueva', '3 eventos en 24 horas', 'Activa']);
+    expect(row('vieja')[1]).toMatch(/^Último evento el /);
+    expect(row('vieja')[2]).toBe('Callada');
+    expect(row('muda')[1]).toMatch(/^Creada el .*, ningún evento todavía$/);
+    expect(row('muda')[2]).toBe('Sin estrenar');
+    expect(row('sinclave')[1]).toBe('Sin clave: todavía no puede enviar eventos');
+    expect(d.querySelector('h1')!.textContent).toBe('Apps');
+    expect(d.querySelector('main a[href="#nuevo"]')!.textContent).toBe('Añadir app');
+    expect(d.querySelector('main table')).toBeNull();
     expect(html).toContain('href="/admin/apps" aria-current="page"');
-    expect(html).toContain('<caption class="sr-only">Todos los proyectos</caption>');
-    expect(html).toContain('<th scope="row" data-l="Proyecto" role="rowheader"><a href="/admin/app/vieja">');
-    expect(html).toContain('<span class="tag tag-warn">sin generar</span>');
-    expect(html).toContain('<span class="tag tag-ok">activa</span>');
-    expect(html).toMatch(/app\/vieja">Vieja.*?<td class="num" data-l="Orígenes" role="cell">2<\/td><\/tr>/);
-    expect(html).toMatch(/app\/muda">Muda.*?<td class="num" data-l="Orígenes" role="cell">0<\/td><\/tr>/);
-    expect(html).toContain('4 proyectos');
     expect(html).toContain('id="nuevo"');
     expect(html).toContain('action="/admin/apps"');
     noInlineStyle(html);
+  });
+  it('los filtros solo salen con un filtro activo o con mas de 8 apps', async () => {
+    const filters = async (p: string) => (await textOf(p)).html.includes('aria-label="Filtrar apps"');
+    for (let n = 1; n <= 8; n++) addApp(`app-${n}`, `App ${n}`);
+    expect(await filters('/admin/apps')).toBe(false);
+    expect(await filters('/admin/apps?q=app-1')).toBe(true);
+    addApp('app-9', 'App 9');
+    expect(await filters('/admin/apps')).toBe(true);
+  });
+  it('sin ninguna app: lo dice y deja crear la primera', async () => {
+    const { html } = await textOf('/admin/apps');
+    expect(html).toContain('Todavía no hay apps. Crea la primera abajo.');
+    expect(html).not.toContain('Limpiar filtros');
+  });
+  it('el nombre de la app sale escapado en la lista', async () => {
+    addApp('rara', '<b>x</b> $& $1');
+    const { html } = await textOf('/admin/apps');
+    expect(html).not.toContain('<b>x</b>');
+    expect(html).toContain('&lt;b&gt;x&lt;/b&gt; $&amp; $1');
   });
   it('filtra por texto en slug o nombre y por estado de la clave', async () => {
     addApp('bloom', 'BloomGram');
@@ -377,7 +406,7 @@ describe('lista de proyectos (GET /admin/apps)', () => {
     expect(both.html).toContain('<option value="sin" selected>');
     expect(both.html).toContain('Limpiar filtros');
     // Valor de clave desconocido: se ignora y salen todas.
-    expect(slugsIn((await textOf('/admin/apps?clave=%27%20OR%201%3D1')).html)).toHaveLength(3);
+    expect(slugsIn((await textOf('/admin/apps?clave=%27%20OR%201%3D1')).html)).toHaveLength(2);
   });
   it('el filtro escapa %, _, comillas y barras (LIKE literal, sin inyeccion)', async () => {
     addApp('ab-c', 'Cien por cien');
@@ -394,8 +423,8 @@ describe('lista de proyectos (GET /admin/apps)', () => {
   it('estado vacio con filtro: aviso y enlace para quitarlo', async () => {
     const { res, html } = await textOf('/admin/apps?q=nadie');
     expect(res.status).toBe(200);
-    expect(html).toContain('Ningún proyecto coincide con el filtro.');
-    expect(html).toContain('0 proyectos con el filtro actual');
+    expect(html).toContain('Ninguna app coincide con el filtro.');
+    expect(html).toContain('0 apps con el filtro actual');
     expect(html).not.toContain('<table>');
   });
   it('HEAD de la lista: cabeceras sin cuerpo', async () => {
@@ -667,7 +696,7 @@ describe('errores y paginas 401/403 con estilo', () => {
     for (const p of ['/admin/app/no-existe', '/admin/app/MAYUS', '/admin/app/a', '/admin/app/x/y', '/admin/apps/extra', '/admin/app/no-existe?pagina=3']) {
       expect((await get(p)).status).toBe(404);
     }
-    expect(await (await get('/admin/app/no-existe')).text()).toContain('<a href="/admin/apps">Volver a proyectos</a>');
+    expect(await (await get('/admin/app/no-existe')).text()).toContain('<a href="/admin/apps">Volver a Apps</a>');
   });
 });
 

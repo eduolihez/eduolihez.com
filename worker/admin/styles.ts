@@ -99,8 +99,8 @@ export const ADMIN_CSS = `${themeCss(Object.keys(PANEL_TOKENS.light) as TokenNam
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .row b{font-weight:600}
 .todo p,.st p{margin:0;min-width:0;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
-.todo{color:var(--text);text-decoration:none}
-.todo:hover{background:var(--soft);color:var(--text)}
+a.row{color:var(--text);text-decoration:none}
+a.row:hover{background:var(--soft);color:var(--text)}
 .todo .act{color:var(--accent);font-weight:600}
 .todo:hover .act{text-decoration:underline}
 .st{grid-template-columns:200px minmax(0,1fr) auto}
@@ -168,9 +168,9 @@ td pre{min-width:16rem}
 .date{white-space:nowrap;color:var(--muted)}
 .slug{display:block;white-space:nowrap;color:var(--muted);font-size:12.5px}
 .tag{display:inline-block;padding:1px 8px;border:1px solid currentColor;background:var(--bg);font:400 12.5px/1.5 var(--mono);white-space:nowrap;color:var(--muted)}
-.tag-ok{color:var(--ok)}.tag-warn{color:var(--warn)}
+.tag-warn{color:var(--warn)}
 a.filter{text-decoration:none;color:var(--muted)}a.filter .tag{color:inherit}
-a.filter:has(.tag-ok){color:var(--ok)}a.filter:has(.tag-warn){color:var(--warn)}
+a.filter:has(.tag-warn){color:var(--warn)}
 a.filter:hover .tag,a.filter[aria-current="true"] .tag{background:var(--accent-soft)}
 a.filter[aria-current="true"] .tag{font-weight:600;border-width:2px;padding:0 7px}
 a[aria-current="true"]{font-weight:600}

@@ -596,7 +596,7 @@ describe('detalle de app: eventos paginados y filtros', () => {
     expect(html).toContain('<details><summary>Ver completo');
     expect(html.match(/<details>/g)).toHaveLength(1);
     expect(html).not.toContain('<i>');
-    expect(html).toContain('{&quot;a&quot;:1}');
+    expect(html).toContain('<span class="k">a</span>: 1');
   });
   it('mas de 200 paginas: tope y aviso', async () => {
     addEvents('pag', 5001, 'x', T0, 1);

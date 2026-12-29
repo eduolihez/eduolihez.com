@@ -6,6 +6,7 @@
  */
 import { type D1Like, nowSec, WEB_SLUG } from '../db';
 import { bars, esc, flashBlock, fmt, fmtDate, keyTag, notice, pager, section, table } from './components';
+import { eventData } from './event-data';
 import { redirect, type Flash } from './flash';
 import { header, page } from './layout';
 import { errorPage } from './pages';
@@ -13,15 +14,6 @@ import { eventRange, eventsQuery, MAX_PAGES, PAGE_SIZE, pageCount, parseEventFil
 import { appStats, countEvents, getApp, listEvents } from './queries';
 import { dayStart, lastDays } from './time';
 import type { AdminDeps } from './router';
-
-export const PAYLOAD_PREVIEW = 600;
-
-/** Payload en <pre>; si pasa de 600 caracteres, recortado y con <details> para verlo entero (sin JS). */
-export function payloadCell(payload: string | null): string {
-  const p = payload ?? '';
-  if (p.length <= PAYLOAD_PREVIEW) return `<pre>${esc(p)}</pre>`;
-  return `<pre>${esc(p.slice(0, PAYLOAD_PREVIEW))}…</pre><details><summary>Ver completo (${fmt(p.length)} caracteres)</summary><pre>${esc(p)}</pre></details>`;
-}
 
 export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL, flash: Flash | null = null, email = '', inbox: number | null = null): Promise<Response> {
   const app = await getApp(db, slug);
@@ -71,7 +63,7 @@ export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL
   const list = events.length
     ? table(
         [{ label: 'Fecha' }, { label: 'Tipo' }, { label: 'Datos' }],
-        events.map((r) => [`<span class="date">${fmtDate(r.created_at)}</span>`, `<code>${esc(r.type)}</code>`, payloadCell(r.payload)]),
+        events.map((r) => [`<span class="date">${fmtDate(r.created_at)}</span>`, `<code>${esc(r.type)}</code>`, eventData(r.payload)]),
         '',
         `Eventos, página ${current} de ${pages}`,
         true,

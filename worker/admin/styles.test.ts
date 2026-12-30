@@ -101,7 +101,7 @@ describe('CSS del panel', () => {
     expect(sheet).not.toMatch(/box-shadow|text-shadow|gradient\(|backdrop-filter|border-radius:[1-9]/);
   });
   it('la hoja completa no arrastra nada del escritorio antiguo', () => {
-    expect(ADMIN_CSS).not.toMatch(/\.win\b|\.win__|\.taskbar|\.tb-|\.desk|\.icons|html\.wm|\.start__menu|\.wbtn/);
+    expect(ADMIN_CSS).not.toMatch(/\.win\b|\.win__|\.taskbar|\.tb-|\.desk|\.icons|html\.wm|\.start__|\.wbtn/);
   });
   it('los botones del tema conservan el color del texto al pasar el raton', () => {
     expect(ADMIN_CSS).toContain('.theme button:hover{background:var(--soft);color:var(--text)}');
@@ -135,6 +135,9 @@ describe('CSS del panel', () => {
     expect(ADMIN_CSS).toContain('.msg b{font-weight:600}');
     expect(ADMIN_CSS).toContain('.msg[aria-current]{background:var(--accent-soft);font-weight:400}');
     expect(ADMIN_CSS).toContain('.msg.new p{font-weight:600;color:var(--text)}');
+  });
+  it('las etiquetas que filtran miden al menos 24 px de alto', () => {
+    expect(ADMIN_CSS).toMatch(/a\.filter\{[^}]*display:inline-flex;[^}]*min-height:24px/);
   });
   it('Mensajes: en ventanas medianas cede la lista, no el texto del mensaje', () => {
     expect(ADMIN_CSS).toContain('.split{display:grid;grid-template-columns:clamp(240px,36%,340px) minmax(0,1fr)');

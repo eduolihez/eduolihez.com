@@ -125,15 +125,16 @@ describe('pantalla de auditoria (GET /admin/auditoria)', () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('<a href="/admin/ajustes" aria-current="true">');
-    expect(html).toContain('Proyecto creado');
+    expect(html).toContain('App creada');
     expect(html).toContain('Orígenes cambiados');
-    expect(html).toContain('<span class="tag tag-warn">Proyecto borrado</span>');
+    expect(html).toContain('<span class="tag tag-warn">App borrada</span>');
+    expect(html.split('name="proyecto"').join('')).not.toMatch(/proyecto(?!=)/i); // el nombre viejo solo queda en el parametro
     expect(html).toContain('Orígenes: 1 → 2');
     expect(html).toContain('0 eventos borrados');
     expect(html).toContain('1 origen');
     expect(html).toContain('<a href="/admin/app/viva"><code>viva</code></a>');
     expect(html).not.toContain('href="/admin/app/muerta"');
-    expect(html).toContain('(borrado)');
+    expect(html).toContain('(borrada)');
     expect(html).toContain(EMAIL);
     expect(html).not.toMatch(/\sstyle\s*=/i);
   });
@@ -185,6 +186,57 @@ describe('pantalla de auditoria (GET /admin/auditoria)', () => {
     expect(junk).not.toContain('Limpiar filtros');
     const none = await (await get('/admin/auditoria?proyecto=nadie')).text();
     expect(none).toContain('Ninguna acción coincide con los filtros');
+  });
+  describe('limpiezas diarias', () => {
+    const HINT = 'Las limpiezas diarias no salen en esta lista';
+    const cron = (action: string, detail: string | null = null) => db.raw.prepare('INSERT INTO admin_audit (at, actor, action, app_slug, detail) VALUES (?, ?, ?, ?, ?)').run(T, 'sistema', action, null, detail);
+    it('sin filtro ni se listan ni cuentan, y una linea dice como verlas', async () => {
+      seed(2);
+      cron('cron.ok');
+      cron('cron.fail', '{"fallos":"mensajes"}');
+      const html = await (await get('/admin/auditoria')).text();
+      expect(rowsIn(html)).toBe(2);
+      expect(html).toContain('2 acciones · se conservan');
+      expect(html).not.toContain('<td>sistema</td>');
+      expect(html).toContain(HINT);
+      expect(html).toContain('Acciones hechas desde el panel');
+      expect(html).toContain('href="/admin/auditoria?accion=cron.ok"');
+      expect(html).toContain('href="/admin/auditoria?accion=cron.fail"');
+    });
+    it('filtrando por ellas salen con su etiqueta, y la linea que lo explica sobra', async () => {
+      seed(2);
+      cron('cron.ok');
+      cron('cron.fail', '{"fallos":"mensajes, auditoria"}');
+      const ok = await (await get('/admin/auditoria?accion=cron.ok')).text();
+      expect(rowsIn(ok)).toBe(1);
+      expect(ok).toContain('<option value="cron.ok" selected>Limpieza diaria hecha</option>');
+      expect(ok).toContain('<span class="tag">Limpieza diaria hecha</span>');
+      expect(ok).not.toContain(HINT);
+      expect(ok).toContain('Limpiezas que hace el sistema cada noche');
+      expect(ok).not.toContain('Acciones hechas desde el panel');
+      const fail = await (await get('/admin/auditoria?accion=cron.fail')).text();
+      expect(rowsIn(fail)).toBe(1);
+      expect(fail).toContain('<option value="cron.fail" selected>Limpieza diaria con fallos</option>');
+      expect(fail).toContain('<span class="tag tag-warn">Limpieza diaria con fallos</span>');
+      expect(fail).toContain('No se pudo limpiar: mensajes, auditoría');
+      expect(fail).not.toContain(HINT);
+      expect(fail).toContain('Limpiezas que hace el sistema cada noche');
+    });
+    it('el detalle de los fallos va escapado y, si no se entiende, sale el JSON tal cual', async () => {
+      cron('cron.fail', '{"fallos":"<b>x</b>"}');
+      cron('cron.fail', '{"otra":1}');
+      const html = await (await get('/admin/auditoria?accion=cron.fail')).text();
+      expect(html).toContain('No se pudo limpiar: &lt;b&gt;x&lt;/b&gt;');
+      expect(html).not.toContain('<b>x</b>');
+      expect(html).toContain('<code>{&quot;otra&quot;:1}</code>');
+    });
+    it('filtrando solo por app tampoco salen, y la linea sigue ahi', async () => {
+      seed(1);
+      cron('cron.ok');
+      const html = await (await get('/admin/auditoria?proyecto=viva')).text();
+      expect(rowsIn(html)).toBe(1);
+      expect(html).toContain(HINT);
+    });
   });
   it('mas de 200 paginas: tope y aviso', async () => {
     seed(200 * 50 + 1);

@@ -276,7 +276,7 @@ describe('layout, CSS y CSP', () => {
     const css = await res.text();
     expect(shortHash(css)).toBe(href![2]);
     expect(css).toContain('prefers-color-scheme:dark');
-    // P1 (escritorio profesional): las ventanas llevan sombra suave a proposito; degradados siguen fuera.
+    // Sin degradados: el panel es plano (DESIGN.md).
     expect(css).not.toMatch(/gradient/);
     expect((await get('/admin/_/admin.css', true, undefined, ORIGIN, 'HEAD')).headers.get('Content-Type')).toContain('text/css');
   });
@@ -377,6 +377,7 @@ describe('lista de apps (GET /admin/apps)', () => {
     expect(row('sinclave')[1]).toBe('Sin clave: todavía no puede enviar eventos');
     expect(d.querySelector('h1')!.textContent).toBe('Apps');
     expect(d.querySelector('main a[href="#nuevo"]')!.textContent).toBe('Añadir app');
+    expect(d.querySelector('main a[href="#nuevo"]')!.className).toBe('button-ghost');
     expect(d.querySelector('main table')).toBeNull();
     expect(html).toContain('href="/admin/apps" aria-current="page"');
     expect(html).toContain('id="nuevo"');

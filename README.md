@@ -118,13 +118,18 @@ migrations/  esquema de la base D1 (eduolihez-admin) ◄┘
 `/admin` es el panel de un único operador, con paleta de comandos (`Ctrl+K`), atajos de
 teclado y tema claro u oscuro persistente. Muestra:
 
-* Hoy: lo que está pendiente y el estado del formulario y de cada app.
+* Hoy: lo que está pendiente y el estado del formulario, de la limpieza diaria y de cada app.
 * Web: tráfico de los últimos 30 días (agregados de la API de analíticas de Cloudflare) y
   certificaciones destacadas.
 * Buzón de los mensajes del formulario, con filtros por clic y exportación a CSV. Se
   guardan 90 días como máximo.
 * Apps que envían telemetría: claves y eventos.
 * Auditoría de las acciones hechas en el panel.
+
+Cada noche una tarea programada borra lo caducado: los mensajes antes de cumplir 90 días, y la
+auditoría y los eventos de las apps a los 400. Cada pasada se apunta en Auditoría. Si algo
+no se pudo borrar, o han pasado más de 26 horas desde la última, Hoy lo pone como pendiente. Si algo
+falla, incluido el propio apunte, también llega un correo.
 
 El código está en `worker/admin/` y el esquema en `migrations/`.
 

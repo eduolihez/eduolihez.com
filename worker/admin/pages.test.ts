@@ -156,6 +156,8 @@ describe('todas las pantallas del panel', async () => {
   it('apps: el formulario de alta es una seccion con ancla #nuevo', () => {
     const html = pages.find(([n]) => n === 'proyectos')![2];
     expect(html).toContain('<section id="nuevo" aria-labelledby="nuevo-t"><h2 id="nuevo-t">Nueva app</h2>');
+    expect(html).toContain('placeholder="mi-app"');
+    expect(html).not.toMatch(/mi-?\s?proyecto/i);
   });
   it('sin mensajes nuevos la barra no pinta contador', async () => {
     const html = await today(seed(), deps, 'e', null, 0).then((r) => r.text());

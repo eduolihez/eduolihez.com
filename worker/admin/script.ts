@@ -8,8 +8,7 @@
  *   g h|w|p|m|c|a Hoy, Web, Apps, Mensajes, Certificaciones, Auditoria (segunda tecla en 1 s)
  *   Esc         cierra la paleta o la ayuda y devuelve el foco
  * Los atajos de una tecla se ignoran mientras se escribe y se pueden apagar
- * (WCAG 2.1.4); el ajuste vive en localStorage («admin-atajos»). La clave
- * «admin-ventanas:*» de la version con escritorio se borra una vez.
+ * (WCAG 2.1.4); el ajuste vive en localStorage («admin-atajos»).
  */
 import { shortHash } from './styles';
 
@@ -130,13 +129,6 @@ if (toggle) {
   toggle.checked = enabled();
   toggle.addEventListener('change', function () { setEnabled(toggle.checked); });
 }
-
-/* ---------- Limpieza de la version con ventanas ---------- */
-try {
-  var old = [], x;
-  for (x = 0; x < localStorage.length; x++) { var nm = localStorage.key(x); if (nm && nm.indexOf('admin-ventanas:') === 0) old.push(nm); }
-  old.forEach(function (nm) { localStorage.removeItem(nm); });
-} catch (err) { /* sin almacenamiento: nada que limpiar */ }
 })();
 `;
 

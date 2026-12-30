@@ -9,6 +9,9 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Fixed (panel)
 
+- Un origen mal escrito en una app (con ruta, sin `https://` o con la lista demasiado larga) ya no se
+  descarta en silencio: el panel avisa de cuál es y no guarda nada.
+- En Certificaciones, «Fijar» y «Quitar» conservan el orden que tengas escrito sin guardar.
 - Si falla la base de datos, `/admin` muestra una página propia («No se ha podido cargar») sin
   detalles internos. Si era un guardado, pide comprobarlo antes de repetirlo.
 - En el buzón, el asunto puede ocupar dos líneas y el nombre se queda en una.

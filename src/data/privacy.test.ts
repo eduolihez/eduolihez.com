@@ -4,6 +4,14 @@ import { privacyMeta, privacyPaths, privacySections, PRIVACY_UPDATED } from './p
 const LANGS = ['es', 'en', 'ca'] as const;
 
 describe('privacy data', () => {
+  it('cuenta que los enlaces /desde/ apuntan el canal de llegada', () => {
+    const stats = privacySections.flatMap((s) => s.list ?? []).find((t) => t.es.startsWith('Estadísticas de visitas. '))!;
+    for (const l of LANGS) expect(stats[l], l).toContain('eduolihez.com/desde/');
+    expect(PRIVACY_UPDATED >= '2026-12-30').toBe(true);
+    const kept = privacySections.find((s) => s.id === 'conservacion')!.list!;
+    expect(kept.some((t) => t.es.includes('/desde/') && t.es.includes('400 días'))).toBe(true);
+  });
+
   it('la fecha de revision es ISO YYYY-MM-DD y valida', () => {
     expect(PRIVACY_UPDATED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(new Date(PRIVACY_UPDATED).getTime())).toBe(false);
@@ -58,7 +66,7 @@ describe('privacy data', () => {
     expect(conserv.es).toContain('como máximo 90 días');
     expect(conserv.en).toContain('at most 90 days');
     expect(conserv.ca).toContain('com a màxim 90 dies');
-    expect(PRIVACY_UPDATED).toBe('2026-12-02');
+    expect(PRIVACY_UPDATED).toBe('2026-12-30');
   });
 
   it('sin rayas largas en el texto publico', () => {

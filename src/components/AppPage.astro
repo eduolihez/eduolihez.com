@@ -13,7 +13,7 @@
  */
 import type { AppData } from '../data/apps';
 import type { Lang } from '../i18n/ui';
-import { pick } from '../i18n/utils';
+import { pick, localeBase } from '../i18n/utils';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -39,6 +39,8 @@ const t = {
     chrome: 'Chrome Web Store',
     firefox: 'Firefox Add-ons',
     notPublished: 'Aún no publicada en tienda',
+    seeProjects: 'Ver mis proyectos',
+    writeMe: 'Escríbeme',
     statusOss: 'Open Source',
     statusWip: 'En desarrollo',
     statusClosed: 'Código privado',
@@ -59,6 +61,8 @@ const t = {
     chrome: 'Chrome Web Store',
     firefox: 'Firefox Add-ons',
     notPublished: 'Not yet published to a store',
+    seeProjects: 'See my projects',
+    writeMe: 'Get in touch',
     statusOss: 'Open Source',
     statusWip: 'In development',
     statusClosed: 'Private code',
@@ -79,6 +83,8 @@ const t = {
     chrome: 'Chrome Web Store',
     firefox: 'Firefox Add-ons',
     notPublished: 'Encara no publicada a la botiga',
+    seeProjects: 'Veure els meus projectes',
+    writeMe: 'Escriu-me',
     statusOss: 'Open Source',
     statusWip: 'En desenvolupament',
     statusClosed: 'Codi privat',
@@ -97,6 +103,9 @@ const statusClass = {
 }[app.status];
 
 const hasStoreLink = Boolean(app.links.chromeWebStore || app.links.firefoxAddons);
+// Sin tienda no hay boton de instalar: la ficha ofrece otra salida. Solo el
+// castellano tiene indice de proyectos; en/ca usan la seccion de su portada.
+const projectsHref = lang === 'es' ? '/projects/' : `${localeBase(lang)}#proyectos`;
 
 const mockups: Record<string, { before: string; after: string }> = {
   nowait: { before: 'linkvertise.com/1234/abc?r=…', after: 'destino-final.com/pagina-real' },
@@ -142,7 +151,13 @@ const moreScreenshots = app.screenshots.slice(1);
               </a>
             )
           }
-          {!hasStoreLink && <p class="app-unpublished">{t.notPublished}</p>}
+          {!hasStoreLink && (
+            <>
+              <p class="app-unpublished">{t.notPublished}</p>
+              <a href={projectsHref} class="btn-primary">{t.seeProjects}</a>
+              <a href={`${localeBase(lang)}#contacto`} class="btn-ghost">{t.writeMe}</a>
+            </>
+          )}
         </div>
       </div>
 

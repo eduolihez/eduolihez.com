@@ -8,6 +8,9 @@ import { getViteConfig } from 'astro/config';
 // superconjunto de 'node' para los tests que no tocan el DOM, asi que no hace
 // falta un environment distinto por archivo.
 export default getViteConfig({
+  // `cloudflare:email` solo existe en el runtime de Workers: en los tests se
+  // sustituye para poder importar worker/index.ts.
+  resolve: { alias: { 'cloudflare:email': new URL('./worker/test-email.ts', import.meta.url).pathname } },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.ts', 'worker/**/*.test.ts'],

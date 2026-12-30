@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearWebStatsCache } from '../webstats';
+import { handleCv } from '../cv';
 import { handleSource } from '../source';
 import { makeTestDb } from '../test-db';
 import { web, webTabs } from './web-page';
@@ -18,7 +19,10 @@ const GROUPS = [group('2026-11-29', 100, 80, [[200, 40]]), group('2026-12-15', 3
 const html = async (fetchFn: typeof fetch, env = ENV, query = '') => (await web(env, { fetchFn, now: () => NOW }, E, null, null, new URLSearchParams(query))).text();
 
 beforeEach(() => clearWebStatsCache());
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('webTabs', () => {
   it.each([['trafico', '/admin/web'], ['certificaciones', '/admin/certificaciones']] as const)('marca %s', (tab, href) => {
@@ -83,11 +87,21 @@ const rumAccount = {
   devices: [{ count: 80, dimensions: { deviceType: 'mobile' } }, { count: 40, dimensions: { deviceType: '' } }],
   browsers: [{ count: 120, dimensions: { userAgentBrowser: 'Firefox' } }],
 };
-/** Zona y cuenta responden cada una con lo suyo. */
-const both = (account: unknown, zone: unknown[] = WEEK) =>
-  vi.fn(async (_u: string, init: RequestInit) =>
-    new Response(JSON.stringify(String(init.body).includes('accountTag') ? { data: { viewer: { accounts: [account] } } } : { data: { viewer: { zones: [{ httpRequests1dGroups: zone }] } } })),
-  ) as unknown as typeof fetch;
+const rumDetail = {
+  days: [{ sum: { visits: 5 }, dimensions: { date: '2026-12-26' } }, { sum: { visits: 12 }, dimensions: { date: '2026-12-27' } }],
+  countries: [{ sum: { visits: 40 }, dimensions: { countryName: 'ES' } }, { sum: { visits: 3 }, dimensions: { countryName: '' } }],
+  routes: [
+    { sum: { visits: 9 }, dimensions: { refererHost: '', requestPath: '/' } },
+    { sum: { visits: 4 }, dimensions: { refererHost: 'google.com', requestPath: '/blog/<kql>' } },
+  ],
+};
+/** Zona, cuenta y detalle de la cuenta responden cada uno con lo suyo; sin `detail`, Cloudflare rechaza esa consulta. */
+const both = (account: unknown, zone: unknown[] = WEEK, detail: unknown = null) =>
+  vi.fn(async (_u: string, init: RequestInit) => {
+    const body = String(init.body);
+    if (body.includes('countryName')) return new Response(JSON.stringify(detail ? { data: { viewer: { accounts: [detail] } } } : { data: null, errors: [{ message: 'unknown field <countryName>' }] }));
+    return new Response(JSON.stringify(body.includes('accountTag') ? { data: { viewer: { accounts: [account] } } } : { data: { viewer: { zones: [{ httpRequests1dGroups: zone }] } } }));
+  }) as unknown as typeof fetch;
 
 describe('Web: periodo', () => {
   it('por defecto 30 dias, sin comparar, y marca el enlace', async () => {
@@ -130,6 +144,106 @@ describe('Web: paginas y referentes', () => {
   });
   it('sin visitas medidas', async () => {
     expect(await html(both({ total: [] }), RUM_ENV)).toContain('Web Analytics no ha medido visitas en los últimos 30 días.');
+  });
+});
+
+describe('Web: detalle de las visitas', () => {
+  it('ensena las visitas por dia, los paises y de que web a que pagina', async () => {
+    const h = await html(both(rumAccount, WEEK, rumDetail), RUM_ENV, 'dias=7');
+    expect(h).toContain('<h3>Visitas por día</h3>');
+    expect(h).toContain('<span>22 dic</span><span>Máximo 12, el 27 dic</span>');
+    expect(h).toContain('Países, por visitas');
+    expect(h).toMatch(/>ES<\/span><\/th><td[^>]*>40</);
+    expect(h).toMatch(/Sin identificar<\/th><td[^>]*>3</);
+    expect(h).toContain('De qué web a qué página');
+    expect(h).toMatch(/google\.com<\/th><td[^>]*>\/blog\/&lt;kql&gt;<\/td><td[^>]*>4</);
+    expect(h).not.toContain('/blog/<kql>');
+  });
+  it('sin visitas de otras webs lo dice', async () => {
+    expect(await html(both(rumAccount, WEEK, { ...rumDetail, routes: [] }), RUM_ENV)).toContain('Ninguna otra web ha traído visitas.');
+  });
+  it('si Cloudflare rechaza el detalle, avisa y lo demas sigue', async () => {
+    const h = await html(both(rumAccount), RUM_ENV, 'dias=7');
+    expect(h).toContain('Faltan las visitas por día, los países y el cruce entre webs y páginas.');
+    expect(h).toContain('<a class="button-ghost" href="/admin/web?dias=7">Volver a intentarlo</a>');
+    expect(h).toMatch(/Visitas<\/dt><dd>60</);
+    expect(h).toContain('Páginas más vistas');
+    expect(h).toMatch(/Páginas vistas<\/dt><dd>66</);
+    expect(h).not.toContain('Países, por visitas');
+    expect(h).toContain('unknown field &lt;countryName&gt;');
+  });
+});
+
+const T = NOW.getTime() / 1000;
+const DAY = 86400;
+const withDb = (DB: unknown) => ({ ...(ENV as object), DB }) as never;
+const addCv = (DB: ReturnType<typeof makeTestDb>, lang: string, t: number) =>
+  DB.raw.prepare("INSERT INTO app_events (app_id, event_id, type, created_at) SELECT id, ?, ?, ? FROM apps WHERE slug = 'eduolihez-web'").run(`${lang}-${t}`, `cv:${lang}`, t);
+const addMessage = (DB: ReturnType<typeof makeTestDb>, t: number) =>
+  DB.raw.prepare("INSERT INTO contact_messages (created_at, name, email, message) VALUES (?, 'n', 'a@b.co', 'm')").run(t);
+
+describe('Web: resultados', () => {
+  it('va lo primero y cuenta una apertura real del CV y un mensaje', async () => {
+    const DB = makeTestDb();
+    const ASSETS = { fetch: async () => new Response('%PDF', { headers: { 'Content-Type': 'application/pdf' } }) };
+    await handleCv(new Request('https://eduolihez.com/cv/eduardo-olivares-cv-en.pdf', { headers: { 'User-Agent': 'Mozilla/5.0' } }), { DB, ASSETS } as never, () => NOW);
+    addMessage(DB, T - DAY);
+    const h = await html(answer(GROUPS), withDb(DB));
+    expect(h.indexOf('Resultados, últimos 30 días')).toBeGreaterThan(-1);
+    expect(h.indexOf('Resultados, últimos 30 días')).toBeLessThan(h.indexOf('Visitas, últimos 30 días'));
+    expect(h).toMatch(/CV abiertos<\/dt><dd>1<small>aún no hay con qué comparar</);
+    expect(h).toMatch(/Mensajes recibidos<\/dt><dd>1<small>aún no hay con qué comparar</);
+    expect(h).toMatch(/Inglés<\/th><td[^>]*>1</);
+    expect(h).toMatch(/Español<\/th><td[^>]*>0</);
+    expect(h).toMatch(/Catalán<\/th><td[^>]*>0</);
+    expect(h).toContain('Las aperturas del CV se cuentan desde el 28 de diciembre');
+  });
+  it('con historia de sobra compara con el periodo anterior', async () => {
+    const DB = makeTestDb();
+    for (const d of [1, 2, 3, 8, 9, 20]) addCv(DB, 'es', T - d * DAY);
+    for (const d of [1, 8, 9, 20]) addMessage(DB, T - d * DAY);
+    const h = await html(answer(WEEK), withDb(DB), 'dias=7');
+    expect(h).toMatch(/CV abiertos<\/dt><dd>3<small>50 % más</);
+    expect(h).toMatch(/Mensajes recibidos<\/dt><dd>1<small>50 % menos</);
+    expect(h).toMatch(/Español<\/th><td[^>]*>3<\/td><td[^>]*>50 % más</);
+    expect(h).toContain('Las aperturas del CV se cuentan desde el 8 de diciembre');
+  });
+  it('los mensajes se comparan desde que existe el buzón, no desde el más antiguo que queda', async () => {
+    const DB = makeTestDb();
+    for (const d of [1, 2, 3, 8, 9]) addMessage(DB, T - d * DAY);
+    const h = await html(answer(WEEK), withDb(DB), 'dias=7');
+    expect(h).toMatch(/Mensajes recibidos<\/dt><dd>3<small>50 % más</);
+    expect(h).toContain('Los mensajes, desde el 2 de diciembre; los que borres dejan de contar.');
+  });
+  it('explica qué suma como apertura y qué días abarca', async () => {
+    const h = await html(answer(GROUPS), withDb(makeTestDb()));
+    expect(h).toContain('Cada vez que se abre suma, aunque sea la misma persona. No cuentan los bots que se identifican.');
+    expect(h).toContain('Aquí los días son de 24 horas, hasta ahora mismo; en las visitas van en UTC.');
+  });
+  it('sin ninguna apertura todavia lo dice, en vez de dar una fecha', async () => {
+    const h = await html(answer(GROUPS), withDb(makeTestDb()));
+    expect(h).toMatch(/CV abiertos<\/dt><dd>0</);
+    expect(h).toContain('Todavía no se ha apuntado ninguna apertura del CV');
+    expect(h).not.toContain('Las aperturas del CV se cuentan desde');
+  });
+  it('sin base de datos lo dice', async () => {
+    expect(await html(answer(GROUPS))).toContain('Sin base de datos no hay recuento del CV ni de los mensajes.');
+  });
+  it.each([
+    ['app_events', 'No se han podido contar las aperturas del CV.', /Mensajes recibidos<\/dt><dd>1<[\s\S]*Los mensajes, desde el/, ['CV abiertos</dt>', 'Cada vez que se abre suma']],
+    ['contact_messages', 'No se han podido contar los mensajes.', /CV abiertos<\/dt><dd>1<[\s\S]*Cada vez que se abre suma/, ['Mensajes recibidos</dt>', 'Los mensajes, desde el']],
+  ])('si falla %s, avisa y el otro recuento sale con su nota', async (table, warning, other, missing) => {
+    const DB = makeTestDb();
+    addCv(DB, 'ca', T - DAY);
+    addMessage(DB, T - DAY);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const broken = { prepare: (sql: string) => { if (sql.includes(table)) throw new Error('interno'); return DB.prepare(sql); } };
+    const h = await html(answer(GROUPS), withDb(broken));
+    expect(h).toContain(warning);
+    expect(h).toMatch(other);
+    for (const text of missing) expect(h).not.toContain(text);
+    expect(h).not.toContain('interno');
+    expect(h).toMatch(/Páginas vistas<\/dt><dd>430</);
   });
 });
 

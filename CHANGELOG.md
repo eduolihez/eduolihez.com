@@ -7,6 +7,14 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ## [Unreleased]
 
+### Added (panel)
+
+- `/admin/web` empieza por «Resultados»: veces que se ha abierto el CV (total y por idioma) y mensajes
+  recibidos en 7 o 30 días, con el periodo anterior al lado. El recuento del CV arranca con este cambio.
+- Visitas de personas por día, países y una tabla de qué web lleva a qué página, aparte del tráfico
+  de la zona, que incluye bots.
+- La política de privacidad cuenta que se apuntan el idioma y la fecha de cada apertura del CV.
+
 ### Fixed (panel)
 
 - Web Analytics en `/admin/web` ya no cuenta Chrome sin ventana, el navegador de `scripts/smoke.mjs`:

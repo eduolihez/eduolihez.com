@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeTestDb } from '../test-db';
-import { contactMessagesSince, countTabs, neighbours } from './inbox';
+import { contactMessagesSince, countTabs, messageStats, neighbours } from './inbox';
 
 const T = Math.floor(new Date('2026-12-02T10:00:00Z').getTime() / 1000);
 afterEach(() => vi.restoreAllMocks());
@@ -75,5 +75,28 @@ describe('neighbours', () => {
     const db = makeTestDb();
     db.raw.exec("INSERT INTO contact_messages (created_at, name, email, message) VALUES (10, 'A', 'a@b.co', 'm')");
     expect(await neighbours(db, TODOS, { id: 1, created_at: 10 })).toEqual({ prev: null, next: null, newer: 0 });
+  });
+});
+
+describe('messageStats', () => {
+  it('cuenta los del periodo y los del anterior; el borde es del tramo más reciente', async () => {
+    const db = makeTestDb();
+    const ins = db.raw.prepare("INSERT INTO contact_messages (created_at, name, email, message) VALUES (?, 'n', 'a@b.co', 'm')");
+    for (const days of [1, 7, 8, 14, 20]) ins.run(T - days * 86400);
+    expect(await messageStats(db, T, 7)).toEqual({ n: 2, prev: 2 });
+    expect(await messageStats(db, T, 30)).toEqual({ n: 5, prev: 0 });
+  });
+  it('buzon vacio: ceros', async () => {
+    expect(await messageStats(makeTestDb(), T, 7)).toEqual({ n: 0, prev: 0 });
+  });
+  it('sin tabla o si D1 falla: null, y el aviso no lleva el texto del error', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const db = makeTestDb();
+    db.raw.exec('DROP TABLE contact_messages');
+    expect(await messageStats(db, T, 7)).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    const broken = { prepare() { throw new Error('D1_ERROR secreto@example.com'); } } as never;
+    expect(await messageStats(broken, T, 7)).toBeNull();
+    expect(warn.mock.calls).toEqual([['[admin] recuento de mensajes omitido: error de D1']]);
   });
 });

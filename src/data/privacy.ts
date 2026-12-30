@@ -12,7 +12,7 @@ import type { Lang } from '../i18n/ui';
 export type Localized = Record<Lang, string>;
 
 /** Fecha ISO de la ultima revision del texto. */
-export const PRIVACY_UPDATED = '2026-12-30';
+export const PRIVACY_UPDATED = '2026-12-31';
 
 /** Rutas de la politica en cada idioma (hreflang, footer, banner). */
 export const privacyPaths: Record<Lang, string> = {
@@ -100,9 +100,9 @@ export const privacySections: PrivacySection[] = [
     ],
     list: [
       {
-        es: 'Estadísticas de visitas. La web usa Cloudflare Web Analytics, que mide visitas de forma agregada y sin cookies: páginas vistas, país, tipo de dispositivo, navegador y rendimiento de carga. No guarda nada en tu navegador ni te sigue entre sitios, y yo solo veo totales, no a personas concretas. Base jurídica: interés legítimo en saber si la web funciona y qué se lee (art. 6.1.f RGPD). Algunos enlaces que pongo en LinkedIn, en GitHub o en mi CV pasan por eduolihez.com/desde/: si entras por uno, apunto en mi base de datos el canal y la fecha, sin tu IP ni nada que te identifique, y te llevo a la portada.',
-        en: 'Visit statistics. The site uses Cloudflare Web Analytics, which measures visits in aggregate and without cookies: page views, country, device type, browser and load performance. It stores nothing in your browser and does not follow you across sites, and I only see totals, not individual people. Legal basis: legitimate interest in knowing whether the site works and what gets read (GDPR art. 6.1.f). Some links I put on LinkedIn, GitHub or my CV go through eduolihez.com/desde/: if you use one, I record the channel and the date in my database, without your IP or anything that identifies you, and send you to the home page.',
-        ca: 'Estadístiques de visites. El web fa servir Cloudflare Web Analytics, que mesura visites de forma agregada i sense galetes: pàgines vistes, país, tipus de dispositiu, navegador i rendiment de càrrega. No guarda res al teu navegador ni et segueix entre llocs, i jo només veig totals, no persones concretes. Base jurídica: interès legítim a saber si el web funciona i què es llegeix (art. 6.1.f RGPD). Alguns enllaços que poso a LinkedIn, a GitHub o al meu CV passen per eduolihez.com/desde/: si hi entres, apunto a la meva base de dades el canal i la data, sense la teva IP ni res que t’identifiqui, i et porto a la portada.',
+        es: 'Estadísticas de visitas. La web usa Cloudflare Web Analytics, que mide visitas de forma agregada y sin cookies: páginas vistas, web desde la que llegas, país, tipo de dispositivo, navegador y rendimiento de carga. No guarda nada en tu navegador ni te sigue entre sitios, y yo solo veo totales, no a personas concretas. Base jurídica: interés legítimo en saber si la web funciona y qué se lee (art. 6.1.f RGPD). Algunos enlaces que pongo en LinkedIn, en GitHub o en mi CV pasan por eduolihez.com/desde/: si entras por uno, apunto en mi base de datos el canal y la fecha, sin tu IP ni nada que te identifique, y te llevo a la portada. Si abres mi CV en PDF, apunto igual el idioma y la fecha.',
+        en: 'Visit statistics. The site uses Cloudflare Web Analytics, which measures visits in aggregate and without cookies: page views, the site you came from, country, device type, browser and load performance. It stores nothing in your browser and does not follow you across sites, and I only see totals, not individual people. Legal basis: legitimate interest in knowing whether the site works and what gets read (GDPR art. 6.1.f). Some links I put on LinkedIn, GitHub or my CV go through eduolihez.com/desde/: if you use one, I record the channel and the date in my database, without your IP or anything that identifies you, and send you to the home page. If you open my CV as a PDF, I record the language and the date in the same way.',
+        ca: 'Estadístiques de visites. El web fa servir Cloudflare Web Analytics, que mesura visites de forma agregada i sense galetes: pàgines vistes, web des d’on arribes, país, tipus de dispositiu, navegador i rendiment de càrrega. No guarda res al teu navegador ni et segueix entre llocs, i jo només veig totals, no persones concretes. Base jurídica: interès legítim a saber si el web funciona i què es llegeix (art. 6.1.f RGPD). Alguns enllaços que poso a LinkedIn, a GitHub o al meu CV passen per eduolihez.com/desde/: si hi entres, apunto a la meva base de dades el canal i la data, sense la teva IP ni res que t’identifiqui, i et porto a la portada. Si obres el meu CV en PDF, apunto igual l’idioma i la data.',
       },
       {
         es: `Formulario de contacto. Si me escribes recibo tu nombre, tu email, el asunto y el mensaje, además de tu IP y tu user-agent (estos dos últimos, para frenar el spam). Me llegan por correo a ${email} y los uso solo para contestarte. Además, una copia del nombre, el email, el asunto, el mensaje, el idioma de la página y la fecha se guarda en una base de datos de Cloudflare (D1) para ordenar los mensajes en mi panel privado, al que solo entro yo tras Cloudflare Access. La IP y el user-agent van en el correo, pero no se guardan en esa base de datos. Base jurídica: tu petición de contacto y mi interés legítimo en responder y evitar abusos (art. 6.1.b y 6.1.f RGPD). El formulario usa Cloudflare Turnstile, un captcha invisible que envía a Cloudflare datos técnicos de tu navegador para distinguir personas de bots.`,
@@ -137,9 +137,9 @@ export const privacySections: PrivacySection[] = [
         ca: 'Estadístiques de visites: són agregades i les conserva Cloudflare segons la seva pròpia política; no contenen dades que t’identifiquin.',
       },
       {
-        es: 'Entradas por los enlaces /desde/ (canal y fecha): se borran solas a los 400 días.',
-        en: 'Visits through the /desde/ links (channel and date): deleted automatically after 400 days.',
-        ca: 'Entrades pels enllaços /desde/ (canal i data): s’esborren soles al cap de 400 dies.',
+        es: 'Entradas por los enlaces /desde/ (canal y fecha) y aperturas del CV (idioma y fecha): se borran solas a los 400 días.',
+        en: 'Visits through the /desde/ links (channel and date) and CV opens (language and date): deleted automatically after 400 days.',
+        ca: 'Entrades pels enllaços /desde/ (canal i data) i obertures del CV (idioma i data): s’esborren soles al cap de 400 dies.',
       },
       {
         es: `Mensajes de contacto: la copia de la base de datos se borra sola y dura como máximo 90 días. El correo se queda en mi bandeja mientras haga falta para atender tu consulta y su seguimiento. Puedes pedirme que borre las dos copias antes escribiendo a ${email}.`,
@@ -160,9 +160,9 @@ export const privacySections: PrivacySection[] = [
     ],
     list: [
       {
-        es: 'Cloudflare: alojamiento de la web, red de distribución (CDN), DNS, protección frente a ataques, estadísticas agregadas, captcha Turnstile, reenvío de correo y la base de datos (D1) donde se guarda la copia de los mensajes de contacto y el recuento de los enlaces /desde/. Ve tu IP al servir la web. Puede tratar datos fuera del Espacio Económico Europeo con las garantías contractuales habituales (cláusulas contractuales tipo).',
-        en: 'Cloudflare: site hosting, content delivery network (CDN), DNS, attack protection, aggregate statistics, the Turnstile captcha, email forwarding and the database (D1) that holds the copy of contact messages and the /desde/ link counts. It sees your IP when serving the site. It may process data outside the European Economic Area under the usual contractual safeguards (standard contractual clauses).',
-        ca: 'Cloudflare: allotjament del web, xarxa de distribució (CDN), DNS, protecció davant d’atacs, estadístiques agregades, captcha Turnstile, reenviament de correu i la base de dades (D1) on es guarda la còpia dels missatges de contacte i el recompte dels enllaços /desde/. Veu la teva IP en servir el web. Pot tractar dades fora de l’Espai Econòmic Europeu amb les garanties contractuals habituals (clàusules contractuals tipus).',
+        es: 'Cloudflare: alojamiento de la web, red de distribución (CDN), DNS, protección frente a ataques, estadísticas agregadas, captcha Turnstile, reenvío de correo y la base de datos (D1) donde se guarda la copia de los mensajes de contacto y el recuento de los enlaces /desde/ y de las aperturas del CV. Ve tu IP al servir la web. Puede tratar datos fuera del Espacio Económico Europeo con las garantías contractuales habituales (cláusulas contractuales tipo).',
+        en: 'Cloudflare: site hosting, content delivery network (CDN), DNS, attack protection, aggregate statistics, the Turnstile captcha, email forwarding and the database (D1) that holds the copy of contact messages and the counts of /desde/ links and CV opens. It sees your IP when serving the site. It may process data outside the European Economic Area under the usual contractual safeguards (standard contractual clauses).',
+        ca: 'Cloudflare: allotjament del web, xarxa de distribució (CDN), DNS, protecció davant d’atacs, estadístiques agregades, captcha Turnstile, reenviament de correu i la base de dades (D1) on es guarda la còpia dels missatges de contacte i el recompte dels enllaços /desde/ i de les obertures del CV. Veu la teva IP en servir el web. Pot tractar dades fora de l’Espai Econòmic Europeu amb les garanties contractuals habituals (clàusules contractuals tipus).',
       },
       {
         es: 'Google (Gmail): si me escribes, por el formulario o por correo, el mensaje llega a mi bandeja personal, que está en Gmail.',

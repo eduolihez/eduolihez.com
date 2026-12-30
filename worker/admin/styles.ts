@@ -155,6 +155,7 @@ pre{margin:0;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:a
 .period{display:flex;gap:16px;margin:0 0 24px}
 .period a[aria-current]{font-weight:600}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:24px;margin-top:24px;align-items:start}
+.cols+h3{margin-top:24px}
 .panel{background:var(--bg);border:1px solid var(--line);padding:20px}
 .gap{margin-top:12px}
 .chart{margin:0;padding:18px 20px 14px;background:var(--bg);border:1px solid var(--line)}

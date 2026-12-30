@@ -31,6 +31,16 @@ export interface RumStats {
 }
 export type RumResult = { ok: true; stats: RumStats } | { ok: false; reason: string };
 
+/** Lo que va en consulta aparte: si Cloudflare la rechaza, lo de arriba sigue saliendo. */
+export interface RumDetail {
+  /** Un punto por día del periodo, también los que no tuvieron visitas. */
+  days: { date: string; visits: number }[];
+  countries: RumRow[];
+  /** De qué web a qué página. Sin lo directo, que no tiene origen que cruzar. */
+  routes: { from: string; to: string; n: number }[];
+}
+export type RumDetailResult = { ok: true; detail: RumDetail } | { ok: false; reason: string };
+
 const group = (alias: string, filter: string, limit: number, order: string, fields: string) =>
   `${alias}: rumPageloadEventsAdaptiveGroups(limit: ${limit}, filter: ${filter}${order ? `, orderBy: [${order}]` : ''}) { ${fields} }`;
 
@@ -52,17 +62,38 @@ const buildQuery = (compare: boolean) => `query($account: string!, $host: string
   } }
 }`;
 
+/** Lo directo llega con el origen vacío y suele ir el primero: se pide de más y se recorta después. */
+const ROUTES_ASKED = 100;
+const ROUTES_SHOWN = 10;
+
+const DETAIL_QUERY = `query($account: string!, $host: string!, $from: Time!, $to: Time!) {
+  viewer { accounts(filter: { accountTag: $account }) {
+    ${group('days', NOW_FILTER, 31, 'date_ASC', 'sum { visits } dimensions { date }')}
+    ${group('countries', NOW_FILTER, 10, 'sum_visits_DESC', 'sum { visits } dimensions { countryName }')}
+    ${group('routes', NOW_FILTER, ROUTES_ASKED, 'sum_visits_DESC', 'sum { visits } dimensions { refererHost requestPath }')}
+  } }
+}`;
+
+const NO_VARS = 'Faltan CF_API_TOKEN y CF_ACCOUNT_ID.';
+const NO_DATA = 'Respuesta sin datos (revisa CF_ACCOUNT_ID y el permiso del token).';
+
 interface Group {
   count?: number;
   sum?: { visits?: number };
   dimensions?: Record<string, string>;
 }
+type DetailAccount = Partial<Record<'days' | 'countries' | 'routes', Group[]>>;
 type Account = Partial<Record<'total' | 'prev' | 'older' | 'pages' | 'referrers' | 'devices' | 'browsers', Group[]>>;
 
 const rows = (groups: Group[] | undefined, dimension: string): RumRow[] =>
   (groups ?? []).map((g) => ({ name: g.dimensions?.[dimension] ?? '', n: g.count ?? 0 }));
 
 const totals = (groups: Group[] | undefined) => ({ views: groups?.[0]?.count ?? 0, visits: groups?.[0]?.sum?.visits ?? 0 });
+
+const visitsOf = (g: Group) => g.sum?.visits ?? 0;
+
+/** Desde las 00:00 UTC, para que los días cuadren con los del tráfico. */
+const startOfDay = (to: Date, ago: number) => `${isoDay(to, ago)}T00:00:00Z`;
 
 export async function fetchRumStats(
   env: RumEnv,
@@ -72,11 +103,10 @@ export async function fetchRumStats(
 ): Promise<RumResult> {
   const token = env.CF_API_TOKEN?.trim();
   const account = env.CF_ACCOUNT_ID?.trim();
-  if (!token || !account) return { ok: false, reason: 'Faltan CF_API_TOKEN y CF_ACCOUNT_ID.' };
+  if (!token || !account) return { ok: false, reason: NO_VARS };
   const to = now();
   const compare = days === 7;
-  // Desde las 00:00 UTC, para que los días cuadren con los del tráfico.
-  const start = (ago: number) => `${isoDay(to, ago)}T00:00:00Z`;
+  const start = (ago: number) => startOfDay(to, ago);
   const variables: Record<string, string> = { account, host: RUM_HOST, from: start(days - 1), to: to.toISOString() };
   if (compare) {
     variables.prevFrom = start(2 * days - 1);
@@ -86,9 +116,9 @@ export async function fetchRumStats(
   const r = await graphql<{ viewer?: { accounts?: Account[] } }>(fetchFn, token, buildQuery(compare), variables);
   if (!r.ok) return r;
   const a = r.data?.viewer?.accounts?.[0];
-  if (!a?.total) return { ok: false, reason: 'Respuesta sin datos (revisa CF_ACCOUNT_ID y el permiso del token).' };
+  if (!a?.total) return { ok: false, reason: NO_DATA };
   const referrers = (a.referrers ?? [])
-    .map((g) => ({ name: g.dimensions?.refererHost ?? '', n: g.sum?.visits ?? 0 }))
+    .map((g) => ({ name: g.dimensions?.refererHost ?? '', n: visitsOf(g) }))
     // Sin visitas es navegación interna: no es "de dónde llegan".
     .filter((x) => x.n > 0 && x.name !== RUM_HOST);
   return {
@@ -104,9 +134,45 @@ export async function fetchRumStats(
   };
 }
 
+export async function fetchRumDetail(
+  env: RumEnv,
+  fetchFn: typeof fetch = fetch,
+  now: () => Date = () => new Date(),
+  days: Period = 30,
+): Promise<RumDetailResult> {
+  const token = env.CF_API_TOKEN?.trim();
+  const account = env.CF_ACCOUNT_ID?.trim();
+  if (!token || !account) return { ok: false, reason: NO_VARS };
+  const to = now();
+  const variables = { account, host: RUM_HOST, from: startOfDay(to, days - 1), to: to.toISOString() };
+  const r = await graphql<{ viewer?: { accounts?: DetailAccount[] } }>(fetchFn, token, DETAIL_QUERY, variables);
+  if (!r.ok) return r;
+  const a = r.data?.viewer?.accounts?.[0];
+  if (!a?.days) return { ok: false, reason: NO_DATA };
+  const byDate = new Map(a.days.map((g) => [g.dimensions?.date, visitsOf(g)]));
+  return {
+    ok: true,
+    detail: {
+      days: Array.from({ length: days }, (_, i) => isoDay(to, days - 1 - i)).map((date) => ({ date, visits: byDate.get(date) ?? 0 })),
+      countries: (a.countries ?? []).map((g) => ({ name: g.dimensions?.countryName ?? '', n: visitsOf(g) })).filter((c) => c.n > 0),
+      routes: (a.routes ?? [])
+        .map((g) => ({ from: g.dimensions?.refererHost ?? '', to: g.dimensions?.requestPath ?? '', n: visitsOf(g) }))
+        .filter((x) => x.n > 0 && x.from !== '' && x.from !== RUM_HOST)
+        .slice(0, ROUTES_SHOWN),
+    },
+  };
+}
+
 /** `fetchRumStats` con lo correcto guardado 5 minutos. Sin token no se sirve lo guardado. */
 export async function cachedRumStats(env: RumEnv, fetchFn: typeof fetch = fetch, now: () => Date = () => new Date(), days: Period = 30): Promise<RumResult> {
   const load = () => fetchRumStats(env, fetchFn, now, days);
   if (!env.CF_API_TOKEN?.trim()) return load();
   return cached(`rum:${env.CF_ACCOUNT_ID?.trim() ?? ''}:${days}`, now().getTime(), load);
+}
+
+/** Como `cachedRumStats`, para `fetchRumDetail`. */
+export async function cachedRumDetail(env: RumEnv, fetchFn: typeof fetch = fetch, now: () => Date = () => new Date(), days: Period = 30): Promise<RumDetailResult> {
+  const load = () => fetchRumDetail(env, fetchFn, now, days);
+  if (!env.CF_API_TOKEN?.trim()) return load();
+  return cached(`rum-detalle:${env.CF_ACCOUNT_ID?.trim() ?? ''}:${days}`, now().getTime(), load);
 }

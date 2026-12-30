@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
 import worker from './index';
 import { handleSource, sourceStats } from './source';
@@ -48,10 +49,22 @@ describe('handleSource', () => {
   it('pasado el límite por IP redirige pero no cuenta', async () => {
     const db = await seeded();
     const limit = vi.fn(async () => ({ success: false }));
-    const res = await handleSource(get('/desde/cv'), { DB: db, EVENTS_LIMITER: { limit } });
+    const res = await handleSource(get('/desde/cv'), { DB: db, VISITS_LIMITER: { limit } });
     expect(res.status).toBe(302);
     expect(limit).toHaveBeenCalledWith({ key: 'source:203.0.113.7' });
     expect(await events(db)).toEqual([]);
+  });
+
+  it('no gasta el cupo de la ingesta, que es doce veces mayor', async () => {
+    const db = await seeded();
+    const limit = vi.fn(async () => ({ success: false }));
+    await handleSource(get('/desde/cv'), { DB: db, EVENTS_LIMITER: { limit } } as never);
+    expect(limit).not.toHaveBeenCalled();
+    expect((await events(db)).map((e) => e.type)).toEqual(['source:cv']);
+  });
+
+  it('Cloudflare tiene ese cupo: 10 visitas contadas por minuto e IP', () => {
+    expect(readFileSync('wrangler.jsonc', 'utf8')).toMatch(/"name": "VISITS_LIMITER", "namespace_id": "1003", "simple": \{ "limit": 10, "period": 60 \}/);
   });
 
   it('si el limitador falla, redirige igual', async () => {
@@ -59,7 +72,7 @@ describe('handleSource', () => {
     const limit = vi.fn(async () => {
       throw new Error('caido');
     });
-    expect((await handleSource(get('/desde/cv'), { DB: db, EVENTS_LIMITER: { limit } })).status).toBe(302);
+    expect((await handleSource(get('/desde/cv'), { DB: db, VISITS_LIMITER: { limit } })).status).toBe(302);
     expect(await events(db)).toEqual([]);
   });
 

@@ -49,14 +49,14 @@ Posición **compuesta y jerarquizada**. El orden importa: cuando dos decisiones 
 - Redirecciones 301 de los enlaces antiguos `/blog/post/?slug=x`, y 410 para las webs retiradas (`worker/index.ts`).
 - Cron diario (03:17 UTC) que purga eventos de más de 400 días.
 
-**Datos.** Base D1 `eduolihez-admin` (esquema en `migrations/`). Tablas: `apps` (claves de telemetría, solo el hash), `app_events` (eventos de las apps, purgados a los 400 días), `admin_audit` (acciones del panel, 400 días) y `contact_messages` (buzón: nombre, email, asunto, mensaje, idioma y fecha; 90 días como máximo). El tráfico de la web no se guarda en D1: el panel lo lee de la API de analíticas de Cloudflare.
+**Datos.** Base D1 `eduolihez-admin` (esquema en `migrations/`). Tablas: `apps` (claves de telemetría, solo el hash), `app_events` (eventos de las apps, entradas por `/desde/` y aperturas del CV; se purgan a los 400 días), `admin_audit` (acciones del panel, 400 días) y `contact_messages` (buzón: nombre, email, asunto, mensaje, idioma y fecha; 90 días como máximo). El tráfico de la web no se guarda en D1: el panel lo lee de la API de analíticas de Cloudflare.
 
 **Restricciones duras que todo trabajo futuro debe respetar:**
 
 - **CSP estricta con hashes.** No se puede inyectar `<script>` desde JavaScript en runtime, ni cargar scripts, fuentes o estilos desde ningún CDN. Nada de `unsafe-inline` en `script-src`. Las únicas excepciones externas declaradas son `challenges.cloudflare.com` (Turnstile) y los dos orígenes del beacon de Cloudflare Web Analytics.
 - **Casos con fuente.** Cada caso sale del modelo `cases` de `src/config.ts` y lleva al menos una fuente real (URL https o fichero de `public/`). `src/test/cases.test.ts` lo comprueba. Una afirmación sin fuente no se publica.
 - **Sin analítica de terceros.** No se introducen scripts de seguimiento externos. La única excepción prevista es el beacon de Cloudflare Web Analytics (sin cookies), que la CSP ya admite; está desactivado mientras `cfBeaconToken` siga con el valor de marcador en `src/config.ts`.
-- **Dato personal mínimo.** Los eventos de telemetría no llevan datos personales, solo el resultado (por ejemplo `contact_sent`). D1 no guarda la IP de nadie: `webstats.ts` solo lee agregados de Cloudflare y el buzón no tiene columna de IP. La IP del remitente sí aparece en el correo de aviso del formulario (`worker/contact.ts`).
+- **Dato personal mínimo.** Los eventos de telemetría no llevan datos personales, solo el resultado (por ejemplo `contact_sent`); las entradas por `/desde/` y las aperturas del CV, solo el canal o el idioma y la fecha. D1 no guarda la IP de nadie: `webstats.ts` solo lee agregados de Cloudflare y el buzón no tiene columna de IP. La IP del remitente sí aparece en el correo de aviso del formulario (`worker/contact.ts`).
 - **Formato de URLs.** El build usa `format: 'directory'` y el servidor distingue mayúsculas: las URLs importan. Sigue vigente en `astro.config.mjs`.
 - El catalán usa los textos dinámicos en español como respaldo (decisión asumida).
 - Tailwind escanea solo `/src` (`source(none)`). Los micrositios de `/public/projects` tienen su propia hoja compilada aparte (`npm run css:promptmaster`).

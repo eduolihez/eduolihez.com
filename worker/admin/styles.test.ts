@@ -110,6 +110,11 @@ describe('CSS del panel', () => {
     expect(ADMIN_CSS).toMatch(/(^|\n)h1,h2,h3\{[^}]*overflow-wrap:anywhere/);
     expect(ADMIN_CSS).toMatch(/(^|\n)\.row\{[^}]*overflow-wrap:anywhere/);
   });
+
+  it('separa el titulo que va justo debajo de unas columnas, como hacen ellas con lo de arriba', () => {
+    expect(ADMIN_CSS).toMatch(/(^|\n)\.cols\{[^}]*margin-top:24px/);
+    expect(ADMIN_CSS).toMatch(/(^|\n)\.cols\+h3\{margin-top:24px\}/);
+  });
   it('una lista pegada a la cabecera no repite la linea de arriba', () => {
     expect(ADMIN_CSS).toContain('.pagehead+.rows{border-top:0;margin-top:-28px}');
   });

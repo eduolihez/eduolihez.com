@@ -11,7 +11,8 @@ import type { AdminDeps } from './router';
 
 /** Pagina de error con su codigo HTTP. `msg` es HTML ya escapado por quien llama. */
 export function errorPage(status: number, title: string, msg = '', bare = false): Response {
-  const back = bare ? '<p class="hint"><a href="/admin">Volver a entrar</a></p>' : '';
+  // Un 5xx no es cosa de la sesion: no se invita a entrar otra vez.
+  const back = bare ? `<p class="hint"><a href="/admin">${status >= 500 ? 'Volver al panel' : 'Volver a entrar'}</a></p>` : '';
   const dlg = `<div class="dlg">${icon('error', 32)}<div><p class="dlg__code">${status}</p><h1>${esc(title)}</h1>${msg ? `<p class="dlg__msg">${msg}</p>` : ''}${back}</div></div>`;
   return page(title, bare ? dlg : `<div class="panel">${dlg}</div>`, { status, bare });
 }

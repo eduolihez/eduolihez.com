@@ -64,7 +64,16 @@ export interface AdminDeps {
 export async function handleAdmin(request: Request, env: AdminEnv, deps: AdminDeps = {}): Promise<Response> {
   const url = new URL(request.url);
   // Las apps del menu solo se consultan si la pagina lleva menu (nunca antes de Access).
-  const withMenu = await withApps(await route(request, env, deps), () => (env.DB ? navApps(env.DB, nowSec(deps.now)) : Promise.resolve([])), url.pathname.replace(/\/+$/, ''));
+  let page: Response;
+  try {
+    page = await route(request, env, deps);
+  } catch (err) {
+    // Fallo no previsto (D1 caida): pagina propia, sin menu (puede venir de antes de Access) ni texto del error.
+    console.error('[admin]', request.method, err instanceof Error ? err.name : typeof err);
+    const msg = request.method === 'POST' ? 'Comprueba si el cambio se ha guardado antes de repetirlo.' : 'Vuelve a intentarlo en un momento.';
+    page = errorPage(500, 'No se ha podido cargar', msg, true);
+  }
+  const withMenu = await withApps(page, () => (env.DB ? navApps(env.DB, nowSec(deps.now)) : Promise.resolve([])), url.pathname.replace(/\/+$/, ''));
   const res = await applyTheme(withMenu, readTheme(request, url));
   if (request.method !== 'HEAD') return res;
   return new Response(null, { status: res.status, statusText: res.statusText, headers: res.headers });

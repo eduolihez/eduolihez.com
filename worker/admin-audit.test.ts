@@ -257,7 +257,12 @@ describe('pantalla de auditoria (GET /admin/auditoria)', () => {
   });
   it('otro error de D1 en la auditoria no se disfraza de tabla ausente', async () => {
     const broken = { prepare: () => { throw new Error('D1 caido'); } };
-    await expect(handleAdmin(req('/admin/auditoria'), { ...env(), DB: broken as never }, deps)).rejects.toThrow('D1 caido');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const res = await handleAdmin(req('/admin/auditoria'), { ...env(), DB: broken as never }, deps);
+    expect(res.status).toBe(500);
+    const html = await res.text();
+    expect(html).toContain('No se ha podido cargar');
+    expect(html).not.toContain('falta aplicar la migración');
   });
   it('HEAD: cabeceras sin cuerpo', async () => {
     const res = await get('/admin/auditoria', 'HEAD');

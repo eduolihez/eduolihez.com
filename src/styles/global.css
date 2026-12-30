@@ -1645,6 +1645,17 @@
   min-height: 2.75rem;
   padding: 0.625rem 0;
 }
+.prose .post-mid-cta {
+  color: var(--color-text-muted);
+}
+.post-mid-cta button {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.post-mid-cta button:hover {
+  color: var(--color-accent-hover);
+}
 .post-author-body {
   color: var(--color-text-muted);
 }

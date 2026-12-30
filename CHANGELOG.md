@@ -7,6 +7,12 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ## [Unreleased]
 
+### Fixed (panel)
+
+- Si falla la base de datos, `/admin` muestra una página propia («No se ha podido cargar») sin
+  detalles internos. Si era un guardado, pide comprobarlo antes de repetirlo.
+- En el buzón, el asunto puede ocupar dos líneas y el nombre se queda en una.
+
 ### Fixed (telemetría)
 
 - `POST /api/events` responde `400 unsafe_integer` si el `payload` lleva un entero mayor que

@@ -228,10 +228,10 @@ section:has(>.danger-zone)>h2{color:var(--danger)}
 .tabs+.split{margin-top:-24px}
 .msg-list{position:relative;border-right:1px solid var(--line);min-width:0}
 .msg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:13px 16px 13px 12px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none}
-.msg b,.msg p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msg b{font-weight:600}
 .msg>span{color:var(--muted);font-size:.8125rem}
-.msg p{grid-column:1/-1;margin:0;color:var(--muted)}
+.msg p{grid-column:1/-1;margin:0;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .msg.new p{font-weight:600;color:var(--text)}
 .msg:hover{background:var(--soft)}
 .msg[aria-current]{background:var(--accent-soft);font-weight:400}

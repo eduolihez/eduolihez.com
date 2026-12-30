@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { resetAccessCache, verifyAccess } from './access';
+import { resetAccessCache, verifyAccess, type AccessEnv } from './access';
 
 const HOST = 'edu.cloudflareaccess.com';
 const AUD = 'aud-123';
@@ -21,7 +21,7 @@ const good = (over: Record<string, unknown> = {}) => ({
 const req = (t?: string) => new Request('https://eduolihez.com/admin', { headers: t ? { 'Cf-Access-Jwt-Assertion': t } : {} });
 const fetchOk = (async () => new Response(JSON.stringify({ keys: [{ ...jwk, kid: 'k1' }] }))) as typeof fetch;
 const env = { ACCESS_TEAM_DOMAIN: HOST, ACCESS_AUD: AUD };
-const run = (t?: string, e = env, f = fetchOk) => verifyAccess(req(t), e, f, () => NOW);
+const run = (t?: string, e: AccessEnv = env, f = fetchOk) => verifyAccess(req(t), e, f, () => NOW);
 
 beforeAll(async () => {
   pair = (await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify'])) as CryptoKeyPair;
@@ -54,7 +54,7 @@ describe('verifyAccess', () => {
   });
   it('restringe por ACCESS_EMAIL', async () => {
     const t = await sign(good());
-    expect(await run(t, { ...env, ACCESS_EMAIL: 'otro@example.com' } as never)).toMatchObject({ ok: false, status: 403 });
-    expect(await run(t, { ...env, ACCESS_EMAIL: 'edu@example.com' } as never)).toMatchObject({ ok: true });
+    expect(await run(t, { ...env, ACCESS_EMAIL: 'otro@example.com' })).toMatchObject({ ok: false, status: 403 });
+    expect(await run(t, { ...env, ACCESS_EMAIL: 'edu@example.com' })).toMatchObject({ ok: true });
   });
 });

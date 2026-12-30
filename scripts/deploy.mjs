@@ -4,6 +4,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+/** @param {(cmd: string, args: string[], options: { encoding: 'utf8' }) => string} run */
 export function deployMessage(run = execFileSync) {
   try {
     return `commit ${run('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim()}`;

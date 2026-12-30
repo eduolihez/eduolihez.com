@@ -8,6 +8,7 @@
 import { SITE } from '../config';
 import type { PostDetail } from './posts';
 import { postGroup, type PostLang } from './postTranslations';
+import { stripScripts, stripTags } from './stripTags';
 
 const POST_PATHS: Record<string, string> = { es: '/blog/post/', en: '/en/blog/post/', ca: '/ca/blog/post/' };
 const LANG_NAMES: Record<string, string> = { es: 'espanol', en: 'ingles', ca: 'catalan' };
@@ -57,10 +58,10 @@ export function buildPostsSitemap(posts: PostDetail[]): string {
 
 /** HTML del articulo -> texto plano legible (conserva los saltos de parrafo). */
 export function toPlainText(html: string): string {
-  let t = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  let t = stripScripts(html);
   t = t.replace(/<(br|\/p|\/h[1-6]|\/li|\/div|\/tr)[^>]*>/gi, '\n');
   t = t.replace(/<li[^>]*>/gi, '- ');
-  t = t.replace(/<[^>]*>/g, '');
+  t = stripTags(t);
   t = t
     .replace(/&nbsp;/g, ' ')
     .replace(/&lt;/g, '<')

@@ -36,6 +36,10 @@ jobs:
       - name: Compilar el sitio (astro build)
         run: npm run build
 
+      # Despues del build: usa los tipos que genera Astro en .astro/.
+      - name: Comprobar tipos
+        run: npm run typecheck
+
       - name: Ejecutar tests
         run: npm test
 

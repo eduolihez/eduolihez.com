@@ -46,7 +46,7 @@ export function certLogo(c: { logo_url?: string; issuer?: string }): string | nu
 export function issuerInitials(issuer: string | undefined): string {
   const key = (issuer || '').trim().toLowerCase();
   if (INITIALS[key]) return INITIALS[key];
-  const words = (issuer || '').match(/[\p{L}\p{N}]+/gu) || [];
-  if (!words.length) return '·';
-  return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
+  const [first, second] = (issuer || '').match(/[\p{L}\p{N}]+/gu) ?? [];
+  if (!first) return '·';
+  return (second ? first.charAt(0) + second.charAt(0) : first.slice(0, 2)).toUpperCase();
 }

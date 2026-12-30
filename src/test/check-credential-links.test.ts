@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-// @ts-expect-error modulo .mjs sin tipos
 import { check, caseUrls, loadCases } from '../../scripts/check-credential-links.mjs';
 import { cases, type Case } from '../config';
 
@@ -42,6 +41,6 @@ describe('check-credential-links: URLs de los casos reales', () => {
     expect(urls).toEqual(caseUrls(cases));
     expect(urls).toContain(cases.find((c) => c.id === 'azure-ai-fundamentals')!.sources[0].href);
     expect(urls.filter((u) => u.startsWith('https://github.com/'))).toHaveLength(6);
-    expect(urls.some((u) => u.includes('linkedin.com'))).toBe(false);
+    expect(urls.some((u) => /(^|\.)linkedin\.com$/.test(new URL(u).hostname))).toBe(false);
   }, 30000);
 });

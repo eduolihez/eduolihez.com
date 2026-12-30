@@ -25,7 +25,7 @@ describe('PhishLab noindex', () => {
   });
 
   it('no esta en sitemap.xml', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     expect(body).not.toContain('/projects/phishlab');
   });
 });

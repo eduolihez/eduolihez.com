@@ -16,20 +16,20 @@ import type { APIContext } from 'astro';
 
 describe('GET /llms.txt', () => {
   it('no lista PhishLab (esta en noindex y fuera del sitemap)', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     expect(body).not.toContain('PhishLab');
     expect(body).not.toContain('/projects/phishlab/');
   });
 
   it('responde texto plano con cache publica', async () => {
-    const response = GET({} as APIContext);
+    const response = await GET({} as APIContext);
     expect(response).toBeInstanceOf(Response);
     expect(response.headers.get('Content-Type')).toBe('text/plain; charset=utf-8');
     expect(response.headers.get('Cache-Control')).toContain('public');
   });
 
   it('incluye la identidad real desde config.ts', async () => {
-    const response = GET({} as APIContext);
+    const response = await GET({} as APIContext);
     const body = await response.text();
 
     expect(body).toContain(SITE.name);
@@ -39,7 +39,7 @@ describe('GET /llms.txt', () => {
   });
 
   it('enlaza las tres paginas de perfil SOC en el indice y en la lista de paginas', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
 
     for (const path of Object.values(socAlternates)) {
       const url = `${SITE.domain}${path}`;
@@ -49,7 +49,7 @@ describe('GET /llms.txt', () => {
   });
 
   it('no deja huecos de plantilla sin rellenar', async () => {
-    const response = GET({} as APIContext);
+    const response = await GET({} as APIContext);
     const body = await response.text();
 
     // Si un campo cambia de forma en config/experience/skills/faq y deja de
@@ -61,7 +61,7 @@ describe('GET /llms.txt', () => {
   });
 
   it('genera al menos una entrada de experiencia y una de FAQ', async () => {
-    const response = GET({} as APIContext);
+    const response = await GET({} as APIContext);
     const body = await response.text();
 
     expect(body).toMatch(/## Experiencia profesional\n+### .+/);
@@ -69,7 +69,7 @@ describe('GET /llms.txt', () => {
   });
 
   it('presenta los dos puestos de Dagram dentro de una sola empresa', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     const section = body.split('## Experiencia profesional')[1].split('\n## ')[0];
 
     expect(section.match(/^### .*Dagram.*$/gm)).toEqual(['### Dagram']);
@@ -90,7 +90,7 @@ describe('GET /llms.txt', () => {
     // de los articulos) y /sitemap-posts.xml (indice de posts), porque el
     // listado del blog se pinta con JavaScript y un rastreador que no lo
     // ejecute veria esas rutas vacias sin estos dos punteros.
-    const response = GET({} as APIContext);
+    const response = await GET({} as APIContext);
     const body = await response.text();
 
     expect(body).toContain(`${SITE.domain}/llms-blog.txt`);
@@ -102,7 +102,7 @@ describe('GET /llms.txt', () => {
     // titular de LinkedIn). Si alguien recorta el resumen, una IA volveria a
     // describirle solo como "analista SOC". El bloque en ingles existe porque
     // buena parte de las busquedas de reclutadores se hacen en ingles.
-    const response = GET({} as APIContext);
+    const response = await GET({} as APIContext);
     const body = await response.text();
 
     expect(body).toContain('## Summary in English');
@@ -115,7 +115,7 @@ describe('GET /llms.txt', () => {
     // este dominio, Blue Team Hub vive en eduolihez.github.io. Si alguien
     // "simplifica" la entrada a SITE.domain + /projects/blue-team-hub/ por
     // consistencia con las demas, la IA citaria una URL que no existe.
-    const response = GET({} as APIContext);
+    const response = await GET({} as APIContext);
     const body = await response.text();
 
     expect(body).toContain('https://eduolihez.github.io/');
@@ -123,7 +123,7 @@ describe('GET /llms.txt', () => {
   });
 
   it('abre con un indice de enlaces en el formato de llmstxt.org', async () => {
-    const response = GET({} as APIContext);
+    const response = await GET({} as APIContext);
     const body = await response.text();
 
     // Debe aparecer antes que las secciones largas de prosa.
@@ -139,7 +139,7 @@ describe('GET /llms.txt', () => {
   });
 
   it('escribe el castellano con tildes y eñes (es lo que citan las IAs)', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     // Formas sin tilde que ya se colaron una vez en este archivo. Las IAs
     // citan el texto tal cual: "gestion" o "Espanol" en una respuesta delatan
     // dejadez justo en el perfil de alguien que se vende por el detalle.
@@ -151,13 +151,13 @@ describe('GET /llms.txt', () => {
 
 describe('GET /llms.txt - politica de privacidad', () => {
   it('lista la politica en los tres idiomas', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     expect(body).toContain('https://eduolihez.com/privacy/');
     expect(body).toContain('https://eduolihez.com/en/privacy/');
     expect(body).toContain('https://eduolihez.com/ca/privacitat/');
   });
   it('no contiene URLs de plantilla con < o > y todas son absolutas validas', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     const urls = body.match(/https?:\/\/[^\s)]+/g) ?? [];
     expect(urls.length).toBeGreaterThan(0);
     for (const raw of urls) {
@@ -170,7 +170,7 @@ describe('GET /llms.txt - politica de privacidad', () => {
 
 describe('GET /llms.txt · casos', () => {
   it('lista los casos con su fuente y sin restos de la tabla', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     expect(body).toContain('## Casos');
     expect(body).toContain('Fuente: [');
     expect(body).toContain('/casos/');
@@ -179,7 +179,7 @@ describe('GET /llms.txt · casos', () => {
   });
 
   it('describe la portada con el orden y las anclas actuales', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     const line = body.split(String.fromCharCode(10)).find((l) => l.startsWith('- [Portada (Español)]')) ?? '';
     const order = ['#experiencia', '#habilidades', '#casos', '#certificaciones', '#proyectos', '#blog', '#faq', '#contacto'];
     const positions = order.map((a) => line.indexOf(a));

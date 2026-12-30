@@ -4,6 +4,7 @@
  */
 import type { Experience } from '../data/experience';
 import type { Lang } from '../i18n/ui';
+import { pick } from '../i18n/utils';
 
 export interface CompanyGroup {
   company: string;
@@ -22,7 +23,10 @@ export function groupByCompany(list: Experience[]): CompanyGroup[] {
 
 /** Periodo total: inicio del puesto mas antiguo - fin del mas reciente. */
 export function groupPeriod(roles: Experience[], lang: Lang): string {
-  const [start] = roles[roles.length - 1].period[lang].split(' - ');
-  const [latestStart, end = latestStart] = roles[0].period[lang].split(' - ');
+  const latest = roles[0];
+  const oldest = roles[roles.length - 1];
+  if (!latest || !oldest) return '';
+  const [start] = pick(oldest.period, lang).split(' - ');
+  const [latestStart, end = latestStart] = pick(latest.period, lang).split(' - ');
   return `${start} - ${end}`;
 }

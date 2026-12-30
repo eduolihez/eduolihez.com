@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { getViteConfig } from 'astro/config';
 
 // Reutiliza el vite.config real del proyecto (plugins, alias) via el helper

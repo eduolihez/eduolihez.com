@@ -273,13 +273,13 @@ footer p{font-size:.7rem;color:rgba(255,255,255,.16)}
       </div>
       <div class="cform">
         <div class="fg2">
-          <div class="fg"><label>Nombre</label><input type="text" placeholder="Tu nombre" autocomplete="name"></div>
-          <div class="fg"><label>Teléfono</label><input type="tel" placeholder="612 345 678" autocomplete="tel"></div>
+          <div class="fg"><label for="f-nombre">Nombre</label><input id="f-nombre" type="text" placeholder="Tu nombre" autocomplete="name"></div>
+          <div class="fg"><label for="f-telefono">Teléfono</label><input id="f-telefono" type="tel" placeholder="612 345 678" autocomplete="tel"></div>
         </div>
-        <div class="fg"><label>Email</label><input type="email" placeholder="tu@email.com" autocomplete="email"></div>
+        <div class="fg"><label for="f-email">Email</label><input id="f-email" type="email" placeholder="tu@email.com" autocomplete="email"></div>
         <div class="fg">
-          <label>Tipo de avería</label>
-          <select>
+          <label for="f-averia">Tipo de avería</label>
+          <select id="f-averia">
             <option value="">¿Qué necesitas?</option>
             <option>Fuga o avería urgente</option>
             <option>Caldera o calentador</option>
@@ -289,7 +289,7 @@ footer p{font-size:.7rem;color:rgba(255,255,255,.16)}
             <option>Otro</option>
           </select>
         </div>
-        <div class="fg"><label>Cuéntanos</label><textarea placeholder="Describe brevemente el problema y el barrio donde estás…"></textarea></div>
+        <div class="fg"><label for="f-mensaje">Cuéntanos</label><textarea id="f-mensaje" placeholder="Describe brevemente el problema y el barrio donde estás…"></textarea></div>
         <button class="fsub">Enviar consulta</button>
       </div>
     </div>

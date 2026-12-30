@@ -2,7 +2,7 @@
  * pages.ts - Pantallas del panel: lista de apps y errores (la ficha, en detail.ts).
  */
 import { type D1Like, nowSec } from '../db';
-import { esc, flashBlock, plural } from './components';
+import { esc, flashBlock, notice, plural } from './components';
 import type { Flash } from './flash';
 import { appDot, appLabel, appLine, header, icon, page } from './layout';
 import { parseListFilters } from './params';
@@ -17,11 +17,26 @@ export function errorPage(status: number, title: string, msg = '', bare = false)
   return page(title, bare ? dlg : `<div class="panel">${dlg}</div>`, { status, bare });
 }
 
-export const NEW_FORM = `<form method="post" action="/admin/apps" class="panel"><div class="fields">
-<label><span>Slug</span><input name="slug" required placeholder="mi-app" autocomplete="off"></label>
-<label><span>Nombre</span><input name="display_name" required maxlength="100" placeholder="Mi app"></label>
-<label><span>Orígenes permitidos <span class="hint">(opcional)</span></span><input name="origins" placeholder="https://miapp.com"></label>
+/** Lo escrito en un alta que no ha valido: se repinta tal cual, con el error y el foco en `campo`. */
+export interface NewAppDraft {
+  slug: string;
+  display_name: string;
+  origins: string;
+  campo: 'slug' | 'display_name' | 'origins';
+  error: string;
+}
+
+/** Formulario de alta. Con borrador conserva lo escrito y enseña el error encima. */
+export function newForm(draft: NewAppDraft | null = null): string {
+  const attrs = (name: NewAppDraft['campo']) =>
+    draft ? ` value="${esc(draft[name])}"${draft.campo === name ? ' aria-invalid="true" aria-describedby="alta-error" autofocus' : ''}` : '';
+  return `${draft ? `<div id="alta-error">${notice('error', esc(draft.error))}</div>` : ''}<form method="post" action="/admin/apps" class="panel"><div class="fields">
+<label><span>Slug</span><input name="slug" required placeholder="mi-app" autocomplete="off"${attrs('slug')}></label>
+<label><span>Nombre</span><input name="display_name" required maxlength="100" placeholder="Mi app"${attrs('display_name')}></label>
+<label><span>Orígenes permitidos <span class="hint">(opcional)</span></span><input name="origins" placeholder="https://miapp.com"${attrs('origins')}></label>
 </div><div class="actions"><button>Crear y generar clave</button></div></form>`;
+}
+export const NEW_FORM = newForm();
 
 /** La fila entera es el enlace. Sin clave, eso es lo que hay que saber de la app. */
 function appRow(a: AppSummary, t: number): string {
@@ -32,8 +47,8 @@ function appRow(a: AppSummary, t: number): string {
 /** A partir de cuantas apps compensa enseñar los filtros. */
 const FILTERS_FROM = 9;
 
-/** GET /admin/apps: las apps, con filtro por texto (?q=) y por clave (?clave=). */
-export async function appsList(db: D1Like, deps: AdminDeps, sp: URLSearchParams, email: string, flash: Flash | null = null, inbox: number | null = null): Promise<Response> {
+/** GET /admin/apps: las apps, con filtro por texto (?q=) y por clave (?clave=). Con `alta`, el alta fallida. */
+export async function appsList(db: D1Like, deps: AdminDeps, sp: URLSearchParams, email: string, flash: Flash | null = null, inbox: number | null = null, alta: { draft: NewAppDraft; status: number } | null = null): Promise<Response> {
   const f = parseListFilters(sp);
   const t = nowSec(deps.now);
   const apps = await listApps(db, t, f);
@@ -50,6 +65,6 @@ export async function appsList(db: D1Like, deps: AdminDeps, sp: URLSearchParams,
   return page(
     'Apps',
     `${header('Apps', count, '', '<a class="button-ghost" href="#nuevo">Añadir app</a>')}${flashBlock(flash)}\n${filtered || apps.length >= FILTERS_FROM ? form : ''}\n${list}`,
-    { active: 'proyectos', email, inbox, windows: [{ id: 'nuevo', title: 'Nueva app', body: NEW_FORM }] },
+    { active: 'proyectos', email, inbox, status: alta?.status, windows: [{ id: 'nuevo', title: 'Nueva app', body: newForm(alta?.draft) }] },
   );
 }

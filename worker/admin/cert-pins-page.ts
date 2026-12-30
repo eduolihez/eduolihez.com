@@ -172,14 +172,15 @@ async function run(db: D1Like, env: Pick<AdminEnv, 'ASSETS'>, url: URL, action: 
     }
   }
 
+  const extra = reordered ? ' También se ha guardado el orden.' : '';
   if (action === 'fijar') {
-    if ((await addPin(db, key, deps.now)) === 0) return back('error', 'Esa certificación ya estaba fijada.');
+    if ((await addPin(db, key, deps.now)) === 0) return back('error', `Esa certificación ya estaba fijada.${extra}`);
     await recordAudit(db, { actor, action: 'cert.pin', app_slug: null, detail: { cert: key } }, deps.now);
   } else {
-    if ((await removePin(db, key)) === 0) return back('error', 'Esa certificación no estaba fijada.');
+    if ((await removePin(db, key)) === 0) return back('error', `Esa certificación no estaba fijada.${extra}`);
     await recordAudit(db, { actor, action: 'cert.unpin', app_slug: null, detail: { cert: key } }, deps.now);
   }
-  return back('ok', reordered ? `${ACTION_MSG[action as 'fijar' | 'soltar']} También se ha guardado el orden.` : ACTION_MSG[action as 'fijar' | 'soltar']);
+  return back('ok', `${ACTION_MSG[action as 'fijar' | 'soltar']}${extra}`);
 }
 
 const MAX_FILAS = 50;

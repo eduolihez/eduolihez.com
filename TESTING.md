@@ -17,10 +17,13 @@ Cubre el sitio (`src/`) y el Worker (`worker/`), incluido el panel `/admin`, con
 ```bash
 npm test              # Vitest: src/ y worker/
 npm run build         # el build también cuenta como prueba (ver Convenciones)
+npm run typecheck     # tipos de los .ts; no analiza los .astro
 ```
 
 `npm test` corre en CI en cada push/PR a `master`
-(`.github/workflows/test.yml`, check "Vitest", obligatorio).
+(`.github/workflows/test.yml`, check "Vitest", obligatorio). `npm run typecheck`
+va en el mismo check. Como no mira los `.astro`, `src/test/i18n-keys.test.ts`
+comprueba que cada clave `t('…')` existe en los tres idiomas.
 
 ## Capas de test
 

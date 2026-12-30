@@ -35,4 +35,8 @@ describe('groupPeriod', () => {
     const roles = [exp('A', 'May 2025'), exp('A', 'Ene 2025 - Abr 2025')];
     expect(groupPeriod(roles, 'es')).toBe('Ene 2025 - May 2025');
   });
+
+  it('sin puestos devuelve una cadena vacia', () => {
+    expect(groupPeriod([], 'es')).toBe('');
+  });
 });

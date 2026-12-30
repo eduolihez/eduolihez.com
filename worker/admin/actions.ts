@@ -2,7 +2,8 @@
  * actions.ts - Acciones POST del panel: crear, rotar clave, origenes y borrar.
  * El router ya ha comprobado Access, el Origin (anti CSRF) y que el slug no es la web.
  * Todas acaban en 303 a la pantalla que toca, con el mensaje (y la clave nueva,
- * si la hay) en la cookie flash. Los errores de validacion son paginas 422/409.
+ * si la hay) en la cookie flash. Los errores de validacion son paginas 422/409;
+ * los del alta repintan la lista con el formulario tal como se envio.
  * Cada accion que cambia algo deja una fila en admin_audit (best effort, sin
  * secretos: ni la clave ni su hash). `actor` es el email de Cloudflare Access.
  */
@@ -12,7 +13,7 @@ import { esc } from './components';
 import { detail } from './detail';
 import { redirect } from './flash';
 import { countNewSafe } from './inbox';
-import { errorPage } from './pages';
+import { appsList, errorPage, type NewAppDraft } from './pages';
 import { deleteApp, getApp, insertApp, originCount, setKeyHash, setOrigins } from './queries';
 import type { AdminDeps } from './router';
 
@@ -23,14 +24,19 @@ const notFound = () => errorPage(404, 'No encontrado', 'App no encontrada. <a hr
 export async function createApp(db: D1Like, url: URL, form: FormData, deps: AdminDeps, actor = ''): Promise<Response> {
   const slug = String(form.get('slug') ?? '').trim();
   const name = String(form.get('display_name') ?? '').trim().slice(0, 100);
-  if (!SLUG_RE.test(slug) || slug === WEB_SLUG || !name) return errorPage(422, 'Datos no válidos', 'Slug o nombre no válidos. <a href="/admin/apps#nuevo">Volver al formulario</a>');
+  const again = async (status: number, campo: NewAppDraft['campo'], error: string) => {
+    const draft = { slug, display_name: name, origins: String(form.get('origins') ?? ''), campo, error };
+    return appsList(db, deps, new URLSearchParams(), actor, null, await countNewSafe(db), { draft, status });
+  };
+  if (!SLUG_RE.test(slug) || slug === WEB_SLUG) return again(422, 'slug', 'No se ha creado la app: el slug no es válido. Usa minúsculas, números y guiones, como «mi-app».');
+  if (!name) return again(422, 'display_name', 'No se ha creado la app: falta el nombre.');
   const key = generateApiKey();
   const parsed = parseOrigins(String(form.get('origins') ?? ''));
   const bad = originsError(parsed);
-  if (bad) return errorPage(422, 'Datos no válidos', `No se ha creado la app. ${esc(bad)} <a href="/admin/apps#nuevo">Volver al formulario</a>`);
+  if (bad) return again(422, 'origins', `No se ha creado la app. ${bad}`);
   const { origins } = parsed;
   const changes = await insertApp(db, slug, name, await sha256Hex(key), origins, nowSec(deps.now));
-  if (changes === 0) return errorPage(409, 'Ya existe', 'Ya hay una app con ese slug. <a href="/admin/apps#nuevo">Volver al formulario</a>');
+  if (changes === 0) return again(409, 'slug', 'No se ha creado la app: ya hay una con ese slug.');
   await recordAudit(db, { actor, action: 'app.create', app_slug: slug, detail: { origins: origins.length } }, deps.now);
   return redirect(url, appPath(slug), { kind: 'ok', msg: 'App creada.', key });
 }

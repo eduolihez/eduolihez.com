@@ -36,7 +36,7 @@ import { countNewSafe } from './inbox';
 import { messageAction, messageDetail, messagesPage } from './inbox-page';
 import { parseMessageId } from './params';
 import { esc } from './components';
-import { clearFlashCookie, readFlash } from './flash';
+import { clearFlashCookie, readFlash, redirect } from './flash';
 import type { Flash } from './flash';
 import { CSS_PATH, cssResponse, MIN_CSS_PATH, minCssResponse } from './styles';
 import { detail } from './detail';
@@ -99,6 +99,11 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
     if (!sameOrigin(request, url)) return errorPage(403, 'Prohibido', 'Origen no válido.');
     return themeAction(request, url, await request.formData());
   }
+  // Reabrir la URL de un POST (recargar, historial, volver de Access) lleva a su pantalla.
+  if (method !== 'POST') {
+    const home = postOnlyHome(path);
+    if (home) return redirect(url, home);
+  }
   // El trafico sale de Cloudflare: con D1 caido o sin binding, la pantalla sigue funcionando.
   if (path === '/admin/web' && method !== 'POST') {
     const fl = method === 'GET' ? readFlash(request, url) : { present: false, flash: null };
@@ -140,6 +145,19 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
   const res = await getPage(db, env, deps, url, path, auth.email, fl.flash, inbox);
   if (fl.present) res.headers.append('Set-Cookie', clearFlashCookie(url));
   return res;
+}
+
+/** Pantalla de una ruta que solo existe como POST; null si no lo es (o si el id o el slug no valen). */
+export function postOnlyHome(path: string): string | null {
+  if (path === '/admin/tema') return '/admin/ajustes';
+  if (/^\/admin\/certificaciones\/(fijar|soltar|orden)$/.test(path)) return '/admin/certificaciones';
+  const msg = /^\/admin\/mensaje\/([^/]+)\/(estado|destacar|borrar)$/.exec(path);
+  if (msg) {
+    const id = parseMessageId(msg[1]);
+    return id === null ? null : `/admin/mensaje/${id}`;
+  }
+  const app = /^\/admin\/app\/([^/]+)\/(key|origins|delete)$/.exec(path);
+  return app && SLUG_RE.test(app[1]) ? `/admin/app/${app[1]}?ver=ajustes` : null;
 }
 
 /** Anti CSRF: Origin de este mismo sitio (o `null` con Sec-Fetch-Site same-origin). */

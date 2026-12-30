@@ -450,6 +450,27 @@ describe('Fijar y Quitar con numeros cambiados sin guardar', () => {
     expect(await listPins(db)).toEqual(full);
     expect(audit()).toEqual([]);
   });
+  it('si otra pestaña se adelanta al fijar o quitar, el aviso dice que el orden si se guardo', async () => {
+    /** D1 en la que la sentencia que empieza por `sql` no cambia ninguna fila, como si otra pestaña ya lo hubiera hecho. */
+    const adelantada = (sql: string) => {
+      const nada: Record<string, unknown> = { run: async () => ({ success: true, meta: { changes: 0 }, results: [] }) };
+      nada.bind = () => nada;
+      return new Proxy(db, {
+        get: (t, k) => {
+          if (k === 'prepare') return (q: string) => (q.trim().startsWith(sql) ? nada : t.prepare(q));
+          const v = Reflect.get(t, k);
+          return typeof v === 'function' ? v.bind(t) : v;
+        },
+      });
+    };
+    const fijar = await post('/admin/certificaciones/fijar', con('fortinet nse', [AI, '2'], [PY, '1']), undefined, env({ DB: adelantada('INSERT OR IGNORE INTO cert_pins') }));
+    expect(aviso(fijar)?.msg).toMatch(/ya estaba fijada.*También se ha guardado el orden\.$/);
+    expect(await listPins(db)).toEqual([PY, AI]);
+    const quitar = await post('/admin/certificaciones/soltar', con(AI, [PY, '2'], [AI, '1']), undefined, env({ DB: adelantada('DELETE FROM cert_pins') }));
+    expect(aviso(quitar)?.msg).toMatch(/no estaba fijada.*También se ha guardado el orden\.$/);
+    expect(await listPins(db)).toEqual([AI, PY]);
+    expect(acciones()).toEqual(['cert.reorder', 'cert.reorder']);
+  });
 });
 
 describe('auditoria de fijadas', () => {

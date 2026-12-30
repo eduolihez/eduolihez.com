@@ -5,6 +5,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { resetAccessCache } from './access';
 import { bars, esc, handleAdmin } from './admin';
 import { notice, section, table } from './admin/components';
+import { postOnlyHome } from './admin/router';
 import { shortHash } from './admin/styles';
 import { sha256Hex } from './db';
 import { makeTestDb } from './test-db';
@@ -294,6 +295,45 @@ describe('flash (POST 303 a GET)', () => {
   });
 });
 
+describe('abrir con GET una ruta que solo admite POST (volver tras la sesion caducada)', () => {
+  const RUTAS: [string, string][] = [
+    ['/admin/tema', '/admin/ajustes'],
+    ['/admin/certificaciones/fijar', '/admin/certificaciones'],
+    ['/admin/certificaciones/soltar', '/admin/certificaciones'],
+    ['/admin/certificaciones/orden', '/admin/certificaciones'],
+    ['/admin/mensaje/7/estado', '/admin/mensaje/7'],
+    ['/admin/mensaje/7/destacar', '/admin/mensaje/7'],
+    ['/admin/mensaje/7/borrar', '/admin/mensaje/7'],
+    ['/admin/app/demo/key', '/admin/app/demo?ver=ajustes'],
+    ['/admin/app/demo/origins', '/admin/app/demo?ver=ajustes'],
+    ['/admin/app/demo/delete', '/admin/app/demo?ver=ajustes'],
+  ];
+  it('lleva a la pagina de donde sale el formulario, con GET y HEAD', async () => {
+    for (const method of ['GET', 'HEAD']) {
+      for (const [de, a] of RUTAS) {
+        const res = await get(de, true, undefined, ORIGIN, method);
+        expect(res.status, `${method} ${de}`).toBe(303);
+        expect(new URL(res.headers.get('Location')!, ORIGIN).href).toBe(ORIGIN + a);
+      }
+    }
+  });
+  it('id, slug o accion no validos siguen dando 404', async () => {
+    for (const p of ['/admin/mensaje/abc/estado', '/admin/mensaje/7/otra', '/admin/app/A_B/key', '/admin/app/demo/otra', '/admin/certificaciones/otra']) {
+      expect((await get(p)).status, p).toBe(404);
+      expect(postOnlyHome(p), p).toBeNull();
+    }
+  });
+  it('sin sesion da 401, no redirige', async () => {
+    for (const [de] of RUTAS) expect((await get(de, false)).status, de).toBe(401);
+  });
+  it('no se come el aviso pendiente', async () => {
+    const creada = await post('/admin/apps', { slug: 'demo', display_name: 'Demo' });
+    const res = await get('/admin/tema', true, cookieOf(creada));
+    expect(res.status).toBe(303);
+    expect(res.headers.get('Set-Cookie')).toBeNull();
+  });
+});
+
 const CSP_EXACT = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 const noInlineStyle = (html: string) => {
   expect(html).not.toMatch(/\sstyle\s*=/i);
@@ -496,8 +536,37 @@ describe('lista de apps (GET /admin/apps)', () => {
     expect(html).toContain('<h1>Ajustes</h1>');
     expect(html).not.toContain('<!--apps-->');
   });
-  it('los errores del alta vuelven al formulario', async () => {
-    expect(await (await post('/admin/apps', { slug: 'A B', display_name: 'x' })).text()).toContain('<a href="/admin/apps#nuevo">Volver al formulario</a>');
+  it('los errores del alta repintan el formulario con lo escrito y marcan su campo', async () => {
+    await post('/admin/apps', { slug: 'ya-existe', display_name: 'Primera' });
+    const casos: [Record<string, string>, number, string, string][] = [
+      [{ slug: 'A "B"', display_name: 'Mi <b>app</b>', origins: 'https://a.example' }, 422, 'slug', 'el slug no es válido'],
+      [{ slug: 'nueva', display_name: '   ', origins: 'https://a.example' }, 422, 'display_name', 'falta el nombre'],
+      [{ slug: 'nueva', display_name: 'Nueva', origins: 'no-es-un-origen' }, 422, 'origins', 'No se ha creado la app.'],
+      [{ slug: 'ya-existe', display_name: 'Segunda', origins: 'https://a.example' }, 409, 'slug', 'ya hay una con ese slug'],
+    ];
+    for (const [fields, status, campo, msg] of casos) {
+      const res = await post('/admin/apps', fields);
+      expect(res.status, msg).toBe(status);
+      const doc = new JSDOM(await res.text()).window.document;
+      const campos = (n: string) => doc.querySelector<HTMLInputElement>(`form[action="/admin/apps"] [name="${n}"]`)!;
+      for (const n of ['slug', 'display_name', 'origins']) {
+        expect(campos(n).value, `${msg}: ${n}`).toBe(n === 'origins' ? fields[n] : fields[n].trim());
+        expect(campos(n).getAttribute('aria-invalid'), `${msg}: ${n}`).toBe(n === campo ? 'true' : null);
+      }
+      expect(campos(campo).hasAttribute('autofocus')).toBe(true);
+      const error = doc.getElementById(campos(campo).getAttribute('aria-describedby')!)!;
+      expect(error.textContent).toContain(msg);
+      expect(error.querySelector('[role="alert"]')).not.toBeNull();
+      expect(doc.querySelector('b')?.textContent).not.toBe('app');
+    }
+    expect(db.raw.prepare("SELECT slug, display_name FROM apps WHERE slug IN ('nueva', 'ya-existe')").all()).toEqual([{ slug: 'ya-existe', display_name: 'Primera' }]);
+  });
+  it('sin error, el formulario de alta sale vacio', async () => {
+    const { html } = await textOf('/admin/apps');
+    const form = html.slice(html.indexOf('action="/admin/apps"'));
+    const alta = form.slice(0, form.indexOf('</form>'));
+    expect(alta).toContain('name="slug"');
+    expect(alta).not.toMatch(/ value=|aria-invalid|autofocus/);
   });
 });
 

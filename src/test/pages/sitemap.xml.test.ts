@@ -10,14 +10,14 @@ import type { APIContext } from 'astro';
 
 describe('GET /sitemap.xml', () => {
   it('responde XML valido con cache publica', async () => {
-    const response = GET({} as APIContext);
+    const response = await GET({} as APIContext);
     expect(response).toBeInstanceOf(Response);
     expect(response.headers.get('Content-Type')).toContain('application/xml');
     expect(response.headers.get('Cache-Control')).toContain('public');
   });
 
   it('declara hreflang es/en/ca/x-default en las paginas traducidas', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     expect(body).toContain('<loc>https://eduolihez.com/</loc>');
     expect(body).toContain('hreflang="es"');
     expect(body).toContain('hreflang="en"');
@@ -26,7 +26,7 @@ describe('GET /sitemap.xml', () => {
   });
 
   it('lista las rutas nuevas de casos con hreflang y no las de evidencias', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     const es = body.indexOf('<loc>https://eduolihez.com/casos/</loc>');
     expect(es).toBeGreaterThan(-1);
     const entry = body.slice(es, es + 600);
@@ -39,7 +39,7 @@ describe('GET /sitemap.xml', () => {
   });
 
   it('declara los tres indices del blog con hreflang es/en/ca/x-default reciprocos', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     for (const loc of ['/blog/', '/en/blog/', '/ca/blog/']) {
       const start = body.indexOf(`<loc>https://eduolihez.com${loc}</loc>`);
       expect(start).toBeGreaterThan(-1);
@@ -52,25 +52,25 @@ describe('GET /sitemap.xml', () => {
   });
 
   it('no emite priority ni changefreq (deprecados, Google los ignora)', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     expect(body).not.toContain('<priority>');
     expect(body).not.toContain('<changefreq>');
   });
 
   it('cada URL lleva un lastmod con formato YYYY-MM-DD', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     const lastmods = [...body.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
     expect(lastmods.length).toBeGreaterThan(0);
     for (const d of lastmods) expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
   it('incluye las paginas de proyecto', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     expect(body).toContain('<loc>https://eduolihez.com/projects/</loc>');
   });
 
   it('incluye las paginas de las extensiones con hreflang es/en (sin ca)', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     expect(body).toContain('<loc>https://eduolihez.com/apps/password-centinel/</loc>');
     expect(body).toContain('<loc>https://eduolihez.com/en/apps/password-centinel/</loc>');
     expect(body).toContain('<loc>https://eduolihez.com/apps/prompt-master/</loc>');
@@ -80,7 +80,7 @@ describe('GET /sitemap.xml', () => {
 
 describe('GET /sitemap.xml - politica de privacidad', () => {
   it('declara /privacy/ con hreflang es/en/ca', async () => {
-    const body = await GET({} as APIContext).text();
+    const body = await (await GET({} as APIContext)).text();
     const start = body.indexOf('<loc>https://eduolihez.com/privacy/</loc>');
     expect(start).toBeGreaterThan(-1);
     const entry = body.slice(start, start + 600);

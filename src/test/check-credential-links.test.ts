@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-// @ts-expect-error modulo .mjs sin tipos
 import { check, caseUrls, loadCases } from '../../scripts/check-credential-links.mjs';
 import { cases, type Case } from '../config';
 

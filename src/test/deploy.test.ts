@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error modulo .mjs sin tipos
 import { deployMessage } from '../../scripts/deploy.mjs';
 
 describe('deployMessage', () => {

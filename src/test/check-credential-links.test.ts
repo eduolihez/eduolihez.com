@@ -41,6 +41,6 @@ describe('check-credential-links: URLs de los casos reales', () => {
     expect(urls).toEqual(caseUrls(cases));
     expect(urls).toContain(cases.find((c) => c.id === 'azure-ai-fundamentals')!.sources[0].href);
     expect(urls.filter((u) => u.startsWith('https://github.com/'))).toHaveLength(6);
-    expect(urls.some((u) => u.includes('linkedin.com'))).toBe(false);
+    expect(urls.some((u) => /(^|\.)linkedin\.com$/.test(new URL(u).hostname))).toBe(false);
   }, 30000);
 });

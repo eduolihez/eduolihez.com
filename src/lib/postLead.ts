@@ -4,6 +4,8 @@
  * se leian dos veces seguidas.
  */
 
+import { stripTags } from './stripTags';
+
 /** Quita la frase a medias del final de un resumen recortado («…» o «...»). */
 export function tidySummary(summary: string): string {
   const s = summary.trim();
@@ -16,8 +18,7 @@ export function tidySummary(summary: string): string {
 }
 
 const plain = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, '')
+  stripTags(html)
     .replace(/&[a-z#0-9]+;/gi, ' ')
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ')

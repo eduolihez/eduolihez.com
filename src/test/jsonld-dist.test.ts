@@ -1,6 +1,7 @@
 import { it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { DIST, describeDist, distPath, hasDist } from './dist';
+import { stripTags } from '../lib/stripTags';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -92,7 +93,7 @@ describeDist('JSON-LD en dist/', () => {
     expect(person(graph(distPath('ca/index.html')))!.jobTitle).toBe('Analista SOC');
     // Coherente con el H1 de la pagina SOC.
     for (const f of SOC) {
-      const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(readFileSync(f, 'utf8'))![1].replace(/<[^>]+>/g, '');
+      const h1 = stripTags(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(readFileSync(f, 'utf8'))![1]!);
       expect(h1, f).toContain(person(graph(f))!.jobTitle);
     }
     const knows: string[] = person(graph(distPath('index.html')))!.knowsAbout;

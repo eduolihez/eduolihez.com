@@ -52,7 +52,7 @@ describe('helpers', () => {
     expect(subject.startsWith('[P] Aña Bcc')).toBe(true);
     const bodyB64 = raw.split('\r\n\r\n')[1]!.replace(/\s+/g, '');
     const text = new TextDecoder().decode(Uint8Array.from(atob(bodyB64), (c) => c.charCodeAt(0)));
-    expect(text).toContain('Hola\r\nmundo'.replace('Hola', 'Hola'));
+    expect(text).toContain('Hola\r\nmundo');
   });
 });
 

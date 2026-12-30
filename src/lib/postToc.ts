@@ -4,14 +4,15 @@
  * (01., 02.), asi que se quita la numeracion propia del titular ("1. MFA" ->
  * "MFA") del texto del indice; el cuerpo no cambia.
  */
+import { stripTags } from './stripTags';
+
 export interface TocItem {
   id: string;
   text: string;
 }
 
 const decode = (v: string) =>
-  v
-    .replace(/<[^>]*>/g, '')
+  stripTags(v)
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')

@@ -39,6 +39,8 @@
   //   TURNSTILE_SECRET  (secreto)   clave secreta de Turnstile
   //   ACCESS_TEAM_DOMAIN, ACCESS_AUD (secretos) y ACCESS_EMAIL (opcional): Cloudflare Access de /admin.
   //   CF_API_TOKEN (secreto, Analytics: Read) y CF_ZONE_ID: trafico de la web en el panel.
+  //   CF_ACCOUNT_ID (secreto) y el permiso "Account Analytics: Read" en el token: paginas, referentes y
+  //                                 dispositivos de Web Analytics.
   //   CONTACT_TO        (secreto)   buzon que recibe los avisos; debe estar verificado en Email Routing.
   //                                 Va como secreto porque cada `wrangler deploy` borra las variables del panel.
 }

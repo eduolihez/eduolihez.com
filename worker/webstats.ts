@@ -20,11 +20,18 @@ export interface DayStat {
   pageViews: number;
   uniques: number;
 }
+export type Period = 7 | 30;
+interface DayTotals {
+  pageViews: number;
+  uniques: number;
+}
 export interface WebStats {
   days: DayStat[];
   totals: { requests: number; pageViews: number; uniques: number };
   countries: { name: string; requests: number }[];
   statuses: { name: string; requests: number }[];
+  /** Los 7 últimos días cerrados y los 7 de antes: hoy, a medias, falsearía la comparación. Null a 30 días o si falta algún día. */
+  change: { now: DayTotals; prev: DayTotals } | null;
 }
 export type WebStatsResult = { ok: true; stats: WebStats } | { ok: false; reason: string };
 
@@ -60,84 +67,118 @@ function top(map: Map<string, number>, n: number): { name: string; requests: num
     .map(([name, requests]) => ({ name, requests }));
 }
 
-/** Una consulta a Cloudflare. No lanza: todo fallo vuelve como `reason`. */
-async function query(fetchFn: typeof fetch, token: string, variables: { zone: string; from: string; to: string }, signal: AbortSignal): Promise<WebStatsResult> {
+export type GraphqlResult<T> = { ok: true; data: T } | { ok: false; reason: string };
+
+async function post<T>(fetchFn: typeof fetch, token: string, body: string, signal: AbortSignal): Promise<GraphqlResult<T>> {
   try {
     const res = await fetchFn('https://api.cloudflare.com/client/v4/graphql', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: QUERY, variables }),
+      body,
       signal,
     });
     if (!res.ok) return { ok: false, reason: `Cloudflare respondió ${res.status}.` };
-    const data = (await res.json()) as {
-      data?: { viewer?: { zones?: { httpRequests1dGroups?: Group[] }[] } };
-      errors?: { message: string }[];
-    };
-    if (data.errors?.length) return { ok: false, reason: `GraphQL: ${data.errors[0].message}` };
-    const groups = data.data?.viewer?.zones?.[0]?.httpRequests1dGroups;
-    if (!groups) return { ok: false, reason: 'Respuesta sin datos (revisa CF_ZONE_ID y el permiso del token).' };
-
-    const countries = new Map<string, number>();
-    const statuses = new Map<string, number>();
-    const totals = { requests: 0, pageViews: 0, uniques: 0 };
-    const out: DayStat[] = groups.map((g) => {
-      for (const c of g.sum.countryMap ?? []) countries.set(c.clientCountryName, (countries.get(c.clientCountryName) ?? 0) + c.requests);
-      for (const s of g.sum.responseStatusMap ?? []) {
-        const k = `${Math.floor(s.edgeResponseStatus / 100)}xx`;
-        statuses.set(k, (statuses.get(k) ?? 0) + s.requests);
-      }
-      totals.requests += g.sum.requests;
-      totals.pageViews += g.sum.pageViews;
-      totals.uniques += g.uniq?.uniques ?? 0; // suma de unicos diarios (no son unicos del periodo)
-      return { date: g.dimensions.date, requests: g.sum.requests, pageViews: g.sum.pageViews, uniques: g.uniq?.uniques ?? 0 };
-    });
-    return { ok: true, stats: { days: out, totals, countries: top(countries, 8), statuses: top(statuses, 6) } };
+    const json = (await res.json()) as { data?: T; errors?: { message: string }[] };
+    if (json.errors?.length) return { ok: false, reason: `GraphQL: ${json.errors[0].message}` };
+    return { ok: true, data: json.data as T };
   } catch {
     return { ok: false, reason: 'No se ha podido consultar Cloudflare.' };
   }
 }
 
-export async function fetchWebStats(
-  env: WebStatsEnv,
-  fetchFn: typeof fetch = fetch,
-  now: () => Date = () => new Date(),
-  days = 30,
-): Promise<WebStatsResult> {
-  const token = env.CF_API_TOKEN?.trim();
-  const zone = env.CF_ZONE_ID?.trim();
-  if (!token || !zone) return { ok: false, reason: 'Faltan CF_API_TOKEN y CF_ZONE_ID.' };
-  const to = now();
-  const from = new Date(to.getTime() - (days - 1) * 86400_000);
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
+/** Una consulta a la API GraphQL, cortada a los 4 s. No lanza: todo fallo vuelve como `reason`. */
+export async function graphql<T>(fetchFn: typeof fetch, token: string, query: string, variables: Record<string, string>): Promise<GraphqlResult<T>> {
   const ctl = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   // Carrera propia ademas de la senal: el corte no depende de que fetch la respete.
-  const late = new Promise<WebStatsResult>((resolve) => {
+  const late = new Promise<GraphqlResult<T>>((resolve) => {
     timer = setTimeout(() => {
       resolve({ ok: false, reason: 'Cloudflare no ha respondido a tiempo.' });
       ctl.abort();
     }, TIMEOUT_MS);
   });
   try {
-    return await Promise.race([query(fetchFn, token, { zone, from: iso(from), to: iso(to) }, ctl.signal), late]);
+    return await Promise.race([post<T>(fetchFn, token, JSON.stringify({ query, variables }), ctl.signal), late]);
   } finally {
     clearTimeout(timer);
   }
 }
 
-/** Ultima respuesta correcta (solo totales, sin token). Vive lo que viva el proceso del Worker: si se vacia, se vuelve a pedir. */
-let cache: { zone: string; at: number; result: WebStatsResult } | null = null;
-export function clearWebStatsCache(): void {
-  cache = null;
+/** `YYYY-MM-DD` (UTC) de hace `ago` días. */
+export const isoDay = (now: Date, ago = 0) => new Date(now.getTime() - ago * 86400_000).toISOString().slice(0, 10);
+
+type ZoneData = { viewer?: { zones?: { httpRequests1dGroups?: Group[] }[] } };
+
+/** Compara los 7 días anteriores a hoy con los 7 previos; null si Cloudflare no tiene los 14. */
+function weekChange(groups: Group[], to: Date): WebStats['change'] {
+  const week = (first: number, last: number) => {
+    const g = groups.filter((x) => x.dimensions.date >= isoDay(to, first) && x.dimensions.date <= isoDay(to, last));
+    if (g.length < 7) return null;
+    return { pageViews: g.reduce((n, x) => n + x.sum.pageViews, 0), uniques: g.reduce((n, x) => n + (x.uniq?.uniques ?? 0), 0) };
+  };
+  const now = week(7, 1);
+  const prev = week(14, 8);
+  return now && prev ? { now, prev } : null;
 }
 
-/** `fetchWebStats` con lo correcto guardado 5 minutos; los fallos no se guardan. */
-export async function cachedWebStats(env: WebStatsEnv, fetchFn: typeof fetch = fetch, now: () => Date = () => new Date()): Promise<WebStatsResult> {
-  const zone = env.CF_ZONE_ID?.trim() ?? '';
-  const at = now().getTime();
-  if (cache && env.CF_API_TOKEN?.trim() && cache.zone === zone && at - cache.at < CACHE_MS) return cache.result;
-  const result = await fetchWebStats(env, fetchFn, now);
-  if (result.ok) cache = { zone, at, result };
+/** Suma los grupos diarios desde `from`. */
+function summarize(groups: Group[], from: string): Omit<WebStats, 'change'> {
+  const countries = new Map<string, number>();
+  const statuses = new Map<string, number>();
+  const totals = { requests: 0, pageViews: 0, uniques: 0 };
+  const days: DayStat[] = [];
+  for (const g of groups) {
+    if (g.dimensions.date < from) continue;
+    const uniques = g.uniq?.uniques ?? 0;
+    for (const c of g.sum.countryMap ?? []) countries.set(c.clientCountryName, (countries.get(c.clientCountryName) ?? 0) + c.requests);
+    for (const s of g.sum.responseStatusMap ?? []) {
+      const k = `${Math.floor(s.edgeResponseStatus / 100)}xx`;
+      statuses.set(k, (statuses.get(k) ?? 0) + s.requests);
+    }
+    totals.requests += g.sum.requests;
+    totals.pageViews += g.sum.pageViews;
+    totals.uniques += uniques; // suma de unicos diarios (no son unicos del periodo)
+    days.push({ date: g.dimensions.date, requests: g.sum.requests, pageViews: g.sum.pageViews, uniques });
+  }
+  return { days, totals, countries: top(countries, 8), statuses: top(statuses, 6) };
+}
+
+export async function fetchWebStats(
+  env: WebStatsEnv,
+  fetchFn: typeof fetch = fetch,
+  now: () => Date = () => new Date(),
+  days: Period = 30,
+): Promise<WebStatsResult> {
+  const token = env.CF_API_TOKEN?.trim();
+  const zone = env.CF_ZONE_ID?.trim();
+  if (!token || !zone) return { ok: false, reason: 'Faltan CF_API_TOKEN y CF_ZONE_ID.' };
+  const to = now();
+  const compare = days === 7;
+  const r = await graphql<ZoneData>(fetchFn, token, QUERY, { zone, from: isoDay(to, compare ? 2 * days : days - 1), to: isoDay(to) });
+  if (!r.ok) return r;
+  const groups = r.data?.viewer?.zones?.[0]?.httpRequests1dGroups;
+  if (!groups) return { ok: false, reason: 'Respuesta sin datos (revisa CF_ZONE_ID y el permiso del token).' };
+  return { ok: true, stats: { ...summarize(groups, isoDay(to, days - 1)), change: compare ? weekChange(groups, to) : null } };
+}
+
+/** Ultimas respuestas correctas (solo totales, sin token). Viven lo que viva el proceso del Worker: si se vacian, se vuelven a pedir. */
+const cache = new Map<string, { at: number; result: unknown }>();
+export function clearWebStatsCache(): void {
+  cache.clear();
+}
+
+/** `load` con lo correcto guardado 5 minutos; los fallos no se guardan. */
+export async function cached<R extends { ok: boolean }>(key: string, at: number, load: () => Promise<R>): Promise<R> {
+  const hit = cache.get(key);
+  if (hit && at - hit.at < CACHE_MS) return hit.result as R;
+  const result = await load();
+  if (result.ok) cache.set(key, { at, result });
   return result;
+}
+
+/** `fetchWebStats` con cache. Sin token no se sirve lo guardado. */
+export async function cachedWebStats(env: WebStatsEnv, fetchFn: typeof fetch = fetch, now: () => Date = () => new Date(), days: Period = 30): Promise<WebStatsResult> {
+  const load = () => fetchWebStats(env, fetchFn, now, days);
+  if (!env.CF_API_TOKEN?.trim()) return load();
+  return cached(`zona:${env.CF_ZONE_ID?.trim() ?? ''}:${days}`, now().getTime(), load);
 }

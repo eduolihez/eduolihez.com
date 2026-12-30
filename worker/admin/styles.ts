@@ -152,6 +152,8 @@ code{background:var(--soft);padding:1px 5px;border:1px solid var(--line)}
 pre{margin:0;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-width:56ch}
 .num,.figs dd,.count,.date{font-variant-numeric:tabular-nums}
 .src{margin-top:16px}
+.period{display:flex;gap:16px;margin:0 0 24px}
+.period a[aria-current]{font-weight:600}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:24px;margin-top:24px;align-items:start}
 .panel{background:var(--bg);border:1px solid var(--line);padding:20px}
 .gap{margin-top:12px}

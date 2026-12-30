@@ -65,7 +65,7 @@ describe('fallo no previsto en el panel', () => {
     expect(html).not.toContain('D1_ERROR');
     const d = new JSDOM(html).window.document;
     expect(d.querySelector('.side, nav.bot, a[href^="/admin/app/"]')).toBeNull();
-    expect(d.querySelector('a[href="/admin"]')).not.toBeNull();
+    expect(d.querySelector('a[href="/admin"]')?.textContent).toBe('Volver al panel');
   });
   it('en un guardado pide comprobarlo antes de repetir', async () => {
     const res = await call('/admin/apps', 'POST', true, { slug: 'una-app', display_name: 'Una app' });

@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearWebStatsCache } from '../webstats';
+import { handleSource } from '../source';
+import { makeTestDb } from '../test-db';
 import { web, webTabs } from './web-page';
 
 const NOW = new Date('2026-12-28T12:00:00Z');
@@ -66,5 +68,21 @@ describe('Web: trafico', () => {
     const p = html(slow);
     await vi.advanceTimersByTimeAsync(4100);
     expect(await p).toContain('Cloudflare no ha respondido a tiempo.');
+  });
+});
+
+describe('Web: de donde vienen', () => {
+  it('cuenta las entradas por enlace corto y los ensena para copiar', async () => {
+    const DB = makeTestDb();
+    await handleSource(new Request('https://eduolihez.com/desde/linkedin', { headers: { 'User-Agent': 'Mozilla/5.0' } }), { DB }, () => NOW);
+    const h = await html(answer(GROUPS), { ...(ENV as object), DB } as never);
+    expect(h).toContain('De dónde vienen, últimos 30 días');
+    expect(h).toContain('<code>/desde/linkedin</code>');
+    expect(h).toContain('LinkedIn');
+    expect(h).toMatch(/LinkedIn[\s\S]*?>1</);
+  });
+
+  it('sin base de datos lo dice y la pagina sigue en pie', async () => {
+    expect(await html(answer(GROUPS))).toContain('Sin base de datos no hay recuento de orígenes.');
   });
 });

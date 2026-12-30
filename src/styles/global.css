@@ -1763,6 +1763,7 @@
   margin-top: 2rem;
 }
 .app-unpublished {
+  flex-basis: 100%;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--color-text-muted);

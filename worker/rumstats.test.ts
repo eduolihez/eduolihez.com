@@ -36,6 +36,13 @@ describe('fetchRumStats', () => {
     expect(sent(f).query).not.toContain('prevFrom');
     expect(r).toMatchObject({ ok: true, stats: { views: 3, visits: 2, prev: null, pages: [] } });
   });
+  it.each([[7, 7], [30, 5]] as const)('a %i dias ninguna de las %i consultas cuenta nuestras pruebas de navegador', async (days, blocks) => {
+    const f = spy(reply({ total: [] }));
+    await run(f, days);
+    const filters = sent(f).query.match(/filter: \{ requestHost[^}]*\}/g) ?? [];
+    expect(filters).toHaveLength(blocks);
+    expect(filters.filter((x) => !x.includes('userAgentBrowser_neq: "ChromeHeadless"'))).toEqual([]);
+  });
   it('quita la navegacion interna de los referentes', async () => {
     const referrers = [
       { sum: { visits: 0 }, dimensions: { refererHost: 'x.com' } },

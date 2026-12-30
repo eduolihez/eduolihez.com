@@ -9,6 +9,8 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ### Fixed (panel)
 
+- Web Analytics en `/admin/web` ya no cuenta Chrome sin ventana, el navegador de `scripts/smoke.mjs`:
+  abre 8 páginas tras cada despliegue y salían como visitas. La prueba, además, ya no carga la analítica.
 - Un origen mal escrito en una app (con ruta, sin `https://` o con la lista demasiado larga) ya no se
   descarta en silencio: el panel avisa de cuál es y no guarda nada.
 - En Certificaciones, «Fijar» y «Quitar» conservan el orden que tengas escrito sin guardar.

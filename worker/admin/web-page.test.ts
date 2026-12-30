@@ -121,6 +121,7 @@ describe('Web: paginas y referentes', () => {
     for (const x of ['/blog/&lt;x&gt;', 'google.com', 'Directo o sin referente', 'Móvil', 'Sin identificar', 'Firefox']) expect(h).toContain(x);
     expect(h).not.toContain('/blog/<x>');
     expect(h).toContain('Se compara con la semana anterior hasta esta misma hora.');
+    expect(h).toContain('No cuenta Chrome sin ventana, el de nuestras pruebas.');
   });
   it('sin CF_ACCOUNT_ID avisa y el trafico sigue', async () => {
     const h = await html(answer(GROUPS));

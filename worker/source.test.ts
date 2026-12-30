@@ -78,11 +78,31 @@ describe('sourceStats', () => {
     const db = await seeded();
     for (const s of ['linkedin', 'linkedin', 'cv']) await handleSource(get(`/desde/${s}`), { DB: db }, () => NOW);
     await handleSource(get('/desde/github'), { DB: db }, () => new Date('2026-11-01T00:00:00Z'));
-    expect(await sourceStats(db, () => NOW)).toEqual([
-      { source: 'linkedin', n: 2 },
-      { source: 'github', n: 0 },
-      { source: 'cv', n: 1 },
-    ]);
+    expect(await sourceStats(db, () => NOW)).toEqual({
+      rows: [
+        { source: 'linkedin', n: 2, prev: 0 },
+        { source: 'github', n: 0, prev: 1 },
+        { source: 'cv', n: 1, prev: 0 },
+      ],
+      first: Date.parse('2026-11-01T00:00:00Z') / 1000,
+    });
+  });
+
+  it('con un periodo de 7 días separa la semana anterior', async () => {
+    const db = await seeded();
+    for (const d of ['2026-12-28', '2026-12-20', '2026-12-01']) await handleSource(get('/desde/cv'), { DB: db }, () => new Date(`${d}T00:00:00Z`));
+    expect((await sourceStats(db, () => NOW, 7))?.rows[2]).toEqual({ source: 'cv', n: 1, prev: 1 });
+  });
+
+  it('no mezcla eventos de otra app con el mismo tipo', async () => {
+    const db = await seeded();
+    db.raw.prepare("INSERT INTO apps (slug, display_name) VALUES ('otra', 'Otra')").run();
+    db.raw.prepare("INSERT INTO app_events (app_id, event_id, type, created_at) SELECT id, 'evt-otra-0001', 'source:cv', ? FROM apps WHERE slug = 'otra'").run(NOW.getTime() / 1000);
+    expect(await sourceStats(db, () => NOW)).toMatchObject({ rows: [{ n: 0 }, { n: 0 }, { n: 0 }], first: null });
+  });
+
+  it('sin entradas no hay fecha de inicio', async () => {
+    expect((await sourceStats(await seeded(), () => NOW))?.first).toBeNull();
   });
 
   it('sin base de datos o si falla, devuelve null', async () => {

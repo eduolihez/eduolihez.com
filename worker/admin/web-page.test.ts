@@ -15,7 +15,7 @@ const group = (date: string, pageViews: number, uniques: number, codes: [number,
 });
 const answer = (groups: unknown[]) => vi.fn(async () => new Response(JSON.stringify({ data: { viewer: { zones: [{ httpRequests1dGroups: groups }] } } }))) as unknown as typeof fetch;
 const GROUPS = [group('2026-11-29', 100, 80, [[200, 40]]), group('2026-12-15', 330, 95, [[200, 36], [301, 10], [404, 10], [503, 4]])];
-const html = async (fetchFn: typeof fetch, env = ENV) => (await web(env, { fetchFn, now: () => NOW }, E)).text();
+const html = async (fetchFn: typeof fetch, env = ENV, query = '') => (await web(env, { fetchFn, now: () => NOW }, E, null, null, new URLSearchParams(query))).text();
 
 beforeEach(() => clearWebStatsCache());
 afterEach(() => vi.useRealTimers());
@@ -37,7 +37,7 @@ describe('Web: trafico', () => {
     expect(h).toMatch(/Errores 5xx<\/dt><dd>4</);
     expect(h).toContain('<span>29 nov</span><span>Máximo 330, el 15 dic</span>');
     expect(h).toContain('75 %');
-    for (const x of ['Correctas (2xx)', 'Redirecciones (3xx)', 'No encontradas (4xx)', 'Errores (5xx)', '76 %', '<p class="muted src">Datos de Cloudflare. Los días van en UTC.</p>']) expect(h).toContain(x);
+    for (const x of ['Correctas (2xx)', 'Redirecciones (3xx)', 'No encontradas (4xx)', 'Errores (5xx)', '76 %', 'Peticiones a Cloudflare, bots incluidos.']) expect(h).toContain(x);
     expect(h).not.toMatch(/Peticiones totales|Datos transferidos/i);
   });
   it('un valor pequeño no se redondea a 0 %', async () => {
@@ -58,7 +58,7 @@ describe('Web: trafico', () => {
     expect(res.status).toBe(200);
     const h = await res.text();
     expect(h).toContain('La web funciona igual, solo faltan estas cifras.');
-    expect(h).toContain('<a class="button-ghost" href="/admin/web">Volver a intentarlo</a>');
+    expect(h).toContain('<a class="button-ghost" href="/admin/web?dias=30">Volver a intentarlo</a>');
     expect(h).toContain('/admin/certificaciones');
     expect(h).not.toContain('interno');
   });
@@ -68,6 +68,67 @@ describe('Web: trafico', () => {
     const p = html(slow);
     await vi.advanceTimersByTimeAsync(4100);
     expect(await p).toContain('Cloudflare no ha respondido a tiempo.');
+  });
+});
+
+/** Del 14 al 27-dic: 7 días de 10 páginas y 10 visitantes, y 7 de 11 y 20. */
+const WEEK = Array.from({ length: 14 }, (_, i) => group(`2026-12-${14 + i}`, i < 7 ? 10 : 11, i < 7 ? 10 : 20, [[200, 40]]));
+const RUM_ENV = { ...(ENV as object), CF_ACCOUNT_ID: 'acc' } as never;
+const rumAccount = {
+  total: [{ count: 120, sum: { visits: 60 } }],
+  prev: [{ count: 100, sum: { visits: 80 } }],
+  older: [{ count: 1 }],
+  pages: [{ count: 70, dimensions: { requestPath: '/blog/<x>' } }],
+  referrers: [{ sum: { visits: 9 }, dimensions: { refererHost: '' } }, { sum: { visits: 4 }, dimensions: { refererHost: 'google.com' } }],
+  devices: [{ count: 80, dimensions: { deviceType: 'mobile' } }, { count: 40, dimensions: { deviceType: '' } }],
+  browsers: [{ count: 120, dimensions: { userAgentBrowser: 'Firefox' } }],
+};
+/** Zona y cuenta responden cada una con lo suyo. */
+const both = (account: unknown, zone: unknown[] = WEEK) =>
+  vi.fn(async (_u: string, init: RequestInit) =>
+    new Response(JSON.stringify(String(init.body).includes('accountTag') ? { data: { viewer: { accounts: [account] } } } : { data: { viewer: { zones: [{ httpRequests1dGroups: zone }] } } })),
+  ) as unknown as typeof fetch;
+
+describe('Web: periodo', () => {
+  it('por defecto 30 dias, sin comparar, y marca el enlace', async () => {
+    const h = await html(answer(GROUPS), ENV, 'dias=999');
+    expect(h).toContain('Visitas, últimos 30 días');
+    expect(h).toMatch(/href="\/admin\/web\?dias=30"[^>]*aria-current/);
+    expect(h).toMatch(/Páginas vistas<\/dt><dd>430<\/dd>/);
+  });
+  it('a 7 dias compara con los 7 anteriores y no los suma', async () => {
+    const h = await html(answer(WEEK), ENV, 'dias=7');
+    expect(h).toContain('Visitas, últimos 7 días');
+    expect(h).toMatch(/Páginas vistas<\/dt><dd>66<small>10 % más</);
+    expect(h).toMatch(/Visitantes al día<\/dt><dd>20<small>media, 100 % más</);
+    expect(h).toMatch(/href="\/admin\/web\?dias=7"[^>]*aria-current/);
+    expect(h).toContain('La comparación es entre los 7 últimos días completos y los 7 de antes.');
+  });
+  it('sin la semana anterior completa no saca porcentajes', async () => {
+    const h = await html(both({ ...rumAccount, older: [] }, WEEK.slice(1)), RUM_ENV, 'dias=7');
+    expect(h).toMatch(/Páginas vistas<\/dt><dd>66<\/dd>/);
+    expect(h).toMatch(/Visitantes al día<\/dt><dd>20<small>media<\/small>/);
+    expect(h).toMatch(/Visitas<\/dt><dd>60<\/dd>/);
+    expect(h).not.toMatch(/La comparación es|Se compara con/);
+  });
+});
+
+describe('Web: paginas y referentes', () => {
+  it('ensena visitas, paginas, referentes, dispositivos y navegadores', async () => {
+    const h = await html(both(rumAccount), RUM_ENV, 'dias=7');
+    expect(h).toMatch(/Visitas<\/dt><dd>60<small>25 % menos</);
+    expect(h).toMatch(/Páginas cargadas<\/dt><dd>120<small>20 % más</);
+    for (const x of ['/blog/&lt;x&gt;', 'google.com', 'Directo o sin referente', 'Móvil', 'Sin identificar', 'Firefox']) expect(h).toContain(x);
+    expect(h).not.toContain('/blog/<x>');
+    expect(h).toContain('Se compara con la semana anterior hasta esta misma hora.');
+  });
+  it('sin CF_ACCOUNT_ID avisa y el trafico sigue', async () => {
+    const h = await html(answer(GROUPS));
+    expect(h).toContain('Faltan CF_API_TOKEN y CF_ACCOUNT_ID.');
+    expect(h).toMatch(/Páginas vistas<\/dt><dd>430</);
+  });
+  it('sin visitas medidas', async () => {
+    expect(await html(both({ total: [] }), RUM_ENV)).toContain('Web Analytics no ha medido visitas en los últimos 30 días.');
   });
 });
 

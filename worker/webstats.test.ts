@@ -30,6 +30,49 @@ describe('fetchWebStats', () => {
   });
 });
 
+describe('periodo', () => {
+  const day = (date: string, pageViews: number) => ({ dimensions: { date }, sum: { requests: pageViews, pageViews }, uniq: { uniques: 1 } });
+  const zone = (groups: unknown[]) => ({ data: { viewer: { zones: [{ httpRequests1dGroups: groups }] } } });
+  const one = zone([day('2026-11-25', 5), day('2026-11-26', 7)]);
+  /** Del 18-nov al 1-dic (7 días de 10 y 7 de 20) y hoy, 2-dic, a medias. */
+  const full = [...Array.from({ length: 14 }, (_, i) => day(new Date(Date.UTC(2026, 10, 18 + i)).toISOString().slice(0, 10), i < 7 ? 10 : 20)), day('2026-12-02', 3)];
+  const run = async (days: 7 | 30, body: unknown = one) => {
+    let sent = '';
+    const f = (async (_u: string, init: RequestInit) => ((sent = String(init.body)), new Response(JSON.stringify(body)))) as unknown as typeof fetch;
+    const r = await fetchWebStats(env, f, () => NOW, days);
+    return { sent: JSON.parse(sent).variables, stats: r.ok ? r.stats : null };
+  };
+
+  it('a 7 dias pide 15 y solo suma los 7; sin los 14 cerrados no compara', async () => {
+    const { sent, stats } = await run(7);
+    expect(sent).toMatchObject({ from: '2026-11-18', to: '2026-12-02' });
+    expect(stats?.totals.pageViews).toBe(7);
+    expect(stats?.change).toBeNull();
+  });
+  it('compara 7 dias cerrados con los 7 de antes, sin contar hoy', async () => {
+    const { stats } = await run(7, zone(full));
+    expect(stats?.totals.pageViews).toBe(6 * 20 + 3);
+    expect(stats?.change).toEqual({ now: { pageViews: 140, uniques: 7 }, prev: { pageViews: 70, uniques: 7 } });
+  });
+  it('si falta un dia del periodo anterior no compara', async () => {
+    expect((await run(7, zone(full.slice(1)))).stats?.change).toBeNull();
+  });
+  it('a 30 dias no compara', async () => {
+    const { sent, stats } = await run(30, zone([...full.slice(0, 14)]));
+    expect(sent).toMatchObject({ from: '2026-11-03' });
+    expect(stats?.totals.pageViews).toBe(210);
+    expect(stats?.change).toBeNull();
+  });
+  it('cada periodo tiene su cache', async () => {
+    clearWebStatsCache();
+    const f = vi.fn(mk(one));
+    await cachedWebStats(env, f, () => NOW, 7);
+    await cachedWebStats(env, f, () => NOW, 30);
+    await cachedWebStats(env, f, () => NOW, 7);
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('limite de 4 segundos', () => {
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => void vi.useRealTimers());

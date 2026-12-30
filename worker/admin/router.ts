@@ -28,6 +28,7 @@
  */
 import { verifyAccess, type AccessEnv } from '../access';
 import { type D1Like, SLUG_RE, WEB_SLUG } from '../db';
+import type { RumEnv } from '../rumstats';
 import type { WebStatsEnv } from '../webstats';
 import { createApp, removeApp, rotateKey, saveOrigins } from './actions';
 import { auditPage } from './audit-page';
@@ -51,7 +52,7 @@ import { withApps } from './layout';
 import { navApps } from './queries';
 import { nowSec } from '../db';
 
-export interface AdminEnv extends AccessEnv, WebStatsEnv {
+export interface AdminEnv extends AccessEnv, WebStatsEnv, RumEnv {
   DB?: D1Like;
   /** Assets estaticos: /admin/certificaciones lee /data/certifications.json (ausente = sin lista). */
   ASSETS?: { fetch(request: Request): Promise<Response> };
@@ -107,7 +108,7 @@ async function route(request: Request, env: AdminEnv, deps: AdminDeps): Promise<
   // El trafico sale de Cloudflare: con D1 caido o sin binding, la pantalla sigue funcionando.
   if (path === '/admin/web' && method !== 'POST') {
     const fl = method === 'GET' ? readFlash(request, url) : { present: false, flash: null };
-    const res = await web(env, deps, auth.email, fl.flash, env.DB ? await countNewSafe(env.DB) : null);
+    const res = await web(env, deps, auth.email, fl.flash, env.DB ? await countNewSafe(env.DB) : null, url.searchParams);
     if (fl.present) res.headers.append('Set-Cookie', clearFlashCookie(url));
     return res;
   }

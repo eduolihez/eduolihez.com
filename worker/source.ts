@@ -13,26 +13,32 @@ export type Source = (typeof SOURCES)[number];
 
 export interface SourceEnv {
   DB?: D1Like;
-  EVENTS_LIMITER?: RateLimitLike;
+  VISITS_LIMITER?: RateLimitLike;
 }
 
 /** Vistas previas de enlaces, rastreadores y clientes que no son una persona. */
 const BOT_RE = /bot|crawl|spider|preview|externalhit|curl|wget|python|headless/i;
 
+export interface WaitUntil {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
+/** GET de un navegador; fuera quedan los bots y los HEAD. */
+export function isPerson(request: Request): boolean {
+  const ua = request.headers.get('User-Agent') ?? '';
+  return request.method === 'GET' && ua !== '' && !BOT_RE.test(ua);
+}
+
 export async function handleSource(
   request: Request,
   env: SourceEnv,
   now: () => Date = () => new Date(),
-  ctx?: { waitUntil(promise: Promise<unknown>): void },
+  ctx?: WaitUntil,
 ): Promise<Response> {
   const url = new URL(request.url);
   const source = url.pathname.slice('/desde/'.length).replace(/\/$/, '');
-  const ua = request.headers.get('User-Agent') ?? '';
-  if ((SOURCES as readonly string[]).includes(source) && request.method === 'GET' && ua && !BOT_RE.test(ua)) {
-    // Con ctx se apunta despues de responder: la redireccion no espera a D1.
-    const counted = count(request, env, source, now);
-    if (ctx) ctx.waitUntil(counted);
-    else await counted;
+  if ((SOURCES as readonly string[]).includes(source) && isPerson(request)) {
+    await countVisit(request, env, `source:${source}`, now, ctx);
   }
   return new Response(null, {
     status: 302,
@@ -40,12 +46,27 @@ export async function handleSource(
   });
 }
 
-/** Apunta la entrada; un fallo del limite o de D1 no puede romper el enlace. */
-async function count(request: Request, env: SourceEnv, source: string, now: () => Date): Promise<void> {
+/** Apunta la visita. Con ctx se hace despues de responder: la respuesta no espera a D1. */
+export async function countVisit(
+  request: Request,
+  env: SourceEnv,
+  type: `${string}:${string}`,
+  now: () => Date,
+  ctx?: WaitUntil,
+): Promise<void> {
+  const counted = count(request, env, type, now);
+  if (ctx) ctx.waitUntil(counted);
+  else await counted;
+}
+
+/** Un fallo del limite o de D1 no puede romper el enlace ni el PDF. */
+async function count(request: Request, env: SourceEnv, type: string, now: () => Date): Promise<void> {
   const ip = request.headers.get('CF-Connecting-IP') ?? '';
   try {
-    const allowed = env.EVENTS_LIMITER ? (await env.EVENTS_LIMITER.limit({ key: `source:${ip}` })).success : true;
-    if (allowed) await recordWebEvent(env.DB, `source:${source}`, {}, now);
+    // Cupo por IP y clase de evento: source:<ip>, cv:<ip>.
+    const key = `${type.slice(0, type.indexOf(':'))}:${ip}`;
+    const allowed = env.VISITS_LIMITER ? (await env.VISITS_LIMITER.limit({ key })).success : true;
+    if (allowed) await recordWebEvent(env.DB, type, {}, now);
   } catch {
     // Se pierde el recuento de esta visita, nada mas.
   }
@@ -63,19 +84,31 @@ export async function sourceStats(
   now: () => Date = () => new Date(),
   days = 30,
 ): Promise<SourceStats | null> {
+  const stats = await countByName(db, 'source', SOURCES, now, days);
+  return stats && { rows: stats.rows.map(({ name, n, prev }) => ({ source: name, n, prev })), first: stats.first };
+}
+
+/** Eventos `<clase>:<nombre>` de la web por nombre, con ceros para los que no tienen; null si no hay base de datos o falla. */
+export async function countByName<T extends string>(
+  db: D1Like | undefined,
+  kind: string,
+  names: readonly T[],
+  now: () => Date,
+  days: number,
+): Promise<{ rows: { name: T; n: number; prev: number }[]; first: number | null } | null> {
   if (!db) return null;
   try {
     const since = Math.floor(now().getTime() / 1000) - days * 86400;
     const { results } = await db
       .prepare(
         // Por app y rango de tipo (';' va justo tras ':'): así usa el índice y no recorre los eventos de las demás apps.
-        "SELECT type, SUM(created_at >= ?) AS n, SUM(created_at >= ? AND created_at < ?) AS prev, MIN(created_at) AS first FROM app_events WHERE app_id = (SELECT id FROM apps WHERE slug = 'eduolihez-web') AND type >= 'source:' AND type < 'source;' GROUP BY type",
+        "SELECT type, SUM(created_at >= ?) AS n, SUM(created_at >= ? AND created_at < ?) AS prev, MIN(created_at) AS first FROM app_events WHERE app_id = (SELECT id FROM apps WHERE slug = 'eduolihez-web') AND type >= ? AND type < ? GROUP BY type",
       )
-      .bind(since, since - days * 86400, since)
+      .bind(since, since - days * 86400, since, `${kind}:`, `${kind};`)
       .all<{ type: string; n: number; prev: number; first: number }>();
-    const rows = SOURCES.map((source) => {
-      const r = results.find((x) => x.type === `source:${source}`);
-      return { source, n: r?.n ?? 0, prev: r?.prev ?? 0 };
+    const rows = names.map((name) => {
+      const r = results.find((x) => x.type === `${kind}:${name}`);
+      return { name, n: r?.n ?? 0, prev: r?.prev ?? 0 };
     });
     return { rows, first: results.length ? Math.min(...results.map((r) => r.first)) : null };
   } catch {

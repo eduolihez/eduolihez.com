@@ -5,6 +5,7 @@
  *   - POST /api/events   (telemetria de proyectos, ver ./ingest.ts)
  *   - GET  /api/cert-pins (certificaciones fijadas desde el panel, ver ./cert-pins.ts)
  *   - GET  /desde/<canal> (origen de la visita, ver ./source.ts)
+ *   - GET  /cv/<fichero>.pdf (el CV y su recuento de aperturas, ver ./cv.ts)
  *   - /admin/*           (panel tras Cloudflare Access, ver ./admin.ts)
  *   - 301 de los enlaces antiguos /blog/post/?slug=x a /blog/post/x/ y de /blog/post a /blog/post/
  *   - 410 Gone para las webs retiradas (badaveu, mesbadalona): _redirects no admite 410.
@@ -18,6 +19,7 @@ import { handleAdmin, type AdminEnv } from './admin';
 import { alertFailedPurge, dailyPurge } from './cron';
 import { handleCertPins } from './cert-pins';
 import { handleSource } from './source';
+import { handleCv } from './cv';
 import { handleIngest, recordWebEvent, type IngestEnv } from './ingest';
 
 interface Env extends ContactEnv, IngestEnv, AdminEnv {
@@ -45,6 +47,7 @@ export default {
     }
     if (url.pathname === '/api/events') return handleIngest(request, env);
     if (url.pathname === '/api/cert-pins') return handleCertPins(request, env.DB);
+    if (url.pathname.startsWith('/cv/')) return handleCv(request, env, undefined, ctx);
     if (url.pathname.startsWith('/desde/')) {
       return handleSource(request, env, undefined, ctx);
     }

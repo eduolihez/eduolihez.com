@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { cachedRumStats, fetchRumStats } from './rumstats';
+import { cachedRumDetail, cachedRumStats, fetchRumDetail, fetchRumStats } from './rumstats';
 import { clearWebStatsCache } from './webstats';
 
 const NOW = new Date('2026-12-28T12:00:00Z');
@@ -73,6 +73,79 @@ describe('cachedRumStats', () => {
   });
   it('sin token no sirve lo guardado', async () => {
     await call(spy(reply({ total: [] })));
+    expect(await call(spy({}), { CF_ACCOUNT_ID: 'acc' })).toMatchObject({ ok: false });
+  });
+});
+
+describe('fetchRumDetail', () => {
+  const detail = (f: ReturnType<typeof spy>, days: 7 | 30 = 7) => fetchRumDetail(env, f as unknown as typeof fetch, () => NOW, days);
+  const visits = (n: number, dimensions: Record<string, string>) => ({ sum: { visits: n }, dimensions });
+
+  it.each([{}, { CF_API_TOKEN: 't' }, { CF_ACCOUNT_ID: 'a' }])('sin variables no llama: %o', async (e) => {
+    const f = spy({});
+    expect(await fetchRumDetail(e, f as unknown as typeof fetch)).toMatchObject({ ok: false });
+    expect(f).not.toHaveBeenCalled();
+  });
+  it('pide el mismo tramo que el resto y deja fuera nuestras pruebas en las tres consultas', async () => {
+    const f = spy(reply({ days: [] }));
+    await detail(f);
+    expect(sent(f).variables).toEqual({ account: 'acc', host: 'eduolihez.com', from: '2026-12-22T00:00:00Z', to: NOW.toISOString() });
+    const filters = sent(f).query.match(/filter: \{ requestHost[^}]*\}/g) ?? [];
+    expect(filters).toHaveLength(3);
+    expect(filters.every((x) => x.includes('userAgentBrowser_neq: "ChromeHeadless"'))).toBe(true);
+  });
+  it('da todos los dias del periodo en orden, con 0 en los que no hubo visitas', async () => {
+    const r = await detail(spy(reply({ days: [visits(4, { date: '2026-12-27' }), visits(2, { date: '2026-12-23' })] })));
+    expect(r.ok && r.detail.days).toEqual([
+      { date: '2026-12-22', visits: 0 },
+      { date: '2026-12-23', visits: 2 },
+      { date: '2026-12-24', visits: 0 },
+      { date: '2026-12-25', visits: 0 },
+      { date: '2026-12-26', visits: 0 },
+      { date: '2026-12-27', visits: 4 },
+      { date: '2026-12-28', visits: 0 },
+    ]);
+  });
+  it('los paises van por visitas, sin los que no suman ninguna', async () => {
+    const countries = [visits(9, { countryName: 'ES' }), visits(1, { countryName: '' }), visits(0, { countryName: 'US' })];
+    const r = await detail(spy(reply({ days: [], countries })));
+    expect(r.ok && r.detail.countries).toEqual([{ name: 'ES', n: 9 }, { name: '', n: 1 }]);
+  });
+  it('cruza web de origen y pagina, sin lo directo ni la navegacion interna', async () => {
+    const routes = [
+      visits(40, { refererHost: '', requestPath: '/' }),
+      visits(5, { refererHost: 'eduolihez.com', requestPath: '/blog' }),
+      visits(3, { refererHost: 'www.google.com', requestPath: '/blog/kql' }),
+      visits(0, { refererHost: 'bing.com', requestPath: '/' }),
+    ];
+    const r = await detail(spy(reply({ days: [], routes })));
+    expect(r.ok && r.detail.routes).toEqual([{ from: 'www.google.com', to: '/blog/kql', n: 3 }]);
+  });
+  it('se queda con los 10 cruces con mas visitas', async () => {
+    const routes = Array.from({ length: 14 }, (_, i) => visits(20 - i, { refererHost: 'bing.com', requestPath: `/${i}` }));
+    const r = await detail(spy(reply({ days: [], routes })));
+    expect(r.ok && r.detail.routes.map((x) => x.to)).toEqual(['/0', '/1', '/2', '/3', '/4', '/5', '/6', '/7', '/8', '/9']);
+  });
+  it('un campo que Cloudflare no reconoce y una respuesta sin cuenta se dicen, no se inventan ceros', async () => {
+    expect(await detail(spy({ errors: [{ message: 'unknown field "countryName"' }] }))).toEqual({ ok: false, reason: 'GraphQL: unknown field "countryName"' });
+    expect(await detail(spy(reply(null)))).toMatchObject({ ok: false, reason: expect.stringContaining('CF_ACCOUNT_ID') });
+  });
+});
+
+describe('cachedRumDetail', () => {
+  const call = (f: ReturnType<typeof spy>, e: Record<string, string> = env, days: 7 | 30 = 7) => cachedRumDetail(e, f as unknown as typeof fetch, () => NOW, days);
+
+  it('guarda el acierto por periodo, aparte de las cifras generales', async () => {
+    await cachedRumStats(env, spy(reply({ total: [] })) as unknown as typeof fetch, () => NOW, 7);
+    const good = spy(reply({ days: [] }));
+    expect(await call(good)).toHaveProperty('detail');
+    await call(good);
+    expect(good).toHaveBeenCalledTimes(1);
+    await call(good, env, 30);
+    expect(good).toHaveBeenCalledTimes(2);
+  });
+  it('sin token no sirve lo guardado', async () => {
+    await call(spy(reply({ days: [] })));
     expect(await call(spy({}), { CF_ACCOUNT_ID: 'acc' })).toMatchObject({ ok: false });
   });
 });

@@ -1,7 +1,7 @@
 /**
  * inbox.ts - SQL del buzon (tabla contact_messages, migracion 0003). Sin HTML.
  * Las consultas LANZAN si la tabla no existe: quien llama decide el aviso
- * (isMissingTable). Solo countNewSafe y contactMessagesSince no lanzan nunca.
+ * (isMissingTable). Solo countNewSafe, contactMessagesSince y messageStats no lanzan nunca.
  */
 import { type D1Like, isMissingTable } from '../db';
 import type { MessageEstado } from './params';
@@ -149,6 +149,36 @@ export async function contactMessagesSince(db: D1Like, since: number): Promise<n
   try {
     const row = await db.prepare('SELECT COUNT(*) AS n FROM contact_messages WHERE created_at >= ?').bind(since).first<{ n: number }>();
     return row?.n ?? 0;
+  } catch (e) {
+    if (!isMissingTable(e)) console.warn('[admin] recuento de mensajes omitido: error de D1');
+    return null;
+  }
+}
+
+export interface MessageStats {
+  n: number;
+  prev: number;
+}
+
+/**
+ * Desde cuando se guardan los mensajes (salida del buzon a produccion). Va fijo:
+ * el mas antiguo que queda no sirve, porque se borran a mano y a los 90 dias.
+ */
+export const INBOX_SINCE = Date.UTC(2026, 11, 2, 17) / 1000;
+
+/**
+ * Mensajes del buzon en los ultimos `days` dias y en los `days` anteriores, sin
+ * leer nada de quien escribe. Cuenta el buzon y no los eventos contact_sent:
+ * estos incluyen los bots que caen en la trampa del formulario.
+ */
+export async function messageStats(db: D1Like, t: number, days: number): Promise<MessageStats | null> {
+  const since = t - days * 86400;
+  try {
+    const row = await db
+      .prepare('SELECT SUM(created_at >= ?) AS n, SUM(created_at >= ? AND created_at < ?) AS prev FROM contact_messages')
+      .bind(since, since - days * 86400, since)
+      .first<{ n: number | null; prev: number | null }>();
+    return { n: row?.n ?? 0, prev: row?.prev ?? 0 };
   } catch (e) {
     if (!isMissingTable(e)) console.warn('[admin] recuento de mensajes omitido: error de D1');
     return null;

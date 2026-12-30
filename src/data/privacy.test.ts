@@ -12,6 +12,22 @@ describe('privacy data', () => {
     expect(kept.some((t) => t.es.includes('/desde/') && t.es.includes('400 días'))).toBe(true);
   });
 
+  it('cuenta que cada apertura del CV se apunta sin identificar a nadie', () => {
+    const items = privacySections.flatMap((s) => s.list ?? []);
+    const stats = items.find((t) => t.es.startsWith('Estadísticas de visitas. '))!;
+    expect(stats.es).toContain('Si abres mi CV en PDF');
+    expect(stats.en).toContain('If you open my CV as a PDF');
+    expect(stats.ca).toContain('Si obres el meu CV en PDF');
+    const kept = privacySections.find((s) => s.id === 'conservacion')!.list!.find((t) => t.es.includes('/desde/'))!;
+    expect(kept.es).toMatch(/aperturas del CV.*400 días/);
+    expect(kept.en).toMatch(/CV opens.*400 days/);
+    expect(kept.ca).toMatch(/obertures del CV.*400 dies/);
+    const d1 = items.find((t) => t.es.includes('el recuento de los enlaces /desde/'))!;
+    expect(d1.es).toContain('aperturas del CV');
+    expect(d1.en).toContain('CV opens');
+    expect(d1.ca).toContain('obertures del CV');
+  });
+
   it('la fecha de revision es ISO YYYY-MM-DD y valida', () => {
     expect(PRIVACY_UPDATED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(new Date(PRIVACY_UPDATED).getTime())).toBe(false);
@@ -66,7 +82,7 @@ describe('privacy data', () => {
     expect(conserv.es).toContain('como máximo 90 días');
     expect(conserv.en).toContain('at most 90 days');
     expect(conserv.ca).toContain('com a màxim 90 dies');
-    expect(PRIVACY_UPDATED).toBe('2026-12-30');
+    expect(PRIVACY_UPDATED).toBe('2026-12-31');
   });
 
   it('sin rayas largas en el texto publico', () => {

@@ -78,7 +78,7 @@ h2{font-family:'Instrument Serif',serif;font-size:clamp(1.8rem,3vw,2.6rem);color
 .svc-list{display:flex;flex-direction:column;gap:.3rem;position:sticky;top:80px}
 .svc-item{padding:.9rem 1.2rem;border-radius:8px;cursor:pointer;transition:all .2s;border-left:3px solid transparent}
 .svc-item.active,.svc-item:hover{background:#fff7ed;border-left-color:#ea580c}
-.svc-item h4{font-size:.88rem;font-weight:600;color:#1c1917;font-family:'Inter',sans-serif;margin-bottom:.2rem}
+.svc-item h3{font-size:.88rem;font-weight:600;color:#1c1917;font-family:'Inter',sans-serif;margin-bottom:.2rem}
 .svc-item p{font-size:.76rem;color:#78716c;font-weight:300}
 .svc-detail{background:#fafaf8;border:1px solid #e7e5e4;border-radius:14px;padding:2.5rem}
 .sd-tag{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:#ea580c;font-weight:700;margin-bottom:.8rem}
@@ -200,12 +200,12 @@ footer p{font-size:.7rem;color:rgba(255,255,255,.18)}
     <h2>Para cada espacio,<br>una solución.</h2>
     <div class="svc-layout">
       <div class="svc-list">
-        <div class="svc-item active"><h4>Reformas de cocina</h4><p>Proyecto integral con muebles y electrodomésticos</p></div>
-        <div class="svc-item"><h4>Reformas de baño</h4><p>Plato de ducha, alicatado y fontanería</p></div>
-        <div class="svc-item"><h4>Reforma integral de piso</h4><p>Todos los gremios coordinados</p></div>
-        <div class="svc-item"><h4>Locales comerciales</h4><p>Adecuación y reforma con licencias</p></div>
-        <div class="svc-item"><h4>Suelos y alicatados</h4><p>Gres, parquet y microcemento</p></div>
-        <div class="svc-item"><h4>Pintura interior</h4><p>Viviendas y comunidades</p></div>
+        <div class="svc-item active"><h3>Reformas de cocina</h3><p>Proyecto integral con muebles y electrodomésticos</p></div>
+        <div class="svc-item"><h3>Reformas de baño</h3><p>Plato de ducha, alicatado y fontanería</p></div>
+        <div class="svc-item"><h3>Reforma integral de piso</h3><p>Todos los gremios coordinados</p></div>
+        <div class="svc-item"><h3>Locales comerciales</h3><p>Adecuación y reforma con licencias</p></div>
+        <div class="svc-item"><h3>Suelos y alicatados</h3><p>Gres, parquet y microcemento</p></div>
+        <div class="svc-item"><h3>Pintura interior</h3><p>Viviendas y comunidades</p></div>
       </div>
       <div class="svc-detail">
         <div class="sd-tag">Más solicitado</div>
@@ -247,20 +247,20 @@ footer p{font-size:.7rem;color:rgba(255,255,255,.18)}
       </div>
       <div class="cta-form">
         <div class="form-row">
-          <div class="fg"><label>Nombre</label><input type="text" placeholder="Tu nombre"></div>
-          <div class="fg"><label>Teléfono</label><input type="tel" placeholder="612 345 678"></div>
+          <div class="fg"><label for="f-nombre">Nombre</label><input id="f-nombre" type="text" placeholder="Tu nombre" autocomplete="name"></div>
+          <div class="fg"><label for="f-telefono">Teléfono</label><input id="f-telefono" type="tel" placeholder="612 345 678" autocomplete="tel"></div>
         </div>
-        <div class="fg"><label>Email</label><input type="email" placeholder="tu@email.com"></div>
+        <div class="fg"><label for="f-email">Email</label><input id="f-email" type="email" placeholder="tu@email.com" autocomplete="email"></div>
         <div class="fg">
-          <label>Tipo de reforma</label>
-          <select>
+          <label for="f-reforma">Tipo de reforma</label>
+          <select id="f-reforma">
             <option value="">¿Qué quieres reformar?</option>
             <option>Cocina</option><option>Baño</option>
             <option>Piso completo</option><option>Local comercial</option>
             <option>Otro</option>
           </select>
         </div>
-        <div class="fg"><label>Cuéntanos más</label><textarea placeholder="Superficie aproximada, zona, qué tienes ahora…"></textarea></div>
+        <div class="fg"><label for="f-mensaje">Cuéntanos más</label><textarea id="f-mensaje" placeholder="Superficie aproximada, zona, qué tienes ahora…"></textarea></div>
         <button class="fsub">Solicitar visita gratuita →</button>
       </div>
     </div>

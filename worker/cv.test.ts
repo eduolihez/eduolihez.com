@@ -110,6 +110,10 @@ describe('handleCv', () => {
     expect(readFileSync('wrangler.jsonc', 'utf8')).toMatch(/"run_worker_first": \[[^\]]*"\/cv\/\*"/);
   });
 
+  it('Cloudflare no guarda un registro por petición (llevaría IP y user-agent), pero sí los logs propios', () => {
+    expect(readFileSync('wrangler.jsonc', 'utf8')).toMatch(/^\s*"observability": \{ "logs": \{ "enabled": true, "invocation_logs": false \} \}/m);
+  });
+
   it('el Worker lo atiende y apunta la apertura después de responder', async () => {
     const db = makeTestDb();
     const pending: Promise<unknown>[] = [];

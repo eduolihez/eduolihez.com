@@ -37,7 +37,9 @@
   // el id se fija aqui para que el CLI la encuentre: npx wrangler d1 migrations apply eduolihez-admin --remote
   "d1_databases": [{ "binding": "DB", "database_name": "eduolihez-admin", "database_id": "53f206b8-86c0-4e8d-a7b4-fedafcf94ded", "migrations_dir": "migrations" }],
   "triggers": { "crons": ["17 3 * * *"] },
-  "observability": { "enabled": true }
+  // Sin registros de invocacion: guardarian la IP y el user-agent de cada visita.
+  // Siguen los console.* propios, los errores y las excepciones.
+  "observability": { "logs": { "enabled": true, "invocation_logs": false } }
   // Se configuran en el panel (Settings > Variables and secrets), no en el repo:
   //   TURNSTILE_SECRET  (secreto)   clave secreta de Turnstile
   //   ACCESS_TEAM_DOMAIN, ACCESS_AUD (secretos) y ACCESS_EMAIL (opcional): Cloudflare Access de /admin.

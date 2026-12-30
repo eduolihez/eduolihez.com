@@ -34,10 +34,12 @@ export type RumResult = { ok: true; stats: RumStats } | { ok: false; reason: str
 const group = (alias: string, filter: string, limit: number, order: string, fields: string) =>
   `${alias}: rumPageloadEventsAdaptiveGroups(limit: ${limit}, filter: ${filter}${order ? `, orderBy: [${order}]` : ''}) { ${fields} }`;
 
-const NOW_FILTER = '{ requestHost: $host, datetime_geq: $from, datetime_leq: $to }';
-const PREV_FILTER = '{ requestHost: $host, datetime_geq: $prevFrom, datetime_leq: $prevTo }';
+/** Fuera Chrome sin ventana: es el de scripts/smoke.mjs, que abre 8 páginas tras cada despliegue. */
+const PEOPLE = 'requestHost: $host, userAgentBrowser_neq: "ChromeHeadless"';
+const NOW_FILTER = `{ ${PEOPLE}, datetime_geq: $from, datetime_leq: $to }`;
+const PREV_FILTER = `{ ${PEOPLE}, datetime_geq: $prevFrom, datetime_leq: $prevTo }`;
 /** La semana previa a la comparada: si tiene cargas, ya se medía durante todo el periodo anterior. */
-const OLDER_FILTER = '{ requestHost: $host, datetime_geq: $olderFrom, datetime_lt: $prevFrom }';
+const OLDER_FILTER = `{ ${PEOPLE}, datetime_geq: $olderFrom, datetime_lt: $prevFrom }`;
 
 const buildQuery = (compare: boolean) => `query($account: string!, $host: string!, $from: Time!, $to: Time!${compare ? ', $prevFrom: Time!, $prevTo: Time!, $olderFrom: Time!' : ''}) {
   viewer { accounts(filter: { accountTag: $account }) {

@@ -42,6 +42,8 @@ async function check(path, page) {
 }
 
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+// Sin esto, cada despliegue sumaria estas paginas como visitas en Web Analytics.
+await context.route(/cloudflareinsights\.com/, (route) => route.abort());
 await Promise.all(PAGES.map(async (path) => {
   try {
     await check(path, await context.newPage());

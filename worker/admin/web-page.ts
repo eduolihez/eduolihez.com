@@ -64,7 +64,7 @@ function audience(s: RumStats, days: Period): string {
   const orUnknown = (v: string) => v || 'Sin identificar';
   return `<dl class="figs">${figure('Visitas', s.visits, s.prev ? versus(s.visits, s.prev.visits) : '')}${figure('Páginas cargadas', s.views, s.prev ? versus(s.views, s.prev.views) : '')}</dl>
 <div class="cols">${list('Páginas más vistas', 'Cargas', s.pages, (v) => v)}${list('Webs que traen visitas', 'Visitas', s.referrers, (v) => v || 'Directo o sin referente')}${list('Dispositivos', 'Cargas', s.devices, (v) => DEVICES[v] ?? orUnknown(v))}${list('Navegadores', 'Cargas', s.browsers, orUnknown)}</div>
-<p class="muted src">Cloudflare Web Analytics: navegadores que cargan la página, sin cookies. Cifras por muestreo.${s.prev ? ' Se compara con la semana anterior hasta esta misma hora.' : ''}</p>`;
+<p class="muted src">Cloudflare Web Analytics: navegadores que cargan la página, sin cookies. No cuenta Chrome sin ventana, el de nuestras pruebas. Cifras por muestreo.${s.prev ? ' Se compara con la semana anterior hasta esta misma hora.' : ''}</p>`;
 }
 
 const SOURCE_NAMES: Record<Source, string> = { linkedin: 'LinkedIn', github: 'GitHub', cv: 'CV' };

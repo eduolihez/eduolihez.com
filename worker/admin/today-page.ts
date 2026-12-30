@@ -5,14 +5,19 @@
  * D1 en uno deja un aviso fijo ahi y el resto de la pagina sigue.
  */
 import { type D1Like, nowSec } from '../db';
+import { type LastPurge, lastPurge, stepNames } from './audit';
 import { block, esc, flashBlock, fmt, notice, plural } from './components';
 import type { Flash } from './flash';
 import { contactMessagesSince, listMessages } from './inbox';
 import { appDot, appLabel, appLine, header, page } from './layout';
+import { auditQuery } from './params';
 import { type AppHealth, appHealth, contactCounts } from './queries';
-import { dayLong } from './time';
+import { dayLong, whenLong } from './time';
 
 const DAY = 86400;
+/** La limpieza es diaria: con dos horas de margen, a partir de aqui va tarde. */
+const PURGE_LATE = 26 * 3600;
+const PURGE_FAIL = '<p>No se ha podido leer la limpieza diaria. Recarga la página para volver a intentarlo.</p>';
 const APPS_FAIL = '<p>No se han podido leer las apps. Recarga la página para volver a intentarlo.</p>';
 
 const rows = (items: string[]) => (items.length ? `<ul class="rows" role="list">${items.join('')}</ul>` : '');
@@ -42,13 +47,42 @@ function pace(perDay: number): string {
   return n < 2 ? 'Antes enviaba alrededor de un evento al día' : `Antes enviaba unos ${fmt(n)} eventos al día`;
 }
 
-async function pending(db: D1Like, apps: AppHealth[] | null, inbox: number | null, t: number): Promise<string> {
+/** Ultima limpieza: undefined = D1 en error; null = ninguna apuntada. */
+type Purge = LastPurge | null | undefined;
+
+const purgeLate = (p: LastPurge, t: number) => t - p.at > PURGE_LATE;
+
+/** Que paso en la ultima limpieza, en una frase (texto sin escapar). */
+function purgeLine(p: LastPurge, t: number): string {
+  const when = whenLong(p.at, t);
+  const fail = p.failed && (p.failed.length ? `no se pudo limpiar: ${stepNames(p.failed.join(', '))}` : 'no se pudo limpiar todo');
+  if (fail && !purgeLate(p, t)) return `${when} ${fail}`;
+  return `Última pasada ${when[0].toLowerCase()}${when.slice(1)}${fail ? `, y ${fail}` : ''}`;
+}
+
+function purgeRow(p: LastPurge | null, t: number): string {
+  if (!p) return state(`${appDot('new')}Limpieza diaria`, 'Todavía no hay ninguna pasada apuntada', 'Sin datos', false);
+  const late = purgeLate(p, t);
+  const bad = late || p.failed !== null;
+  return state(`${appDot(bad ? 'quiet' : 'ok')}Limpieza diaria`, purgeLine(p, t), late ? 'Retrasada' : bad ? 'Con fallos' : 'Al día', bad);
+}
+
+async function pending(db: D1Like, apps: AppHealth[] | null, purge: Purge, inbox: number | null, t: number): Promise<string> {
   const items: string[] = [];
   if (inbox) items.push(todo('/admin/mensajes?estado=new', plural(inbox, 'mensaje sin leer', 'mensajes sin leer'), 'Leer', await lastMessage(db, inbox)));
+  if (purge && (purge.failed || purgeLate(purge, t)))
+    items.push(
+      todo(
+        `/admin/auditoria${auditQuery({ accion: purge.failed ? 'cron.fail' : 'cron.ok', proyecto: null })}`,
+        purgeLate(purge, t) ? 'La limpieza diaria va con retraso' : 'La limpieza diaria ha fallado',
+        'Revisar',
+        purgeLine(purge, t),
+      ),
+    );
   for (const a of apps ?? [])
     if (a.state === 'quiet' && a.last_at !== null)
       items.push(todo(`/admin/app/${a.slug}`, `${a.name} lleva ${Math.floor((t - a.last_at) / DAY)} días sin enviar nada`, 'Revisar', a.perDay > 0 ? pace(a.perDay) : ''));
-  const fails = (inbox === null ? notice('error', '<p>No se han podido leer los mensajes. Recarga la página para volver a intentarlo.</p>') : '') + (apps ? '' : notice('error', APPS_FAIL));
+  const fails = (inbox === null ? notice('error', '<p>No se han podido leer los mensajes. Recarga la página para volver a intentarlo.</p>') : '') + (purge === undefined ? notice('error', PURGE_FAIL) : '') + (apps ? '' : notice('error', APPS_FAIL));
   if (items.length || fails || !apps) return fails + rows(items);
   const all = !apps.length ? '' : apps.every((a) => a.state === 'ok') ? ' y todas las apps envían datos' : ' y ninguna app está callada';
   return `<p class="empty">Nada pendiente. No hay mensajes sin leer${all}.</p>`;
@@ -69,7 +103,7 @@ function appRow(a: AppHealth, t: number): string {
   return state(`${appDot(a.state)}<a href="/admin/app/${esc(a.slug)}">${esc(a.name)}</a>`, appLine(a, t), appLabel(a.state), a.state === 'quiet');
 }
 
-async function status(db: D1Like, apps: AppHealth[] | null, t: number): Promise<string> {
+async function status(db: D1Like, apps: AppHealth[] | null, purge: Purge, t: number): Promise<string> {
   const items: string[] = [];
   let fails = '';
   try {
@@ -77,6 +111,8 @@ async function status(db: D1Like, apps: AppHealth[] | null, t: number): Promise<
   } catch {
     fails += notice('error', '<p>No se ha podido leer el estado del formulario.</p>');
   }
+  if (purge === undefined) fails += notice('error', PURGE_FAIL);
+  else items.push(purgeRow(purge, t));
   if (apps) items.push(...apps.map((a) => appRow(a, t)));
   else fails += notice('error', APPS_FAIL);
   return fails + rows(items);
@@ -90,7 +126,7 @@ export async function today(db: D1Like | null, deps: { now?: () => Date }, email
     const missing = notice('error', '<p>Sin base de datos: falta el binding D1 (DB) en el Worker. Las apps y los mensajes no están disponibles.</p>');
     return page('Hoy', head + missing, { status: 503, active: 'hoy', email, inbox });
   }
-  const apps = await appHealth(db, t).catch(() => null);
-  const [p, s] = await Promise.all([pending(db, apps, inbox, t), status(db, apps, t)]);
+  const [apps, purge] = await Promise.all([appHealth(db, t).catch(() => null), lastPurge(db).catch(() => undefined)]);
+  const [p, s] = await Promise.all([pending(db, apps, purge, inbox, t), status(db, apps, purge, t)]);
   return page('Hoy', `${head}${block('pe-t', 'Pendiente', p)}${block('es-t', 'Estado', s)}`, { active: 'hoy', email, inbox });
 }

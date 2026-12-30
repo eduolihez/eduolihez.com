@@ -218,27 +218,25 @@ describe('paleta y atajos (jsdom)', () => {
   });
 });
 
-describe('limpieza de la version con ventanas', () => {
-  it('borra «admin-ventanas:*» del localStorage y respeta el resto', async () => {
-    localStorage.setItem('admin-ventanas:/admin', '{"v":1,"w":{}}');
-    localStorage.setItem('admin-ventanas:/admin/app/*', '{"v":1,"w":{}}');
+describe('sin restos de la version con ventanas', () => {
+  it('el script ya no nombra las ventanas y, al arrancar, solo lee el ajuste de los atajos', async () => {
+    expect(ADMIN_JS).not.toMatch(/ventanas/);
     localStorage.setItem('admin-atajos', '1');
+    localStorage.setItem('otra-clave', 'x');
+    const read = vi.spyOn(Storage.prototype, 'getItem');
     await mount();
-    expect(localStorage.getItem('admin-ventanas:/admin')).toBeNull();
-    expect(localStorage.getItem('admin-ventanas:/admin/app/*')).toBeNull();
+    expect([...new Set(read.mock.calls.map(([k]) => k))]).toEqual(['admin-atajos']);
+    read.mockRestore();
     expect(localStorage.getItem('admin-atajos')).toBe('1');
+    expect(localStorage.getItem('otra-clave')).toBe('x');
   });
   it('sin localStorage (lanza) el script arranca igual', async () => {
     const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('bloqueado');
     });
-    const key2 = vi.spyOn(Storage.prototype, 'key').mockImplementation(() => {
-      throw new Error('bloqueado');
-    });
     await mount();
     expect($('cmd').hidden).toBe(true);
     spy.mockRestore();
-    key2.mockRestore();
   });
   it('sin gestor de ventanas: ni clase wm ni barra de tareas', () => {
     expect(document.documentElement.classList.contains('wm')).toBe(false);

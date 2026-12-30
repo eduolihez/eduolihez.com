@@ -117,7 +117,7 @@ La web se lee como un informe técnico bien maquetado. Cada trabajo de Edu es un
 
 Densidad media y tono de documento, no de escaparate. Archivo (variable, condensada en titulares) lleva titulares y prosa; la mono (IBM Plex Mono) escribe solo datos (fechas, cifras, rutas, identificadores); la interfaz (navegación, botones, campos) usa la fuente del sistema. La profundidad es un borde de 1 px o una regla; no hay sombras, degradados ni blur. Las esquinas son rectas. Las identidades anteriores («Expediente» y la metáfora de celdas con familias de color y símbolos) están retiradas y sirven de anti-referencia.
 
-La web pública es modo Read en el blog y en los casos, y modo Experience en la portada; los mismos tokens sirven a ambos.
+La web pública es modo Read en el blog y en los casos, y modo Experience en la portada; los mismos tokens sirven a ambos. El panel `/admin` tiene sus propios tokens y su sección, «Panel de administración»; el resto del documento habla de la web pública.
 
 **Key Characteristics:**
 - Un acento azul (#1631e0 en claro, #8fa2ff en oscuro y sobre tinta), con medida: botón principal del hero, cifras clave de la Fig. 1 y del bloque de experiencia («41»), enlaces, marca de la fila abierta y contorno de `:target`. Nunca como relleno grande ni como hover de filas.
@@ -228,6 +228,44 @@ Columna de 38rem, Archivo 1.0625rem con interlineado 1.7. Cada `h2` abre con reg
 - En pantallas táctiles, lo pulsable responde al tocar (escala o fondo `bg-soft`).
 - Sin parallax ni nada ligado al scroll, salvo la barra de progreso de lectura.
 - Todo desplazamiento va dentro de `prefers-reduced-motion: no-preference`. Con `reduce`, animaciones y transiciones bajan a 0.001 ms y se apaga el desplazamiento suave.
+
+## Panel de administración
+
+`/admin` lo usa una sola persona, a diario y a menudo desde el móvil. Comparte con la web la estética plana de «Informe» y cambia lo que un panel necesita: texto de 15 px, más densidad y el azul en las acciones. El CSS sale de `worker/admin/styles.ts`, no de `src/styles/`. Para añadir una pantalla, copia la estructura de una que ya exista.
+
+### Estructura
+- Lateral fijo de 232 px con Hoy, Mensajes (y cuántos hay sin leer), Web, Apps (con la lista de apps y su estado) y, abajo, Ajustes. El contenido no pasa de 1412 px, con sus 48 px de margen incluidos.
+- A 960 px los márgenes bajan a 24 px y los bloques `.cols` pasan a una columna; Mensajes y Estado aguantan las suyas hasta 860 px. Por debajo de 860 px desaparece el lateral y aparece una barra inferior de 60 px con las mismas cinco secciones.
+- Auditoría cuelga de Ajustes y Certificaciones cuelga de Web: dentro de ellas se marca la sección madre.
+- Toda página empieza igual: miga si es una subpágina, `h1` de 30 px (25 en móvil), una línea de subtítulo y las acciones a la derecha.
+- Hoy responde a dos preguntas, y en este orden: qué está pendiente y cómo está cada cosa. La limpieza diaria y las apps solo salen en Pendiente cuando algo va mal; en Estado están siempre.
+
+### Tema y color
+- Los tokens están en `PANEL_TOKENS`, con los mismos nombres en claro y en oscuro. `styles.test.ts` calcula el contraste de cada par: 4.5:1 en texto, 3:1 en bordes de control y foco.
+- El tema se guarda en una cookie y el servidor pinta `<html data-theme>`, así no hay parpadeo al cargar. Sin elección guardada manda el sistema.
+- `--line` separa y `--ctl` delimita controles. No son intercambiables: el primero no llega a 3:1.
+- Verde (`--ok`), ámbar (`--warn`) y rojo (`--danger`) son solo para estados. El color nunca va solo, siempre lo acompaña el texto.
+
+### Componentes
+- **Botones:** 38 px (44 en móvil). El principal va en azul, el secundario con borde y el peligroso con contorno rojo que se rellena al pasar. Lo que no se puede deshacer va en su propia zona, separado del resto.
+- **Filas** (`.rows`): la forma normal de listar. Una regla de 1 px entre filas, sin tarjetas.
+- **Tablas:** para datos que se comparan por columnas. En móvil cada fila se apila con el nombre de su columna.
+- **Pestañas y filtros:** son enlaces con su propia URL, así que se pueden guardar y funcionan con «Atrás». La activa lleva un subrayado azul de 2 px.
+- **Estado de una app:** activa (verde), callada (ámbar) o sin estrenar (círculo hueco), con la palabra al lado.
+- **Avisos:** correcto, atención y error. Una frase que dice qué ha pasado y, si toca, qué hacer.
+- **Vacíos:** borde discontinuo y una frase que explica por qué no hay nada.
+- **Clave de una app:** se enseña una sola vez, al crearla o regenerarla.
+
+### Reglas
+**Sin JavaScript funciona todo.** Los formularios y enlaces son HTML normal. El script solo añade la paleta (`Ctrl+K`), los atajos y pequeñas comodidades.
+
+**Los atajos de una tecla se pueden apagar** en Ajustes (WCAG 2.1.4).
+
+**Un fallo se dice.** En Hoy, si una consulta falla, ese bloque enseña un aviso y el resto sigue. No pinta un cero, que significa otra cosa. Las demás pantallas todavía dan un error completo; lo nuevo debería seguir a Hoy.
+
+**CSP cerrada.** Nada de `style=`, `<style>` ni scripts en el HTML.
+
+**Foco azul de 2 px** con separación de 2 px (1 px en los campos; por dentro en las pestañas y la lista de mensajes). En la web pública es de tinta y de 3 px.
 
 ## Do's and Don'ts
 

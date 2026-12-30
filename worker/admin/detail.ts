@@ -126,7 +126,7 @@ async function manage(db: D1Like, app: AppRow, base: string): Promise<string> {
     block(
       'origenes',
       'Orígenes permitidos',
-      `<form method="post" action="${esc(base)}/origins" class="gap"><label><span>Desde qué webs puede enviar eventos, una por línea</span><textarea name="origins" rows="4" spellcheck="false">${esc(parseSaved(app.allowed_origins).join('\n'))}</textarea></label><span class="hint">Vacío: solo clientes sin navegador (scripts, servidores); un navegador tiene que estar en la lista.</span><div class="actions"><button>Guardar orígenes</button></div></form>`,
+      `<form method="post" action="${esc(base)}/origins" class="gap"><label><span>Desde qué webs puede enviar eventos, una por línea</span><textarea name="origins" rows="4" spellcheck="false" aria-describedby="origenes-ayuda">${esc(parseSaved(app.allowed_origins).join('\n'))}</textarea></label><span class="hint" id="origenes-ayuda">Vacío: solo clientes sin navegador (scripts, servidores); un navegador tiene que estar en la lista.</span><div class="actions"><button>Guardar orígenes</button></div></form>`,
     ) +
     block('clave', action, `<form method="post" action="${esc(base)}/key" class="gap"><p>${key}</p><div class="actions"><button${app.has_key ? ' class="button-ghost"' : ''}>${action}</button></div></form>`) +
     block(

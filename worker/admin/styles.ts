@@ -175,7 +175,7 @@ td pre{min-width:16rem}
 .slug{display:block;white-space:nowrap;color:var(--muted);font-size:12.5px}
 .tag{display:inline-block;padding:1px 8px;border:1px solid currentColor;background:var(--bg);font:400 12.5px/1.5 var(--mono);white-space:nowrap;color:var(--muted)}
 .tag-warn{color:var(--warn)}
-a.filter{text-decoration:none;color:var(--muted)}a.filter .tag{color:inherit}
+a.filter{display:inline-flex;align-items:center;min-height:24px;text-decoration:none;color:var(--muted)}a.filter .tag{color:inherit}
 a.filter:has(.tag-warn){color:var(--warn)}
 a.filter:hover .tag,a.filter[aria-current="true"] .tag{background:var(--accent-soft)}
 a.filter[aria-current="true"] .tag{font-weight:600;border-width:2px;padding:0 7px}
@@ -258,7 +258,6 @@ kbd{display:inline-block;padding:0 6px;font-size:12.5px;line-height:1.5;backgrou
 .cmd-list a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;color:var(--text);text-decoration:none}
 .cmd-list a:hover,.cmd-list a:focus{background:var(--accent-soft);outline:2px solid var(--accent);outline-offset:-2px;color:var(--text)}
 .dialog .meta-list{margin-bottom:12px}
-.dialog .start__h{margin:14px 0 6px;font:400 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 body.modal-open{overflow:hidden}
 @media (max-width:960px){
 .main{padding:0 24px 40px}

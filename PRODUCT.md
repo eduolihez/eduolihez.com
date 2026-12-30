@@ -14,7 +14,7 @@ Dos públicos con **el mismo peso** en la web pública; ninguno se sacrifica por
 
 **2. Comunidad técnica y pares** (analistas SOC, blue teamers, gente del sector). Llegan por el blog, por búsqueda o por "Sobre esta web". No vienen a contratar: vienen a valorar criterio técnico. Leen a fondo, abren el repositorio y comprueban si lo que se afirma se sostiene.
 
-**3. Usuario administrador (Eduardo, un solo operador).** Entra a `/admin` desde escritorio y móvil. Uso frecuente y repetitivo; sin formación ni onboarding porque es el mismo dueño del producto. Qué gestiona el panel (`worker/admin/`): resumen con el tráfico de la web, buzón de los mensajes del formulario (filtros por clic y exportación a CSV), claves y eventos de las apps que envían telemetría a `/api/events`, y auditoría de sus propias acciones. Tiene paleta de comandos (Ctrl+K) y tema claro u oscuro persistente. No edita contenido público.
+**3. Usuario administrador (Eduardo, un solo operador).** Entra a `/admin` desde escritorio y móvil. Uso frecuente y repetitivo; sin formación ni onboarding porque es el mismo dueño del producto. Qué gestiona el panel (`worker/admin/`): Hoy, con lo que está pendiente y el estado del formulario, de la limpieza diaria y de cada app; Mensajes, el buzón del formulario (filtros por clic y exportación a CSV); Web, con el tráfico y las certificaciones destacadas; Apps, con las claves y los eventos de las que envían telemetría a `/api/events`; y Ajustes, de donde cuelga la auditoría de sus propias acciones. Tiene paleta de comandos (Ctrl+K) y tema claro u oscuro persistente. Del contenido público solo toca una cosa: qué certificaciones se destacan y en qué orden. Lo demás se edita en el repositorio.
 
 ## Product Purpose
 

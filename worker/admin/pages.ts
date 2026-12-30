@@ -17,9 +17,9 @@ export function errorPage(status: number, title: string, msg = '', bare = false)
 }
 
 export const NEW_FORM = `<form method="post" action="/admin/apps" class="panel"><div class="fields">
-<label><span>Slug</span><input name="slug" required placeholder="mi-proyecto" autocomplete="off"></label>
-<label><span>Nombre</span><input name="display_name" required maxlength="100" placeholder="Mi proyecto"></label>
-<label><span>Orígenes permitidos <span class="hint">(opcional)</span></span><input name="origins" placeholder="https://miproyecto.com"></label>
+<label><span>Slug</span><input name="slug" required placeholder="mi-app" autocomplete="off"></label>
+<label><span>Nombre</span><input name="display_name" required maxlength="100" placeholder="Mi app"></label>
+<label><span>Orígenes permitidos <span class="hint">(opcional)</span></span><input name="origins" placeholder="https://miapp.com"></label>
 </div><div class="actions"><button>Crear y generar clave</button></div></form>`;
 
 /** La fila entera es el enlace. Sin clave, eso es lo que hay que saber de la app. */
@@ -48,7 +48,7 @@ export async function appsList(db: D1Like, deps: AdminDeps, sp: URLSearchParams,
   const count = filtered ? `${plural(apps.length, 'app', 'apps')} con el filtro actual` : '';
   return page(
     'Apps',
-    `${header('Apps', count, '', '<a href="#nuevo">Añadir app</a>')}${flashBlock(flash)}\n${filtered || apps.length >= FILTERS_FROM ? form : ''}\n${list}`,
+    `${header('Apps', count, '', '<a class="button-ghost" href="#nuevo">Añadir app</a>')}${flashBlock(flash)}\n${filtered || apps.length >= FILTERS_FROM ? form : ''}\n${list}`,
     { active: 'proyectos', email, inbox, windows: [{ id: 'nuevo', title: 'Nueva app', body: NEW_FORM }] },
   );
 }

@@ -3,9 +3,10 @@
  * pagina (mismo patron que los eventos del detalle), con filtros ?accion= y
  * ?proyecto= que se mantienen al paginar. Si la tabla admin_audit aun no existe
  * (migracion 0002 sin aplicar) sale un aviso y el resto del panel sigue igual.
+ * Las limpiezas diarias (cron.*) solo salen al filtrar por ellas: ver audit.ts.
  */
 import { type D1Like, isMissingTable } from '../db';
-import { AUDIT_ACTIONS, AUDIT_RETENTION_DAYS, type AuditAction, countAudit, isAuditAction, listAudit } from './audit';
+import { AUDIT_ACTIONS, AUDIT_RETENTION_DAYS, type AuditAction, countAudit, isAuditAction, listAudit, stepNames } from './audit';
 import { esc, filterLink, flashBlock, fmt, fmtDate, notice, pager, table } from './components';
 import { redirect, type Flash } from './flash';
 import { header, page } from './layout';
@@ -15,10 +16,10 @@ const BASE = '/admin/auditoria';
 export const MISSING_TABLE_MSG = 'La auditoría aún no está activada: falta aplicar la migración 0002.';
 
 export const ACTION_LABELS: Record<AuditAction, string> = {
-  'app.create': 'Proyecto creado',
+  'app.create': 'App creada',
   'app.key_rotate': 'Clave rotada',
   'app.origins_update': 'Orígenes cambiados',
-  'app.delete': 'Proyecto borrado',
+  'app.delete': 'App borrada',
   'message.read': 'Mensaje leído / no leído',
   'message.star': 'Mensaje destacado',
   'message.archive': 'Mensaje archivado',
@@ -27,6 +28,8 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   'cert.pin': 'Certificación fijada',
   'cert.unpin': 'Certificación quitada',
   'cert.reorder': 'Certificación reordenada',
+  'cron.ok': 'Limpieza diaria hecha',
+  'cron.fail': 'Limpieza diaria con fallos',
 };
 
 const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
@@ -54,6 +57,7 @@ export function auditDetail(action: string, json: string | null): string {
       const dir = num(d.dir);
       return esc(`${d.cert}${action === 'cert.reorder' && dir !== null ? (dir < 0 ? ' · subida' : ' · bajada') : ''}`);
     }
+    if (action === 'cron.fail' && typeof d.fallos === 'string') return esc(`No se pudo limpiar: ${stepNames(d.fallos)}`);
     const id = num(d.id);
     if (action.startsWith('message.') && id !== null) {
       const ref = `Mensaje n.º ${id}`;
@@ -66,16 +70,19 @@ export function auditDetail(action: string, json: string | null): string {
   return `<code>${esc(json.slice(0, 200))}</code>`;
 }
 
+/** Acciones que conviene ver de un vistazo: lo que se borro y lo que fallo. */
+const WARN_ACTIONS: readonly string[] = ['app.delete', 'message.delete', 'cron.fail'];
+
 const actionCell = (a: string) => {
   const label = (ACTION_LABELS as Record<string, string>)[a];
   if (!label) return `<code>${esc(a)}</code>`;
-  return `<span class="tag${a === 'app.delete' || a === 'message.delete' ? ' tag-warn' : ''}">${esc(label)}</span>`;
+  return `<span class="tag${WARN_ACTIONS.includes(a) ? ' tag-warn' : ''}">${esc(label)}</span>`;
 };
 
-/** Slug enlazado al detalle (si existe) y enlace «filtrar» que acota la auditoria a ese proyecto. */
+/** Slug enlazado al detalle (si existe) y enlace «filtrar» que acota la auditoria a esa app. */
 const projectCell = (slug: string | null, exists: number, f: { accion: string | null; proyecto: string | null }) => {
   if (!slug) return '<span class="muted">—</span>';
-  const name = exists ? `<a href="/admin/app/${esc(slug)}"><code>${esc(slug)}</code></a>` : `<code>${esc(slug)}</code> <span class="muted">(borrado)</span>`;
+  const name = exists ? `<a href="/admin/app/${esc(slug)}"><code>${esc(slug)}</code></a>` : `<code>${esc(slug)}</code> <span class="muted">(borrada)</span>`;
   if (!SLUG_FILTER_RE.test(slug)) return name;
   return `${name} ${filterLink(BASE + auditQuery({ accion: f.accion, proyecto: slug }), `filtrar<span class="sr-only"> por ${esc(slug)}</span>`, f.proyecto === slug)}`;
 };
@@ -107,23 +114,27 @@ export async function auditPage(db: D1Like, url: URL, email: string, flash: Flas
   const opt = (v: string, label: string) => `<option value="${esc(v)}"${(f.accion ?? '') === v ? ' selected' : ''}>${esc(label)}</option>`;
   const form = `<form method="get" action="${BASE}" class="filters" aria-label="Filtrar auditoría">
 <label><span>Acción</span><select name="accion">${opt('', 'Todas')}${AUDIT_ACTIONS.map((a) => opt(a, ACTION_LABELS[a])).join('')}</select></label>
-<label><span>Proyecto (slug)</span><input name="proyecto" value="${esc(f.proyecto ?? '')}" maxlength="40" autocomplete="off" placeholder="mi-proyecto"></label>
+<label><span>App (slug)</span><input name="proyecto" value="${esc(f.proyecto ?? '')}" maxlength="40" autocomplete="off" placeholder="mi-app"></label>
 <div class="filter-actions"><button>Filtrar</button>${filtered ? `<a class="button-ghost" href="${BASE}">Limpiar filtros</a>` : ''}</div></form>`;
   const list = rows.length
     ? table(
-        [{ label: 'Fecha' }, { label: 'Actor' }, { label: 'Acción' }, { label: 'Proyecto' }, { label: 'Detalle' }],
+        [{ label: 'Fecha' }, { label: 'Actor' }, { label: 'Acción' }, { label: 'App' }, { label: 'Detalle' }],
         rows.map((r) => [`<span class="date">${fmtDate(r.at)}</span>`, esc(r.actor), actionLink(r.action, f), projectCell(r.app_slug, r.app_exists, f), auditDetail(r.action, r.detail)]),
         '',
         `Auditoría, página ${current} de ${pages}`,
         true,
       )
-    : `<p class="empty">${filtered ? `Ninguna acción coincide con los filtros. <a href="${BASE}">Limpiar filtros</a>` : 'Todavía no hay acciones registradas. Aparecerán al crear, rotar, cambiar orígenes o borrar un proyecto, y al gestionar un mensaje.'}</p>`;
+    : `<p class="empty">${filtered ? `Ninguna acción coincide con los filtros. <a href="${BASE}">Limpiar filtros</a>` : 'Todavía no hay acciones registradas. Aparecerán al crear, rotar, cambiar orígenes o borrar una app, y al gestionar un mensaje.'}</p>`;
   const shown = total > MAX_PAGES * AUDIT_PAGE_SIZE ? `<p class="muted">Solo se pueden recorrer las ${fmt(MAX_PAGES * AUDIT_PAGE_SIZE)} más recientes; filtra para ver las anteriores.</p>` : '';
   const summary = `<p class="muted gap">${plural(total, 'acción', 'acciones')}${filtered ? ' con los filtros actuales' : ''}${pages > 1 ? ` · página ${fmt(current)} de ${fmt(pages)}` : ''} · se conservan ${fmt(AUDIT_RETENTION_DAYS)} días</p>`;
+  const cronHint = f.accion === null
+    ? `<p class="muted">Las limpiezas diarias no salen en esta lista: mira <a href="${esc(BASE + auditQuery({ accion: 'cron.ok', proyecto: null }))}">las que fueron bien</a> o <a href="${esc(BASE + auditQuery({ accion: 'cron.fail', proyecto: null }))}">las que fallaron</a>.</p>`
+    : '';
+  const subtitle = f.accion?.startsWith('cron.') ? 'Limpiezas que hace el sistema cada noche' : 'Acciones hechas desde el panel';
   return page(
     'Auditoría',
-    `${header('Auditoría', 'Acciones hechas desde el panel')}${flashBlock(flash)}
-${form}${summary}${shown}<div class="gap">${list}</div>${pager(current, pages, (n) => BASE + auditQuery(f, n), 'Paginación de la auditoría')}`,
+    `${header('Auditoría', subtitle)}${flashBlock(flash)}
+${form}${summary}${cronHint}${shown}<div class="gap">${list}</div>${pager(current, pages, (n) => BASE + auditQuery(f, n), 'Paginación de la auditoría')}`,
     {
       active: 'auditoria',
       email,

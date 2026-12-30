@@ -62,6 +62,14 @@ describe('ficha de app: cabecera', () => {
 });
 
 describe('ficha de app: pestañas', () => {
+  it('origenes: la ayuda va asociada al campo', async () => {
+    addApp('bot');
+    const h = await html('bot', '?ver=ajustes');
+    const id = /<textarea name="origins"[^>]* aria-describedby="([^"]+)"/.exec(h)?.[1];
+    expect(id).toBeTruthy();
+    expect(h.split(`id="${id}"`)).toHaveLength(2);
+    expect(h).toContain(`<span class="hint" id="${id}">Vacío: solo clientes sin navegador`);
+  });
   it('cada pestaña pinta lo suyo y no lo de las otras', async () => {
     addEvent(addApp('bot'), at(NOW) - 60);
     const actividad = main(await html('bot'));

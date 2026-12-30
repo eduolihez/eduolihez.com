@@ -4,14 +4,16 @@
  * Va aparte de index.ts para poder testearla (index.ts importa cloudflare:email).
  * Cada purga va aislada: si una falla, las demas se ejecutan igual. Los
  * mensajes (datos personales) van PRIMERO. Los avisos de consola son fijos.
+ * Al acabar deja una fila en la auditoria: asi el panel sabe si corrio y cuando.
+ * Si ni eso se puede, cuenta como fallo ('registro') y llega por correo.
  */
-import { purgeOldAudit } from './admin/audit';
+import { purgeOldAudit, recordAudit, SYSTEM_ACTOR } from './admin/audit';
 import type { ContactDeps, ContactEnv } from './contact';
 import type { D1Like } from './db';
 import { purgeOldEvents } from './ingest';
 import { purgeOldMessages } from './messages';
 
-/** Devuelve los nombres de las purgas que han fallado (vacio = todo bien). */
+/** Devuelve lo que ha fallado: nombres de purgas y, si no se pudo apuntar, 'registro' (vacio = todo bien). */
 export async function dailyPurge(db: D1Like | undefined, now?: () => Date): Promise<string[]> {
   if (!db) return [];
   const failed: string[] = [];
@@ -29,13 +31,22 @@ export async function dailyPurge(db: D1Like | undefined, now?: () => Date): Prom
       console.warn(`[cron] purga de ${name} fallida: error de D1`);
     }
   }
+  // Al final y sin lanzar (recordAudit devuelve false): apuntar nunca estropea la limpieza.
+  const logged = await recordAudit(
+    db,
+    failed.length
+      ? { actor: SYSTEM_ACTOR, action: 'cron.fail', app_slug: null, detail: { fallos: failed.join(', ') } }
+      : { actor: SYSTEM_ACTOR, action: 'cron.ok', app_slug: null },
+    now,
+  );
+  if (!logged) failed.push('registro');
   return failed;
 }
 
 /**
- * Correo de aviso si alguna purga falla: los mensajes son datos personales con
+ * Correo de aviso si alguna purga falla o no se pudo apuntar: los mensajes son datos personales con
  * un plazo maximo prometido, y un console.warn no lo mira nadie. Sin datos: solo
- * que purga ha fallado. Nunca lanza.
+ * que ha fallado. Nunca lanza.
  */
 export async function alertFailedPurge(
   failed: string[],
@@ -54,7 +65,8 @@ export async function alertFailedPurge(
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
     '',
-    `No se ha podido limpiar en D1: ${failed.join(', ')}.`,
+    `Ha fallado: ${failed.join(', ')}.`,
+    ...(failed.includes('registro') ? ['(registro = la pasada no se ha podido apuntar en Auditoria)'] : []),
     'Se reintenta manana. Si se repite, revisa la base de datos en el panel de Cloudflare.',
     '',
   ].join('\r\n');

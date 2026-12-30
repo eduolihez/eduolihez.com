@@ -25,6 +25,7 @@ import { useTranslations, localeBase } from '../i18n/utils';
 import { SITE } from '../config';
 import { leadRepeatsBody } from '../lib/postLead';
 import { buildToc } from '../lib/postToc';
+import { insertMidCta, midCtaHtml } from '../lib/midCta';
 
 interface Props {
   post: PostDetail;
@@ -50,6 +51,7 @@ const tocTitle = { es: 'Contenido', en: 'Contents', ca: 'Continguts' }[L];
 // Una sola numeracion: la del <ol>; buildToc quita el "1." del texto del indice.
 const { html: bodyHtml, toc } = buildToc(post.content || '');
 const showToc = toc.length >= 3;
+const proseHtml = insertMidCta(bodyHtml, midCtaHtml(L, socHref));
 ---
 
 <article class="post-page py-14 sm:py-20">
@@ -115,7 +117,7 @@ const showToc = toc.length >= 3;
       )
     }
 
-    <div class="prose text-text" set:html={bodyHtml} />
+    <div class="prose text-text" set:html={proseHtml} />
 
     {
       related.length > 0 && (

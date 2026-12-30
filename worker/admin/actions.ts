@@ -6,9 +6,12 @@
  * Cada accion que cambia algo deja una fila en admin_audit (best effort, sin
  * secretos: ni la clave ni su hash). `actor` es el email de Cloudflare Access.
  */
-import { type D1Like, generateApiKey, nowSec, parseOrigins, sha256Hex, SLUG_RE, WEB_SLUG } from '../db';
+import { type D1Like, generateApiKey, nowSec, originsError, parseOrigins, sha256Hex, SLUG_RE, WEB_SLUG } from '../db';
 import { recordAudit } from './audit';
+import { esc } from './components';
+import { detail } from './detail';
 import { redirect } from './flash';
+import { countNewSafe } from './inbox';
 import { errorPage } from './pages';
 import { deleteApp, getApp, insertApp, originCount, setKeyHash, setOrigins } from './queries';
 import type { AdminDeps } from './router';
@@ -22,7 +25,10 @@ export async function createApp(db: D1Like, url: URL, form: FormData, deps: Admi
   const name = String(form.get('display_name') ?? '').trim().slice(0, 100);
   if (!SLUG_RE.test(slug) || slug === WEB_SLUG || !name) return errorPage(422, 'Datos no válidos', 'Slug o nombre no válidos. <a href="/admin/apps#nuevo">Volver al formulario</a>');
   const key = generateApiKey();
-  const origins = parseOrigins(String(form.get('origins') ?? ''));
+  const parsed = parseOrigins(String(form.get('origins') ?? ''));
+  const bad = originsError(parsed);
+  if (bad) return errorPage(422, 'Datos no válidos', `No se ha creado la app. ${esc(bad)} <a href="/admin/apps#nuevo">Volver al formulario</a>`);
+  const { origins } = parsed;
   const changes = await insertApp(db, slug, name, await sha256Hex(key), origins, nowSec(deps.now));
   if (changes === 0) return errorPage(409, 'Ya existe', 'Ya hay una app con ese slug. <a href="/admin/apps#nuevo">Volver al formulario</a>');
   await recordAudit(db, { actor, action: 'app.create', app_slug: slug, detail: { origins: origins.length } }, deps.now);
@@ -41,7 +47,12 @@ export async function rotateKey(db: D1Like, url: URL, slug: string, deps: AdminD
 export async function saveOrigins(db: D1Like, url: URL, slug: string, form: FormData, deps: AdminDeps = {}, actor = ''): Promise<Response> {
   const app = await getApp(db, slug);
   if (!app) return notFound();
-  const origins = parseOrigins(String(form.get('origins') ?? ''));
+  const escrito = String(form.get('origins') ?? '');
+  const parsed = parseOrigins(escrito);
+  const bad = originsError(parsed);
+  // Sin 303: se repinta Ajustes con lo escrito para corregirlo sin reteclear.
+  if (bad) return detail(db, slug, deps, new URL(appPath(slug), url), { kind: 'error', msg: `No se ha guardado nada. ${bad}` }, actor, await countNewSafe(db), escrito);
+  const { origins } = parsed;
   if ((await setOrigins(db, slug, origins)) === 0) return notFound();
   await recordAudit(db, { actor, action: 'app.origins_update', app_slug: slug, detail: { before: originCount(app.allowed_origins), after: origins.length } }, deps.now);
   return redirect(url, appPath(slug), { kind: 'ok', msg: 'Orígenes guardados.' });

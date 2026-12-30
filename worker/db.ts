@@ -45,14 +45,41 @@ export function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-/** Normaliza una lista de origenes (https://host, chrome-extension://id...). */
-export function parseOrigins(input: string): string[] {
-  const out = new Set<string>();
-  for (const raw of input.split(/[\s,]+/)) {
-    const v = raw.trim();
-    if (!v) continue;
-    if (!/^(https?|chrome-extension|moz-extension):\/\/[A-Za-z0-9.\-:]+$/.test(v)) continue;
-    out.add(v.toLowerCase());
+export const MAX_ORIGINS = 20;
+
+/** El origen tal como lo envia el navegador (sin puerto por defecto), o null si no lo es. */
+function toOrigin(v: string): string | null {
+  if (!/^(https?|chrome-extension|moz-extension):\/\/[A-Za-z0-9.\-:]+$/i.test(v)) return null;
+  if (!/^https?:/i.test(v)) return v.toLowerCase();
+  // URL da por buenos los hosts con etiquetas vacias (a..com).
+  if (/\/\.|\.\./.test(v)) return null;
+  try {
+    return new URL(v).origin;
+  } catch {
+    return null;
   }
-  return [...out].slice(0, 20);
+}
+
+/**
+ * Normaliza una lista de origenes (https://host, chrome-extension://id...). Lo que
+ * no lo es vuelve en `invalid`, tal como se escribio, para que quien guarda lo diga
+ * en vez de descartarlo. La barra final se quita: sale al copiar del navegador.
+ */
+export function parseOrigins(input: string): { origins: string[]; invalid: string[] } {
+  const origins = new Set<string>();
+  const invalid: string[] = [];
+  for (const raw of input.split(/[\s,]+/)) {
+    if (!raw) continue;
+    const origin = toOrigin(raw.replace(/\/$/, ''));
+    if (origin) origins.add(origin);
+    else invalid.push(raw);
+  }
+  return { origins: [...origins], invalid };
+}
+
+/** Por que no se puede guardar una lista de origenes, o null si vale. Texto sin escapar. */
+export function originsError({ origins, invalid }: { origins: string[]; invalid: string[] }): string | null {
+  if (invalid.length) return `Revisa ${invalid.map((v) => `«${v}»`).join(', ')}. Cada origen es como https://dominio.com, sin ruta.`;
+  if (origins.length > MAX_ORIGINS) return `Hay ${origins.length} orígenes y el máximo son ${MAX_ORIGINS}.`;
+  return null;
 }

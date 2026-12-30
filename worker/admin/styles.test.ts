@@ -136,7 +136,7 @@ describe('CSS del panel', () => {
     expect(ADMIN_CSS).toContain('.msg[aria-current]{background:var(--accent-soft);font-weight:400}');
     expect(ADMIN_CSS).toContain('.msg.new p{font-weight:600;color:var(--text)}');
   });
-  it('Mensajes: en el movil el asunto puede ocupar dos lineas; el nombre se queda en una', () => {
+  it('Mensajes: el asunto puede ocupar dos lineas; el nombre se queda en una', () => {
     const rule = (sel: string) => [...ADMIN_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].trim().split(',').includes(sel)).map((m) => m[2]).join(';');
     expect(rule('.msg p')).toContain('-webkit-line-clamp:2');
     expect(rule('.msg p')).toContain('overflow-wrap:anywhere');

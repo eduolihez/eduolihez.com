@@ -15,6 +15,25 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 - Si falla la base de datos, `/admin` muestra una página propia («No se ha podido cargar») sin
   detalles internos. Si era un guardado, pide comprobarlo antes de repetirlo.
 - En el buzón, el asunto puede ocupar dos líneas y el nombre se queda en una.
+- Si el alta de una app falla, el formulario conserva lo que habías escrito.
+- Si la sesión caduca al guardar, volver a entrar ya no acaba en una página 404.
+- El aviso de Certificaciones cuenta también el orden guardado.
+
+### Fixed (accesibilidad)
+
+- El botón de cerrar el CV tiene nombre para los lectores de pantalla en los tres idiomas. Antes
+  leían la clave interna `projects.close`.
+- En las maquetas de Zeora, cada campo del formulario está unido a su etiqueta y los títulos ya no
+  se saltan niveles. El aspecto es el mismo.
+
+### Security
+
+- Al sacar texto plano de los artículos, las etiquetas y los `<script>` se quitan hasta que no queda
+  ninguno. Responde a los avisos de CodeQL; el resultado publicado no cambia.
+
+### Changed (desarrollo)
+
+- `npm run typecheck` comprueba los tipos y corre en cada PR. El proyecto pasa de 45 errores a cero.
 
 ### Fixed (telemetría)
 

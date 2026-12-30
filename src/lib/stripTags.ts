@@ -1,6 +1,7 @@
 /**
  * Quita etiquetas HTML para sacar texto plano. Repite la pasada hasta que no
- * cambia nada: con una sola, `<<b>script>` dejaria `<script>` en el resultado.
+ * cambia nada: con una sola, `<scr<script></script>ipt>` dejaria `<script>` en
+ * el resultado de `stripScripts`.
  */
 export function replaceAllPasses(text: string, pattern: RegExp, replacement = ''): string {
   let out = text;
@@ -12,7 +13,10 @@ export function replaceAllPasses(text: string, pattern: RegExp, replacement = ''
   return out;
 }
 
-/** Elimina todas las etiquetas, tambien las que aparecen al quitar otras. */
+/**
+ * Elimina todas las etiquetas. Con este patron basta una pasada; el bucle esta
+ * porque CodeQL lo exige (js/incomplete-multi-character-sanitization).
+ */
 export function stripTags(html: string): string {
   return replaceAllPasses(html, /<[^>]*>/g);
 }

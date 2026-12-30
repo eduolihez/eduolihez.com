@@ -7,7 +7,7 @@ describe('stripTags', () => {
     expect(stripTags('sin etiquetas')).toBe('sin etiquetas');
   });
 
-  it('no deja una etiqueta montada con los restos de otra', () => {
+  it('no deja etiquetas cuando vienen partidas por otra', () => {
     expect(stripTags('<scr<b>ipt>alert(1)</scr</b>ipt>')).not.toMatch(/<[^>]*>/);
   });
 

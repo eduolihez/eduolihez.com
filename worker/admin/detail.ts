@@ -115,7 +115,7 @@ function parseSaved(json: string): string[] {
   }
 }
 
-async function manage(db: D1Like, app: AppRow, base: string): Promise<string> {
+async function manage(db: D1Like, app: AppRow, base: string, draft: string | null): Promise<string> {
   const n = await countEvents(db, app.id, ALL);
   const lost = n === 0 ? 'No se puede deshacer.' : `Se ${n === 1 ? 'borra también su evento' : `borran también sus ${fmt(n)} eventos`} y no se puede deshacer.`;
   const action = app.has_key ? 'Regenerar clave' : 'Generar clave';
@@ -126,7 +126,7 @@ async function manage(db: D1Like, app: AppRow, base: string): Promise<string> {
     block(
       'origenes',
       'Orígenes permitidos',
-      `<form method="post" action="${esc(base)}/origins" class="gap"><label><span>Desde qué webs puede enviar eventos, una por línea</span><textarea name="origins" rows="4" spellcheck="false" aria-describedby="origenes-ayuda">${esc(parseSaved(app.allowed_origins).join('\n'))}</textarea></label><span class="hint" id="origenes-ayuda">Vacío: solo clientes sin navegador (scripts, servidores); un navegador tiene que estar en la lista.</span><div class="actions"><button>Guardar orígenes</button></div></form>`,
+      `<form method="post" action="${esc(base)}/origins" class="gap"><label><span>Desde qué webs puede enviar eventos, una por línea</span><textarea name="origins" rows="4" spellcheck="false" aria-describedby="origenes-ayuda">${esc(draft ?? parseSaved(app.allowed_origins).join('\n'))}</textarea></label><span class="hint" id="origenes-ayuda">Vacío: solo clientes sin navegador (scripts, servidores); un navegador tiene que estar en la lista.</span><div class="actions"><button>Guardar orígenes</button></div></form>`,
     ) +
     block('clave', action, `<form method="post" action="${esc(base)}/key" class="gap"><p>${key}</p><div class="actions"><button${app.has_key ? ' class="button-ghost"' : ''}>${action}</button></div></form>`) +
     block(
@@ -137,7 +137,7 @@ async function manage(db: D1Like, app: AppRow, base: string): Promise<string> {
   );
 }
 
-export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL, flash: Flash | null = null, email = '', inbox: number | null = null): Promise<Response> {
+export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL, flash: Flash | null = null, email = '', inbox: number | null = null, draft: string | null = null): Promise<Response> {
   const app = await getApp(db, slug);
   if (!app) return errorPage(404, 'No encontrado', 'App no encontrada. <a href="/admin/apps">Volver a Apps</a>');
   const t = nowSec(deps.now);
@@ -147,9 +147,9 @@ export async function detail(db: D1Like, slug: string, deps: AdminDeps, url: URL
 
   const [last, body] = await Promise.all([
     isWeb ? null : lastEvent(db, app.id),
-    tab === 'eventos' ? events(db, app, base, url, t) : tab === 'ajustes' ? manage(db, app, base) : activity(db, app, base, t),
+    tab === 'eventos' ? events(db, app, base, url, t) : tab === 'ajustes' ? manage(db, app, base, draft) : activity(db, app, base, t),
   ]);
   if (body instanceof Response) return body;
   const sub = isWeb ? 'La web escribe sus propios eventos desde el Worker; no tiene clave ni se puede borrar.' : status(app, last, t);
-  return page(app.display_name, header(app.display_name, sub, '<a href="/admin/apps">Apps</a>') + tabs(base, tab, isWeb) + flashBlock(flash) + body, { active: 'proyectos', email, inbox });
+  return page(app.display_name, header(app.display_name, sub, '<a href="/admin/apps">Apps</a>') + tabs(base, tab, isWeb) + flashBlock(flash) + body, { active: 'proyectos', email, inbox, status: draft === null ? 200 : 422 });
 }

@@ -142,11 +142,55 @@ describe('handleAdmin', () => {
     const res = await post('/admin/app/lin/origins', { origins: 'https://a.com\r\nhttps://b.com, https://c.com https://d.com' });
     expect((await follow(res)).html).toMatch(/<textarea[^>]*>https:\/\/a\.com\nhttps:\/\/b\.com\nhttps:\/\/c\.com\nhttps:\/\/d\.com<\/textarea>/);
   });
-  it('guarda origenes filtrando valores invalidos', async () => {
-    await post('/admin/apps', { slug: 'org', display_name: 'Org' });
-    await post('/admin/app/org/origins', { origins: 'https://a.com javascript:alert(1) https://b.com/ruta chrome-extension://abcd' });
-    const v = JSON.parse((db.raw.prepare("SELECT allowed_origins FROM apps WHERE slug='org'").get() as { allowed_origins: string }).allowed_origins);
-    expect(v).toEqual(['https://a.com', 'chrome-extension://abcd']);
+  const origenes = (slug: string) => JSON.parse((db.raw.prepare('SELECT allowed_origins FROM apps WHERE slug=?').get(slug) as { allowed_origins: string }).allowed_origins);
+  const auditados = () => (db.raw.prepare("SELECT COUNT(*) n FROM admin_audit WHERE action='app.origins_update'").get() as { n: number }).n;
+  it('con un origen mal escrito no guarda nada, dice cual es y conserva lo escrito', async () => {
+    await post('/admin/apps', { slug: 'org', display_name: 'Org', origins: 'https://vieja.com' });
+    const escrito = 'https://a.com\njavascript:alert(1)\nhttps://b.com/ruta\n<b>x</b>';
+    const res = await post('/admin/app/org/origins', { origins: escrito });
+    expect(res.status).toBe(422);
+    const html = await res.text();
+    expect(html).toContain('No se ha guardado nada');
+    expect(html).toContain('«javascript:alert(1)», «https://b.com/ruta», «&lt;b&gt;x&lt;/b&gt;»');
+    expect(html).not.toContain('<b>x</b>');
+    expect(html).toContain('https://a.com\njavascript:alert(1)\nhttps://b.com/ruta\n&lt;b&gt;x&lt;/b&gt;</textarea>');
+    expect(origenes('org')).toEqual(['https://vieja.com']);
+    expect(auditados()).toBe(0);
+  });
+  it('mas de 20 origenes no se recortan en silencio', async () => {
+    await post('/admin/apps', { slug: 'muchos', display_name: 'Muchos' });
+    const lista = Array.from({ length: 21 }, (_, i) => `https://a${i}.com`).join('\n');
+    const res = await post('/admin/app/muchos/origins', { origins: lista });
+    expect(res.status).toBe(422);
+    expect(await res.text()).toContain('máximo son 20');
+    expect(origenes('muchos')).toEqual([]);
+  });
+  it('acepta la barra final que se cuela al copiar del navegador', async () => {
+    await post('/admin/apps', { slug: 'barra', display_name: 'Barra' });
+    await post('/admin/app/barra/origins', { origins: 'https://A.com/ chrome-extension://abcd' });
+    expect(origenes('barra')).toEqual(['https://a.com', 'chrome-extension://abcd']);
+  });
+  it('rechaza direcciones que ningun navegador enviaria', async () => {
+    await post('/admin/apps', { slug: 'raras', display_name: 'Raras' });
+    for (const mala of ['https://:::', 'https://a..com', 'https://.a.com', 'https://a.com:99999']) {
+      const res = await post('/admin/app/raras/origins', { origins: mala });
+      expect(res.status, mala).toBe(422);
+      expect(await res.text()).toContain(`«${mala}»`);
+    }
+    expect(origenes('raras')).toEqual([]);
+  });
+  it('guarda el origen como lo envia el navegador: sin el puerto por defecto', async () => {
+    await post('/admin/apps', { slug: 'puerto', display_name: 'Puerto' });
+    await post('/admin/app/puerto/origins', { origins: 'https://a.com:443 http://b.com:80 http://localhost:4321 https://a.com' });
+    expect(origenes('puerto')).toEqual(['https://a.com', 'http://b.com', 'http://localhost:4321']);
+  });
+  it('no crea una app con un origen mal escrito', async () => {
+    const res = await post('/admin/apps', { slug: 'mal', display_name: 'Mal', origins: 'https://a.com <i>mal</i>' });
+    expect(res.status).toBe(422);
+    const html = await res.text();
+    expect(html).toContain('«&lt;i&gt;mal&lt;/i&gt;»');
+    expect(html).not.toContain('<i>mal</i>');
+    expect(db.raw.prepare("SELECT 1 FROM apps WHERE slug='mal'").get()).toBeUndefined();
   });
   it('borra solo con confirmacion y no toca la app de la web', async () => {
     await post('/admin/apps', { slug: 'del', display_name: 'Del' });

@@ -1,9 +1,11 @@
 /**
  * cert-pins-page.ts - Certificaciones fijadas en la web (tabla cert_pins, migracion 0004).
  *   GET  /admin/certificaciones              fijadas (con orden) y resto
- *   POST /admin/certificaciones/fijar        clave=<clave>
- *   POST /admin/certificaciones/soltar       clave=<clave>
+ *   POST /admin/certificaciones/fijar        objetivo=<clave>
+ *   POST /admin/certificaciones/soltar       objetivo=<clave>
  *   POST /admin/certificaciones/orden        clave=<clave>&pos=<n> por fila, en el orden con que se abrio
+ * Las tres rutas salen del mismo formulario: fijar y soltar tambien reciben las
+ * filas y, si los numeros han cambiado, guardan antes el orden.
  * La lista de certificaciones sale de /data/certifications.json (assets), la misma
  * que pinta la web: solo se puede fijar una que exista. La web aplica los cambios
  * al cargar (GET /api/cert-pins, cache de 60 s), sin recompilar. Los nombres se
@@ -54,24 +56,31 @@ export async function loadCerts(env: Pick<AdminEnv, 'ASSETS'>, url: URL): Promis
 
 const missingBody = `<p>${esc(MISSING_PINS_MSG)}</p><p class="muted">La web sigue mostrando las fijadas con las que se compiló.</p>`;
 
-const pinForm = (c: CertInfo, disabled: boolean) =>
-  `<form method="post" action="${BASE}/fijar"><input type="hidden" name="clave" value="${esc(c.key)}"><button class="button-ghost" aria-label="Fijar ${esc(c.name)}"${disabled ? ' disabled' : ''}>Fijar</button></form>`;
+/**
+ * Fijar y Quitar envían el mismo formulario que el orden, así los números
+ * cambiados sin guardar no se pierden.
+ */
+const pinButton = (action: 'fijar' | 'soltar', key: string, label: string, extra = '') =>
+  `<button class="button-ghost" form="orden" formaction="${BASE}/${action}" name="objetivo" value="${esc(key)}" aria-label="${label}"${extra}>${action === 'fijar' ? 'Fijar' : 'Quitar'}</button>`;
+
+const pinForm = (c: CertInfo, disabled: boolean) => pinButton('fijar', c.key, `Fijar ${esc(c.name)}`, disabled ? ' disabled' : '');
 
 /**
- * Las fijadas y su orden en un solo formulario. Los botones «Quitar» son de otro (#quitar):
- * asi Enter en un numero guarda el orden y nunca quita una fila. Sin autocompletar, para que
- * al recargar no queden numeros viejos sobre un orden nuevo.
+ * Las fijadas, su orden y los botones de fijar y quitar van en un solo formulario,
+ * que se pinta siempre (Fijar lo necesita aunque no haya fijadas). Su primer boton,
+ * oculto, es el que pulsa Enter: guarda el orden y nunca quita. Sin autocompletar,
+ * para que al recargar no queden numeros viejos sobre un orden nuevo.
  */
 function pinnedBlock(pins: string[], byKey: Map<string, CertInfo>): string {
-  if (!pins.length) return '<p class="muted">Ninguna fijada: la web muestra el orden de siempre.</p>';
+  const form = (inner: string) => `<form id="orden" method="post" action="${BASE}/orden" autocomplete="off"><button class="sr-only" tabindex="-1" aria-hidden="true">Guardar</button>${inner}</form>`;
+  if (!pins.length) return `<p class="muted">Ninguna fijada: la web muestra el orden de siempre.</p>${form('')}`;
   const rows = pins.map((k, i) => {
     const c = byKey.get(k);
     const name = esc(c ? c.name : k);
     const label = c ? name : `${name} <span class="tag tag-warn">no está en la web</span>`;
-    return `<li class="row pin"><input type="hidden" name="clave" value="${esc(k)}"><input class="pos" name="pos" value="${i + 1}" type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" required aria-label="Posición de ${name}"><span>${label}</span><button class="button-ghost" form="quitar" name="clave" value="${esc(k)}" aria-label="Quitar ${name}">Quitar</button></li>`;
+    return `<li class="row pin"><input type="hidden" name="clave" value="${esc(k)}"><input class="pos" name="pos" value="${i + 1}" type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" required aria-label="Posición de ${name}"><span>${label}</span>${pinButton('soltar', k, `Quitar ${name}`)}</li>`;
   });
-  return `<form method="post" action="${BASE}/orden" autocomplete="off"><ul class="rows">${rows.join('')}</ul><p class="gap"><button>Guardar orden</button></p></form>
-<form id="quitar" method="post" action="${BASE}/soltar"></form>`;
+  return form(`<ul class="rows">${rows.join('')}</ul><p class="gap"><button>Guardar orden</button></p>`);
 }
 
 /** Las que quedan, en un desplegable por emisor: de mas a menos y, a igualdad, por nombre. */
@@ -129,42 +138,71 @@ export async function certAction(db: D1Like, env: Pick<AdminEnv, 'ASSETS'>, url:
 async function run(db: D1Like, env: Pick<AdminEnv, 'ASSETS'>, url: URL, action: string, form: FormData, deps: AdminDeps, actor: string): Promise<Response> {
   if (!(action in ACTION_MSG)) return errorPage(404, 'No encontrado', `<a href="${BASE}">Volver</a>`);
   const back = (kind: 'ok' | 'error', msg: string) => redirect(url, BASE, { kind, msg });
-  if (action === 'orden') return order(db, form, deps, actor, back);
-  const key = certKey(String(form.get('clave') ?? '').slice(0, 300));
+  if (action === 'orden') {
+    const rows = readOrder(form);
+    if (rows instanceof Response) return rows;
+    const changed = await applyOrder(db, rows, deps, actor, back);
+    if (changed instanceof Response) return changed;
+    return back('ok', changed ? ACTION_MSG.orden : 'El orden no ha cambiado.');
+  }
+
+  const key = certKey(String(form.get('objetivo') ?? '').slice(0, 300));
   if (!key) return errorPage(422, 'Datos no válidos', `Falta la certificación. <a href="${BASE}">Volver</a>`);
 
+  // Primero se comprueba que se puede fijar o quitar: si no, el orden no se toca.
   if (action === 'fijar') {
     const certs = await loadCerts(env, url);
-    // Solo se fija lo que la web muestra de verdad (si no se puede leer la lista, no se fija a ciegas).
     if (!certs?.some((c) => c.key === key)) return errorPage(422, 'Datos no válidos', `Esa certificación no existe en la web. <a href="${BASE}">Volver</a>`);
-    if ((await listPins(db)).length >= MAX_PINS) return back('error', `No se ha fijado: ya hay ${MAX_PINS} (el máximo). Quita una primero.`);
+    const pins = await listPins(db);
+    if (pins.length >= MAX_PINS) return back('error', `No se ha fijado: ya hay ${MAX_PINS} (el máximo). Quita una primero.`);
+    if (pins.includes(key)) return back('error', 'Esa certificación ya estaba fijada.');
+  } else if (!(await listPins(db)).includes(key)) {
+    return back('error', 'Esa certificación no estaba fijada.');
+  }
+
+  // Los números cambiados sin guardar viajan con el botón: se guardan antes.
+  let reordered = false;
+  if (form.has('clave') || form.has('pos')) {
+    const rows = readOrder(form);
+    if (rows instanceof Response) return rows;
+    if (rows.next.some((k, i) => k !== rows.claves[i])) {
+      const changed = await applyOrder(db, rows, deps, actor, back);
+      if (changed instanceof Response) return changed;
+      reordered = true;
+    }
+  }
+
+  if (action === 'fijar') {
     if ((await addPin(db, key, deps.now)) === 0) return back('error', 'Esa certificación ya estaba fijada.');
     await recordAudit(db, { actor, action: 'cert.pin', app_slug: null, detail: { cert: key } }, deps.now);
   } else {
     if ((await removePin(db, key)) === 0) return back('error', 'Esa certificación no estaba fijada.');
     await recordAudit(db, { actor, action: 'cert.unpin', app_slug: null, detail: { cert: key } }, deps.now);
   }
-  return back('ok', ACTION_MSG[action]);
+  return back('ok', reordered ? `${ACTION_MSG[action as 'fijar' | 'soltar']} También se ha guardado el orden.` : ACTION_MSG[action as 'fijar' | 'soltar']);
 }
 
-/** Tope de filas que se procesan. Holgado: dos "Fijar" a la vez pueden pasarse de MAX_PINS y hay que poder ordenarlas. */
 const MAX_FILAS = 50;
 
-/** Guarda el orden de todas las fijadas de una vez. Las claves llegan en el orden con que se abrio la pagina. */
-async function order(db: D1Like, form: FormData, deps: AdminDeps, actor: string, back: (kind: 'ok' | 'error', msg: string) => Response): Promise<Response> {
+/** Lee las filas `clave`/`pos` (claves en el orden con que se abrio la pagina) y calcula el orden pedido, o devuelve el 422. */
+function readOrder(form: FormData): { claves: string[]; next: string[] } | Response {
   const bad = (msg: string) => errorPage(422, 'Datos no válidos', `${msg} <a href="${BASE}">Volver</a>`);
   if (form.getAll('clave').length > MAX_FILAS) return bad('El formulario trae demasiadas filas.');
   const claves = form.getAll('clave').map((v) => certKey(String(v).slice(0, 300)));
   const pos = form.getAll('pos').map((v) => String(v).trim());
   if (!claves.length || claves.length !== pos.length || claves.some((k) => !k) || new Set(claves).size !== claves.length) return bad('El formulario ha llegado incompleto.');
   if (!pos.every((p) => /^[0-9]{1,2}$/.test(p))) return bad('Escribe un número en cada posición (1, 2, 3…).');
-  const next = reorder(claves, pos.map(Number));
+  return { claves, next: reorder(claves, pos.map(Number)) };
+}
+
+/** Guarda y audita el orden. true: queda el pedido; false: no habia cambios; Response: no se ha guardado nada. */
+async function applyOrder(db: D1Like, { claves, next }: { claves: string[]; next: string[] }, deps: AdminDeps, actor: string, back: (kind: 'ok' | 'error', msg: string) => Response): Promise<Response | boolean> {
   if (!(await saveOrder(db, claves, next))) {
     // Doble clic o reenvio: el primer envio ya dejo este mismo orden (y ya se audito).
-    if (JSON.stringify(await listPins(db)) === JSON.stringify(next)) return back('ok', ACTION_MSG.orden);
+    if (JSON.stringify(await listPins(db)) === JSON.stringify(next)) return true;
     return back('error', 'Las fijadas han cambiado desde que abriste la página. No se ha guardado nada: revisa el orden y vuelve a guardar.');
   }
-  if (next.every((k, i) => k === claves[i])) return back('ok', 'El orden no ha cambiado.');
+  if (next.every((k, i) => k === claves[i])) return false;
   await recordAudit(db, { actor, action: 'cert.reorder', app_slug: null, detail: { orden: next.join(' · ') } }, deps.now);
-  return back('ok', ACTION_MSG.orden);
+  return true;
 }

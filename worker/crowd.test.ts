@@ -54,6 +54,19 @@ describe('handleCrowd', () => {
     expect(db.raw.prepare('SELECT COUNT(*) AS n FROM crowd_votes').get()).toEqual({ n: 0 });
   });
 
+  it('rechaza como destino el propio acortador, que no lleva a ningun sitio', async () => {
+    for (const target of ['https://tii.la/abc', 'https://tii.la/otra', 'https://TII.la./abc', 'https://www.tii.la/abc', 'https://go.tii.la/x']) {
+      const res = await contribute(target, '4.4.4.4');
+      expect(res.status, target).toBe(400);
+      expect(await res.json()).toEqual({ ok: false, error: 'bad_target' });
+    }
+    // Con el acortador guardado como www., el dominio pelado tambien es el mismo sitio.
+    expect((await contribute('https://tii.la/abc', '4.4.4.4', 'www.tii.la')).status).toBe(400);
+    expect(db.raw.prepare('SELECT COUNT(*) AS n FROM crowd_votes').get()).toEqual({ n: 0 });
+    // Parecerse no es ser el mismo.
+    expect((await contribute('https://notii.la/x', '4.4.4.4')).status).toBe(200);
+  });
+
   it('valida dominio y ruta', async () => {
     expect((await call(req('contribute', { domain: 'no es host', path: 'a', target: 'https://example.com/' }))).status).toBe(400);
     expect((await call(req('contribute', { domain: 'tii.la', path: 'a'.repeat(600), target: 'https://example.com/' }))).status).toBe(400);

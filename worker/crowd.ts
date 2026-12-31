@@ -77,6 +77,13 @@ export function cleanTarget(value: string): string | null {
   return u.href;
 }
 
+/** El destino es el propio acortador (o un subdominio suyo): servirlo dejaria al usuario dando vueltas. */
+function isSameSite(target: string, domain: string): boolean {
+  const site = domain.replace(/^www\./, '');
+  const host = new URL(target).hostname.replace(/\.+$/, '');
+  return host === site || host.endsWith(`.${site}`);
+}
+
 /** Parametros que identifican a una persona o dan acceso: ese destino no se comparte con nadie. */
 const SENSITIVE_PARAM_RE = /(?:^|[-_])(?:token|sig|signature|e?mail|password|passwd|pwd|secret|session|sessionid|sid|auth|jwt|api[-_]?key)$/i;
 
@@ -182,7 +189,7 @@ export async function handleCrowd(request: Request, env: CrowdEnv, deps: CrowdDe
   }
 
   const target = cleanTarget(form.get('target') ?? '');
-  if (!target) return json({ ok: false, error: 'bad_target' }, 400, headers);
+  if (!target || isSameSite(target, domain)) return json({ ok: false, error: 'bad_target' }, 400, headers);
   // Un voto por enlace: si repite, cuenta el ultimo destino y se renueva la fecha.
   const saved = await db
     .prepare(

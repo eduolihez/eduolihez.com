@@ -8,4 +8,4 @@ CREATE TABLE IF NOT EXISTS crowd_reports (
   created_at INTEGER NOT NULL,
   PRIMARY KEY (domain, kind, reporter)
 );
-CREATE INDEX IF NOT EXISTS idx_crowd_reports_domain ON crowd_reports (domain);
+CREATE INDEX IF NOT EXISTS idx_crowd_reports_reporter ON crowd_reports (reporter, created_at);

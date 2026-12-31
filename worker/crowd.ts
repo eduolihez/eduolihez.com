@@ -21,7 +21,7 @@ import type { RateLimitLike } from './ingest';
 export interface CrowdEnv {
   DB?: D1Like;
   CROWD_LIMITER?: RateLimitLike;
-  /** Secreto opcional que se mezcla en el hash del contribuyente. */
+  /** Secreto que se mezcla en el hash del contribuyente. Sin el, el endpoint responde 503. */
   CROWD_PEPPER?: string;
 }
 export interface CrowdDeps {
@@ -29,7 +29,7 @@ export interface CrowdDeps {
 }
 
 /** Contribuyentes distintos necesarios para servir un destino. */
-export const QUORUM = 2;
+export const QUORUM = 3;
 const MAX_BODY = 4096;
 const MAX_TARGET = 2048;
 const EXT_ORIGIN_RE = /^(?:chrome|moz)-extension:\/\/[a-z0-9-]{8,64}$/i;
@@ -43,14 +43,14 @@ const RETENTION = 90 * 86400;
 const MAX_VOTES_PER_DAY = 100;
 const MAX_REPORTS_PER_DAY = 30;
 
-/** IPv6 agrupada por /64 (un atacante controla un /64 entero); IPv4 tal cual. */
+/** IPv6 agrupada por /48 (es lo que se asigna a un solo cliente); IPv4 tal cual. */
 export function voterKey(ip: string): string {
   if (!ip.includes(':')) return ip;
   const [head, tail = ''] = ip.toLowerCase().split('::');
   const a = head ? head.split(':') : [];
   const b = tail ? tail.split(':') : [];
   const groups = ip.includes('::') ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b] : a;
-  return groups.slice(0, 4).map((g) => g.padStart(4, '0')).join(':');
+  return groups.slice(0, 3).map((g) => g.padStart(4, '0')).join(':');
 }
 
 /** Borra votos y reportes antiguos (los llama el cron diario). */
@@ -73,7 +73,38 @@ export function cleanTarget(value: string): string | null {
   if (u.protocol !== 'https:' || u.username || u.password) return null;
   if (host.startsWith('[') || IPV4_RE.test(host) || !host.includes('.')) return null;
   if (host === 'localhost' || /\.(?:localhost|local|internal|lan|corp|home|intranet|arpa)$/.test(host)) return null;
+  if (hasSensitiveParam(u.search) || hasSensitiveParam(u.hash)) return null;
   return u.href;
+}
+
+/** Parametros que identifican a una persona o dan acceso: ese destino no se comparte con nadie. */
+const SENSITIVE_PARAM_RE = /(?:^|[-_])(?:token|sig|signature|e?mail|password|passwd|pwd|secret|session|sessionid|sid|auth|jwt|api[-_]?key)$/i;
+
+function hasSensitiveParam(part: string): boolean {
+  for (const name of new URLSearchParams(part.replace(/^[?#]/, '')).keys()) {
+    // accessToken -> access_Token
+    if (SENSITIVE_PARAM_RE.test(name.replace(/([a-z])([A-Z])/g, '$1_$2'))) return true;
+  }
+  return false;
+}
+
+/** Cuerpo como texto, o null si pasa de `max` bytes. Corta la lectura en cuanto se pasa. */
+async function readCapped(request: Request, max: number): Promise<string | null> {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
 }
 
 function cors(origin: string): Record<string, string> {
@@ -99,30 +130,32 @@ export async function handleCrowd(request: Request, env: CrowdEnv, deps: CrowdDe
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405, { ...headers, Allow: 'POST, OPTIONS' });
 
-  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+  const source = voterKey(request.headers.get('CF-Connecting-IP') ?? 'unknown');
   if (env.CROWD_LIMITER) {
-    const r = await env.CROWD_LIMITER.limit({ key: `crowd:${ip}` });
+    const r = await env.CROWD_LIMITER.limit({ key: `crowd:${source}` });
     if (!r.success) return json({ ok: false, error: 'rate_limited' }, 429, { ...headers, 'Retry-After': '60' });
   }
 
   if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY) return json({ ok: false, error: 'too_large' }, 413, headers);
-  const raw = await request.text();
-  if (raw.length > MAX_BODY) return json({ ok: false, error: 'too_large' }, 413, headers);
+  const raw = await readCapped(request, MAX_BODY);
+  if (raw === null) return json({ ok: false, error: 'too_large' }, 413, headers);
   const form = new URLSearchParams(raw);
   const domain = (form.get('domain') ?? '').toLowerCase();
   const path = form.get('path') ?? '';
   const now = nowSec(deps.now);
-  const voter = await sha256Hex(`crowd:${env.CROWD_PEPPER}:${voterKey(ip)}`);
+  const voter = await sha256Hex(`crowd:${env.CROWD_PEPPER}:${source}`);
 
   if (action === 'report') {
     const kind = form.get('kind') ?? '';
     if (!DOMAIN_RE.test(domain) || (kind !== 'broken' && kind !== 'missing')) return json({ ok: false, error: 'bad_report' }, 400, headers);
-    const today = await db.prepare('SELECT COUNT(*) AS n FROM crowd_reports WHERE reporter = ? AND created_at > ?').bind(voter, now - 86400).first<{ n: number }>();
-    if ((today?.n ?? 0) >= MAX_REPORTS_PER_DAY) return json({ ok: false, error: 'rate_limited' }, 429, headers);
-    await db
-      .prepare('INSERT OR IGNORE INTO crowd_reports (domain, kind, reporter, created_at) VALUES (?, ?, ?, ?)')
-      .bind(domain, kind, voter, now)
+    // El tope va dentro del INSERT: contar antes en otra consulta deja pasar peticiones simultaneas.
+    const saved = await db
+      .prepare(
+        'INSERT INTO crowd_reports (domain, kind, reporter, created_at) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM crowd_reports WHERE reporter = ? AND created_at > ?) < ? ON CONFLICT (domain, kind, reporter) DO UPDATE SET created_at = excluded.created_at',
+      )
+      .bind(domain, kind, voter, now, voter, now - 86400, MAX_REPORTS_PER_DAY)
       .run();
+    if (!saved.meta?.changes) return json({ ok: false, error: 'rate_limited' }, 429, headers);
     return json({ ok: true }, 200, headers);
   }
 
@@ -150,11 +183,13 @@ export async function handleCrowd(request: Request, env: CrowdEnv, deps: CrowdDe
 
   const target = cleanTarget(form.get('target') ?? '');
   if (!target) return json({ ok: false, error: 'bad_target' }, 400, headers);
-  const today = await db.prepare('SELECT COUNT(*) AS n FROM crowd_votes WHERE voter = ? AND created_at > ?').bind(voter, now - 86400).first<{ n: number }>();
-  if ((today?.n ?? 0) >= MAX_VOTES_PER_DAY) return json({ ok: false, error: 'rate_limited' }, 429, headers);
-  await db
-    .prepare('INSERT OR IGNORE INTO crowd_votes (domain, path, target, voter, created_at) VALUES (?, ?, ?, ?, ?)')
-    .bind(domain, path, target, voter, now)
+  // Un voto por enlace: si repite, cuenta el ultimo destino y se renueva la fecha.
+  const saved = await db
+    .prepare(
+      'INSERT INTO crowd_votes (domain, path, target, voter, created_at) SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM crowd_votes WHERE voter = ? AND created_at > ?) < ? ON CONFLICT (domain, path, voter) DO UPDATE SET target = excluded.target, created_at = excluded.created_at',
+    )
+    .bind(domain, path, target, voter, now, voter, now - 86400, MAX_VOTES_PER_DAY)
     .run();
+  if (!saved.meta?.changes) return json({ ok: false, error: 'rate_limited' }, 429, headers);
   return json({ ok: true }, 200, headers);
 }

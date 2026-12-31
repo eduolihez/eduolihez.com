@@ -175,3 +175,88 @@ describe('endurecimiento del crowd', () => {
     expect(n.n).toBe(0);
   });
 });
+
+describe('tras la revision de seguridad', () => {
+  const votos = () => db.raw.prepare('SELECT target, created_at FROM crowd_votes').all() as { target: string; created_at: number }[];
+  const plan = (sql: string) => (db.raw.prepare(`EXPLAIN QUERY PLAN ${sql}`).all() as { detail: string }[]).map((r) => r.detail).join(' | ');
+
+  it('hacen falta al menos tres contribuyentes: IPv4 + IPv6 de una misma linea no bastan', () => {
+    expect(QUORUM).toBeGreaterThanOrEqual(3);
+  });
+
+  it('varios /64 del mismo /48 IPv6 cuentan como un solo contribuyente', async () => {
+    for (let i = 1; i <= QUORUM + 2; i++) await contribute('https://example.com/a', `2001:db8:1:${i}::1`);
+    expect(votos()).toHaveLength(1);
+  });
+
+  it('el limitador agrupa IPv6 igual que los votos', async () => {
+    const keys: string[] = [];
+    const CROWD_LIMITER = { limit: async ({ key }: { key: string }) => (keys.push(key), { success: true }) };
+    for (const ip of ['2001:db8:1:1::1', '2001:db8:1:2::9']) await call(req('query', { domain: 'tii.la', path: 'abc' }, ip), { CROWD_LIMITER });
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toBe(keys[1]);
+  });
+
+  it('un contribuyente tiene un solo voto por enlace: el ultimo destino sustituye al anterior', async () => {
+    await contribute('https://a.example/x', '1.1.1.1');
+    await contribute('https://b.example/x', '1.1.1.1');
+    expect(votos().map((v) => v.target)).toEqual(['https://b.example/x']);
+  });
+
+  it('volver a votar o a reportar renueva la fecha', async () => {
+    const later = new Date(NOW.getTime() + 40 * 86400_000);
+    const env = { DB: db, CROWD_PEPPER: 'pepper-de-test' };
+    for (const now of [NOW, later]) {
+      await handleCrowd(req('contribute', { domain: 'tii.la', path: 'abc', target: 'https://example.com/a' }), env, { now: () => now });
+      const report = new Request('https://eduolihez.com/api/crowd/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: EXT, 'CF-Connecting-IP': '1.1.1.1' },
+        body: new URLSearchParams({ domain: 'tii.la', kind: 'broken' }).toString(),
+      });
+      expect((await handleCrowd(report, env, { now: () => now })).status).toBe(200);
+    }
+    const esperado = Math.floor(later.getTime() / 1000);
+    expect(votos().map((v) => v.created_at)).toEqual([esperado]);
+    expect(db.raw.prepare('SELECT created_at FROM crowd_reports').all()).toEqual([{ created_at: esperado }]);
+  });
+
+  it('el tope diario aguanta peticiones simultaneas', async () => {
+    const res = await Promise.all(Array.from({ length: 130 }, (_, i) => contribute('https://example.com/a', '9.9.9.9', 'tii.la', `p${i}`)));
+    expect(votos()).toHaveLength(100);
+    expect(res.filter((r) => r.status === 429)).toHaveLength(30);
+  });
+
+  it('los topes diarios usan indice y no recorren la tabla', () => {
+    expect(plan("SELECT COUNT(*) FROM crowd_votes WHERE voter = 'x' AND created_at > 1")).toMatch(/SEARCH .*idx_crowd_votes_voter/);
+    expect(plan("SELECT COUNT(*) FROM crowd_reports WHERE reporter = 'x' AND created_at > 1")).toMatch(/SEARCH .*idx_crowd_reports_reporter/);
+  });
+
+  it('corta un cuerpo enorme sin Content-Length sin leerlo entero', async () => {
+    let enviados = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(c) {
+        enviados++;
+        if (enviados > 1000) c.close();
+        else c.enqueue(new Uint8Array(1024).fill(97));
+      },
+    });
+    const r = new Request('https://eduolihez.com/api/crowd/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: EXT, 'CF-Connecting-IP': '1.1.1.1' },
+      body,
+      duplex: 'half',
+    } as RequestInit);
+    expect((await call(r)).status).toBe(413);
+    expect(enviados).toBeLessThan(20);
+  });
+
+  it('rechaza destinos con credenciales o datos personales en la query', async () => {
+    for (const q of ['token=abc', 'access_token=abc', 'a=1&Signature=abc', 'sig=abc', 'X-Amz-Signature=abc', 'email=a%40b.example', 'password=x']) {
+      expect((await contribute(`https://example.com/a?${q}`, '1.2.3.4')).status, q).toBe(400);
+    }
+    for (const h of ['access_token=abc', 'accessToken=abc']) {
+      expect((await contribute(`https://example.com/a#${h}`, '1.2.3.4')).status, h).toBe(400);
+    }
+    expect((await contribute('https://example.com/a?id=7&design=2', '1.2.3.4')).status).toBe(200);
+  });
+});

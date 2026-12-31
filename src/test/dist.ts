@@ -20,7 +20,9 @@ export const distPath = (rel: string): string => join(DIST, rel);
  * (process.env.CI), para que un CI sin `npm run build` previo no pase en falso.
  */
 export function describeDist(name: string, fn: () => void): void {
-  if (hasDist) describe(name, fn);
+  // La primera lectura en frio de los HTML de dist/ ronda los 4 s y el tope por
+  // defecto de Vitest son 5 s: con la maquina cargada fallaba de forma intermitente.
+  if (hasDist) describe(name, { timeout: 30_000 }, fn);
   else if (process.env.CI) {
     describe(name, () => {
       it('dist/ debe existir en CI (ejecuta npm run build antes)', () => {

@@ -13,6 +13,7 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
   recibidos en 7 o 30 días, con el periodo anterior al lado. El recuento del CV arranca con este cambio.
 - Visitas de personas por día, países y una tabla de qué web lleva a qué página, aparte del tráfico
   de la zona, que incluye bots.
+- Errores 5xx por día y código en `/admin/web`, para distinguir un fallo de la web de uno de Cloudflare.
 - La política de privacidad cuenta que se apuntan el idioma y la fecha de cada apertura del CV.
 
 ### Fixed (panel)
@@ -28,6 +29,11 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 - Si el alta de una app falla, el formulario conserva lo que habías escrito.
 - Si la sesión caduca al guardar, volver a entrar ya no acaba en una página 404.
 - El aviso de Certificaciones cuenta también el orden guardado.
+
+### Changed (Cloudflare)
+
+- Speed Brain apagado en la zona: sus precargas daban 503 en las rutas con Worker y salían como
+  errores en el panel. Detalle en `docs/DESPLIEGUE.md`.
 
 ### Fixed (accesibilidad)
 

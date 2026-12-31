@@ -47,6 +47,12 @@ npm test
 - El dominio `eduolihez.com` se sirve desde el Worker (Custom Domain). `www` y los subdominios sueltos los resuelven las Redirect Rules de la zona (ver `CLOUDFLARE.md`).
 - El correo entrante usa Email Routing: cada dirección reenvía al buzón personal. No hay buzones propios.
 
+## Ajustes de la zona que no están en el repo
+
+- **Speed Brain: apagado** desde el 31-12-2026 (Speed > Settings > Content Optimization). Hacía que Chrome precargara páginas, pero Cloudflare rechaza esas precargas en las rutas con Worker y responde 503. Los visitantes no veían el fallo, aunque sí se sumaba a los errores de `/admin/web`. El ajuste vale para toda la zona: si se vuelve a encender, reaparecerán.
+- Para comprobarlo: `curl -sI -H "Sec-Purpose: prefetch" https://eduolihez.com/` debe dar 200.
+- La tabla de errores 5xx de `/admin/web` cuenta toda la zona, subdominios incluidos. Un error ahí no siempre viene del Worker.
+
 ## Volver atrás
 
 Cada versión del Worker queda guardada en Cloudflare (Deployments > Rollback). Para volver al hosting de CDMON habría que recuperar el origen anterior (A `185.66.41.241`, MX `mail.eduolihez.com` prioridad 10); el hosting caducó el 2026-11-25 y no se renueva.

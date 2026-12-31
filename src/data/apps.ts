@@ -40,6 +40,12 @@ export interface AppStep {
   description: Localized;
 }
 
+/** Punto de privacidad: el texto va en es/en; titulo y enlace son opcionales. */
+export interface AppPrivacyPoint extends Localized {
+  title?: Localized;
+  link?: { href: string; label: Localized };
+}
+
 export interface AppData {
   id: string;
   name: string;
@@ -50,7 +56,9 @@ export interface AppData {
   howItWorks: AppStep[];
   privacy: {
     intro: Localized;
-    points: Localized[];
+    points: AppPrivacyPoint[];
+    /** Fecha AAAA-MM-DD de la ultima revision, si el texto es una politica. */
+    updated?: string;
   };
   permissions: AppPermission[];
   faq: AppFaqItem[];
@@ -98,8 +106,8 @@ export const apps: AppData[] = [
       {
         title: { es: 'Evasión de rastreadores de enlaces', en: 'Link tracker evasion' },
         description: {
-          es: 'bit.ly, t.co, goo.gl y similares se resuelven sin pasar por la página intermedia.',
-          en: 'bit.ly, t.co, goo.gl and similar are resolved without ever loading the intermediate page.',
+          es: 'Opcional, apagada de serie. Resuelve enlaces como los de bit.ly o disq.us consultando unshorten.me, para que no pases por la página intermedia.',
+          en: 'Optional, off by default. It looks up links such as bit.ly or disq.us at unshorten.me, so you skip the intermediate page.',
         },
         icon: 'search',
       },
@@ -152,34 +160,59 @@ export const apps: AppData[] = [
       },
     ],
     privacy: {
+      updated: '2026-12-31',
       intro: {
-        es: 'NoWait no recopila información personal identificable. El enlace que saltas se procesa en tu navegador, con dos excepciones que se explican abajo: los rastreadores conocidos y el crowd bypass.',
-        en: 'NoWait does not collect personally identifiable information. The link you bypass is processed in your browser, with two exceptions explained below: known trackers and crowd bypass.',
+        es: 'Recién instalada, NoWait no envía datos a eduolihez.com ni a unshorten.me. Las estadísticas, el crowd bypass y la evasión de rastreadores vienen apagados, y tú decides si los activas.',
+        en: 'A fresh install of NoWait sends no data to eduolihez.com or unshorten.me. Statistics, crowd bypass and tracker bypass are off by default, and you decide whether to turn them on.',
       },
       points: [
         {
-          es: 'La URL de destino nunca sale de tu equipo por el mecanismo de evasión principal.',
-          en: 'The destination URL never leaves your device through the main bypass mechanism.',
+          title: { es: 'Saltar un enlace', en: 'Bypassing a link' },
+          es: 'El enlace se procesa en tu navegador. Algunos bypasses piden el destino a los mismos servicios que usa la página del acortador. eduolihez.com no recibe nada de ese proceso salvo que actives alguna de las opciones de abajo.',
+          en: 'The link is processed in your browser. Some bypasses request the destination from the same services the shortener page uses. eduolihez.com receives nothing from that process unless you turn on one of the options below.',
         },
         {
-          es: 'La telemetría es anónima y va a un servidor propio (eduolihez.com). Al instalar o actualizar se envía si es una instalación o una actualización, el navegador (Chromium o Firefox) y la versión. Al saltar un enlace se envía el dominio del acortador y qué módulo de bypass se activó, nunca la URL de destino, su ruta ni sus parámetros. Se apaga en Opciones → Estadísticas de uso anónimas.',
-          en: 'Telemetry is anonymous and goes to a first-party server (eduolihez.com). When you install or update, it sends whether it was an install or an update, the browser (Chromium or Firefox) and the version. When you bypass a link, it sends the shortener domain and which bypass module ran, never the destination URL, its path or its parameters. You can turn it off in Options → Anonymous usage statistics.',
+          title: { es: 'Estadísticas de uso anónimas', en: 'Anonymous usage statistics' },
+          es: 'Vienen apagadas y se activan en Opciones → Estadísticas de uso anónimas. Al saltar un enlace envían a eduolihez.com el dominio del acortador y el módulo de bypass que actuó, como mucho una vez por minuto y dominio. Al instalar o actualizar envían cuál de las dos cosas fue, el navegador (Chromium o Firefox) y la versión. Nunca incluyen la URL, su ruta, sus parámetros ni el destino. No llevan identificador ni cookies, y tu IP solo se usa para limitar el ritmo de peticiones, sin guardarla. Se borran a los 400 días.',
+          en: 'They are off by default. You can turn them on in Options → Anonymous usage statistics. When you bypass a link, they send eduolihez.com the shortener domain and the bypass module that ran, at most once per minute per domain. When you install or update, they send which of the two it was, the browser (Chromium or Firefox) and the version. They never include the URL, its path, its parameters or the destination. They carry no identifier or cookies, and your IP is only used to limit the request rate and is not stored. They are deleted after 400 days.',
         },
         {
-          es: 'El "crowd bypass" es opcional y está desactivado por defecto. Al activarlo, consulta y aporta destinos a un servicio propio en eduolihez.com. Se envía el dominio y la ruta del enlace corto y, al aportar, su destino; tu IP no se guarda, solo un hash con sal secreta, y los votos se borran a los 90 días. Un destino solo se ofrece cuando coinciden al menos tres conexiones distintas.',
-          en: 'Crowd bypass is optional and off by default. When enabled, it queries and contributes destinations to a first-party service at eduolihez.com. The shortener domain and path are sent and, when contributing, its destination; your IP is not stored, only a hash with a secret salt, and votes are deleted after 90 days. A destination is only offered once at least three different connections agree on it.',
+          title: { es: 'Crowd bypass (evasión en grupo)', en: 'Crowd bypass' },
+          es: 'El "crowd bypass" viene apagado y se activa en Opciones → Evasión en grupo. Con la opción activa, al visitar un acortador que NoWait no sabe saltar se envían su dominio y su ruta a eduolihez.com para buscar el destino. Esa consulta no se guarda. Al aportar un destino se guardan el dominio, la ruta, el destino (solo https) y un hash de tu IP con sal secreta, nunca la IP. Un destino solo se ofrece cuando coinciden al menos tres conexiones distintas. Los votos cuentan durante 30 días y se borran a los 90 días.',
+          en: 'Crowd bypass is off by default. You can turn it on in Options → Crowd bypass. While it is on, visiting a shortener NoWait cannot bypass sends its domain and path to eduolihez.com to look up the destination. That lookup is not stored. When you contribute a destination, the domain, the path, the destination (https only) and a hash of your IP with a secret salt are stored, never the IP itself. A destination is only offered once at least three different connections agree on it. Votes count for 30 days and are deleted after 90 days.',
         },
         {
-          es: 'Si un sitio falla o falta, los botones «No se salta este sitio» y «Añadir este sitio» del popup envían su dominio y el tipo de problema, y solo cuando los pulsas. Para frenar abusos se guarda el mismo hash de tu IP, que se borra a los 90 días.',
-          en: 'If a site is broken or missing, two buttons under “Report a site” in the popup send its domain and the kind of problem, and only when you press them. To limit abuse, the same hash of your IP is stored and deleted after 90 days.',
+          title: { es: 'Evadir rastreadores', en: 'Bypass trackers' },
+          es: 'Viene apagado y se activa en Opciones → Evadir rastreadores. Con la opción activa, si un enlace pasa por un rastreador conocido (por ejemplo, disq.us), NoWait envía su URL completa, con ruta y parámetros, a unshorten.me, un servicio externo que devuelve el destino. Los enlaces de out.reddit.com se resuelven en tu navegador.',
+          en: 'It is off by default. You can turn it on in Options → Bypass trackers. While it is on, if a link goes through a known tracker (for example, disq.us), NoWait sends its full URL, with path and parameters, to unshorten.me, an external service that returns the destination. Links from out.reddit.com are resolved in your browser.',
+          link: {
+            href: 'https://unshorten.me/privacy-policy',
+            label: { es: 'Política de privacidad de unshorten.me', en: 'unshorten.me privacy policy' },
+          },
         },
         {
-          es: 'Si un enlace pasa por un rastreador conocido (por ejemplo, disq.us), NoWait envía la URL completa de ese rastreador, con su ruta y sus parámetros, a unshorten.me, un servicio externo que devuelve el destino. Los enlaces de out.reddit.com se resuelven en tu navegador. Se apaga en Opciones → Evadir rastreadores.',
-          en: 'If a link goes through a known tracker (for example, disq.us), NoWait sends the full URL of that tracker, with its path and parameters, to unshorten.me, an external service that returns the destination. Links from out.reddit.com are resolved in your browser. You can turn this off in Options → Bypass trackers.',
+          title: { es: 'Reportar un sitio', en: 'Reporting a site' },
+          es: 'Los botones «No se salta este sitio» y «Añadir este sitio» del popup envían el dominio y el tipo de problema, y solo cuando los pulsas. Para frenar abusos se guarda el mismo hash de tu IP. Los reportes se borran a los 90 días.',
+          en: 'The “It doesn’t skip this site” and “Add this site” buttons in the popup send the domain and the kind of problem, and only when you press them. To limit abuse, the same hash of your IP is stored. Reports are deleted after 90 days.',
         },
         {
-          es: 'Las definiciones de bypass se empaquetan en cada build de la extensión: no hay descarga de definiciones en tiempo real.',
-          en: 'Bypass definitions are bundled at extension build time: there is no live definitions download.',
+          title: { es: 'Definiciones de bypass', en: 'Bypass definitions' },
+          es: 'Van incluidas en cada versión de la extensión, que no descarga definiciones ni código por su cuenta.',
+          en: 'They are bundled with each version of the extension, which does not download definitions or code on its own.',
+        },
+        {
+          title: { es: 'Si usas la versión 0.2.0 o anterior', en: 'If you use version 0.2.0 or earlier' },
+          es: 'En esas versiones las estadísticas venían encendidas y la evasión de rastreadores podía activarse al cambiar otra opción. Puedes apagar las dos en Opciones.',
+          en: 'In those versions statistics were on by default, and tracker bypass could turn on when you changed another option. You can turn both off in Options.',
+        },
+        {
+          title: { es: 'Responsable y contacto', en: 'Who is responsible' },
+          es: 'Eduardo Olivares. Para cualquier duda sobre tus datos, escribe a hola@eduolihez.com.',
+          en: 'Eduardo Olivares. For any question about your data, write to hola@eduolihez.com.',
+          link: {
+            href: 'mailto:hola@eduolihez.com',
+            label: { es: 'Escribir un correo', en: 'Send an email' },
+          },
         },
       ],
     },
@@ -194,8 +227,15 @@ export const apps: AppData[] = [
       {
         name: 'tabs',
         reason: {
-          es: 'Detecta y redirige la pestaña activa al destino final una vez resuelto el bypass.',
-          en: 'Detects and redirects the active tab to the final destination once the bypass is resolved.',
+          es: 'Solo en Firefox. Detecta y redirige la pestaña activa al destino final una vez resuelto el bypass.',
+          en: 'Firefox only. Detects and redirects the active tab to the final destination once the bypass is resolved.',
+        },
+      },
+      {
+        name: 'alarms',
+        reason: {
+          es: 'Vuelve a activar el crowd bypass 10 minutos después de que lo pauses.',
+          en: 'Turns crowd bypass back on 10 minutes after you pause it.',
         },
       },
       {
@@ -231,8 +271,8 @@ export const apps: AppData[] = [
       {
         question: { es: '¿Qué datos recopila?', en: 'What data does it collect?' },
         answer: {
-          es: 'Ninguno personal. La telemetría es mínima y anónima (instalación, versión, dominio del acortador y módulo de bypass), nunca la URL de destino. Hay dos casos en los que un enlace sale de tu navegador: el crowd bypass, que es opcional, viene apagado y comparte el destino, y los rastreadores conocidos, que se consultan en unshorten.me.',
-          en: 'No personal data. Telemetry is minimal and anonymous (install, version, shortener domain and bypass module), never the destination URL. A link leaves your browser in two cases: crowd bypass, which is optional, off by default and shares the destination, and known trackers, which are looked up at unshorten.me.',
+          es: 'Recién instalada, ninguno. Las estadísticas anónimas, el crowd bypass y la evasión de rastreadores vienen apagados. Si los activas, las estadísticas envían el dominio del acortador, el crowd bypass comparte enlaces y destinos con eduolihez.com, y los rastreadores se consultan en unshorten.me. Los reportes de sitios solo se envían cuando pulsas el botón.',
+          en: 'None on a fresh install. Anonymous statistics, crowd bypass and tracker bypass are off by default. If you turn them on, statistics send the shortener domain, crowd bypass shares links and destinations with eduolihez.com, and trackers are looked up at unshorten.me. Site reports are only sent when you press the button.',
         },
       },
       {

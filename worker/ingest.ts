@@ -161,7 +161,10 @@ export async function recordWebEvent(
   }
 }
 
+/** Plazo que promete la politica de privacidad de NoWait (src/data/apps.ts). */
+export const EVENT_RETENTION = 400 * 86400;
+
 /** Borra eventos de mas de 400 dias (cron diario). */
 export async function purgeOldEvents(db: D1Like, now: () => Date = () => new Date()): Promise<void> {
-  await db.prepare('DELETE FROM app_events WHERE created_at < ?').bind(nowSec(now) - 400 * 86400).run();
+  await db.prepare('DELETE FROM app_events WHERE created_at < ?').bind(nowSec(now) - EVENT_RETENTION).run();
 }

@@ -14,6 +14,7 @@
 import type { AppData } from '../data/apps';
 import type { Lang } from '../i18n/ui';
 import { pick, localeBase } from '../i18n/utils';
+import { formatDate } from '../scripts/blog';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -30,6 +31,7 @@ const t = {
   es: {
     permissions: 'Permisos y por qué se piden',
     privacy: 'Privacidad y seguridad',
+    updated: 'Última actualización',
     features: 'Qué incluye',
     howItWorks: 'Cómo funciona',
     faq: 'Preguntas frecuentes',
@@ -52,6 +54,7 @@ const t = {
   en: {
     permissions: 'Permissions and why they are requested',
     privacy: 'Privacy and security',
+    updated: 'Last updated',
     features: 'What it includes',
     howItWorks: 'How it works',
     faq: 'Frequently asked questions',
@@ -74,6 +77,7 @@ const t = {
   ca: {
     permissions: 'Permisos i per què es demanen',
     privacy: 'Privadesa i seguretat',
+    updated: 'Última actualització',
     features: 'Què inclou',
     howItWorks: 'Com funciona',
     faq: 'Preguntes freqüents',
@@ -254,15 +258,34 @@ const moreScreenshots = app.screenshots.slice(1);
   )
 }
 
-<section class="py-14 sm:py-20">
+<section id={lang === 'en' ? 'privacy' : 'privacidad'} class="py-14 sm:py-20">
   <div class="container-page" data-reveal>
     <div class="sec-head">
       <h2 class="section-title">{t.privacy}</h2>
       <p class="section-subtitle">{pick(app.privacy.intro, lang)}</p>
+      {
+        app.privacy.updated && (
+          <p class="app-updated">
+            {t.updated}: <time datetime={app.privacy.updated}>{formatDate(`${app.privacy.updated}T12:00:00`, lang, true)}</time>
+          </p>
+        )
+      }
     </div>
 
     <ul class="app-points">
-      {app.privacy.points.map((p) => <li>{pick(p, lang)}</li>)}
+      {
+        app.privacy.points.map((p) => (
+          <li>
+            {p.title && <h3 class="app-point-title">{pick(p.title, lang)}</h3>}
+            {pick(p, lang)}
+            {p.link && (
+              <a class="app-point-link" href={p.link.href}>
+                {pick(p.link.label, lang)}
+              </a>
+            )}
+          </li>
+        ))
+      }
     </ul>
 
     <h3 class="app-sub">{t.permissions}</h3>

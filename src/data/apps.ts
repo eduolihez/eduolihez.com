@@ -106,8 +106,8 @@ export const apps: AppData[] = [
       {
         title: { es: 'Crowd bypass (opcional, desactivado por defecto)', en: 'Crowd bypass (optional, off by default)' },
         description: {
-          es: 'Para acortadores sin bypass automática todavía, consulta un servicio propio donde los usuarios comparten destinos. Un destino solo se sirve cuando dos personas distintas coinciden. Empieza vacío y crece con el uso.',
-          en: 'For shorteners without an automatic bypass yet, it queries a first-party service where users share destinations. A destination is only served once two different people agree on it. It starts empty and grows with use.',
+          es: 'Para acortadores sin bypass automática todavía, consulta un servicio propio donde los usuarios comparten destinos. Un destino solo se sirve cuando coinciden al menos tres conexiones distintas. Empieza vacío y crece con el uso.',
+          en: 'For shorteners without an automatic bypass yet, it queries a first-party service where users share destinations. A destination is only served once at least three different connections agree on it. It starts empty and grows with use.',
         },
         icon: 'refresh',
       },

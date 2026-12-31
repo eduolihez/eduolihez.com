@@ -7,6 +7,13 @@ y el versionado usa cuatro números (`MAJOR.MINOR.PATCH.MICRO`).
 
 ## [Unreleased]
 
+### Added (crowd bypass de NoWait)
+
+- `/api/crowd/query`, `/contribute` y `/report`: servicio propio para la extensión NoWait. Un destino solo
+  se sirve cuando coinciden tres conexiones distintas, la IP se guarda como hash con sal secreta y todo se
+  borra a los 90 días. Necesita el secreto `CROWD_PEPPER` y las migraciones 0005 y 0006.
+- La ficha de NoWait explica qué datos salen del navegador y cuánto se guardan.
+
 ### Added (panel)
 
 - `/admin/web` empieza por «Resultados»: veces que se ha abierto el CV (total y por idioma) y mensajes

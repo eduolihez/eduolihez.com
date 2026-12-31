@@ -21,6 +21,7 @@ Se configuran en el panel de Cloudflare (Workers > eduolihez-web > Settings > Va
 | Nombre | Tipo | Para qué |
 |---|---|---|
 | `TURNSTILE_SECRET` | Secreto | Clave secreta de Turnstile. Sin ella el formulario responde 500 y el cliente usa Formspree |
+| `CROWD_PEPPER` | Secreto | Se mezcla en el hash de la IP de quien aporta al crowd bypass de NoWait. Sin él, `/api/crowd/*` responde 503. Si cambia, los votos anteriores dejan de reconocerse como de la misma conexión |
 | `CONTACT_TO` | Variable | Buzón que recibe los avisos. Tiene que estar verificado en Email Routing |
 
 `CONTACT_FROM` (`web@eduolihez.com`) y el resto de variables ya están en `wrangler.jsonc`.
@@ -33,6 +34,16 @@ Con Workers Builds conectado al repo, cada push a `master` compila y publica:
 - Deploy command: `npx wrangler deploy`
 
 A mano: `npm run cf:deploy` (necesita `wrangler login`).
+
+### Migraciones de D1
+
+El despliegue no aplica las migraciones de `migrations/`. Si un cambio trae alguna, se aplica a mano **antes** de fusionar en `master`:
+
+```
+npx wrangler d1 migrations apply eduolihez-admin --remote
+```
+
+Al revés, el código nuevo se publica sin sus tablas: esas rutas fallan y la purga diaria avisa por correo.
 
 ## Probar en local
 

@@ -3,6 +3,7 @@
  * lo que los assets no pueden hacer:
  *   - POST /api/contact  (formulario, ver ./contact.ts)
  *   - POST /api/events   (telemetria de proyectos, ver ./ingest.ts)
+ *   - POST /api/crowd/query|contribute|report (crowd bypass de NoWait, ver ./crowd.ts)
  *   - GET  /api/cert-pins (certificaciones fijadas desde el panel, ver ./cert-pins.ts)
  *   - GET  /desde/<canal> (origen de la visita, ver ./source.ts)
  *   - GET  /cv/<fichero>.pdf (el CV y su recuento de aperturas, ver ./cv.ts)
@@ -21,8 +22,9 @@ import { handleCertPins } from './cert-pins';
 import { handleSource } from './source';
 import { handleCv } from './cv';
 import { handleIngest, recordWebEvent, type IngestEnv } from './ingest';
+import { handleCrowd, type CrowdEnv } from './crowd';
 
-interface Env extends ContactEnv, IngestEnv, AdminEnv {
+interface Env extends ContactEnv, IngestEnv, CrowdEnv, AdminEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 
@@ -46,6 +48,7 @@ export default {
       return res;
     }
     if (url.pathname === '/api/events') return handleIngest(request, env);
+    if (url.pathname.startsWith('/api/crowd/')) return handleCrowd(request, env);
     if (url.pathname === '/api/cert-pins') return handleCertPins(request, env.DB);
     if (url.pathname.startsWith('/cv/')) return handleCv(request, env, undefined, ctx);
     if (url.pathname.startsWith('/desde/')) {

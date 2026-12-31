@@ -54,7 +54,7 @@ const items = pinFirst(certs.map((c, order) => ({ ...c, order }))).map((c) => ({
   <header class="sec__head" data-reveal>
     <h2 id="certificaciones-title">{t('certs.title')}</h2>
     <p class="sec__sub">
-      {t('certs.subtitle')} · <span class="data">{total}</span> {t('certs.countLabel')}
+      <span class="data">{total}</span> {t('certs.countLabel')}
     </p>
   </header>
 

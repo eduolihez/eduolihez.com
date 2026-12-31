@@ -75,8 +75,8 @@ export const apps: AppData[] = [
       en: 'Automatically skips link shorteners and waiting pages',
     },
     description: {
-      es: 'NoWait evita automáticamente acortadores de enlaces, "link-lockers" y páginas de espera artificiales — Linkvertise, ouo.io, adf.ly y otros 90+ sitios — para llegar directo al destino final, sin captchas, temporizadores ni anuncios intermedios. Es un fork mantenido de FastForward (dominio público), con una diferencia clave: el content script solo se inyecta en los dominios con una bypass registrada, no en cualquier página que visitas.',
-      en: 'NoWait automatically bypasses link shorteners, "link-lockers" and artificial waiting pages — Linkvertise, ouo.io, adf.ly and 90+ other sites — so you land directly on the final destination, with no captchas, timers or interstitial ads. It is a maintained fork of FastForward (public domain), with one key difference: the content script only runs on domains with a registered bypass, not on every page you visit.',
+      es: 'NoWait evita automáticamente acortadores de enlaces, "link-lockers" y páginas de espera artificiales (Linkvertise, ouo.io, adf.ly y otros 90+ sitios) para llegar directo al destino final, sin captchas, temporizadores ni anuncios intermedios. Es un fork mantenido de FastForward (dominio público), con una diferencia clave: el content script solo se inyecta en los dominios con una bypass registrada, no en cualquier página que visitas.',
+      en: 'NoWait automatically bypasses link shorteners, "link-lockers" and artificial waiting pages (Linkvertise, ouo.io, adf.ly and 90+ other sites) so you land directly on the final destination, with no captchas, timers or interstitial ads. It is a maintained fork of FastForward (public domain), with one key difference: the content script only runs on domains with a registered bypass, not on every page you visit.',
     },
     features: [
       {
@@ -106,8 +106,8 @@ export const apps: AppData[] = [
       {
         title: { es: 'Crowd bypass (opcional, desactivado por defecto)', en: 'Crowd bypass (optional, off by default)' },
         description: {
-          es: 'Para acortadores sin bypass automática todavía, consulta y comparte destinos ya descubiertos por la comunidad de FastForward.',
-          en: 'For shorteners without an automatic bypass yet, it looks up and shares destinations already discovered by the FastForward community.',
+          es: 'Para acortadores sin bypass automática todavía, consulta un servicio propio donde los usuarios comparten destinos. Un destino solo se sirve cuando coinciden al menos tres conexiones distintas. Empieza vacío y crece con el uso.',
+          en: 'For shorteners without an automatic bypass yet, it queries a first-party service where users share destinations. A destination is only served once at least three different connections agree on it. It starts empty and grows with use.',
         },
         icon: 'refresh',
       },
@@ -122,8 +122,8 @@ export const apps: AppData[] = [
       {
         title: { es: 'Manifest V3 nativo en ambos navegadores', en: 'Native Manifest V3 on both browsers' },
         description: {
-          es: 'Build independiente para Chrome/Chromium y Firefox, cada uno con su propio manifest — no es un empaquetado genérico adaptado a posteriori.',
-          en: 'Independent build for Chrome/Chromium and Firefox, each with its own manifest — not a generic package retrofitted after the fact.',
+          es: 'Build independiente para Chrome/Chromium y Firefox, cada uno con su propio manifest; no es un empaquetado genérico adaptado a posteriori.',
+          en: 'Independent build for Chrome/Chromium and Firefox, each with its own manifest, not a generic package retrofitted after the fact.',
         },
         icon: 'code',
       },
@@ -147,14 +147,14 @@ export const apps: AppData[] = [
         title: { es: 'Llegas al destino', en: 'You land on the destination' },
         description: {
           es: 'Te redirige directo a la URL final, sin captchas, anuncios ni temporizadores.',
-          en: 'You get redirected straight to the final URL — no captchas, ads or timers.',
+          en: 'You get redirected straight to the final URL, with no captchas, ads or timers.',
         },
       },
     ],
     privacy: {
       intro: {
-        es: 'NoWait no recopila información personal identificable. Todo el procesamiento de la URL que se está evadiendo ocurre localmente en tu navegador.',
-        en: 'NoWait does not collect personally identifiable information. All processing of the URL being bypassed happens locally in your browser.',
+        es: 'NoWait no recopila información personal identificable. El enlace que saltas se procesa en tu navegador, con dos excepciones que se explican abajo: los rastreadores conocidos y el crowd bypass.',
+        en: 'NoWait does not collect personally identifiable information. The link you bypass is processed in your browser, with two exceptions explained below: known trackers and crowd bypass.',
       },
       points: [
         {
@@ -162,12 +162,20 @@ export const apps: AppData[] = [
           en: 'The destination URL never leaves your device through the main bypass mechanism.',
         },
         {
-          es: 'La única telemetría enviada (a un servidor propio) es el dominio del acortador evadido y qué módulo de bypass se activó — nunca la URL completa de destino, su ruta ni sus parámetros.',
-          en: 'The only telemetry sent (to a first-party server) is the domain of the bypassed shortener and which bypass module ran — never the full destination URL, its path or its parameters.',
+          es: 'La telemetría es anónima y va a un servidor propio (eduolihez.com). Al instalar o actualizar se envía si es una instalación o una actualización, el navegador (Chromium o Firefox) y la versión. Al saltar un enlace se envía el dominio del acortador y qué módulo de bypass se activó, nunca la URL de destino, su ruta ni sus parámetros. Se apaga en Opciones → Estadísticas de uso anónimas.',
+          en: 'Telemetry is anonymous and goes to a first-party server (eduolihez.com). When you install or update, it sends whether it was an install or an update, the browser (Chromium or Firefox) and the version. When you bypass a link, it sends the shortener domain and which bypass module ran, never the destination URL, its path or its parameters. You can turn it off in Options → Anonymous usage statistics.',
         },
         {
-          es: 'El "crowd bypass" es opcional y está desactivado por defecto; cuando se activa, usa el servicio comunitario de FastForward bajo su propia política de privacidad.',
-          en: 'Crowd bypass is optional and off by default; when enabled, it uses the FastForward community service under its own privacy policy.',
+          es: 'El "crowd bypass" es opcional y está desactivado por defecto. Al activarlo, consulta y aporta destinos a un servicio propio en eduolihez.com. Se envía el dominio y la ruta del enlace corto y, al aportar, su destino; tu IP no se guarda, solo un hash con sal secreta, y los votos se borran a los 90 días. Un destino solo se ofrece cuando coinciden al menos tres conexiones distintas.',
+          en: 'Crowd bypass is optional and off by default. When enabled, it queries and contributes destinations to a first-party service at eduolihez.com. The shortener domain and path are sent and, when contributing, its destination; your IP is not stored, only a hash with a secret salt, and votes are deleted after 90 days. A destination is only offered once at least three different connections agree on it.',
+        },
+        {
+          es: 'Si un sitio falla o falta, los botones «No se salta este sitio» y «Añadir este sitio» del popup envían su dominio y el tipo de problema, y solo cuando los pulsas. Para frenar abusos se guarda el mismo hash de tu IP, que se borra a los 90 días.',
+          en: 'If a site is broken or missing, two buttons under “Report a site” in the popup send its domain and the kind of problem, and only when you press them. To limit abuse, the same hash of your IP is stored and deleted after 90 days.',
+        },
+        {
+          es: 'Si un enlace pasa por un rastreador conocido (por ejemplo, disq.us), NoWait envía la URL completa de ese rastreador, con su ruta y sus parámetros, a unshorten.me, un servicio externo que devuelve el destino. Los enlaces de out.reddit.com se resuelven en tu navegador. Se apaga en Opciones → Evadir rastreadores.',
+          en: 'If a link goes through a known tracker (for example, disq.us), NoWait sends the full URL of that tracker, with its path and parameters, to unshorten.me, an external service that returns the destination. Links from out.reddit.com are resolved in your browser. You can turn this off in Options → Bypass trackers.',
         },
         {
           es: 'Las definiciones de bypass se empaquetan en cada build de la extensión: no hay descarga de definiciones en tiempo real.',
@@ -179,8 +187,8 @@ export const apps: AppData[] = [
       {
         name: 'storage',
         reason: {
-          es: 'Guarda localmente tus preferencias (lista blanca, activación de crowd bypass) — nunca se sincroniza con terceros.',
-          en: 'Stores your preferences locally (whitelist, crowd bypass toggle) — never synced to third parties.',
+          es: 'Guarda localmente tus preferencias (lista blanca, activación de crowd bypass). Nunca se sincroniza con terceros.',
+          en: 'Stores your preferences locally (whitelist, crowd bypass toggle). It is never synced to third parties.',
         },
       },
       {
@@ -223,8 +231,8 @@ export const apps: AppData[] = [
       {
         question: { es: '¿Qué datos recopila?', en: 'What data does it collect?' },
         answer: {
-          es: 'Ninguno personal. Solo telemetría mínima y anónima (dominio del acortador y módulo de bypass activado), nunca la URL de destino completa.',
-          en: 'No personal data. Only minimal, anonymous telemetry (shortener domain and bypass module used), never the full destination URL.',
+          es: 'Ninguno personal. La telemetría es mínima y anónima (instalación, versión, dominio del acortador y módulo de bypass), nunca la URL de destino. Hay dos casos en los que un enlace sale de tu navegador: el crowd bypass, que es opcional, viene apagado y comparte el destino, y los rastreadores conocidos, que se consultan en unshorten.me.',
+          en: 'No personal data. Telemetry is minimal and anonymous (install, version, shortener domain and bypass module), never the destination URL. A link leaves your browser in two cases: crowd bypass, which is optional, off by default and shares the destination, and known trackers, which are looked up at unshorten.me.',
         },
       },
       {
@@ -544,8 +552,8 @@ export const apps: AppData[] = [
           en: 'Saved prompts, PRO status and the usage counter are stored exclusively in browser-local storage.',
         },
         {
-          es: 'Reporta a un endpoint propio (api.eduolihez.com) eventos anónimos de instalación/actualización y de uso categorizado (p. ej. "se usó mejorar", "se guardó un prompt") para saber cómo se usa la extensión — nunca el texto de tus prompts ni las respuestas de la IA.',
-          en: 'It reports anonymous install/update and categorized usage events (e.g. "enhance used", "prompt saved") to a first-party endpoint (api.eduolihez.com) to understand how the extension is used — never your prompt text or AI responses.',
+          es: 'Reporta a un endpoint propio (api.eduolihez.com) eventos anónimos de instalación/actualización y de uso categorizado (p. ej. "se usó mejorar", "se guardó un prompt") para saber cómo se usa la extensión, sin enviar nunca el texto de tus prompts ni las respuestas de la IA.',
+          en: 'It reports anonymous install/update and categorized usage events (e.g. "enhance used", "prompt saved") to a first-party endpoint (api.eduolihez.com) to understand how the extension is used, and never your prompt text or AI responses.',
         },
       ],
     },

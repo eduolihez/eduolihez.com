@@ -10,6 +10,7 @@
 import { purgeOldAudit, recordAudit, SYSTEM_ACTOR } from './admin/audit';
 import type { ContactDeps, ContactEnv } from './contact';
 import type { D1Like } from './db';
+import { purgeOldCrowd } from './crowd';
 import { purgeOldEvents } from './ingest';
 import { purgeOldMessages } from './messages';
 
@@ -21,6 +22,7 @@ export async function dailyPurge(db: D1Like | undefined, now?: () => Date): Prom
     ['mensajes', () => purgeOldMessages(db, now)],
     ['auditoria', () => purgeOldAudit(db, now)],
     ['eventos', () => purgeOldEvents(db, now)],
+    ['crowd', () => purgeOldCrowd(db, now)],
   ];
   for (const [name, run] of steps) {
     try {

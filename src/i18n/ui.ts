@@ -65,13 +65,11 @@ export const ui = {
     'hero.role.short': 'Analista SOC (L1/L2)',
 
     'experience.title': 'Experiencia',
-    'experience.subtitle': 'Trayectoria profesional en ciberseguridad y sistemas',
     'experience.current': 'Actual',
     'experience.tech': 'Tecnologías',
     'experience.details': 'Ver detalle',
 
     'skills.title': 'Habilidades',
-    'skills.subtitle': 'Tecnologías y áreas de conocimiento',
     'skills.evidence': 'Respaldo',
     'skills.openAll': 'Ver todas las habilidades',
     'skills.modalTitle': 'Todas las habilidades',
@@ -82,7 +80,6 @@ export const ui = {
 
 
     'certs.title': 'Certificaciones',
-    'certs.subtitle': 'Formación y credenciales verificadas',
     'certs.count.label': 'certificaciones obtenidas',
     'certs.loading': 'Cargando certificaciones...',
     'certs.error': 'No se pudieron cargar las certificaciones.',
@@ -140,7 +137,6 @@ export const ui = {
     // DISTINTOS del titulo (antes se repetian) para no duplicar texto.
 
     'faq.title': 'Preguntas frecuentes',
-    'faq.subtitle': 'Lo que suelen preguntarme antes de escribirme',
 
     'contact.disabled':
       'El formulario está temporalmente desactivado. Escríbeme por email o LinkedIn y te respondo igual.',
@@ -167,7 +163,6 @@ export const ui = {
     'cv.modal.other': 'CV en otros idiomas',
     'cv.modal.close': 'Cerrar',
     'blog.title': 'Blog',
-    'blog.subtitle': 'Artículos sobre ciberseguridad, respuesta a incidentes y tecnología',
     'blog.back': 'Volver al blog',
     'blog.empty': 'Aún no hay artículos publicados en este idioma.',
     'blog.loading': 'Cargando artículos...',
@@ -176,7 +171,6 @@ export const ui = {
     'blog.notFound': 'El artículo solicitado no existe o aún no se ha publicado.',
     'blog.noSlug': 'Falta indicar qué artículo quieres leer.',
     'blog.homeTitle': 'Últimas entradas',
-    'blog.homeSubtitle': 'Lo último que he escrito sobre SOC, Blue Team y automatización',
     'blog.viewAll': 'Ver todas las entradas',
     'blog.showMore': 'Ver más entradas ({n})',
     'blog.showLess': 'Ver menos entradas',
@@ -242,13 +236,11 @@ export const ui = {
     'hero.role.short': 'SOC Analyst (L1/L2)',
 
     'experience.title': 'Experience',
-    'experience.subtitle': 'Professional background in cybersecurity and systems',
     'experience.current': 'Current',
     'experience.tech': 'Technologies',
     'experience.details': 'Show details',
 
     'skills.title': 'Skills',
-    'skills.subtitle': 'Technologies and areas of expertise',
     'skills.evidence': 'Backed by',
     'skills.openAll': 'View all skills',
     'skills.modalTitle': 'All skills',
@@ -259,7 +251,6 @@ export const ui = {
 
 
     'certs.title': 'Certifications',
-    'certs.subtitle': 'Training and verified credentials',
     'certs.count.label': 'certifications earned',
     'certs.loading': 'Loading certifications...',
     'certs.error': 'Certifications could not be loaded.',
@@ -315,7 +306,6 @@ export const ui = {
 
 
     'faq.title': 'Frequently asked questions',
-    'faq.subtitle': 'What people usually ask before reaching out',
 
     'contact.disabled':
       'The form is temporarily disabled. Email me or reach out on LinkedIn and I will still reply.',
@@ -342,7 +332,6 @@ export const ui = {
     'cv.modal.other': 'CV in other languages',
     'cv.modal.close': 'Close',
     'blog.title': 'Blog',
-    'blog.subtitle': 'Articles about cybersecurity, incident response and technology',
     'blog.back': 'Back to blog',
     'blog.empty': 'No articles published in this language yet.',
     'blog.loading': 'Loading articles...',
@@ -351,7 +340,6 @@ export const ui = {
     'blog.notFound': 'The requested article does not exist or has not been published yet.',
     'blog.noSlug': 'No article was specified.',
     'blog.homeTitle': 'Latest posts',
-    'blog.homeSubtitle': 'What I have been writing about SOC, Blue Team and automation',
     'blog.viewAll': 'View all posts',
     'blog.showMore': 'Show more posts ({n})',
     'blog.showLess': 'Show fewer posts',
@@ -417,13 +405,11 @@ export const ui = {
     'hero.role.short': 'Analista SOC (L1/L2)',
 
     'experience.title': 'Experiència',
-    'experience.subtitle': 'Trajectòria professional en ciberseguretat i sistemes',
     'experience.current': 'Actual',
     'experience.tech': 'Tecnologies',
     'experience.details': 'Veure detall',
 
     'skills.title': 'Habilitats',
-    'skills.subtitle': 'Tecnologies i àrees de coneixement',
     'skills.evidence': 'Prova',
     'skills.openAll': 'Veure totes les habilitats',
     'skills.modalTitle': 'Totes les habilitats',
@@ -434,7 +420,6 @@ export const ui = {
 
 
     'certs.title': 'Certificacions',
-    'certs.subtitle': 'Formació i credencials verificades',
     'certs.count.label': 'certificacions obtingudes',
     'certs.loading': 'Carregant certificacions...',
     'certs.error': "No s'han pogut carregar les certificacions.",
@@ -490,7 +475,6 @@ export const ui = {
 
 
     'faq.title': 'Preguntes freqüents',
-    'faq.subtitle': "El que solen preguntar-me abans d'escriure'm",
 
     'contact.disabled':
       'El formulari està temporalment desactivat. Escriu-me per email o LinkedIn i et responc igualment.',
@@ -517,7 +501,6 @@ export const ui = {
     'cv.modal.other': "CV en altres idiomes",
     'cv.modal.close': "Tancar",
     'blog.title': 'Blog',
-    'blog.subtitle': 'Articles sobre ciberseguretat, resposta a incidents i tecnologia',
     'blog.back': 'Tornar al blog',
     'blog.empty': 'Encara no hi ha articles publicats en aquest idioma.',
     'blog.loading': 'Carregant articles...',
@@ -526,7 +509,6 @@ export const ui = {
     'blog.notFound': 'L’article sol·licitat no existeix o encara no s’ha publicat.',
     'blog.noSlug': 'Falta indicar quin article vols llegir.',
     'blog.homeTitle': 'Últimes entrades',
-    'blog.homeSubtitle': 'El que he escrit darrerament sobre SOC, Blue Team i automatització',
     'blog.viewAll': 'Veure totes les entrades',
     'blog.showMore': 'Veure més entrades ({n})',
     'blog.showLess': "Veure'n menys",

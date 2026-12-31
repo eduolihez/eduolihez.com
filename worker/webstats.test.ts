@@ -133,3 +133,30 @@ describe('cachedWebStats', () => {
     expect(await cachedWebStats({ CF_ZONE_ID: 'otra' }, f, plus(2))).toMatchObject({ ok: false });
   });
 });
+
+describe('errores 5xx por dia y codigo', () => {
+  const g = (date: string, codes: [number, number][]) => ({
+    dimensions: { date },
+    sum: { requests: 1, pageViews: 1, responseStatusMap: codes.map(([edgeResponseStatus, requests]) => ({ edgeResponseStatus, requests })) },
+    uniq: { uniques: 1 },
+  });
+  const errors = async (groups: unknown[], days: 7 | 30 = 30) => {
+    const r = await fetchWebStats(env, mk({ data: { viewer: { zones: [{ httpRequests1dGroups: groups }] } } }), () => NOW, days);
+    if (!r.ok) throw new Error(r.reason);
+    return r.stats.errors;
+  };
+
+  it('lo mas reciente primero y, dentro del dia, el codigo con mas peticiones', async () => {
+    expect(await errors([g('2026-11-30', [[200, 90], [526, 3]]), g('2026-12-01', [[521, 2], [404, 7], [526, 8]])])).toEqual([
+      { date: '2026-12-01', code: 526, requests: 8 },
+      { date: '2026-12-01', code: 521, requests: 2 },
+      { date: '2026-11-30', code: 526, requests: 3 },
+    ]);
+  });
+  it('no cuenta los dias de fuera del periodo', async () => {
+    expect(await errors([g('2026-11-20', [[526, 3]]), g('2026-12-01', [[503, 1]])], 7)).toEqual([{ date: '2026-12-01', code: 503, requests: 1 }]);
+  });
+  it('sin errores queda vacio', async () => {
+    expect(await errors([g('2026-12-01', [[200, 5], [499, 1]])])).toEqual([]);
+  });
+});

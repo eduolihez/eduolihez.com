@@ -33,6 +33,22 @@ const periodNav = (days: Period) =>
   `<nav class="period" aria-label="Periodo">${PERIODS.map((d) => filterLink(`/admin/web?dias=${d}`, `${d} días`, d === days)).join('')}</nav>`;
 
 const STATUS: Record<string, string> = { '2xx': 'Correctas (2xx)', '3xx': 'Redirecciones (3xx)', '4xx': 'No encontradas (4xx)', '5xx': 'Errores (5xx)' };
+/** Los 5xx que da Cloudflare o el servidor de detrás. Sin explicación, sale solo el número. */
+const ERROR_CODES: Record<number, string> = {
+  500: 'fallo interno',
+  502: 'respuesta no válida del origen',
+  503: 'servicio no disponible',
+  504: 'el origen no respondió a tiempo',
+  520: 'respuesta desconocida del origen',
+  521: 'servidor de origen caído',
+  522: 'sin conexión con el origen',
+  523: 'origen inaccesible',
+  524: 'el origen tardó demasiado',
+  525: 'fallo TLS con el origen',
+  526: 'certificado del origen no válido',
+  530: 'Cloudflare no encuentra el origen',
+};
+const MAX_ERRORS = 12;
 const DEVICES: Record<string, string> = { desktop: 'Ordenador', mobile: 'Móvil', tablet: 'Tableta' };
 
 /** Porcentaje entero; lo que no llega a 1 se dice, para no esconder errores tras un 0. */
@@ -76,6 +92,15 @@ function results(cv: CvStats | null, messages: MessageStats | null, days: Period
   }${notes.length ? `<p class="muted src">${notes.join(' ')}</p>` : ''}`;
 }
 
+/** Qué 5xx hubo y qué día: el total solo no dice si falla la web o un subdominio viejo. */
+function errorTable(errors: WebStats['errors'], days: Period): string {
+  if (!errors.length) return '';
+  const rows = errors.slice(0, MAX_ERRORS).map((e) => [esc(dayShort(e.date)), esc(ERROR_CODES[e.code] ? `${e.code} · ${ERROR_CODES[e.code]}` : String(e.code)), fmt(e.requests)]);
+  const cut = errors.length > MAX_ERRORS ? ` Salen las ${MAX_ERRORS} filas más recientes de ${errors.length}.` : '';
+  return `<h3>Errores 5xx, por día</h3>${table([{ label: 'Día' }, { label: 'Error' }, { label: 'Peticiones', num: true }], rows, 'Sin datos.', `Errores 5xx por día, en ${days} días`, true)}
+<p class="muted src">Cuentan todo el dominio, subdominios incluidos.${cut}</p>`;
+}
+
 function traffic(s: WebStats, days: Period): string {
   if (!s.days.length || s.totals.requests === 0) return `<p class="empty">Cloudflare no tiene tráfico registrado en los últimos ${days} días.</p>`;
   const visitors = Math.round(s.totals.uniques / s.days.length);
@@ -86,6 +111,7 @@ function traffic(s: WebStats, days: Period): string {
   return `<dl class="figs">${figure('Páginas vistas', s.totals.pageViews, c ? versus(c.now.pageViews, c.prev.pageViews) : '')}${figure('Visitantes al día', visitors, c ? `media, ${versus(c.now.uniques, c.prev.uniques)}` : 'media')}${figure('Errores 5xx', errors)}</dl>
 ${daily(s.days.map((d) => d.pageViews), s.days.map((d) => d.date), 'Páginas vistas por día')}
 <div class="cols">${list('Países, por peticiones', s.countries, countryCell)}${list('Respuestas', s.statuses, (n) => esc(STATUS[n] ?? n))}</div>
+${errorTable(s.errors, days)}
 <p class="muted src">Peticiones a Cloudflare, bots incluidos. Los días van en UTC y el de hoy está a medias.${c ? ' La comparación es entre los 7 últimos días completos y los 7 de antes.' : ''}</p>`;
 }
 

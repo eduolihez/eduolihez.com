@@ -47,6 +47,29 @@ describe('Web: trafico', () => {
   it('un valor pequeño no se redondea a 0 %', async () => {
     expect(await html(answer([group('2026-12-15', 1, 1, [[200, 999], [500, 1]])]))).toContain('&lt;1 %');
   });
+  it('los errores 5xx, por dia y con el codigo explicado', async () => {
+    const h = await html(answer([group('2026-12-14', 9, 9, [[200, 40], [526, 1200]]), group('2026-12-15', 9, 9, [[521, 2], [599, 1]])]));
+    expect(h).toContain('<h3>Errores 5xx, por día</h3>');
+    const rows = [...h.matchAll(/<tr[^>]*><th[^>]*>(\d+ dic)<\/th><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><\/tr>/g)].map((m) => m.slice(1));
+    expect(rows).toEqual([
+      ['15 dic', '521 · servidor de origen caído', '2'],
+      ['15 dic', '599', '1'],
+      ['14 dic', '526 · certificado del origen no válido', '1200'],
+    ]);
+    expect(h).toContain('Cuentan todo el dominio, subdominios incluidos.');
+    expect(h).not.toContain('filas más recientes');
+  });
+  it('con muchos errores enseña 12 filas y dice lo que falta', async () => {
+    const days = Array.from({ length: 14 }, (_, i) => group(`2026-12-${String(i + 1).padStart(2, '0')}`, 9, 9, [[503, i + 1]]));
+    const h = await html(answer(days));
+    expect(h.match(/503 · servicio no disponible/g)).toHaveLength(12);
+    expect(h).toContain('Salen las 12 filas más recientes de 14.');
+  });
+  it('sin errores no sale la tabla', async () => {
+    const h = await html(answer([group('2026-12-15', 9, 9, [[200, 40]])]));
+    expect(h).toMatch(/Errores 5xx<\/dt><dd>0</);
+    expect(h).not.toMatch(/Errores 5xx, por día|subdominios incluidos/);
+  });
   it('sin trafico registrado', async () => {
     expect(await html(answer([]))).toContain('Cloudflare no tiene tráfico registrado en los últimos 30 días.');
   });

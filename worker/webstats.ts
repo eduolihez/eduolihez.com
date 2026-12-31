@@ -30,6 +30,8 @@ export interface WebStats {
   totals: { requests: number; pageViews: number; uniques: number };
   countries: { name: string; requests: number }[];
   statuses: { name: string; requests: number }[];
+  /** Los 5xx con su código, por día: lo más reciente primero. De toda la zona, subdominios incluidos. */
+  errors: { date: string; code: number; requests: number }[];
   /** Los 7 últimos días cerrados y los 7 de antes: hoy, a medias, falsearía la comparación. Null a 30 días o si falta algún día. */
   change: { now: DayTotals; prev: DayTotals } | null;
 }
@@ -127,6 +129,7 @@ function summarize(groups: Group[], from: string): Omit<WebStats, 'change'> {
   const statuses = new Map<string, number>();
   const totals = { requests: 0, pageViews: 0, uniques: 0 };
   const days: DayStat[] = [];
+  const errors: WebStats['errors'] = [];
   for (const g of groups) {
     if (g.dimensions.date < from) continue;
     const uniques = g.uniq?.uniques ?? 0;
@@ -134,13 +137,15 @@ function summarize(groups: Group[], from: string): Omit<WebStats, 'change'> {
     for (const s of g.sum.responseStatusMap ?? []) {
       const k = `${Math.floor(s.edgeResponseStatus / 100)}xx`;
       statuses.set(k, (statuses.get(k) ?? 0) + s.requests);
+      if (k === '5xx') errors.push({ date: g.dimensions.date, code: s.edgeResponseStatus, requests: s.requests });
     }
     totals.requests += g.sum.requests;
     totals.pageViews += g.sum.pageViews;
     totals.uniques += uniques; // suma de unicos diarios (no son unicos del periodo)
     days.push({ date: g.dimensions.date, requests: g.sum.requests, pageViews: g.sum.pageViews, uniques });
   }
-  return { days, totals, countries: top(countries, 8), statuses: top(statuses, 6) };
+  errors.sort((a, b) => b.date.localeCompare(a.date) || b.requests - a.requests);
+  return { days, totals, countries: top(countries, 8), statuses: top(statuses, 6), errors };
 }
 
 export async function fetchWebStats(

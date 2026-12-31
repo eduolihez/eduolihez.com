@@ -37,8 +37,8 @@ const DOMAIN_RE = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z
 const PATH_RE = /^[\x21-\x7e]{1,512}$/;
 const IPV4_RE = /^\d+(?:\.\d+){0,3}$/;
 /** Los votos cuentan 30 dias; votos y reportes se purgan a los 90 (ver purgeOldCrowd). */
-const VOTE_TTL = 30 * 86400;
-const RETENTION = 90 * 86400;
+export const VOTE_TTL = 30 * 86400;
+export const RETENTION = 90 * 86400;
 /** Topes diarios por contribuyente. */
 const MAX_VOTES_PER_DAY = 100;
 const MAX_REPORTS_PER_DAY = 30;
